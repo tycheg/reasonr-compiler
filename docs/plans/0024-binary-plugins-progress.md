@@ -34,3 +34,12 @@ Checked as a user: the downloaded darwin build (go1.27.4, `-trimpath`, cgo) load
 |---|---|
 | `@tycheg/reasonr-vite` 0.2.1 (web `v0.2.1`) a few minutes after 0.2.0 | TypeScript 7 exports no `bin/` subpath: `reasonr-ui typecheck` of 0.2.0 could not find `tsc`. The tests of the web repository do not run that command; the platform UI test of the distribution found it. 0.2.1 takes the path from the package's `bin` field |
 | The test of two contract versions in the builder uses port v0.3.0 | The engine now requires port v0.2.0 |
+
+## The release v0.2.1 (2026-11-28)
+
+Tags `v0.2.1` of the engine (port stays v0.2.0) and of the distribution: `reasonrd` 0.2.1 on the three platforms and `ghcr.io/tycheg/reasonrd:0.2.1`. A private engine kind's plugin built for `reasonrd` 0.2.0 found two faults the releases of the framework had not:
+
+| Fault | The fix |
+|---|---|
+| On linux/amd64 no plugin that links `github.com/pierrec/lz4/v4` builds: v4.1.32 and later do not assemble with `-buildmode=plugin` ("when dynamic linking, R15 is clobbered"); Kafka links it into `reasonrd` | `reasonrd` replaces it with v4.1.31; the smoke plugin of the release links every plugin of `reasonrd`, so that a package a plugin cannot be built with fails the release of `reasonrd` |
+| The output stream stopped for every tenant: an ephemeral test tenant is deleted when its test ends, and the projections, forget journal and ACL handlers retried forever the units of work of that tenant they had not reached yet; each later query with `after` answered `notReady`. Rare on a fast machine, every second run on CI runners | Such a unit has nothing to deliver (`TestDeletedTenant`), as the outbox reader of the row stores already treated it |
