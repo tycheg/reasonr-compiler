@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Basis** | [Roadmap](../roadmap.md), item 11; [plan 0007](0007-structure.md), S8 (tags and publishing) |
-| **Status** | Approved (2026-11-22): decisions §2.1 and proposals §2.2; answers to the questions — §8. Restructuring and documentation done (§9); copy and publish (§6) in progress since 2026-11-28 (§9) |
+| **Status** | Approved (2026-11-22): decisions §2.1 and proposals §2.2; answers to the questions — §8. Restructuring and documentation done (§9); copy and publish (§6) done on 2026-11-28 (§9); archiving the old repository — on command |
 | **Branch** | `split-plan` |
 
 This repository becomes several repositories with their own versions, releases, documentation and plans. They start with a clean history; this repository becomes read-only when the stage is done.
@@ -238,10 +238,10 @@ Copied from `tycheg/reasonr@d105ee51` (branch `phase-c`: npm on npmjs.com, the p
 | `reasonr-compiler` | `v0.1.0`, `docs/v0.1.0` | green |
 | `reasonr-engine` | `port/v0.1.0`, `v0.1.0`, `v0.1.1`, `v0.1.2` | green |
 | `reasonr-stateless`, `reasonr-postgres`, `reasonr-mongodb`, `reasonr-kafka`, `reasonr-vault` | `v0.1.0` | green |
-| `reasonr-web` | `v0.1.0`, `bundle/v0.1.0`, `driver/v0.1.0` | green; the npm packages wait for an npm account with the `@tycheg` scope |
-| `reasonr-dist` | `v0.1.0`, `v0.1.1` | `main` waits for the npm packages (the lock of `integration/web/testdata/ui`) |
+| `reasonr-web` | `v0.1.0`, `bundle/v0.1.0`, `driver/v0.1.0`; npm `@tycheg/reasonr-runtime`, `-std-ui`, `-vite` 0.1.0 | green |
+| `reasonr-dist` | `v0.1.0`, `v0.1.1` | see below |
 | `pilot-model`, `pilot-integrations` | `v0.1.0` | green |
-| `pilot-ui`, `pilot-platform` | — | wait for the npm packages |
+| `pilot-ui`, `pilot-platform` | `v0.1.0` | see below |
 
 Deviations from §6:
 
@@ -253,4 +253,7 @@ Deviations from §6:
 6. **`TestPlatformUI`'s UI build** moved from `reasonr-web/testdata/ui` to `reasonr-dist/integration/web/testdata/ui`, where the test is: the web packages from npm, the taxi model of the compiler module (`REASONR_TAXI`).
 7. **The pilot parts read one another by version**: `make deps` checks out `pilot-model` at `MODEL` and `pilot-ui` at `UI` (the Makefile) into `.deps/`; `PILOT_MODEL` and `PILOT_UI` take checkouts instead.
 8. **Found by the race detector and fixed**, each failing in the CI of the parts before the split as well (`make check` here ran the tests without `-race`): the coordinator of a main store without one made lazily from two goroutines; the request body and projection rows built in the arena of a committed unit that other consumers read at the same time (`storekit.Own`); the bus woken before the events consumer's cursor moved (`dispatch.Mover`; `TestBus` failed under load). `staticcheck` 2026.2.1 cannot read the export data of Go 1.27.4: CI uses 2026.2.2.
+9. **npm.** npmjs.com publishes with two-factor authentication only, and a first version goes through a staged release: the registry showed a placeholder `0.0.0-stage` for a while before `0.1.0`.
+
+Checked as a user on a clean `GOBIN` (2026-11-28): `go install` of `reasonr` and `reasonrd` (`@latest`: the distribution v0.1.1); on a clone of this repository `reasonr mod download`, `reasonr check`, `reasonrd test` of the taxi example (35 and 36 tests) and `reasonrd dev` serving the UI; `pilot-model` with the `taxi-engine:0.1.0` image of `pilot-platform`: `reasonr test`, `reasonr test --driver api,web` (35 and 36), `reasonr dev` serving the own UI build. Left: the old repository is archived (§6, step 6).
 
