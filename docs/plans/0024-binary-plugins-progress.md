@@ -6,9 +6,9 @@
 |---|---|---|
 | B1. The loader | Done | `internal/plugins` of the engine: `--plugin` (taken out of the arguments, also `-plugin` and `=path`), `plugins:` of the configuration `--config` names (relative to its file; `config.Config.Plugins`), `REASONR_PLUGINS` carries them to the processes `reasonrd test` and `dev` start; the build information of the plugin is compared with the binary's before `plugin.Open` (Go, the build settings, cgo of the binary, the version and sum of every module both contain), a panic of `init` (a second registration) is an error. `server.Main` loads them before it chooses the subcommand |
 | B2. The builder for a host | Done | `reasonr-build --host` (`cmd/reasonr-build/plugin.go`): the plugin module requires every module of the binary at its version, the binary's Go (`GOTOOLCHAIN`), platform, `-trimpath`, tags and compiler flags; a module the plugin needs newer is refused before the build with the modules that require it; the built plugin is compared as the loader compares it. Every binary of the builder is built with `-trimpath`. `TestPlugin` builds a host from a manifest and the test adapter for it: `plugins:` and `--plugin` load it, a plugin without `-trimpath` and a second registration of a name are refused |
-| B3. Official builds | Done, not released yet | `reasonr-dist`: `make release` (cgo, `-trimpath`, the archive with the license), `make smoke` (the plugin of `smoke/` built for `bin/reasonrd` registers a command and runs), `make image`, the `Dockerfile` (`debian:trixie-slim`), the release workflow (linux in `golang:1.27.4-bookworm`, darwin on `macos-15`, the GitHub release with `SHA256SUMS`, the image `ghcr.io/tycheg/reasonrd` for linux/amd64 and linux/arm64); CI runs `make release smoke` |
+| B3. Official builds | Done, released | `reasonr-dist`: `make release` (cgo, `-trimpath`, the archive with the license), `make smoke` (the plugin of `smoke/` built for `bin/reasonrd` registers a command and runs), `make image`, the `Dockerfile` (`debian:trixie-slim`), the release workflow (linux in `golang:1.27.4-bookworm`, darwin on `macos-15`, the GitHub release with `SHA256SUMS`, the image `ghcr.io/tycheg/reasonrd` for linux/amd64 and linux/arm64); CI runs `make release smoke` |
 | B4. Documentation | Done | The engine README ("Binary plugins", the layout), the RFC configuration example (`plugins:`), the roadmap (item 32), plan 0020 (the release order) |
-| Decision 8. Dependencies | Done, not released yet | `go 1.27.4` in every module and workspace; every Go module at its latest version (`go get -u -t ./...`); the npm packages at their latest versions (TypeScript 7, Vite 8, Vitest 5, `@vitejs/plugin-react` 6, jsdom 31, React 19.3, antd 6.7.2, `vscode-languageclient` 12, `@vscode/vsce` 4); the CI actions v7 (`download-artifact` v8); Node.js 26.13.1; PostgreSQL 19, MongoDB 9.0, Kafka 4.4.0, Vault 2.2, `golang:1.27.4`, `node:26.13.1`, distroless `static-debian13` |
+| Decision 8. Dependencies | Done, released | `go 1.27.4` in every module and workspace; every Go module at its latest version (`go get -u -t ./...`); the npm packages at their latest versions (TypeScript 7, Vite 8, Vitest 5, `@vitejs/plugin-react` 6, jsdom 31, React 19.3, antd 6.7.2, `vscode-languageclient` 12, `@vscode/vsce` 4); the CI actions v7 (`download-artifact` v8); Node.js 26.13.1; PostgreSQL 19, MongoDB 9.0, Kafka 4.4.0, Vault 2.2, `golang:1.27.4`, `node:26.13.1`, distroless `static-debian13` |
 
 ## Deviations
 
@@ -23,3 +23,14 @@
 ## The prototype and the measurements
 
 See [§2 of the plan](0024-binary-plugins.md). On the branches: the throughput of a private engine kind without HTTP, linked and through the plugin built for the test binary, 103.1k and 101.0k commands/s (−2%) with an in-memory journal, 12.6k and 12.3k with a three-node journal (load average 15–18 on the machine).
+
+## The release v0.2.0 (2026-11-28)
+
+Tags `v0.2.0` in every repository, in the order of plan 0020 §6: the compiler (`docs/v0.2.0`), the contract `port/v0.2.0`, the engine, stateless, PostgreSQL, MongoDB, Kafka, Vault, web (`bundle/v0.2.0`, `driver/v0.2.0`; npm `@tycheg/reasonr-runtime` and `-std-ui` 0.2.0, `-vite` 0.2.1), the distribution, auth, the pilot. The tag of the distribution published `reasonrd` 0.2.0 for linux/amd64, linux/arm64 and darwin/arm64 with `SHA256SUMS` to its GitHub release and the image `ghcr.io/tycheg/reasonrd:0.2.0` (and `:latest`), public.
+
+Checked as a user: the downloaded darwin build (go1.27.4, `-trimpath`, cgo) loads a binary plugin built for it with `reasonr-build --host`, and a private engine kind built so passed the taxi acceptance tests on three nodes (35 and 36); the image runs `reasonrd test` on the taxi model (35 and 36); the pilot model on the image `taxi-engine:0.2.0` built from the released modules (35 and 36).
+
+| Deviation | Why |
+|---|---|
+| `@tycheg/reasonr-vite` 0.2.1 (web `v0.2.1`) a few minutes after 0.2.0 | TypeScript 7 exports no `bin/` subpath: `reasonr-ui typecheck` of 0.2.0 could not find `tsc`. The tests of the web repository do not run that command; the platform UI test of the distribution found it. 0.2.1 takes the path from the package's `bin` field |
+| The test of two contract versions in the builder uses port v0.3.0 | The engine now requires port v0.2.0 |
