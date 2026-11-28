@@ -10,7 +10,7 @@ EXAMPLES = examples/taxi examples/bank
 
 all: check
 
-check: fmt-check vet lint test
+check: fmt-check vet lint test examples
 
 modules: build
 	for d in $(EXAMPLES); do (cd $$d && $(CURDIR)/bin/reasonr mod download) || exit 1; done
@@ -34,10 +34,11 @@ test-race: modules
 	$(GO) test -race ./...
 	cd docs && $(GO) test -race ./...
 
-# The examples on the engine: reasonrd of the standard distribution from
-# PATH (go install github.com/tycheg/reasonr-dist/cmd/reasonrd@latest).
+# The examples check with the compiler of this commit. Their acceptance
+# tests run in the engine's tests (internal/testrun, TestExamples), which read
+# them from this module: the compiler does not depend on the engine.
 examples: modules
-	for d in $(EXAMPLES); do (cd $$d && $(CURDIR)/bin/reasonr check && reasonrd test src) || exit 1; done
+	for d in $(EXAMPLES); do (cd $$d && $(CURDIR)/bin/reasonr check) || exit 1; done
 
 # Benchmarks of the interpreter (the targets are in RFC §29).
 bench:

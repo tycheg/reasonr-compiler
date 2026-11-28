@@ -86,8 +86,8 @@ Go 1.23+; Node.js 20+ for the VS Code extension.
 
 ```bash
 make modules                          # the modules the example models require (reasonr mod download): before the tests
-make check                            # gofmt, vet, staticcheck, the tests of the compiler and of docs
-make examples                         # reasonr check and the acceptance tests of the examples on reasonrd from PATH
+make check                            # gofmt, vet, staticcheck, the tests of the compiler and of docs, reasonr check of the examples
+make examples                         # reasonr check of the examples (their acceptance tests run in the engine's tests)
 make update                           # rewrite the example models from the RFC blocks (the RFC is the source of truth), then the golden files
 make fuzz FUZZTIME=1m                 # fuzz tests
 make bench                            # interpreter benchmarks

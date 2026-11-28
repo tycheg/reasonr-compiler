@@ -177,7 +177,7 @@ Then:
 
 1. Each repository builds and passes its CI on its own, requiring the others only by published versions.
 2. On a clean machine: `go install …/reasonr-compiler/cmd/reasonr@v0.1.0` and `…/reasonr-engine/cmd/reasonrd@v0.1.0`; `reasonrd dev` on a taxi example serves the API and the UI.
-3. The compiler repository: `reasonr check` and `reasonrd test` of both example models pass with the released engine; the engine, engine kind and adapter test suites that use the example models read them from the released compiler module.
+3. The compiler repository: `reasonr check` of both example models passes; it does not depend on the engine (revised 2026-11-28: the compiler's CI does not run the released `reasonrd`). Their acceptance tests run in the engine's tests (`internal/testrun`, `TestExamples`); the engine, engine kind and adapter test suites that use the example models read them from the released compiler module.
 4. Pilot, per role on a clean machine with only that role's access:
    - product engineer: clone `pilot-model`, `reasonr test`, `reasonr dev` with the platform image from the registry, own controls visible;
    - integration engineer: `pilot-integrations` tests against the model version, local debug against `reasonrd dev`;
@@ -235,7 +235,7 @@ Copied from `tycheg/reasonr@d105ee51` (branch `phase-c`: npm on npmjs.com, the p
 | Repository | Tags | CI |
 |---|---|---|
 | `reasonr-auth` | `v0.1.0` | green |
-| `reasonr-compiler` | `v0.1.0`, `docs/v0.1.0` | green (the examples on the released `reasonrd`) |
+| `reasonr-compiler` | `v0.1.0`, `docs/v0.1.0` | green |
 | `reasonr-engine` | `port/v0.1.0`, `v0.1.0`, `v0.1.1`, `v0.1.2` | green |
 | `reasonr-stateless`, `reasonr-postgres`, `reasonr-mongodb`, `reasonr-kafka`, `reasonr-vault` | `v0.1.0` | green |
 | `reasonr-web` | `v0.1.0`, `bundle/v0.1.0`, `driver/v0.1.0` | green; the npm packages wait for an npm account with the `@tycheg` scope |
@@ -245,7 +245,7 @@ Copied from `tycheg/reasonr@d105ee51` (branch `phase-c`: npm on npmjs.com, the p
 
 Deviations from §6:
 
-1. **Tags before `main`.** A repository whose CI needs a later one (`reasonr-auth` and the compiler's examples need the released `reasonrd`, the distribution's web job needs the npm packages) got its tags first and its `main` when the later one was released.
+1. **Tags before `main`.** A repository whose CI needs a later one (`reasonr-auth` needs the released `reasonrd`, the distribution's web job needs the npm packages) got its tags first and its `main` when the later one was released. The compiler's CI ran the examples on the released `reasonrd` at first; on 2026-11-28 that job was removed: the compiler must not depend on the engine, the examples' acceptance tests are the engine's `TestExamples`.
 2. **A repository of two modules that require one another's release** gets two commits: the import with the tag of the required module, then its `go.sum` with the tag of the other (`reasonr-engine`: `port/v0.1.0`, then `v0.1.0`).
 3. **`go.work` in `reasonr-engine`**: the core and `port` are developed together, the core's `go.mod` requires a released contract (a versioned replace: Go reads the `go.mod` of every requirement).
 4. **The example models require `reasonr-auth` by version** with `reasonr.lock` (proposal 2.2.7); `make modules` puts the module into the cache in every repository whose tests read them. The engine's `testmodels.Modules` takes the module from the example's `replace` or the cache; the RFC example cache copies `reasonr.lock`.

@@ -25,27 +25,14 @@ jobs:
           PATH="$(go env GOPATH)/bin:$PATH" make lint
       - name: test
         run: make test-race
+      - name: the example models (reasonr check)
+        run: make examples
       - name: allocations and benchmarks
         run: |
           go test ./internal/runtime/vm -run TestAllocs -count=1
           go test ./internal/runtime/vm -run '^$' -bench . -benchtime 200x -benchmem
       - name: fuzz (short)
         run: make fuzz FUZZTIME=20s
-
-  examples:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version: stable
-          cache-dependency-path: "**/go.sum"
-      - name: reasonrd of the standard distribution
-        run: |
-          go install github.com/tycheg/reasonr-dist/cmd/reasonrd@latest
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-      - name: the example models on the engine
-        run: make examples
 
   vscode:
     runs-on: ubuntu-latest
