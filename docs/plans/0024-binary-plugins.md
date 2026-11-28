@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 32; [plan 0022](0022-plugins.md) §7; the author's requirements of 2026-11-28: a closed-source engine kind or adapter is shipped as a binary and loaded by the public `reasonrd`, not linked from its source; the plugins are named by `plugins:` in `engine.yaml`; the host is an official build of `reasonrd` |
-| **Status** | Draft 2026-11-28, for the author's approval |
+| **Basis** | [Roadmap](../roadmap.md), item 32; [plan 0022](0022-plugins.md) §7; the author's requirements of 2026-11-28: a closed-source engine kind or adapter is shipped as a binary and loaded by the public `reasonrd`, not linked from its source; the plugins are named by `plugins:` in `engine.yaml`; the host is an official build of `reasonrd`, its image is published to `ghcr.io/tycheg/reasonrd` from CI; every dependency is raised to its latest version (Go, Node.js, Go modules, npm packages, CI actions, service images) |
+| **Status** | Approved 2026-11-28; [progress](0024-binary-plugins-progress.md) |
 | **Branch** | `plan-0024` |
 
 ---
@@ -33,11 +33,12 @@ The public `reasonrd` v0.1.1 of `reasonr-dist`, with a loader added to its `main
 |---|---|
 | 1 | **A binary plugin is a Go plugin** (`go build -buildmode=plugin`) whose packages register in `init()` through `port/registry` and `kind` — the same packages a manifest links. Linux and macOS with cgo; no Windows. A loaded plugin is never unloaded |
 | 2 | **`plugins:` in `engine.yaml`** — a list of `.so` paths, relative to the configuration file. `server.Main` finds `--config` in the arguments, reads `plugins:` and loads them before it chooses the subcommand: a plugin's kind, adapters, codecs and commands (`reasonrd <command> --config …`) work as linked ones. `--plugin path` (repeatable) loads one for a command without a configuration. A child process (`reasonrd test`, `dev`) gets the same configuration and loads the same plugins |
-| 3 | **A check before `dlopen`.** The loader reads the plugin's build information (`debug/buildinfo`) and compares it with the host's: the Go version, `GOOS`/`GOARCH`, `-trimpath`, `CGO_ENABLED`, `-tags`, and the version and sum of every module present in both. A difference is an error naming the plugin, the host and each module: `acme-kind.so is built for reasonr-engine v0.1.2, this reasonrd has v0.2.0: download the plugin for reasonrd v0.2.0`. A registration the binary already has (a linked kind of the same name) is an error, not a panic |
+| 3 | **A check before `dlopen`.** The loader reads the plugin's build information (`debug/buildinfo`) and compares it with the host's: the Go version, `GOOS`/`GOARCH`, `-trimpath`, `CGO_ENABLED`, `-tags`, and the version and sum of every module present in both. A difference is an error naming the plugin, the host and each module: `acme-kind.so is built for reasonr-engine v0.1.2, this reasonrd has v0.2.0: download the plugin for reasonrd v0.2.0`. A package the binary links already is the binary's (Go runs its `init` once); another package that registers a name the binary has is an error, not a panic |
 | 4 | **The builder builds plugins for a host**: `reasonr-build -f plugin.yaml --host path/to/reasonrd -o x.so`. It reads the host's build information, writes a module that requires exactly the host's modules plus the plugin's, and rejects a plugin that raises a shared module (it names the module and who requires the newer version). It builds with the host's Go (`GOTOOLCHAIN`), `-trimpath`, tags and platform. In `plugin.yaml`, `engine:` and `port:` may be omitted; when given, they must match the host |
-| 5 | **Official builds of `reasonrd`**: on a tag, the CI of `reasonr-dist` builds `reasonrd` with a pinned Go (`toolchain` in `go.mod`), `-trimpath` and cgo for linux/amd64, linux/arm64 (on Ubuntu 22.04: glibc 2.35) and darwin/arm64, and attaches `reasonrd_<version>_<os>_<arch>.tar.gz` and `SHA256SUMS` to the GitHub release. `go install …/reasonrd@version` stays; a closed plugin loads only into an official build, a plugin from source into any binary through decision 4 |
+| 5 | **Official builds of `reasonrd`**: on a tag, the CI of `reasonr-dist` builds `reasonrd` with a pinned Go (`toolchain` in `go.mod`), `-trimpath` and cgo for linux/amd64, linux/arm64 and darwin/arm64, and attaches `reasonrd_<version>_<os>_<arch>.tar.gz` and `SHA256SUMS` to the GitHub release; the linux builds run in `golang:1.27.4-bookworm` (glibc 2.36). `go install …/reasonrd@version` stays; a closed plugin loads only into an official build, a plugin from source into any binary through decision 4 |
 | 6 | **A plugin is released per host release and platform**: `<name>_<plugin version>_reasonrd-<host version>_<os>_<arch>.so`. A Go patch release of the official build is a new host release, and every plugin is rebuilt for it |
-| 7 | **The engine image** `reasonrd` is the official linux binary on `debian:bookworm-slim` (glibc, not static); a plugin is added by a `COPY` and `plugins:` in its configuration |
+| 7 | **The engine image** `ghcr.io/tycheg/reasonrd:<version>` (and `:latest`, linux/amd64 and linux/arm64) is the official linux binary on `debian:trixie-slim` (glibc, not static), published by the release workflow; a plugin is added by a `COPY` and `plugins:` in its configuration |
+| 8 | **Every dependency at its latest version** (2026-11-28): Go 1.27.4 (`go 1.27.4` in every `go.mod`), Node.js 26.13.1, the Go modules and npm packages, the CI actions (v7), the service images (PostgreSQL 19, MongoDB 9.0, Kafka 4.4.0, Vault 2.2, Debian 13). Hence every repository is released as v0.2.0 |
 
 ## 4. Configuration
 
@@ -76,7 +77,7 @@ reasonrd --config engine.yaml --model model/
 | B3 | dist | **Official builds**: `toolchain go1.27.4`, the release workflow (decision 5), the `reasonrd` image (decision 7), the README: download, verify, plugins | a tag gives a release with three archives and sums; the downloaded binary runs `reasonrd dev` and loads the test plugin built for it |
 | B4 | compiler | The roadmap (item 32 done), plan 0020 §8 (the release order ends with the binaries of `reasonr-dist`) | — |
 
-Releases: the engine and the distribution get the next minor version (v0.2.0); the kinds and adapters do not change. Each stage is its own commit on the branch `plan-0024` of its repository; `make check` of each touched repository, and before the report the documented commands as a user: the downloaded official `reasonrd`, a plugin built for it, `reasonrd dev`, `reasonrd test --config` with `plugins:`.
+Releases: every repository gets v0.2.0 (decision 8), in the order of plan 0020 §6. Each stage is its own commit on the branch `plan-0024` of its repository; `make check` of each touched repository, and before the report the documented commands as a user: the downloaded official `reasonrd`, a plugin built for it, `reasonrd dev`, `reasonrd test --config` with `plugins:`.
 
 ## 6. Not in this plan
 
@@ -92,4 +93,5 @@ Releases: the engine and the distribution get the next minor version (v0.2.0); t
 | A Go release breaks plugins on a platform (as 1.27.1 on macOS 27) | Medium | Go is pinned in the official build; its CI loads a test plugin on every platform before publishing |
 | A plugin and the host drift | Certain without a check | Decision 3 before `dlopen`, decision 6 in the file name |
 | Calls into the host from a plugin are slower (position-independent code) | Measured | −2.5% of throughput without HTTP in the prototype; measured again on every release of a plugin that is sensitive to it |
-| glibc of the official linux build is newer than the target system | Low | Built on Ubuntu 22.04 (glibc 2.35); the image carries its own |
+| glibc of the official linux build is newer than the target system | Low | Built on Debian 12 (glibc 2.36); the image carries its own |
+| A binary built in a Go workspace (`go.work`) | Certain | Its packages differ from the same directories outside the workspace: it loads no plugin; the error says so. Official builds and the builder do not use one |

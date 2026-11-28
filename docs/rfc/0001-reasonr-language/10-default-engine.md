@@ -26,6 +26,7 @@ Only the main store transaction is atomic. Everything else gets the unit of work
 ```yaml
 # engine.yaml
 engine: stateless
+plugins: [./plugins/oracle.so]    # binary plugins loaded first, relative to this file: kinds, adapters, commands
 
 stores:
   main:   { type: postgres, dsn: "postgres://app@db/main", tenancy: rls }   # rls | schema | database

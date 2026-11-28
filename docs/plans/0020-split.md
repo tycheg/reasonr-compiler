@@ -87,7 +87,7 @@ The pilot repositories start as the taxi example split by access (§2.2, proposa
 
 `scripts/deps-check.sh` enforces the table on what each Go module reaches and requires (plan 0022, §3) and the direct imports between the repositories as an allowlist (plan 0021, §5). The adapter, engine kind and web repositories keep `go.mod` at the root, the Go sources in `src/` (the import path ends in `/src`, tags stay `v0.1.0`) and the documentation in `docs/`.
 
-Release order: compiler → port (`port/v0.1.0`) → engine core → stateless, adapters, web → distribution (`reasonr-dist`). The adapters do not wait for the engine: they require only the contract, whose version moves apart from the engine's.
+Release order: compiler → port (`port/v0.1.0`) → engine core → stateless, adapters, web → distribution (`reasonr-dist`); the tag of the distribution builds the official `reasonrd` binaries and image ([plan 0024](0024-binary-plugins.md)), and binary plugins are released for them after it. The adapters do not wait for the engine: they require only the contract, whose version moves apart from the engine's.
 
 ## 4. Source map
 
