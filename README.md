@@ -22,7 +22,7 @@ The other parts of ReasonR:
 
 ## Install
 
-Go 1.23+.
+Go 1.27.4+.
 
 ```bash
 go install github.com/tycheg/reasonr-compiler/cmd/reasonr@latest
@@ -82,7 +82,7 @@ reasonr dev                           # the platform's debug environment: databa
 
 ## Development
 
-Go 1.23+; Node.js 20+ for the VS Code extension.
+Go 1.27.4+; Node.js 26+ for the VS Code extension.
 
 ```bash
 make modules                          # the modules the example models require (reasonr mod download): before the tests
