@@ -4,7 +4,7 @@
 |---|---|
 | **Purpose** | The top-level plan of the framework: what is done and what comes next. The language is described in [RFC-0001](rfc/0001-reasonr-language/README.md) |
 | **How it is kept** | An item is taken into work with its own plan `docs/plans/NNNN-*.md` in the repository it concerns (decisions, stages, progress); here — a link to the plan and the status. New directions are added to §2. The pilot's roadmap is in the pilot platform repository (`pilot-platform/docs/roadmap.md`) |
-| **Updated** | 2026-11-27 |
+| **Updated** | 2026-11-29 |
 
 Completed plans are kept as a record of the decisions and the progress; their normative decisions are in the RFC sections named below.
 
@@ -101,3 +101,12 @@ The order is the priority. The former RFC stages 7–10: 7 is done (customizatio
     8. For the author's decision: multiplying a duration by a fraction, to write `stats.p95 <= baseline.p95 * 1.1` instead of `stats.p95 * 10 <= baseline.p95 * 11`.
 31. **Feature flags of the framework:** flags in the compiler, the engine, the engine implementations and the adapters, set at build time or at run time, so that a breaking change in one repository does not stop parallel work in the others; with API diff checks of the public packages. After phase C of [plan 0020](plans/0020-split.md); the contracts they guard are in [plan 0021](plans/0021-contracts.md).
 32. **Binary plugins (`.so`)** — [plan 0024](plans/0024-binary-plugins.md), done: a kind or an adapter built with `reasonr-build --host` for one `reasonrd` binary is loaded at start (`plugins: [./reasonr-oracle.so]` in `engine.yaml`, `--plugin`) without rebuilding the binary; calls stay in-process. The binary and its plugins share one Go version and one version of every shared module (Linux and macOS, cgo); the loader compares their build information first and names each difference. The official builds of `reasonrd` (GitHub releases of `reasonr-dist`, the image `ghcr.io/tycheg/reasonrd`) load plugins. A plugin is still linked by a manifest on Windows (plan 0022). Out-of-process plugins and WebAssembly are not planned.
+33. **The syntax refactoring** — [plan 0025](plans/0025-syntax.md), *in progress*: calls and annotations instead of words, search chains, layout nodes as calls, `&&`/`||`/`!`; the old syntax rejected, `reasonr fmt --migrate`. Before the pilot.
+34. **Reading before and around a command** — [plan 0026](plans/0026-reading.md), *in progress*: external queries, `prepare` in the admission phase, ACL queries, search without the one-index rule, optional filters, text search, totals, semantic annotations with physical plans in the configuration.
+35. **Streams** — [plan 0027](plans/0027-streams.md), *in progress*: live queries over the engine's change feed and gateways, notifications to a role, fan-out.
+36. **History, time zones, files** — [plan 0028](plans/0028-history-time-files.md), *in progress*.
+37. **Access** — [plan 0029](plans/0029-access.md), *in progress*: scopes and configurable roles.
+38. **Extensibility** — [plan 0030](plans/0030-extensibility.md), *in progress*: native modules (H3, geometry) and traits.
+39. **State machines** — [plan 0031](plans/0031-state-machines.md), *in progress*.
+40. **Counters in the unit of work** — [plan 0032](plans/0032-counters.md), *in progress*: commutative events and blind writes.
+41. **The platform UI** — [plan 0033](https://github.com/tycheg/reasonr-web/blob/main/docs/plans/0033-platform-ui.md) in `reasonr-web`, *in progress*: a theme, mobile-first apps, languages, maps, the new primitives.
