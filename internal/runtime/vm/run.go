@@ -182,6 +182,9 @@ func (r *run) validate(v model.Value, t *model.Type) (path, rule string, err err
 		if !utf8.Valid(r.a.Data(v)) {
 			return "", "encoding", nil
 		}
+		if t.Format == model.FormatZone && !model.ValidZone(r.a.Text(v)) {
+			return "", "zone", nil
+		}
 	case model.KindTime:
 		if v.Lo >= uint64(24*time.Hour) {
 			return "", "range", nil

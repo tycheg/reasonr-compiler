@@ -146,7 +146,7 @@ func literal(x *ast.BasicLit, t types.Type) ir.Const {
 	case token.DURATION:
 		ns, _ := ir.ParseDuration(x.Raw)
 		return ir.Const{Type: it, Text: strconv.FormatInt(ns, 10)}
-	case token.STRING, token.DATE, token.TIMESTAMP:
+	case token.STRING, token.DATE, token.TIMESTAMP, token.ZONE, token.TIME:
 		return ir.Const{Type: it, Text: x.Value}
 	case token.TRUE:
 		return boolConst(true)

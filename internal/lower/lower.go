@@ -371,4 +371,5 @@ var basicKinds = map[types.BasicKind]ir.TypeKind{
 	types.Int: ir.TInt, types.Bigint: ir.TBigint, types.Float: ir.TFloat, types.Decimal: ir.TDecimal,
 	types.String: ir.TString, types.Bool: ir.TBool, types.UUID: ir.TUUID, types.Date: ir.TDate,
 	types.Time: ir.TTime, types.Timestamp: ir.TTimestamp, types.Duration: ir.TDuration, types.Bytes: ir.TBytes,
+	types.Zone: ir.TString,
 }

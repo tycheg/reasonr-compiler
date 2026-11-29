@@ -315,7 +315,12 @@ type Type struct {
 	Elem     *Type   `json:"elem,omitempty"` // List, Set, Page, Map (the value)
 	Key      *Type   `json:"key,omitempty"`  // Map
 	Optional bool    `json:"optional,omitempty"`
+	// Format narrows a kind: FormatZone is a string that is an IANA time zone.
+	Format string `json:"format,omitempty"`
 }
+
+// FormatZone is the format of the zone type (plan 0028): an IANA time zone name.
+const FormatZone = "zone"
 
 // FieldInfo is a field or a parameter.
 type FieldInfo struct {

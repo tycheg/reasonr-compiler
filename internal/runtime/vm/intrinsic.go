@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"strconv"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -91,7 +92,41 @@ func init() {
 			return v, nil
 		},
 		"date.between": between,
-		"ts.between":   between,
+		"ts.dateIn": func(r *run, x []model.Value) (model.Value, error) {
+			t, err := inZone(r, x[0], x[1])
+			return model.Date(t.Year(), t.Month(), t.Day()), err
+		},
+		"ts.timeIn": func(r *run, x []model.Value) (model.Value, error) {
+			t, err := inZone(r, x[0], x[1])
+			h, m, sec := t.Clock()
+			return model.TimeOfDay(time.Duration(h)*time.Hour + time.Duration(m)*time.Minute + time.Duration(sec)*time.Second + time.Duration(t.Nanosecond())), err
+		},
+		"ts.weekdayIn": func(r *run, x []model.Value) (model.Value, error) {
+			t, err := inZone(r, x[0], x[1])
+			return model.Int(isoWeekday(t.Weekday())), err
+		},
+		"ts.hourIn": func(r *run, x []model.Value) (model.Value, error) {
+			t, err := inZone(r, x[0], x[1])
+			return model.Int(int64(t.Hour())), err
+		},
+		"date.at": func(r *run, x []model.Value) (model.Value, error) {
+			loc, err := zoneOf(r.a.Text(x[2]))
+			if err != nil {
+				return model.None, err
+			}
+			return model.Timestamp(localInstant(x[0].Date(), x[1].Duration(), loc)), nil
+		},
+		"date.addMonths": func(_ *run, x []model.Value) (model.Value, error) {
+			return addMonths(x[0], x[1].Int()), nil
+		},
+		"date.month": func(_ *run, x []model.Value) (model.Value, error) {
+			d := x[0].Date()
+			return model.Date(d.Year(), d.Month(), 1), nil
+		},
+		"date.weekday": func(_ *run, x []model.Value) (model.Value, error) {
+			return model.Int(isoWeekday(x[0].Date().Weekday())), nil
+		},
+		"ts.between": between,
 		"list.at": func(r *run, x []model.Value) (model.Value, error) {
 			i := x[1].Int()
 			if i < 0 || i >= int64(x[0].Ref.Len) {

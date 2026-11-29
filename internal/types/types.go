@@ -32,11 +32,14 @@ const (
 	Timestamp
 	Duration
 	Bytes
+	// Zone is an IANA time zone, America/Chicago (plan 0028); a string at run time.
+	Zone
 )
 
 var basicNames = [...]string{
 	Int: "int", Bigint: "bigint", Float: "float", Decimal: "decimal", String: "string", Bool: "bool",
 	UUID: "uuid", Date: "date", Time: "time", Timestamp: "timestamp", Duration: "duration", Bytes: "bytes",
+	Zone: "zone",
 }
 
 // Basics are the primitive types by name.

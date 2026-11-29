@@ -485,6 +485,9 @@ func (d *decoder) value(t *model.Type, depth int) (model.Value, error) {
 		return model.Decimal(x), nil
 	case model.KindString:
 		s, err := d.r.String()
+		if err == nil && t.Format == model.FormatZone && !model.ValidZone(s) {
+			err = errorf("%q is not a time zone", s)
+		}
 		return d.a.String(s), err
 	case model.KindBytes:
 		b, err := d.r.Bytes()

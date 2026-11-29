@@ -18,6 +18,7 @@ var zeroText = map[types.BasicKind]string{
 	types.Time:      "00:00",
 	types.Timestamp: "0001-01-01T00:00:00Z",
 	types.Duration:  "0",
+	types.Zone:      "UTC",
 }
 
 // literal converts a default value constant into a schema literal.

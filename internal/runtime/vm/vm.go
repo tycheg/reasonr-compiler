@@ -225,6 +225,7 @@ var (
 	ErrUnsupported  = errors.New("the operation is not available here")
 	ErrNotFound     = errors.New("no such command or query")
 	ErrInvalidRegex = errors.New("invalid regular expression")
+	ErrInvalidZone  = errors.New("invalid time zone")
 	// ErrInternal is a panic inside the interpreter: a VM bug, not a model one.
 	ErrInternal = errors.New("internal interpreter error")
 )

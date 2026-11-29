@@ -91,7 +91,7 @@ func describe(t token.Token) string {
 		return "number '" + t.Text + "'"
 	case token.DURATION:
 		return "duration '" + t.Text + "'"
-	case token.DATE, token.TIMESTAMP:
+	case token.DATE, token.TIMESTAMP, token.ZONE, token.TIME:
 		return "literal '" + t.Text + "'"
 	}
 	return quote(t.Kind.String())

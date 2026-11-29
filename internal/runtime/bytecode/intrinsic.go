@@ -50,6 +50,8 @@ func buildIntrinsics() []string {
 	for _, f := range FakerFuncs {
 		out = append(out, "faker."+f)
 	}
+	// Time zones (plan 0028).
+	out = append(out, "ts.dateIn", "ts.timeIn", "ts.weekdayIn", "ts.hourIn", "date.at", "date.addMonths", "date.month", "date.weekday")
 	for i, name := range out {
 		intrinsicIndex[name] = int32(i)
 	}
@@ -90,6 +92,11 @@ func buildSigs() []Sig {
 		"ts.date":        {Args: []model.Kind{ts}}, "dur.seconds": {Args: []model.Kind{model.KindDuration}},
 		"date.addDays": {Args: []model.Kind{date, any}}, "ts.addDays": {Args: []model.Kind{ts, any}},
 		"date.between": {Args: []model.Kind{date, date, date}}, "ts.between": {Args: []model.Kind{ts, ts, ts}},
+		"ts.dateIn": {Args: []model.Kind{ts, model.KindString}}, "ts.timeIn": {Args: []model.Kind{ts, model.KindString}},
+		"ts.weekdayIn": {Args: []model.Kind{ts, model.KindString}}, "ts.hourIn": {Args: []model.Kind{ts, model.KindString}},
+		"date.at":        {Args: []model.Kind{date, model.KindTime, model.KindString}},
+		"date.addMonths": {Args: []model.Kind{date, any}},
+		"date.month":     {Args: []model.Kind{date}}, "date.weekday": {Args: []model.Kind{date}},
 		"list.at":      {Args: []model.Kind{model.KindList, any}},
 		"map.get":      {Args: []model.Kind{model.KindMap, any}},
 		"map.put":      {Args: []model.Kind{model.KindMap, any, any}},

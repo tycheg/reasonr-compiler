@@ -27,6 +27,8 @@ const (
 	STRING    // "text {expression}"
 	DATE      // date"2026-10-02"
 	TIMESTAMP // timestamp"2026-10-02T12:00:00Z"
+	ZONE      // zone"America/Chicago" (plan 0028)
+	TIME      // time"15:04" (plan 0028)
 
 	// Brackets and separators.
 	LPAREN // (
@@ -120,6 +122,8 @@ var names = [...]string{
 	STRING:    "STRING",
 	DATE:      "DATE",
 	TIMESTAMP: "TIMESTAMP",
+	ZONE:      "ZONE",
+	TIME:      "TIME",
 
 	LPAREN: "(",
 	RPAREN: ")",
@@ -203,7 +207,7 @@ func (k Kind) String() string {
 func (k Kind) IsKeyword() bool { return keywordBeg < k && k < keywordEnd }
 
 // IsLiteral reports whether the kind is a literal.
-func (k Kind) IsLiteral() bool { return INT <= k && k <= TIMESTAMP }
+func (k Kind) IsLiteral() bool { return INT <= k && k <= TIME }
 
 // IsOperator reports whether the kind is an operator or a separator.
 func (k Kind) IsOperator() bool { return LPAREN <= k && k <= AT }

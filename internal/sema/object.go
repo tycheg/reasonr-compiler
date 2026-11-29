@@ -67,6 +67,8 @@ var (
 	tDate      = types.Basics["date"]
 	tTimestamp = types.Basics["timestamp"]
 	tDuration  = types.Basics["duration"]
+	tZone      = types.Basics["zone"]
+	tTime      = types.Basics["time"]
 	tNone      = &types.None{}
 	tVoid      = &types.Void{}
 )

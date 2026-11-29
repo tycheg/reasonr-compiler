@@ -191,6 +191,10 @@ func builtinProperty(recv types.Type, name string) types.Type {
 			return tDate
 		case r.Kind == types.Duration && name == "seconds":
 			return tBigint
+		case r.Kind == types.Date && name == "month":
+			return tDate
+		case r.Kind == types.Date && name == "weekday":
+			return tInt
 		}
 	case *types.List, *types.Set:
 		elem := elemOf(r)
@@ -266,6 +270,23 @@ func builtinMethodSig(recv types.Type, name string) *builtinSig {
 			case "between":
 				s = &sig{[]types.Type{r, r}, tBool}
 			}
+			if r.Kind == types.Timestamp {
+				switch name {
+				case "dateIn":
+					s = &sig{[]types.Type{tZone}, tDate}
+				case "timeIn":
+					s = &sig{[]types.Type{tZone}, tTime}
+				case "weekdayIn", "hourIn":
+					s = &sig{[]types.Type{tZone}, tInt}
+				}
+			} else {
+				switch name {
+				case "at":
+					s = &sig{[]types.Type{tTime, tZone}, tTimestamp}
+				case "addMonths":
+					s = &sig{[]types.Type{tInt}, tDate}
+				}
+			}
 		}
 	case *types.List, *types.Set:
 		elem := elemOf(r)
@@ -297,6 +318,7 @@ var builtinMemberNames = []string{
 	"length", "date", "seconds", "count", "isEmpty", "first", "last", "sum", "keys", "values",
 	"items", "next", "size", "cursor", "roles",
 	"trim", "lower", "upper", "startsWith", "contains", "matches", "addDays", "between",
+	"month", "weekday", "dateIn", "timeIn", "weekdayIn", "hourIn", "addMonths",
 	"with", "without", "at", "get", "put",
 }
 

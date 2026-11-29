@@ -147,7 +147,7 @@ func lit(x *ast.BasicLit) (Value, bool) {
 		return false, true
 	case token.NONE:
 		return None{}, true
-	case token.DURATION, token.DATE, token.TIMESTAMP:
+	case token.DURATION, token.DATE, token.TIMESTAMP, token.ZONE, token.TIME:
 		return Text(x.Raw), true
 	}
 	return nil, false

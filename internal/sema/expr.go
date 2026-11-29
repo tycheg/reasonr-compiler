@@ -160,6 +160,10 @@ func literal(x *ast.BasicLit, want types.Type) types.Type {
 		return tDate
 	case token.TIMESTAMP:
 		return tTimestamp
+	case token.ZONE:
+		return tZone
+	case token.TIME:
+		return tTime
 	case token.TRUE, token.FALSE:
 		return tBool
 	case token.NONE:

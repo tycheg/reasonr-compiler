@@ -9,6 +9,7 @@ package lexer
 import (
 	"strings"
 	"time"
+	_ "time/tzdata" // zone literals are checked against the embedded database
 	"unicode"
 	"unicode/utf8"
 
@@ -418,6 +419,10 @@ func (s *scanner) scanIdent() token.Token {
 			return s.scanTimeLiteral(start, token.DATE, name, "2006-01-02", "YYYY-MM-DD")
 		case "timestamp":
 			return s.scanTimeLiteral(start, token.TIMESTAMP, name, time.RFC3339Nano, "YYYY-MM-DDThh:mm:ssZ")
+		case "time":
+			return s.scanTimeLiteral(start, token.TIME, name, "15:04", "hh:mm or hh:mm:ss")
+		case "zone":
+			return s.scanTimeLiteral(start, token.ZONE, name, "", "an IANA time zone, e.g. America/Chicago")
 		}
 	}
 	return token.Token{Kind: token.Lookup(name), Pos: s.pos(start), End: s.pos(s.off), Text: name}
@@ -436,7 +441,15 @@ func (s *scanner) scanTimeLiteral(start int, kind token.Kind, name, layout, huma
 		s.errorf(start, s.off, diag.E0005)
 	} else {
 		s.off++
-		if _, err := time.Parse(layout, val); err != nil {
+		if kind == token.ZONE {
+			if _, err := time.LoadLocation(val); err != nil || val == "" || val == "Local" {
+				s.errorf(start, s.off, diag.E0006, name, human)
+			}
+		} else if kind == token.TIME && strings.Count(val, ":") == 2 {
+			if _, err := time.Parse("15:04:05", val); err != nil {
+				s.errorf(start, s.off, diag.E0006, name, human)
+			}
+		} else if _, err := time.Parse(layout, val); err != nil {
 			s.errorf(start, s.off, diag.E0006, name, human)
 		}
 	}
