@@ -26,9 +26,11 @@ var (
 		"screen", "primitive", "default", "texts", "migration", "test", "extend", "exclude", "let"}
 	memberKeywords = []string{"id", "index", "command", "event", "notification", "error", "query", "rule",
 		"request", "on", "check"}
-	stmtKeywords = []string{"let", "if", "else", "for", "while", "break", "continue", "return", "delete", "forget"}
-	exprKeywords = []string{"and", "or", "not", "is", "none", "in", "true", "false", "new"}
-	testKeywords = []string{"given", "when", "then", "time", "passes"}
+	stmtKeywords = []string{"let", "if", "else", "for", "while", "break", "continue", "return", "delete", "forget", "cancel"}
+	exprKeywords = []string{"none", "in", "true", "false", "new"}
+	testKeywords = []string{"given", "when", "then", "clock", "matches"}
+	// annotations are the language's own annotations (RFC §6.5).
+	annotations = []string{"personal", "was", "unique", "create", "title", "language", "platforms", "auto", "feature"}
 	typeKeywords = []string{"int", "bigint", "float", "decimal", "string", "bool", "uuid", "date", "time",
 		"timestamp", "duration", "bytes", "list", "set", "map", "page", "Timer"}
 )
@@ -128,6 +130,12 @@ func (c *completer) add(it CompletionItem) {
 // position where the name starts.
 func (c *completer) complete(path []ast.Node, pos source.Pos, atLineStart, atColumn0 bool) {
 	info := c.r.info
+	if c.afterAt(pos) {
+		for _, a := range annotations {
+			c.add(CompletionItem{Label: a, Kind: kindKeyword, SortText: "0" + a})
+		}
+		return
+	}
 	if id, ok := last(path).(*ast.Ident); ok {
 		switch p := parent(path, 1).(type) {
 		case *ast.SelectorExpr:
@@ -621,4 +629,19 @@ func (c *completer) doc(g *ast.CommentGroup) *markupContent {
 		return &markupContent{Kind: "markdown", Value: text}
 	}
 	return nil
+}
+
+// afterAt reports whether the cursor stands in the name of an annotation:
+// right after "@" or inside the word that follows it.
+func (c *completer) afterAt(pos source.Pos) bool {
+	pf := c.r.m.Program.FileAt(pos)
+	if pf == nil {
+		return false
+	}
+	src := pf.Src.Source()
+	i := pf.Src.Offset(pos)
+	for i > 0 && (src[i-1] == '_' || src[i-1] >= 'a' && src[i-1] <= 'z' || src[i-1] >= 'A' && src[i-1] <= 'Z' || src[i-1] >= '0' && src[i-1] <= '9') {
+		i--
+	}
+	return i > 0 && src[i-1] == '@'
 }

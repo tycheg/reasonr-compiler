@@ -8,18 +8,18 @@ Tests are written in the same language, in `*.test.rr` files. They check the sys
 
 | Section | What is allowed |
 |---|---|
-| `given` | **Public commands** (on behalf of an actor or role), `time offset ±<duration>` and the statements `let`, assignment, `for`, `while`, `if` with steps in their blocks |
-| `when` | One **public command**, one **public query** or `time offset ±<duration>`; `let` before it |
-| `then` | Expected errors, notifications, the query result, sent external requests, results of other public queries |
+| `given` | **Public commands** (on behalf of an actor or role), `clock(±<duration>)` and the statements `let`, assignment, `for`, `while`, `if` with steps in their blocks |
+| `when` | One **public command**, one **public query** or `clock(±<duration>)`; `let` before it |
+| `then` | Expected errors (`error(…)`), notifications (`notification(…)`), the query result (`matches(…)`), sent external requests (`request(…)`), results of other public queries (`Query(…).as(who).matches(…)`) |
 
-- `as <actor or role>` — on whose behalf the call is made.
+- `.as(actor or role)` — on whose behalf the call is made: `[o1].Cancel(reason: "").as(c1)`.
 - Command and query arguments in a test are as for an API client: an omitted parameter gets its default, `PageRequest` — `size 20`.
-- **Time.** A test runs on the current time: the clock starts at the moment of the run, not at a made-up date. `time offset +20s` moves the scenario clock forward — every timer whose time has come fires; `time offset -30d` moves it into the past, and timers do not fire. Offsets add up. The old form `time passes 20s` is parsed, and `reasonr fmt` writes it as `time offset +20s`. Time is compared with the scenario's `now`, not with dates.
-- **Variables and loops.** `given` allows `let`, assignment, `for`, `while`, `if`; in their blocks a call is a step (`[c].SignUp(…) as c`), `time offset` is a shift. `range(n)` is the numbers from 0 to n−1.
+- **Time.** A test runs on the current time: the clock starts at the moment of the run, not at a made-up date. `clock(+20s)` moves the scenario clock forward — every timer whose time has come fires; `clock(-30d)` moves it into the past, and timers do not fire. Offsets add up. Time is compared with the scenario's `now`, not with dates.
+- **Variables and loops.** `given` allows `let`, assignment, `for`, `while`, `if`; in their blocks a call is a step (`[c].SignUp(…).as(c)`), `clock(…)` is a shift. `range(n)` is the numbers from 0 to n−1.
 - **`faker`** — plausible values for tests and demos (an error in the model, E0222): `faker.firstName()`, `lastName()`, `name()`, `phone()`, `email()`, `address()`, `company()`, `text(words)`, `int(a, b)`, `decimal(a, b)`, `float(a, b)`, `chance(p)`, `pick(list)`, `date(from, to)`, `pattern("?###??77")` (`#` — a digit, `?` — a letter). Values are deterministic: the seed comes from the test name and `--seed`; `phone` and `email` do not repeat within a run.
 - External requests are recorded. If the system has a fake (§18.1) and the test has created it, the fake carries out the request; otherwise the test calls the system's answer itself — a public command with its role.
 - **A fake cascade** finishes inside the step: `then` sees the notifications and external requests of every unit of work of the cascade ("contains"), and errors are compared only for the command of the `when` step. An error of a command a fake called fails the test (kind `fake`), like an error of a `given` step. More than 1000 units of work in a step's cascade is an execution fault: the fake and the model call each other endlessly.
-- `matches (field: value, ...)` is a partial comparison of a value object: only the written fields are checked, nested value objects the same way.
+- `.matches(field: value, ...)` is a partial comparison of a value object: only the written fields are checked, nested value objects the same way.
 - **Errors are checked exactly:** the errors of the `when` step must equal those listed in `then` as a set. An unexpected error fails the test: an error cancels all the effects, and it is almost always a bug.
 - **Notifications and external requests — "contains":** each expected one must be among those sent by the `when` step; extra ones are fine. Only the written arguments are compared.
 - An error in a `given` step fails the test, naming the step.
@@ -316,7 +316,7 @@ reasonrd test order.test.rr:58    # one test — the one containing line 58; ord
 
 **A list of drivers.** `--driver` takes a comma-separated list: a test runs on the drivers in order — once on `memory` and `api`, k times on a UI driver (by places, see below). Failures in the report carry the run's driver (`driver`, except `memory`) and the test run number (`run`, from the second one).
 
-**The test mode server.** Drivers `api`, `web` and `mobile` work with a server in test mode (`reasonrd --test`, only explicitly). Without `--url` the engine starts one itself on a free address — on the test's model and the `--config` adapters (without it, everything in memory); with `--url` the tests run against a server already running. The test API `/_test/*` creates an **ephemeral data tenant** for each test with its own model and virtual clock. So tests run in parallel in one database without interfering. Through the same API the runner moves the clock (`time offset`; timers fire synchronously, and the response holds their errors, notifications and external requests) and gets the recorded external requests. In test mode the actor or role is set with the header `Authorization: Test actor=Customer:<id>` or `Test role=admin`. The runner passes queries with `after` (§31.3): tests pass the same way with asynchronous projections. The server address is `--url`, the number of concurrent tests is `--parallel`.
+**The test mode server.** Drivers `api`, `web` and `mobile` work with a server in test mode (`reasonrd --test`, only explicitly). Without `--url` the engine starts one itself on a free address — on the test's model and the `--config` adapters (without it, everything in memory); with `--url` the tests run against a server already running. The test API `/_test/*` creates an **ephemeral data tenant** for each test with its own model and virtual clock. So tests run in parallel in one database without interfering. Through the same API the runner moves the clock (`clock(…)`; timers fire synchronously, and the response holds their errors, notifications and external requests) and gets the recorded external requests. In test mode the actor or role is set with the header `Authorization: Test actor=Customer:<id>` or `Test role=admin`. The runner passes queries with `after` (§31.3): tests pass the same way with asynchronous projections. The server address is `--url`, the number of concurrent tests is `--parallel`.
 
 **Workers.** Several machines run a large test suite: the coordinator `reasonrd test --serve [--listen :7070]` with the usual flags (`--driver`, `--run`, `--affected`) makes "model test × drivers" jobs and keeps the queue; workers `reasonrd test-worker --coordinator http://…:7070 [--drivers memory,api,web] [--slots 8] [--url address]` pull jobs themselves: faster ones take more, and late ones join in too. A job is leased and the lease is extended while the worker runs it; if a worker disappears, the job goes back to the queue, and after two retries it fails with kind `fault` "the worker returned no result". A worker builds the program from its own copy of the module (in CI — the same repository) and checks the source hash against the job; for drivers `api` and `web` it starts its own test mode server. The coordinator report is the same as a local run's. The shared token is `REASONR_TEST_TOKEN`.
 
@@ -331,7 +331,7 @@ reasonrd test-worker --coordinator http://ci-coord:7070 --drivers web --slots 4
 | Section | How it runs |
 |---|---|
 | `given` | Through the test API of the same server, as for driver `api`: it prepares state, it does not check the UI |
-| `when` | A command — through a place on a screen; `time passes` and answers of external systems (`as matching`) — through the test API |
+| `when` | A command — through a place on a screen; `clock(…)` and answers of external systems (`.as(matching)`) — through the test API |
 | `then` | Errors and notifications of the `when` step — as shown in the UI (`error:*`, `notification:*`); queries — through the query's place on a screen; notifications to other actors and external requests — through the test API |
 
 **Places and k runs.** One command or query can be called from several places (§22.10): `Order.Cancel` in the admin app — in a list row and in the card. The runner checks each place, but not each combination of places:
@@ -341,7 +341,7 @@ reasonrd test-worker --coordinator http://ci-coord:7070 --drivers web --slots 4
 3. No applicable place fails the test with "the action is not available in the UI" (kind `ui`): this catches, for example, a button hidden by a wrong `if`. The exception is a `when` step from which the test expects errors: see below.
 4. `--coverage` shows the places no test reached; `--place Admin.AdminOrder:Order.Edit` runs only through that place (for debugging).
 
-**How the runner runs a step through a place.** For `[o1].Cancel(reason: "changed my mind") as a1` at the place `Admin.AdminOrder:Order.Cancel`:
+**How the runner runs a step through a place.** For `[o1].Cancel(reason: "changed my mind").as(a1)` at the place `Admin.AdminOrder:Order.Cancel`:
 
 1. Signs in as `a1` and opens the screen by its direct address: the screen parameters come from the step arguments by the place's links (`orderId = o1`). For a place in a list row (`Admin.AdminOrders:Order.Cancel`) the runner opens the list and finds the row `item:…:o1`, paging through. With `--navigate path` the runner reaches the screen from the menu by clicks — checking the navigation as well.
 2. Writes the step arguments into the place's inputs (over the initial values) and presses `submit:…`.
@@ -349,7 +349,7 @@ reasonrd test-worker --coordinator http://ci-coord:7070 --drivers web --slots 4
 
 The runner runs a query the same way: opens the query's place, enters the filters and reads the value from `result:…`.
 
-A step without an applicable place and a step whose errors the test expects are compatible: if `then` lists errors of the `when` step and the place is hidden (`if`), the UI rightly did not allow the action, and the test passes. If the place is shown, the command goes to the server and the errors are compared as usual.
+A step without an applicable place and a step whose errors the test expects are compatible: if `then` lists errors of the `when` step and the place is hidden (`visible:`), the UI rightly did not allow the action, and the test passes. If the place is shown, the command goes to the server and the errors are compared as usual.
 
 For `--coverage` to pass every place, each place needs a step. Taxi tests that reach places without their own scenarios:
 
@@ -475,14 +475,14 @@ A test calls a page query as a client does: `PageRequest` may be omitted, `size 
 A change runs only the tests whose result it may affect: `reasonr test --affected [--base origin/main]` (also `reasonrd test --affected`). This is test impact analysis, and it is exact by construction: a test is skipped only if it is proven that nothing it executes has changed.
 
 - **Nodes.** IR functions (commands, event application, queries, rules, methods, `check`, `on` and ACL reactions, fake implementations, the test itself), schema types (fields, indexes, method signatures and access) and event reaction tables. A node has a hash of its canonical form without source positions: comments, formatting and shifted test lines do not affect it.
-- **Reachability.** From a test — by the symbols of instructions: the commands and queries of steps, calls, events, their application and reactions (in other bounded contexts too), rules, methods, projections, external requests. A timer command is reachable if time passes in the test (`time passes`); a request implementation in a fake — if the test calls the fake's commands (`Setup`).
+- **Reachability.** From a test — by the symbols of instructions: the commands and queries of steps, calls, events, their application and reactions (in other bounded contexts too), rules, methods, projections, external requests. A timer command is reachable if time passes in the test (`clock(…)`); a request implementation in a fake — if the test calls the fake's commands (`Setup`).
 - A test is **affected** if it is not in the base version or one of its nodes has changed. On `--driver web`, a change of the interface program (apps, screens, places, texts) affects every test.
 - **A full run** — if something the analysis does not see has changed: any project file outside `*.rr` and `api/` (`reasonr.yaml`, `reasonr.lock`, `engine.yaml`, UI primitives), a new extension, or the base version does not build.
 - **The base** is the common ancestor of `HEAD` and `--base` in git; the compiler builds it from git without a checkout. The nightly run of main is full.
 
 `reasonr impact [--base ref] [--format json]` prints the affected tests of each model and the changed nodes through which a test is affected; `reasonr build --dump-impact` prints the graph: node hashes and the nodes of each test. `reasonrd test --impact <file>` takes the `reasonr impact --format json` report: the selection is computed once and shared by the CI runs.
 
-**Feature flags — old tests do not change** (§23.4). If a change adds a flag and a test that does not switch the flag on has changed, `reasonr impact` fails (code 1): new behavior is covered by a test with a `feature` line. The exceptions are a commit that removes the flag (`reasonr feature remove`) and an explicit `--allow-test-changes "<test>"` with the reason in the commit message.
+**Feature flags — old tests do not change** (§23.4). If a change adds a flag and a test that does not switch the flag on has changed, `reasonr impact` fails (code 1): new behavior is covered by a test with `@feature(…)`. The exceptions are a commit that removes the flag (`reasonr feature remove`) and an explicit `--allow-test-changes "<test>"` with the reason in the commit message.
 
 ```text
 $ reasonr impact --base origin/main examples/bank/src
@@ -500,7 +500,7 @@ Here the check in `SetOverdraft` has changed: the tests that set no overdraft (j
 
 ### 27.5. Demo scenarios
 
-A demo scenario fills a tenant with plausible data **only with public commands**, like a test: the data is consistent — events, projections, uniqueness, personal data, timers. A scenario is a `test` in a `*.demo.rr` file with a single `given` section (`when` and `then` — E0805); loops, `faker` and `time offset` work as in tests. `reasonrd test` runs demos in memory together with the tests: a step error is a failure.
+A demo scenario fills a tenant with plausible data **only with public commands**, like a test: the data is consistent — events, projections, uniqueness, personal data, timers. A scenario is a `test` in a `*.demo.rr` file with a single `given` section (`when` and `then` — E0805); loops, `faker` and `clock(…)` work as in tests. `reasonrd test` runs demos in memory together with the tests: a step error is a failure.
 
 ```rr
 # taxi/contexts/Ordering/moscow.demo.rr

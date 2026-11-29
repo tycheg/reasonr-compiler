@@ -43,7 +43,7 @@ The integration knows external systems by their short name (`Matching`): it is u
 ACL members:
 
 - **`on Source.Entity.event`** — a reaction to a source event (E1415, E1416). The body sees the event arguments and `id` — the identifier of the source entity. The reaction runs in the same unit of work after the root command, in event order; reactions it triggers come next. An error in a reaction cancels the source command too.
-- **`actor Source.Actor as Actor`** — a calling actor of the source acts as an actor of this bounded context with the same identifier (E1417): it passes `self` and `(Actor)` access, and `me` is the actor of this bounded context. It is not admitted to `app(Actor)`: its apps are `app(Source.Actor)`, and it sees their nodes with actor access.
+- **`actor Actor = Source.Actor`** — a calling actor of the source acts as an actor of this bounded context with the same identifier (E1417): it passes `self` and `(Actor)` access, and `me` is the actor of this bounded context. It is not admitted to `app(Actor)`: its apps are `app(Source.Actor)`, and it sees their nodes with actor access.
 
 Translation in an ACL:
 
@@ -147,9 +147,9 @@ aggregate Order
       tipsDisabled()
 ```
 
-**Declaration.** `feature <name> "<YYYY-MM-DD>"` — at the top level of a bounded context file, with a `##` description above it. The date is the day it was added, a string with an existing date (E1501). A flag belongs to a bounded context: the full name is `Ordering.tips`, in its own context — `tips`; a flag of another bounded context is read only outside bounded contexts (`Ordering.tips` in an app) and in tests — by the short name if it is the only flag with that name in the project. Extensions and modules declare flags too. A model has at most 256 flags (E1506).
+**Declaration.** `feature <name>(since: date"<YYYY-MM-DD>")` — at the top level of a bounded context file, with a `##` description above it. The date is the day it was added, a date literal with an existing date (E1501). A flag belongs to a bounded context: the full name is `Ordering.tips`, in its own context — `tips`; a flag of another bounded context is read only outside bounded contexts (`Ordering.tips` in an app) and in tests — by the short name if it is the only flag with that name in the project. Extensions and modules declare flags too. A model has at most 256 flags (E1506).
 
-**Value.** A flag reads as a `bool` in commands, queries, rules, `on` reactions and the layout of screens and apps (`Edit Order.LeaveTip if tips`). Events do not read it — replay does not depend on the rollout, the value is passed as an event parameter — nor do methods and invariants of value objects, default values, migrations and fakes (E1504). A variable, parameter or field with the same name hides the flag: then the full name is written.
+**Value.** A flag reads as a `bool` in commands, queries, rules, `on` reactions and the layout of screens and apps (`Edit(Order.LeaveTip, visible: tips)`). Events do not read it — replay does not depend on the rollout, the value is passed as an event parameter — nor do methods and invariants of value objects, default values, migrations and fakes (E1504). A variable, parameter or field with the same name hides the flag: then the full name is written.
 
 **Unit of work.** The engine computes the flag set once — for the caller of the root command or query — and passes it to the interpreter in the call (`Caller.Features`, §30.2). The same set holds in nested calls and reactions: the branches of one unit of work do not diverge. A timer command and an external system's answer run with the flags of their caller (role, tenant); if a timer command needs the flag value at scheduling time, the model passes it as a parameter.
 
@@ -181,7 +181,7 @@ test "A customer leaves a tip"
 
 **Interface.** The app API returns the current user's flags, and the runtime evaluates `if` with a flag in the layout. A UI place under a switched-off flag is hidden: `--driver web` does not find it.
 
-**Removal.** `reasonr feature remove tips` keeps the "on" branch: it removes the conditions with the flag, the `else` branches, the declaration and the flag in the tests' `feature` lines. With `--off` the "off" branch stays, and the tests that switched the flag on are removed. Old tests that checked the previous behavior are fixed in the flag removal commit.
+**Removal.** `reasonr feature remove tips` keeps the "on" branch: it removes the conditions with the flag, the `else` branches, the declaration and the flag in the tests' `@feature(…)` annotations. With `--off` the "off" branch stays, and the tests that switched the flag on are removed. Old tests that checked the previous behavior are fixed in the flag removal commit.
 
 ---
 

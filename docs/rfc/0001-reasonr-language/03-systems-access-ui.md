@@ -126,15 +126,15 @@ The personal data of each **subject** is encrypted with the subject's own key. T
 
 ### 20.2. Markup
 
-The `personal` attribute goes on a field of an entity or projection, or a parameter of an event, command, notification or external request:
+The `@personal` annotation goes on a field of an entity or projection, or a parameter of an event, command, notification or external request:
 
 | Declaration | Subject |
 |---|---|
-| `phone string? personal` | The entity itself (`id`) |
-| `pickupAddress string? personal(customer)` | The entity whose id is in the field `customer` |
-| `(phoneNumber string personal)` in a command | The entity the command is called on |
-| `(phoneNumber string? personal)` in an event | The event's entity |
-| `driverName string? personal(driverId)` in a projection | The entity from the projection field `driverId` |
+| `@personal phone string?` | The entity itself (`id`) |
+| `@personal(customer) pickupAddress string?` | The entity whose id is in the field `customer` |
+| `(@personal phoneNumber string)` in a command | The entity the command is called on |
+| `(@personal phoneNumber string?)` in an event | The event's entity |
+| `@personal(driverId) driverName string?` in a projection | The entity from the projection field `driverId` |
 
 Rules:
 
@@ -142,7 +142,7 @@ Rules:
 2. **Leak control (taint).** A value from a personal source can be written only to a personal place: a personal field, event parameter, projection field, external request parameter. The subjects must be of the same type. Writing `phone` to an ordinary field, an ordinary event parameter or an ordinary external request is a **compile error**. Query results and notifications go to authorized clients, so personal data may be returned there. Only **explicit** flows (assignments and arguments) are tracked. Implicit flows through conditions, for example `if phone == "…"` and writing a constant, are not tracked — a known limitation.
 3. A command parameter that reaches a personal place must also be marked `personal`, otherwise the compiler warns: the engine must not log such arguments.
 4. Indexes on personal fields are **equality only**, unique ones included. Sorting and ranges are forbidden because the engine searches by a blind index.
-5. A value object is marked as a whole: `route Route? personal(customer)`.
+5. A value object is marked as a whole: `@personal(customer) route Route?`.
 6. A projection operation that sets a personal field `personal(path)` also sets the subject field (E0906): an asynchronous projection is encrypted before the row is read.
 7. The engine encrypts personal data in the arguments of external requests, notifications and command errors with their subjects' keys wherever it stores them (the outbox, the response stored by retry key). The compiler finds the subject: in a command and a reaction, a personal value comes from a field or a `self` parameter, so the subject id is `self` or the `self` field from `personal(...)`. The interpreter passes the subjects in the unit of work (`Subjects`, §30.3).
 
@@ -199,7 +199,7 @@ The base model is shared by everyone. A customer who needs their own fields and 
 
 There are three mechanisms.
 
-**1. `extend` — add** without changing the base. An entity or actor can get fields, indexes, commands, events, notifications, errors, queries; a screen — nodes in a part (`in Part`). Base members cannot be changed or removed, and names must not clash. A projection cannot be extended (E1010): the base model writes its row whole (§16) and would drop the extension's fields; an extension keeps its data in its own projection.
+**1. `extend` — add** without changing the base. An entity or actor can get fields, indexes, commands, events, notifications, errors, queries; a screen — nodes in a part (`extend Screen.Part`). Base members cannot be changed or removed, and names must not clash. A projection cannot be extended (E1010): the base model writes its row whole (§16) and would drop the extension's fields; an extension keeps its data in its own projection.
 
 **2. `on <event>` — a reaction to a base event.** It runs in the same unit of work after the command that raised the event. A reaction sees the event arguments, the entity fields (read-only) and `after`. A reaction may:
 
@@ -254,12 +254,12 @@ extend MyOrder.Actions
   Edit(Order.SetCostCenter)
 ```
 
-`extend screen Screen` adds lines to parts of a screen: `in Actions` — to the only line of part `Actions` on the screen; if there are several such lines, the extension is an error (E1011).
+`extend Screen.Part` adds lines to a part of a screen: `extend MyOrder.Actions` — to the only line of part `Actions` on the screen; if there are several such lines, the extension is an error (E1011). A screen with several parts to extend gets one `extend` per part.
 
 ### 21.3. Rules for extensions
 
 - An extension may declare its own entities, projections, queries, screens, apps, primitives and tests.
-- **Base tests run for every extension.** If an extension changes behavior on purpose (for example, a limit breaks a base scenario), it excludes the test explicitly, with a reason, visible in review: `exclude test "A customer orders a taxi" because "acme has a 5000 limit"`.
+- **Base tests run for every extension.** If an extension changes behavior on purpose (for example, a limit breaks a base scenario), it excludes the test explicitly, with a reason, visible in review: `exclude(test: "A customer orders a taxi", reason: "acme has a 5000 limit")`.
 - The engine chooses how to store extension fields (separate tables, columns, jsonb).
 - There is one interpreter. The engine keeps a compiled program per extension; the base model bytecode is shared, and the program is chosen by the caller's data tenant.
 
@@ -281,7 +281,7 @@ Three levels, one mechanism:
 
 | Level | What the product engineer writes | What for |
 |---|---|---|
-| Automatic UI | `app … auto` or omitted layout parts — the engine completes them by types (§22.9) | A quick start, trying a feature, a rarely used admin app |
+| Automatic UI | `@auto app …` or omitted layout parts — the engine completes them by types (§22.9) | A quick start, trying a feature, a rarely used admin app |
 | Layout from primitives | The screens of this section | The main way |
 | Own primitive | Nothing: a UI developer builds a primitive for the case, and the layout uses it like any other | What cannot be assembled from ready primitives |
 
@@ -301,10 +301,10 @@ app(Staff, admin, support) Admin
     AdminProfile
 ```
 
-- The parentheses say who signs in, like command access (§19): roles, an actor type. The actor type sets `me` in the app's screens; an actor may have roles too, so `app(Staff, admin, support)` admits staff and callers with roles `admin` and `support`. The string after the name is the app title.
+- The parentheses say who signs in, like command access (§19): roles, an actor type. The actor type sets `me` in the app's screens; an actor may have roles too, so `app(Staff, admin, support)` admits staff and callers with roles `admin` and `support`. `@title("…")` above the app is its title.
 - `language` is the base language: the app's layout strings are written in it (§22.11); `en` by default.
 - `platforms` are the app's platforms (`web`, `mobile`); `web` by default. At build time the engine checks that every primitive of the app is implemented on each of its platforms.
-- `default Type Primitive(…)` is the default primitive for a type in this app. Top-level `default` declarations (in `primitives/`, §23) apply in every app of the project; the standard ones are in the catalog (§22.8).
+- `default(Type, Primitive(…))` is the default primitive for a type in this app. Top-level `default` declarations (in `primitives/`, §23) apply in every app of the project; the standard ones are in the catalog (§22.8).
 - Next comes the layout of the app root, usually the menu. A screen belongs to every app from which it can be reached (menu, transitions, embedding).
 
 ### 22.3. Screen
@@ -356,7 +356,7 @@ The additions to the taxi models are in their files (§25.1–25.3):
 
 # taxi/contexts/Ordering/order.rr — additions
 
-  index byStatus(status, placedAt desc)
+  index byStatus(status, desc(placedAt))
 
   ## Change the route and class while no driver is found
   command(admin, support) Edit(orderRoute Route, requestedClass CarClass)
@@ -381,15 +381,15 @@ The additions to the taxi models are in their files (§25.1–25.3):
   ## Orders by status, newest first
   query(admin, support) List(wanted OrderStatus = searching, pageReq PageRequest) page<OrderRow>
     return [Order]
-      where status == wanted
-      sort placedAt desc
-      page pageReq
-      select OrderRow(orderId: id, status: status, price: price, placedAt: placedAt)
+      .where(status == wanted)
+      .sort(desc(placedAt))
+      .page(pageReq)
+      .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## The whole order
   query(admin, support) Details(orderId Order.Id) OrderDetails
     let o = [orderId]
-    if o is none
+    if o == none
       orderNotFound()
       return
     return OrderDetails(
@@ -410,11 +410,11 @@ The additions to the taxi models are in their files (§25.1–25.3):
   command(self, admin, support) OrderTaxi(orderId Order.Id, orderRoute Route, requestedClass CarClass)
 
   ## Find a customer by phone
-  query(admin, support) FindByPhone(phoneNumber string personal) list<CustomerRow>
+  query(admin, support) FindByPhone(@personal phoneNumber string) list<CustomerRow>
     return [Customer]
-      where phone == phoneNumber
-      limit 10
-      select CustomerRow(customerId: id, phone: phone)
+      .where(phone == phoneNumber)
+      .limit(10)
+      .select(CustomerRow(customerId: id, phone: phone))
 
 # taxi/contexts/Ordering/types.rr — additions
 
@@ -569,14 +569,20 @@ A layout line is one of four:
 
 | Line | What it is | Example |
 |---|---|---|
-| `Primitive[(parameters)] [binding] ["text"] [if condition]` | A primitive. The binding is a query (`Type.Query(arguments)`), a command (`Type.Command(arguments)` or `[target].Command(arguments)`), a screen (`Screen(arguments)`) or nothing — a layout | `Table Order.List`, `Edit Order.Edit if status == searching`, `Link AdminNewOrder`, `Toolbar` |
-| `name [Primitive(parameters)] ["text"] [if condition]` | A field — lowercase, like a field declaration `phone string?`: in data it shows the field, in a form it inputs the parameter. Without a primitive — the default primitive for the type | `price`, `customer EntityPicker(search: Customer.FindByPhone(phoneNumber: text))` |
+| `Primitive[(binding, properties)]` | A primitive. The binding, the first argument, is a query (`Type.Query(arguments)`), a command (`Type.Command(arguments)` or `[target].Command(arguments)`), a screen (`Screen(arguments)`) or nothing — a layout | `Table(Order.List)`, `Edit(Order.Edit, visible: status == searching)`, `Link(AdminNewOrder)`, `Toolbar` |
+| `name[(Primitive(parameters), properties)]` | A field — lowercase, like a field declaration `phone string?`: in data it shows the field, in a form it inputs the parameter. Without a primitive — the default primitive for the type | `price`, `customer(EntityPicker(search: Customer.FindByPhone(phoneNumber: text)))` |
 | `Part` | A part of a primitive that holds the children (§22.7) | `Columns`, `Actions` |
-| `on event Screen[(arguments)]` or `on event back` | A transition on a primitive event | `on open AdminOrder`, `on done back` |
 
-A capitalized name is a primitive, a part or a screen: names are globally unique. A screen without a binding inside another screen is **embedding**: its layout is inlined, its parameters are taken by the rules of §22.4. To go to a screen — `Link Screen` or `on event Screen`.
+The properties of a node are named arguments in its parentheses:
 
-A quoted string is the node label in the app's base language; without it, the label comes from the model texts (§22.11).
+| Property | What |
+|---|---|
+| `label: "text"` | The node label in the app's base language; without it, the label comes from the model texts (§22.11) |
+| `visible: condition` | The display condition |
+| `on<Event>: Screen(arguments)`, `on<Event>: back` | A transition on a primitive event (§22.5): `onOpen: AdminOrder`, `onDone: back` |
+| the primitive's parameters | As declared (§22.7): `Table(Order.List, size: 50)` |
+
+A capitalized name is a primitive, a part or a screen: names are globally unique. A screen without a binding inside another screen is **embedding**: its layout is inlined, its parameters are taken by the rules of §22.4. To go to a screen — `Link(Screen)` or `onEvent: Screen`.
 
 ### 22.4. Binding
 
@@ -587,7 +593,7 @@ A screen is a hierarchy of **scopes**: screen parameters and `me` → data of th
    2. otherwise the same-named value of the nearest scope: a row field, a data field, a screen parameter; another type is an error;
    3. otherwise — **input**: for a query, a filter or a search form; for a command, a form field. A `PageRequest` parameter is filled by the primitive (pagination).
 2. **The target of command** `X` — by type: an explicit `[expression]`; otherwise the only value of type `X.Id` in the nearest scope that has one; otherwise `me` if `X` is the app's actor type; otherwise a form field named after the type in lowercase (`customer`) with the default primitive for `X.Id`. Two `X.Id` values in one scope are an error with the fix "set the target explicitly".
-3. **Fixed and editable.** Values from screen parameters, `me` and `new` are fixed: the form does not show them. Values from data (card fields, a row) are initial values of form fields and can be changed. So the `Edit Order.Edit` form opens with the current route and class.
+3. **Fixed and editable.** Values from screen parameters, `me` and `new` are fixed: the form does not show them. Values from data (card fields, a row) are initial values of form fields and can be changed. So the `Edit(Order.Edit)` form opens with the current route and class.
 4. **Names match through a value object.** A command parameter cannot share a name with a field of its entity (E0103), so the fields of the query's value object are named like the command parameters (`OrderDetails.orderRoute` — `Order.Edit(orderRoute)`). If the names differ — an explicit link `(newEmail: email)`.
 5. **Ambiguity** — two same-named values in one scope — is an error with the fix "bind explicitly".
 6. **After a command** the screen data is reread; the runtime shows the command's notifications and errors, and an `invalidArgument` error next to the field by `path` (§31.3).
@@ -596,7 +602,7 @@ Everything that comes from the client is user input, fixed values included: the 
 
 ### 22.5. Events and transitions
 
-An event is declared on a primitive (§22.7) and carries data: `open` of a table — the row, `done` of a form — the form values. `on event Screen` opens the screen; its parameters are taken by name — from the event data, then from the scopes (§22.4): `on open AdminOrder` on the order table takes the row's `orderId`. `on event back` returns to the previous screen.
+An event is declared on a primitive (§22.7) and carries data: `open` of a table — the row, `done` of a form — the form values. The property `onEvent: Screen` opens the screen; its parameters are taken by name — from the event data, then from the scopes (§22.4): `onOpen: AdminOrder` on the order table takes the row's `orderId`. `onEvent: back` returns to the previous screen.
 
 Showing errors and notifications, rereading data and pagination are not events: the primitive and the runtime do them.
 
@@ -655,11 +661,11 @@ primitive EntityPicker<R, K id>(
 
 | Form | What fits | Primitives |
 |---|---|---|
-| `binds page<Row>`, `binds list<R>`, `binds V` | A query with such a result: a bare type in `binds` is always a query result | `Table`, `List`, `Card` |
-| `binds command` | A command: a form or a button | `Form`, `Edit`, `Confirm`, `Button` |
-| `binds field T` | A data field — display | `Text`, `Tag`, `RouteMap` |
-| `binds input T` | A command or query parameter — input | `Select`, `EntityPicker` |
-| `binds screen` | A screen — a transition | `Link` |
+| `binds(page<Row>)`, `binds(list<R>)`, `binds(V)` | A query with such a result: a bare type in `binds` is always a query result | `Table`, `List`, `Card` |
+| `binds(command)` | A command: a form or a button | `Form`, `Edit`, `Confirm`, `Button` |
+| `binds(field T)` | A data field — display | `Text`, `Tag`, `RouteMap` |
+| `binds(input T)` | A command or query parameter — input | `Select`, `EntityPicker` |
+| `binds(screen)` | A screen — a transition | `Link` |
 | *(none)* | A layout | `Toolbar`, `Row` |
 
 `T` is a language type (`Money`, `string`) or a type variable; `A | B` is one of them. Type variants (`|`) exist only in primitive declarations.
@@ -674,7 +680,7 @@ primitive EntityPicker<R, K id>(
 | `field<R>`, `field<R, K>` | The name of a field of row `R` — any, or of type `K` | `label: phone` |
 | `screen` | A screen | |
 
-**Parts.** A complex primitive consists of zones: a table has filters, columns and row actions. `part Name binds what` declares a part and what lowercase names inside it mean; `children binds what` does the same for children written right under the primitive:
+**Parts.** A complex primitive consists of zones: a table has filters, columns and row actions. `part Name(what)` declares a part and what lowercase names inside it mean; `children(what)` does the same for children written right under the primitive:
 
 | `binds` | A name inside the part is | Example |
 |---|---|---|
@@ -688,7 +694,7 @@ Primitives may go in any part. So `status` in `Columns` is the field `OrderRow.s
 
 An omitted part that binds data fills automatically: all arguments not passed, all fields, all inputs. The value fields are shown by the first part of the primitive that binds them (children before parts): `RowActions` after `Columns` binds the same row fields only as a scope. A part of primitives only (`Actions`, `RowActions`) without lines is empty.
 
-**Events** — `event name(parameters)`: `event open(row Row)`, `event picked(point GeoPoint)`. The `done` event of a primitive with `binds command` carries the form values. In a layout, a transition is put on an event (§22.5).
+**Events** — `event name(parameters)`: `event open(row Row)`, `event picked(point GeoPoint)`. The `done` event of a primitive with `binds(command)` carries the form values. In a layout, a transition is the property `on<Event>:` of the node (§22.5): `onOpen:`, `onDone:`.
 
 **What the compiler infers and checks** — on the field `customer EntityPicker(search: Customer.FindByPhone(phoneNumber: text))` of the `AdminNewOrder` screen:
 
@@ -724,13 +730,13 @@ The catalog is declared in the compiler (file `std/ui.rr`, implicitly part of ev
 
 | Group | Primitives |
 |---|---|
-| Navigation and layout | `Menu`, `Tabs` (`children binds screens`), `Link` (`binds screen`), `Toolbar`, `Row`, `Stack`, `Section` |
-| Data | `Table<Row>` (`binds page<Row>`; `Filters`, `Columns`, `RowActions`, `open`), `List<Row>` (`binds page<Row> \| list<Row>`; children per row, `RowActions`, `open`), `Card<V value>` (`binds V`; children are fields, `Actions`) |
-| Field display | `Text<T>`, `Tag<E enum>`, `DateTime` (`timestamp`), `Fields<V value>` (nested fields), `Items<T>` (`list<T> \| set<T>`) — `binds field` |
-| Commands | `Form` (on the screen), `Edit` (a button and a form in a dialog), `Confirm` (a button and a confirmation; parameters not passed go to the dialog), `Button` (all parameters set) — `binds command`, children `inputs`, event `done` |
-| Input | `TextInput` (`string`), `NumberInput` (`int \| bigint \| decimal \| float`), `Checkbox` (`bool`), `Select<E enum>`, `MultiSelect<E enum>` (`set<E>`), `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `EntityPicker<R, K id>`, `Group<V value>` (children are fields), `ListInput<T>` (`list<T> \| set<T>`) — `binds input` |
+| Navigation and layout | `Menu`, `Tabs` (`children(screens)`), `Link` (`binds(screen)`), `Toolbar`, `Row`, `Stack`, `Section` |
+| Data | `Table<Row>` (`binds(page<Row>)`; `Filters`, `Columns`, `RowActions`, `open`), `List<Row>` (`binds(page<Row> \| list<Row>)`; children per row, `RowActions`, `open`), `Card<V value>` (`binds(V)`; children are fields, `Actions`) |
+| Field display | `Text<T>`, `Tag<E enum>`, `DateTime` (`timestamp`), `Fields<V value>` (nested fields), `Items<T>` (`list<T> \| set<T>`) — `binds(field …)` |
+| Commands | `Form` (on the screen), `Edit` (a button and a form in a dialog), `Confirm` (a button and a confirmation; parameters not passed go to the dialog), `Button` (all parameters set) — `binds(command)`, children `inputs`, event `done` |
+| Input | `TextInput` (`string`), `NumberInput` (`int \| bigint \| decimal \| float`), `Checkbox` (`bool`), `Select<E enum>`, `MultiSelect<E enum>` (`set<E>`), `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `EntityPicker<R, K id>`, `Group<V value>` (children are fields), `ListInput<T>` (`list<T> \| set<T>`) — `binds(input …)` |
 
-Default primitives for types — `default type Primitive(parameters)`; instead of a type, a constraint (`enum`, `value`, `id`) or `set<enum>` may be written:
+Default primitives for types — `default(type, Primitive(parameters))`; instead of a type, a constraint (`enum`, `value`, `id`) or `set<enum>` may be written:
 
 ```rr
 default(string, Text)
@@ -745,7 +751,7 @@ default(value, Group)
 default(id, Text)
 ```
 
-There are two for one type: display (`binds field`) and input (`binds input`) — the right one is chosen by place. An identifier input without its own `default` is an error: identifiers are not typed by hand, a picker primitive is needed:
+There are two for one type: display (`binds(field …)`) and input (`binds(input …)`) — the right one is chosen by place. An identifier input without its own `default` is an error: identifiers are not typed by hand, a picker primitive is needed:
 
 ```rr
 default(Customer.Id, EntityPicker(search: Customer.FindByPhone(phoneNumber: text)))
@@ -753,14 +759,14 @@ default(Customer.Id, EntityPicker(search: Customer.FindByPhone(phoneNumber: text
 
 ### 22.9. Automatic UI
 
-**Omitted parts.** A bound primitive without children fills itself: `Table Order.List` — filters by the arguments not passed, columns by all row fields; `Form Customer.OrderTaxi(orderId: new)` — fields by all inputs; a field without a primitive — the default primitive for the type.
+**Omitted parts.** A bound primitive without children fills itself: `Table(Order.List)` — filters by the arguments not passed, columns by all row fields; `Form(Customer.OrderTaxi(orderId: new))` — fields by all inputs; a field without a primitive — the default primitive for the type.
 
-**A whole app** — `app(Staff, admin, support) Admin auto`, without a layout:
+**A whole app** — `@auto` above `app(Staff, admin, support) Admin`, without a layout:
 
 1. The public queries and commands available to those admitted to the app are taken.
 2. For each type with a page query or a list query without identifier parameters — a screen in the menu: a `Table` or `List` per such query, a `Card` per value query without identifier parameters (for example, a profile).
 3. For each type `X` with a value query that has an `X.Id` parameter — a card screen with an `X.Id` parameter: a `Card` per such query, and in `Actions` an `Edit` or `Button` for each command of `X` whose target is that parameter.
-4. Rows with an `X.Id` field open the card of `X` (`on open`).
+4. Rows with an `X.Id` field open the card of `X` (`onOpen:`).
 5. Commands whose target is `me` go to `Actions` of the profile screen; commands whose target or identifier parameter cannot be taken from a scope — a `Form` in the menu if the identifier has a `default`, otherwise the parameter gets `new` (creation).
 6. A command with no place to go does not get into the app; `reasonr explain Admin` lists such commands.
 
@@ -788,7 +794,7 @@ In development mode the engine checks that primitive implementations set every l
 
 `##` is code documentation (`explain`, LSP hints); the user does not see it. Interface texts are set in two ways:
 
-1. **A string in the layout** — a label in the app's base language (`language en`): `app(Staff, admin, support) Admin "Admin"`, `screen AdminOrders "Orders"`, `Edit Order.Edit "Edit"`.
+1. **A string in the layout** — a label in the app's base language (`@language(en)`): `@title("Admin")` of an app, `@title("Orders")` of a screen, `Edit(Order.Edit, label: "Edit")`.
 2. **A `texts` block** — model texts and translations. The key is a path to a model name or a layout node:
 
 ```rr

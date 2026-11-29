@@ -301,7 +301,7 @@
         },
         {
           "comment": "A layout line: a primitive or a part at the start of the line (Card Order.Details, Actions)",
-          "match": "^\\s+(\\p{Lu}[\\p{L}\\p{N}_]*)(?=\\s|$)",
+          "match": "^\\s+(\\p{Lu}[\\p{L}\\p{N}_]*)(?=[\\s(]|$)",
           "captures": {
             "1": {
               "name": "entity.name.tag.primitive.reasonr"
@@ -310,8 +310,15 @@
         },
         {
           "comment": "A field: name Type",
-          "match": "^(\\s+)(?!(?:let|if|else|for|while|return|delete|forget|break|continue|where|sort|page|limit|select|given|when|then|time|check|in|language|platforms|default|binds|part|children)\\b)([\\p{Ll}_][\\p{L}\\p{N}_]*)(?=\\s+[\\p{L}_][\\p{L}\\p{N}_.<>, ?]*(?:\\s*=.*|\\s+personal.*|\\s+was\\s+.*)?$)",
+          "match": "^(\\s+(?:@[\\p{L}_][\\p{L}\\p{N}_.]*(?:\\([^)]*\\))?\\s+)*)(?!(?:let|if|else|for|while|return|delete|forget|cancel|break|continue|given|when|then|check|in|default|binds|part|children)\\b)([\\p{Ll}_][\\p{L}\\p{N}_]*)(?=\\s+[\\p{L}_][\\p{L}\\p{N}_.<>, ?]*(?:\\s*=.*)?$)",
           "captures": {
+            "1": {
+              "patterns": [
+                {
+                  "include": "#expression"
+                }
+              ]
+            },
             "2": {
               "name": "variable.other.property.reasonr"
             }
@@ -348,15 +355,16 @@
         },
         {
           "name": "keyword.control.reasonr",
-          "match": "\\b(if|else|for|in|while|break|continue|return|delete|forget|let)\\b"
+          "match": "\\b(if|else|for|in|while|break|continue|return|delete|forget|cancel|let)\\b"
         },
         {
-          "name": "keyword.operator.word.reasonr",
-          "match": "\\b(and|or|not|is)\\b"
+          "comment": "An annotation: @personal, @unique(phoneTaken), @geo.near",
+          "name": "storage.modifier.annotation.reasonr",
+          "match": "@[\\p{L}_][\\p{L}\\p{N}_]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_]*)?"
         },
         {
           "name": "keyword.other.reasonr",
-          "match": "\\b(new|where|sort|page|limit|select|desc|all|personal|was|unique|check|timeout|action|to|as|via|given|when|then|matches|time|passes|because|sequence|binds|children|params|inputs|screens|field|input|auto|back|default)\\b"
+          "match": "\\b(new|desc|all|check|timeout|given|when|then|clock|sequence|binds|children|params|inputs|screens|field|input|auto|back|default|exclude)\\b"
         },
         {
           "name": "variable.language.reasonr",
@@ -405,7 +413,7 @@
         },
         {
           "name": "keyword.operator.reasonr",
-          "match": "\\?\\?|\\?\\.|==|!=|<=|>=|[-+*/%<>=?]"
+          "match": "\\?\\?|\\?\\.|==|!=|<=|>=|&&|\\|\\||!in\\b|[-+*/%<>=?!]"
         },
         {
           "name": "punctuation.separator.reasonr",

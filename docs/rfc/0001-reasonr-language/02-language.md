@@ -161,13 +161,13 @@ An identifier type is formed from the entity name with a dot: `Order.Id`, `Drive
 | Operator | Description |
 |---|---|
 | `.` `?.` `()` `[ ]` | Field or method access, safe call, call, entity access |
-| `-x` `not x` | Unary |
+| `-x` `!x` | Unary |
 | `*` `/` `%` | Multiplicative |
 | `+` `-` | Additive; for `string` — concatenation, `timestamp + duration` — a shift in time |
 | `??` | Default for an optional: `name ?? "—"` |
 | `==` `!=` `<` `<=` `>` `>=` `in` `!in` `== none` `!= none` | Comparisons |
-| `and` | Logical AND (lazy) |
-| `or` | Logical OR (lazy) |
+| `&&` | Logical AND (lazy) |
+| `\|\|` | Logical OR (lazy) |
 
 ### 8.2. Built-in values
 

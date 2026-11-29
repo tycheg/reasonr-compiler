@@ -243,7 +243,7 @@ A ReasonR system has an external API — integrators and other teams use it, whi
 
 - **Nothing is published by default.** Outside test mode, `/api` exposes only the contract's methods and the answering commands of external systems (the integration service contract); everything else is 404. Test mode exposes every public method. `/openapi.json` shows what is published. The app API (`/app/…`) is not part of the contract.
 - **Versions are dates.** `reasonr api release` freezes the current contract. A client names the version with the header `Reasonr-Version: 2026-11-12`; without the header — the current one. There is one implementation — the current model: a client of a version sees the version's names from the snapshot (translations without code).
-- **`was` is the former name** of a method, parameter, value object field or enumeration value: `command(customer) Cancel(cancelReason string was reason)`, `query(…) Card(…) OrderCard was Info`, `rub was rubles`. A client of a version calls and receives the former names. A new parameter with a default does not disturb an old version.
+- **`was` is the former name** of a method, parameter, value object field or enumeration value: `command(customer) Cancel(@was(reason) cancelReason string)`, `@was(Info)` above `query(…) Card(…) OrderCard`, `@was(rubles) rub`. A client of a version calls and receives the former names. A new parameter with a default does not disturb an old version.
 - **The check is in `reasonr check`.** The model is compared with each released version: a removed method, parameter, field or value (E1104, with a `was` hint), a new required parameter (E1105), a changed type (E1106), publishing a method that does not exist (E1107). A deprecated method may be removed after its `sunset` date.
 - **Deprecation.** `reasonr api deprecate Ordering.Order.Card --sunset 2027-03-01`: `deprecated` in OpenAPI, `Deprecation` and `Sunset` headers in responses. `reasonr api retire 2026-11-12` ends support of a version.
 - **Usage.** The metric `reasonr_api_calls_total{method, version}`; `reasonrd api usage --url …` — who is on which version.
@@ -287,7 +287,7 @@ From each app, the compiler builds a platform-independent description of the scr
 
 The schema does not grow with the model: the client loads the manifest and the descriptions of open screens only.
 
-- **Screen data in one request.** The server runs the node queries over the tree in one read snapshot and evaluates `if` (the bytecode of layout expressions). Hidden nodes are not returned and their nested queries do not run; for nodes in list rows, the response gives per-row visibility. The runtime does not evaluate `if` itself: conditions may read fields that are not in the response.
+- **Screen data in one request.** The server runs the node queries over the tree in one read snapshot and evaluates `visible:` conditions (the bytecode of layout expressions). Hidden nodes are not returned and their nested queries do not run; for nodes in list rows, the response gives per-row visibility. The runtime does not evaluate `visible:` itself: conditions may read fields that are not in the response.
 - **Only the app's places.** The app API calls only queries and commands that have a place in its screens, on behalf of the caller and with their access (§19). The model API (`/api/…`) stays for external systems and tests; the engine may close it to browsers.
 - **Notifications** — the same WebSocket `/api/ws`; the credentials go in the subprotocol (`reasonr`, `bearer.<token>`), since a browser sends no headers when opening a WebSocket.
 - **Sign-in.** In test mode (`reasonrd --test`) the runtime shows a "sign in as" form: actor, identifier, roles, tenant. Otherwise — OIDC (`ingress[].ui.auth.oidc`): authorization code with PKCE; `me` is the token's `sub`.
@@ -307,10 +307,10 @@ The schema does not grow with the model: the client loads the manifest and the d
 |---|---|
 | A new entity, projection, query, command, event, rule, app, screen, primitive | Automatic |
 | A new entity or projection field | Automatic, with the default value |
-| A rename: `fullName string? was name` | Automatic |
+| A rename: `@was(name) fullName string?` | Automatic |
 | A new index, unique ones included | Automatic; for a unique one the engine first checks the data and stops the migration with a list of violations if there are duplicates |
 | A new event argument with a default: `event placed(..., promo string = "")` | Automatic; old events read with that value |
-| A field or event parameter became `personal` | Automatic: the engine encrypts the values in rows and builds blind indexes. Events already written to the outbox and the event store stay plaintext — a limitation: the subject of a parameter was computed from the entity state at the time of the event and cannot be restored. `forget` does not erase such values; if they must be hidden, the journal is cleaned with database tools |
+| A field or event parameter became `@personal` | Automatic: the engine encrypts the values in rows and builds blind indexes. Events already written to the outbox and the event store stay plaintext — a limitation: the subject of a parameter was computed from the entity state at the time of the event and cannot be restored. `forget` does not erase such values; if they must be hidden, the journal is cleaned with database tools |
 | A field stopped being `personal` | Automatic: the engine decrypts the values (`none` for forgotten subjects) and replaces the blind index with an ordinary one |
 | Removing an event argument or changing its type | Forbidden; a new event is needed |
 | Widening `int` → `bigint` (a field, an event argument, collection elements) | Automatic: the integer encoding is the same, the range is wider |
@@ -383,7 +383,7 @@ Mistakes a product engineer or an agent **cannot** make at the model level:
 | Duplicates (two accounts for one phone) | Uniqueness is declared in the model and enforced by the engine |
 | Personal data in the clear or in logs | `personal` + leak control at compile time + encryption in the engine |
 | Being unable to "forget" a user | `forget` is crypto-shredding everywhere, events and backups included |
-| A full table scan | `where` and `sort` only by declared indexes |
+| A full table scan | `.where` and `.sort` only by declared indexes |
 | Dumping a million rows | Only by pages or `limit` ≤ 100 |
 | Leaking internal state | Only value objects from queries go out |
 | A customization for one client broke the others | Extensions are isolated from each other, base tests run for each extension |
@@ -418,7 +418,7 @@ What remains are **logic** errors in business rules. Against them — readabilit
 | Brittle UI tests | Stable labels from the model instead of CSS selectors |
 | The layout language grows into a general-purpose one | A layout has only primitives, bindings, labels, `if` and transitions: no styles, loops or expressions; anything new is a new primitive |
 | The primitive catalog cannot keep up with product engineers | The automatic UI in place of a primitive not yet built; an order is a primitive declaration that already compiles |
-| Extension sprawl | Additions and rules only; explicit `exclude test` with a reason is visible in review |
+| Extension sprawl | Additions and rules only; explicit `exclude(test: …, reason: …)` is visible in review |
 | Cryptography mistakes | Encryption only in the engine, standard primitives, a KMS; the model only says "whose data" |
 
 ---
