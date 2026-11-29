@@ -42,7 +42,11 @@ func TestProjectWorkflow(t *testing.T) {
 	auth := deps[0].Dir
 	// The authorization module published as a git repository with a tag.
 	repo := filepath.Join(tmp, "git", "github.com", "tycheg", "reasonr-auth")
+	// A module from a replace is a checkout: its own .git is not copied.
 	if err := os.CopyFS(repo, os.DirFS(auth)); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(filepath.Join(repo, ".git")); err != nil {
 		t.Fatal(err)
 	}
 	git := func(args ...string) {

@@ -67,7 +67,7 @@ fake Matching
     if silent
       return
     for d in drivers
-      if d not in exclude
+      if d !in exclude
         [tripId].DriverFound(driverId: d)
         return
     [tripId].NoDriverFound()
@@ -158,17 +158,18 @@ What crypto-shredding does **not** protect against:
 ```rr
 actor Customer
   id uuid
-  phone string? personal
+  @personal phone string?
   activeOrder Order.Id?
 
-  index byPhone(phone) unique phoneTaken
+  @unique(phoneTaken)
+  index byPhone(phone)
 
   ## Delete the customer's personal data
   command(self, support) Forget()
-    if activeOrder is not none
+    if activeOrder != none
       hasActiveOrder()
       return
-    forget id
+    forget(id)
     forgotten()
 
   event forgotten()          # an empty event — just a fact
@@ -249,9 +250,8 @@ extend Order
   error invalidCostCenter
   error orderLimitExceeded(limit decimal)
 
-extend screen MyOrder
-  in Actions
-    Edit Order.SetCostCenter
+extend MyOrder.Actions
+  Edit(Order.SetCostCenter)
 ```
 
 `extend screen Screen` adds lines to parts of a screen: `in Actions` — to the only line of part `Actions` on the screen; if there are several such lines, the extension is an error (E1011).
@@ -292,10 +292,9 @@ A layout has no styles, sizes, loops or arbitrary expressions: only primitives, 
 ### 22.2. App
 
 ```rr
-app(Staff, admin, support) Admin "Admin"
-  language en
-  platforms web
-  default Customer.Id EntityPicker(search: Customer.FindByPhone(phoneNumber: text))
+@title("Admin") @language(en) @platforms(web)
+app(Staff, admin, support) Admin
+  default(Customer.Id, EntityPicker(search: Customer.FindByPhone(phoneNumber: text)))
   Menu
     AdminOrders
     NewDriver
@@ -319,7 +318,7 @@ The example is the taxi admin app: an "Orders" section with a list, a card, edit
 actor Staff
   id uuid
   name string
-  email string? personal
+  @personal email string?
 
   ## Hire a staff member
   command(admin) Hire(staffName string)
@@ -329,13 +328,13 @@ actor Staff
     hired(staffName: staffName)
 
   ## Change the email
-  command(self) ChangeEmail(newEmail string personal)
+  command(self) ChangeEmail(@personal newEmail string)
     emailChanged(newEmail: newEmail)
 
   event hired(staffName string)
     name = staffName
 
-  event emailChanged(newEmail string? personal)
+  event emailChanged(@personal newEmail string?)
     email = newEmail
 
   error alreadyHired
@@ -344,7 +343,7 @@ actor Staff
   ## My profile
   query(Staff) Profile() StaffProfile
     let s = [me]
-    if s is none
+    if s == none
       notStaff()
       return
     return StaffProfile(name: s.name, email: s.email)
@@ -443,10 +442,9 @@ The admin app itself. The app lives in its own directory `apps/Admin/`, its scre
 ```rr
 # taxi/apps/Admin/app.rr
 
-app(Staff, admin, support) Admin "Admin"
-  language en
-  platforms web
-  default Customer.Id EntityPicker(search: Customer.FindByPhone(phoneNumber: text))
+@title("Admin") @language(en) @platforms(web)
+app(Staff, admin, support) Admin
+  default(Customer.Id, EntityPicker(search: Customer.FindByPhone(phoneNumber: text)))
   Menu
     AdminOrders
     NewDriver
@@ -457,20 +455,21 @@ app(Staff, admin, support) Admin "Admin"
 # taxi/contexts/Ordering/admin.rr
 # Admin app screens (apps/Admin)
 
-screen AdminOrders "Orders"
+@title("Orders")
+screen AdminOrders
   Toolbar
-    Link AdminNewOrder
-  Table Order.List                               # no Filters written: the wanted filter is automatic
+    Link(AdminNewOrder)
+  Table(Order.List, onOpen: AdminOrder)          # no Filters written: the wanted filter is automatic
     Columns
       placedAt
       status
       price
     RowActions
-      Confirm Order.Cancel if status in [searching, offered, assigned]   # the target is the row's orderId
-    on open AdminOrder                                                   # AdminOrder(orderId) ← the row
+      Confirm(Order.Cancel, visible: status in [searching, offered, assigned])  # the target is the row's orderId # AdminOrder(orderId) ← the row
 
-screen AdminOrder(orderId Order.Id) "Order"
-  Card Order.Details                             # orderId ← the screen parameter
+@title("Order")
+screen AdminOrder(orderId Order.Id)
+  Card(Order.Details)                            # orderId ← the screen parameter
     status
     price
     orderRoute
@@ -478,17 +477,18 @@ screen AdminOrder(orderId Order.Id) "Order"
     placedAt
     driverName
     Actions
-      Edit Order.Edit "Edit" if status == searching                               # orderRoute, requestedClass ← card fields
-      Confirm Order.Cancel "Cancel" if status in [searching, offered, assigned]   # reason is a confirmation field
+      Edit(Order.Edit, label: "Edit", visible: status == searching)                              # orderRoute, requestedClass ← card fields
+      Confirm(Order.Cancel, label: "Cancel", visible: status in [searching, offered, assigned])  # reason is a confirmation field
 
-screen AdminNewOrder "New order"
-  Form Customer.OrderTaxi(orderId: new)          # the customer target is a form field, the app's EntityPicker
-    on done AdminOrder                           # AdminOrder(orderId) ← the form values
+@title("New order")
+screen AdminNewOrder
+  Form(Customer.OrderTaxi(orderId: new), onDone: AdminOrder)  # the customer target is a form field, the app's EntityPicker # AdminOrder(orderId) ← the form values
 
-screen AdminProfile "Profile"
-  Card Staff.Profile
+@title("Profile")
+screen AdminProfile
+  Card(Staff.Profile)
     Actions
-      Edit Staff.ChangeEmail(newEmail: email) "Change email"   # the names differ, so the link is explicit
+      Edit(Staff.ChangeEmail(newEmail: email), label: "Change email")  # the names differ, so the link is explicit
 ```
 
 Acceptance tests of the new commands and queries are like any model's; `--driver web` runs the same tests through the UI (§27.3):
@@ -502,67 +502,67 @@ test "Staff change the route and class of an order being matched"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000010") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: adminRide, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000010").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: adminRide, requestedClass: economy).as(c1)
   when
-    [o1].Edit(orderRoute: adminRide, requestedClass: comfort) as support
+    [o1].Edit(orderRoute: adminRide, requestedClass: comfort).as(support)
   then
-    Order.Details(orderId: o1) as support matches (status: searching, requestedClass: comfort)
+    Order.Details(orderId: o1).as(support).matches(status: searching, requestedClass: comfort)
 
 test "An order with an assigned driver does not change"
   let c1 = new Customer.Id
   let d1 = new Driver.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000011") as c1
-    [d1].Register(driverName: "John", driverCar: Car(plate: "B002BB77", model: "Kia Rio", carClass: economy)) as admin
-    [d1].GoOnline() as d1
-    [c1].OrderTaxi(orderId: o1, orderRoute: adminRide, requestedClass: economy) as c1
-    [Trip.Id(o1)].DriverFound(driverId: d1) as matching
-    [d1].Accept() as d1
+    [c1].SignUp(phoneNumber: "+79990000011").as(c1)
+    [d1].Register(driverName: "John", driverCar: Car(plate: "B002BB77", model: "Kia Rio", carClass: economy)).as(admin)
+    [d1].GoOnline().as(d1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: adminRide, requestedClass: economy).as(c1)
+    [Trip.Id(o1)].DriverFound(driverId: d1).as(matching)
+    [d1].Accept().as(d1)
   when
-    [o1].Edit(orderRoute: adminRide, requestedClass: comfort) as admin
+    [o1].Edit(orderRoute: adminRide, requestedClass: comfort).as(admin)
   then
-    error cannotEdit(currentStatus: assigned)
+    error(cannotEdit(currentStatus: assigned))
 
 test "Staff place an order for a customer"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000012") as c1
+    [c1].SignUp(phoneNumber: "+79990000012").as(c1)
   when
-    [c1].OrderTaxi(orderId: o1, orderRoute: adminRide, requestedClass: economy) as admin
+    [c1].OrderTaxi(orderId: o1, orderRoute: adminRide, requestedClass: economy).as(admin)
   then
-    Order.Details(orderId: o1) as admin matches (status: searching, requestedClass: economy)
+    Order.Details(orderId: o1).as(admin).matches(status: searching, requestedClass: economy)
 
 test "An administrator cancels an order"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000013") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: adminRide, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000013").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: adminRide, requestedClass: economy).as(c1)
   when
-    [o1].Cancel(reason: "at the customer's request") as admin
+    [o1].Cancel(reason: "at the customer's request").as(admin)
   then
-    Order.Details(orderId: o1) as admin matches (status: cancelled)
+    Order.Details(orderId: o1).as(admin).matches(status: cancelled)
 
 test "A customer cannot look up other customers by phone"
   let c1 = new Customer.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000014") as c1
+    [c1].SignUp(phoneNumber: "+79990000014").as(c1)
   when
-    Customer.FindByPhone(phoneNumber: "+79990000014") as c1
+    Customer.FindByPhone(phoneNumber: "+79990000014").as(c1)
   then
-    error forbidden
+    error(forbidden)
 
 test "A staff member changes their email"
   let s1 = new Staff.Id
   given
-    [s1].Hire(staffName: "Anna") as admin
+    [s1].Hire(staffName: "Anna").as(admin)
   when
-    [s1].ChangeEmail(newEmail: "anna@taxi.example") as s1
+    [s1].ChangeEmail(newEmail: "anna@taxi.example").as(s1)
   then
-    Staff.Profile() as s1 matches (name: "Anna", email: "anna@taxi.example")
+    Staff.Profile().as(s1).matches(name: "Anna", email: "anna@taxi.example")
 ```
 
 A layout line is one of four:
@@ -622,22 +622,22 @@ A primitive declaration is written by a UI developer or by the product engineer 
 ```rr
 ## Table: a page of query results with filters and pagination
 primitive Table<Row>(size int = 20)
-  binds page<Row>                  # a query that returns page<Row>
-  part Filters binds params        # query arguments not passed
-  part Columns binds Row           # row fields
-  part RowActions binds Row        # primitives in every row
+  binds(page<Row>)                 # a query that returns page<Row>
+  part Filters(params)             # query arguments not passed
+  part Columns(Row)                # row fields
+  part RowActions(Row)             # primitives in every row
   event open(row Row)              # a click on a row
 
 ## Card: a query result as "field — value"
 primitive Card<V value>
-  binds V                          # a query that returns the value object V
-  children binds V
+  binds(V)                         # a query that returns the value object V
+  children(V)
   part Actions
 
 ## A button that opens a command form in a dialog
 primitive Edit
-  binds command
-  children binds inputs
+  binds(command)
+  children(inputs)
   event done
 
 ## Choosing entities with autocomplete
@@ -646,7 +646,7 @@ primitive EntityPicker<R, K id>(
   key field<R, K> = auto,          # the row field with the identifier — it goes to the form
   label field<R> = auto,           # the row field the user sees
 )
-  binds input K | set<K>           # input of one identifier or several
+  binds(input K | set<K>)          # input of one identifier or several
 ```
 
 **Type variables** `<R, K id>` are blanks the compiler fills by the place in the layout; the product engineer does not write them. After the name comes a constraint, like a type after a field name: `id` — an identifier, `enum` — an enumeration, `value` — a value object; without a constraint — any type. Type variables exist only in primitive declarations: business code has no generics.
@@ -733,22 +733,22 @@ The catalog is declared in the compiler (file `std/ui.rr`, implicitly part of ev
 Default primitives for types — `default type Primitive(parameters)`; instead of a type, a constraint (`enum`, `value`, `id`) or `set<enum>` may be written:
 
 ```rr
-default string Text
-default string TextInput
-default enum Tag
-default enum Select
-default set<enum> MultiSelect
-default timestamp DateTime
-default timestamp DateTimeInput
-default value Fields
-default value Group
-default id Text
+default(string, Text)
+default(string, TextInput)
+default(enum, Tag)
+default(enum, Select)
+default(set<enum>, MultiSelect)
+default(timestamp, DateTime)
+default(timestamp, DateTimeInput)
+default(value, Fields)
+default(value, Group)
+default(id, Text)
 ```
 
 There are two for one type: display (`binds field`) and input (`binds input`) — the right one is chosen by place. An identifier input without its own `default` is an error: identifiers are not typed by hand, a picker primitive is needed:
 
 ```rr
-default Customer.Id EntityPicker(search: Customer.FindByPhone(phoneNumber: text))
+default(Customer.Id, EntityPicker(search: Customer.FindByPhone(phoneNumber: text)))
 ```
 
 ### 22.9. Automatic UI

@@ -2,25 +2,39 @@ package parser
 
 import (
 	"github.com/tycheg/reasonr-compiler/internal/ast"
+	"github.com/tycheg/reasonr-compiler/internal/diag"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/token"
 )
 
 // UI (RFC §22): apps, screens, layout, primitives, default, texts.
 
-func (p *parser) parseApp(doc *ast.CommentGroup) *ast.AppDecl {
-	d := &ast.AppDecl{Doc: doc, App: p.tok.Pos}
+// parseApp reads [@title("…")] [@language(code)] [@platforms(…)] [@auto]
+// app(access) Name and its layout.
+func (p *parser) parseApp(doc *ast.CommentGroup, anns *annotations) *ast.AppDecl {
+	d := &ast.AppDecl{AnnPos: anns.pos(), Doc: doc, App: p.tok.Pos}
 	p.next()
 	if d.Access = p.parseAccess(); d.Access == nil {
 		p.errorExpected(quote("("))
 	}
 	d.Name = p.parseIdent()
-	if p.at(token.STRING) {
-		d.Title = p.parseStringLit()
+	d.Title = p.titleOf(anns)
+	if l := anns.take("language"); l != nil {
+		d.Items = append(d.Items, &ast.LanguageItem{Language: l.Name.Pos(), Name: p.annIdent(l, 0)})
 	}
-	if p.atWord("auto") {
-		d.AutoPos = p.tok.Pos
-		p.next()
+	if pl := anns.take("platforms"); pl != nil {
+		it := &ast.PlatformsItem{Platforms: pl.Name.Pos()}
+		for i := range pl.Args.Args {
+			it.Names = append(it.Names, p.annIdent(pl, i))
+		}
+		d.Items = append(d.Items, it)
+	}
+	if a := anns.take("auto"); a != nil {
+		d.AutoPos = a.Name.Pos()
+	}
+	anns.done()
+	if p.at(token.STRING) || p.atWord("auto") {
+		p.oldSyntax("a title or auto after the app", `@title("…") and @auto above it`)
 	}
 	p.expectNewline()
 	if p.at(token.INDENT) || !d.IsAuto() {
@@ -35,26 +49,25 @@ func (p *parser) parseApp(doc *ast.CommentGroup) *ast.AppDecl {
 	return d
 }
 
+// titleOf takes @title("…") from the annotations.
+func (p *parser) titleOf(anns *annotations) *ast.BasicLit {
+	t := anns.take("title")
+	if t == nil {
+		return nil
+	}
+	if lit, ok := annArg(t, 0).(*ast.BasicLit); ok && lit.Kind == token.STRING {
+		return lit
+	}
+	p.error(source.Range{Start: t.Pos(), End: t.End()}, diag.E0012, wantString, "@title")
+	return nil
+}
+
 func (p *parser) parseAppItem() ast.AppItem {
 	switch {
-	case p.atWord("language") && p.peek(1).Kind == token.IDENT:
-		it := &ast.LanguageItem{Language: p.tok.Pos}
-		p.next()
-		it.Name = p.parseIdent()
+	case p.atWord("language") && p.peek(1).Kind == token.IDENT, p.atWord("platforms") && p.peek(1).Kind == token.IDENT:
+		p.oldSyntax(p.tok.Text+" inside the app", "@"+p.tok.Text+"(…) above it")
 		p.expectNewline()
-		return it
-	case p.atWord("platforms") && p.peek(1).Kind == token.IDENT:
-		it := &ast.PlatformsItem{Platforms: p.tok.Pos}
-		p.next()
-		for {
-			it.Names = append(it.Names, p.parseIdent())
-			if !p.at(token.COMMA) {
-				break
-			}
-			p.next()
-		}
-		p.expectNewline()
-		return it
+		return &ast.BadNode{From: p.prevEnd, To: p.prevEnd}
 	case p.atDefault():
 		return p.parseDefault(p.doc(p.tok.Pos))
 	}
@@ -67,35 +80,49 @@ func (p *parser) atDefault() bool {
 		return false
 	}
 	switch p.peek(1).Kind {
-	case token.IDENT, token.ENUM, token.VALUE:
+	case token.LPAREN, token.IDENT, token.ENUM, token.VALUE:
 		return true
 	}
 	return false
 }
 
+// parseDefault reads default(Type, Primitive(args)).
 func (p *parser) parseDefault(doc *ast.CommentGroup) *ast.DefaultDecl {
 	d := &ast.DefaultDecl{Doc: doc, Default: p.tok.Pos}
+	p.next()
+	if !p.at(token.LPAREN) {
+		p.oldSyntax("default Type Primitive", "default(Type, Primitive(…))")
+		p.expectNewline()
+		d.Type = &ast.BadType{From: p.prevEnd, To: p.prevEnd}
+		d.Prim = &ast.Ident{NamePos: p.prevEnd}
+		return d
+	}
 	p.next()
 	p.uiTypes = true
 	d.Type = p.parseType()
 	p.uiTypes = false
+	p.expect(token.COMMA)
 	d.Prim = p.parseIdent()
 	if p.at(token.LPAREN) {
 		d.Args = p.parseArgs()
 	}
+	d.Rparen = p.expectClose(token.RPAREN)
 	p.expectNewline()
 	return d
 }
 
-func (p *parser) parseScreen(doc *ast.CommentGroup) *ast.ScreenDecl {
-	d := &ast.ScreenDecl{Doc: doc, Screen: p.tok.Pos}
+// parseScreen reads [@title("…")] screen Name[(params)] and its layout.
+func (p *parser) parseScreen(doc *ast.CommentGroup, anns *annotations) *ast.ScreenDecl {
+	d := &ast.ScreenDecl{AnnPos: anns.pos(), Doc: doc, Screen: p.tok.Pos}
 	p.next()
 	d.Name = p.parseIdent()
 	if p.at(token.LPAREN) {
 		d.Params = p.parseParams()
 	}
+	d.Title = p.titleOf(anns)
+	anns.done()
 	if p.at(token.STRING) {
-		d.Title = p.parseStringLit()
+		p.oldSyntax("a title after the screen", `@title("…") above it`)
 	}
 	p.expectNewline()
 	if p.openBody(headerRange(d.Screen, d.Name), whatScreen) {
@@ -116,11 +143,17 @@ func (p *parser) parseNodeList() []ast.UINode {
 }
 
 // parseNode parses a layout line: a primitive, a part or a screen (capital
-// letter), a field (lowercase) or an on transition.
+// letter) or a field (lowercase), with its properties in parentheses:
+//
+//	Edit(Order.LeaveTip, label: "Tip", visible: tips && status == paid, onDone: MyOrder)
+//	price(Money, label: "Price")
 func (p *parser) parseNode() ast.UINode {
 	switch {
 	case p.atWord("on") && p.peek(1).Kind == token.IDENT:
-		return p.parseOn()
+		from := p.tok.Pos
+		p.oldSyntax("on event Screen", "the property onEvent: Screen of the node")
+		p.expectNewline()
+		return &ast.BadNode{From: from, To: p.prevEnd}
 	case p.at(token.IDENT) && isUpper(p.tok.Text):
 		return p.parsePrimNode()
 	case p.at(token.IDENT):
@@ -132,78 +165,172 @@ func (p *parser) parseNode() ast.UINode {
 	return &ast.BadNode{From: from, To: p.prevEnd}
 }
 
-func (p *parser) parsePrimNode() *ast.PrimNode {
-	n := &ast.PrimNode{Name: p.parseIdent()}
-	if p.at(token.LPAREN) {
-		n.Args = p.parseArgs()
+// nodeProps are the properties of a layout node read from its parentheses.
+type nodeProps struct {
+	first  ast.Expr // the positional argument: a binding, or a field's primitive
+	args   *ast.ArgList
+	label  *ast.BasicLit
+	ifPos  source.Pos
+	cond   ast.Expr
+	events []ast.UINode // *ast.OnNode
+}
+
+// parseNodeProps reads (binding, prop: value, …) of a node.
+func (p *parser) parseNodeProps() *nodeProps {
+	np := &nodeProps{}
+	if !p.at(token.LPAREN) {
+		return np
 	}
-	if p.at(token.LBRACK) || (p.at(token.IDENT) && isUpper(p.tok.Text)) {
-		n.Binding = p.parseBinding()
+	lp := p.tok.Pos
+	p.next()
+	var rest []*ast.Arg
+	for !p.at(token.RPAREN) && !p.atLineEnd() {
+		if p.at(token.IDENT) && p.peek(1).Kind == token.COLON {
+			name := p.parseIdent()
+			colon := p.tok.Pos
+			p.next()
+			switch {
+			case name.Name == "visible":
+				np.ifPos, np.cond = name.Pos(), p.parseExpr()
+			case len(name.Name) > 2 && name.Name[:2] == "on" && isUpper(name.Name[2:]):
+				np.events = append(np.events, p.eventProp(name))
+			default:
+				x := p.parseExpr()
+				if lit, ok := x.(*ast.BasicLit); ok && lit.Kind == token.STRING && name.Name == "label" {
+					np.label = lit
+				} else {
+					rest = append(rest, &ast.Arg{Name: name, Colon: colon, Value: x})
+				}
+			}
+		} else {
+			x := p.parseExpr()
+			if np.first == nil && len(rest) == 0 && np.label == nil && np.cond == nil {
+				np.first = x
+			} else {
+				p.error(source.Range{Start: x.Pos(), End: x.End()}, diag.E0010, "a layout node")
+			}
+		}
+		if !p.at(token.COMMA) {
+			break
+		}
+		p.next()
 	}
-	n.Label, n.IfPos, n.Cond = p.parseNodeTail()
-	p.expectNewline()
-	n.Children = p.parseNodeChildren()
-	n.EndPos = p.prevEnd
+	rp := p.expectClose(token.RPAREN)
+	if len(rest) > 0 {
+		// The arguments share the parentheses with the binding and the
+		// properties: they have no parentheses of their own.
+		np.args = &ast.ArgList{Args: rest}
+	}
+	_, _ = lp, rp
+	return np
+}
+
+// eventProp turns onDone: Screen(args) or onDone: back into a transition.
+func (p *parser) eventProp(name *ast.Ident) *ast.OnNode {
+	ev := name.Name[2:]
+	n := &ast.OnNode{On: name.Pos(), Event: &ast.Ident{NamePos: name.Pos() + 2, Name: string(ev[0]|0x20) + ev[1:]}}
+	x := p.parseExpr()
+	switch x := x.(type) {
+	case *ast.Ident:
+		if x.Name == "back" {
+			n.BackPos = x.Pos()
+		} else {
+			n.Screen = x
+		}
+	case *ast.CallExpr:
+		if id, ok := x.Fun.(*ast.Ident); ok {
+			n.Screen, n.Args = id, x.Args
+		}
+	}
+	if n.Screen == nil && !n.BackPos.IsValid() {
+		p.error(source.Range{Start: x.Pos(), End: x.End()}, diag.E0012, wantScreen, "an expression")
+		n.BackPos = x.Pos()
+	}
 	return n
 }
 
-// parseBinding parses a binding: Type.Method, [target].Command or Screen,
-// with arguments in parentheses.
-func (p *parser) parseBinding() *ast.Binding {
+// bindingOf turns the positional argument of a node into a binding:
+// Type.Method(args), [target].Method(args) or Screen(args).
+func (p *parser) bindingOf(x ast.Expr) *ast.Binding {
 	b := &ast.Binding{}
-	if p.at(token.LBRACK) {
-		x := &ast.BracketExpr{Lbrack: p.tok.Pos}
-		p.next()
-		x.Elems = []ast.Expr{p.parseExpr()}
-		x.Rbrack = p.expectClose(token.RBRACK)
-		b.Target = x
-		if !p.at(token.DOT) {
-			p.errorExpected(wantMethod)
-		} else {
-			b.Dot = p.tok.Pos
-			p.next()
+	if c, ok := x.(*ast.CallExpr); ok {
+		b.Args = c.Args
+		x = c.Fun
+	}
+	switch x := x.(type) {
+	case *ast.Ident:
+		b.Type = x
+		return b
+	case *ast.SelectorExpr:
+		if x.Safe {
+			break
 		}
-		b.Method = p.parseIdent()
-	} else {
-		b.Type = p.parseIdent()
-		if p.at(token.DOT) {
-			b.Dot = p.tok.Pos
-			p.next()
-			b.Method = p.parseIdent()
+		b.Dot, b.Method = x.Dot, x.Sel
+		switch t := x.X.(type) {
+		case *ast.Ident:
+			b.Type = t
+			return b
+		case *ast.BracketExpr:
+			if len(t.Elems) == 1 {
+				b.Target = t
+				return b
+			}
 		}
 	}
-	if p.at(token.LPAREN) {
-		b.Args = p.parseArgs()
+	p.error(source.Range{Start: x.Pos(), End: x.End()}, diag.E0012, wantMethod, "an expression")
+	return nil
+}
+
+func (p *parser) parsePrimNode() *ast.PrimNode {
+	n := &ast.PrimNode{Name: p.parseIdent()}
+	np := p.parseNodeProps()
+	if np.first != nil {
+		n.Binding = p.bindingOf(np.first)
 	}
-	return b
+	n.Args, n.Label, n.IfPos, n.Cond = np.args, np.label, np.ifPos, np.cond
+	p.oldNodeTail()
+	p.expectNewline()
+	n.Children = append(p.parseNodeChildren(), np.events...) // transitions last, as the lines of v0.2: the node numbers stay
+	n.EndPos = p.prevEnd
+	return n
 }
 
 func (p *parser) parseFieldNode() *ast.FieldNode {
 	n := &ast.FieldNode{Name: p.parseIdent()}
-	if p.at(token.IDENT) && isUpper(p.tok.Text) {
-		n.Prim = p.parseIdent()
-		if p.at(token.LPAREN) {
-			n.PrimArgs = p.parseArgs()
+	np := p.parseNodeProps()
+	switch x := np.first.(type) {
+	case nil:
+	case *ast.Ident:
+		n.Prim = x
+	case *ast.CallExpr:
+		if id, ok := x.Fun.(*ast.Ident); ok {
+			n.Prim, n.PrimArgs = id, x.Args
 		}
 	}
-	n.Label, n.IfPos, n.Cond = p.parseNodeTail()
+	if np.first != nil && n.Prim == nil {
+		p.error(source.Range{Start: np.first.Pos(), End: np.first.End()}, diag.E0012, wantPrimitive, "an expression")
+	}
+	if np.args != nil {
+		p.error(source.Range{Start: np.args.Pos(), End: np.args.End()}, diag.E0012, wantPrimitive, "arguments")
+	}
+	n.Label, n.IfPos, n.Cond = np.label, np.ifPos, np.cond
+	p.oldNodeTail()
 	p.expectNewline()
-	n.Children = p.parseNodeChildren()
+	n.Children = append(p.parseNodeChildren(), np.events...) // transitions last, as the lines of v0.2: the node numbers stay
 	n.EndPos = p.prevEnd
 	return n
 }
 
-// parseNodeTail reads the end of a layout line: the label and the visibility condition.
-func (p *parser) parseNodeTail() (label *ast.BasicLit, ifPos source.Pos, cond ast.Expr) {
-	if p.at(token.STRING) {
-		label = p.parseStringLit()
+// oldNodeTail reports the label, the condition or the binding after a node of v0.2.
+func (p *parser) oldNodeTail() {
+	switch {
+	case p.at(token.STRING):
+		p.oldSyntax("a label after the node", `label: "…" in its parentheses`)
+	case p.at(token.IF):
+		p.oldSyntax("if after the node", "visible: condition in its parentheses")
+	case p.at(token.IDENT), p.at(token.LBRACK):
+		p.oldSyntax("a binding after the node", "the binding as the first argument: Card(Order.Card)")
 	}
-	if p.at(token.IF) {
-		ifPos = p.tok.Pos
-		p.next()
-		cond = p.parseExpr()
-	}
-	return label, ifPos, cond
 }
 
 func (p *parser) parseNodeChildren() []ast.UINode {
@@ -214,56 +341,6 @@ func (p *parser) parseNodeChildren() []ast.UINode {
 	list := p.parseNodeList()
 	p.expectDedent()
 	return list
-}
-
-func (p *parser) parseOn() *ast.OnNode {
-	n := &ast.OnNode{On: p.tok.Pos}
-	p.next()
-	n.Event = p.parseIdent()
-	switch {
-	case p.atWord("back"):
-		n.BackPos = p.tok.Pos
-		p.next()
-	case p.at(token.IDENT):
-		n.Screen = p.parseIdent()
-		if p.at(token.LPAREN) {
-			n.Args = p.parseArgs()
-		}
-	default:
-		p.errorExpected(wantScreen)
-	}
-	p.expectNewline()
-	return n
-}
-
-// parseExtendScreen reads the in Part blocks of a screen extension (RFC §21).
-func (p *parser) parseExtendScreen(header source.Range) []*ast.ExtendIn {
-	p.expectNewline()
-	if !p.openBody(header, whatExtend) {
-		return nil
-	}
-	var ins []*ast.ExtendIn
-	p.layout = true
-	p.blockLoop(func() {
-		if !p.at(token.IN) {
-			p.errorExpected(quote("in"))
-			p.syncLine()
-			return
-		}
-		in := &ast.ExtendIn{In: p.tok.Pos}
-		p.next()
-		in.Part = p.parseIdent()
-		p.expectNewline()
-		if p.openBody(headerRange(in.In, in.Part), whatIn) {
-			in.Nodes = p.parseNodeList()
-			p.expectDedent()
-		}
-		in.EndPos = p.prevEnd
-		ins = append(ins, in)
-	})
-	p.layout = false
-	p.expectDedent()
-	return ins
 }
 
 // ---------------------------------------------------------------------------
@@ -357,6 +434,12 @@ func (p *parser) parsePrimItem() ast.PrimItem {
 	case p.atWord("binds"):
 		it := &ast.BindsItem{Binds: p.tok.Pos}
 		p.next()
+		if !p.at(token.LPAREN) {
+			p.oldSyntax("binds without parentheses", "binds(what)")
+			p.expectNewline()
+			return it
+		}
+		p.next()
 		switch {
 		case p.at(token.COMMAND), p.at(token.SCREEN):
 			it.KindPos, it.Kind = p.tok.Pos, p.tok.Text
@@ -370,9 +453,15 @@ func (p *parser) parsePrimItem() ast.PrimItem {
 		default:
 			p.errorExpected(wantBindKind)
 		}
+		p.expectClose(token.RPAREN)
 		p.expectNewline()
 		return it
-	case p.atWord("children") && isWord(p.peek(1), "binds"):
+	case p.atWord("children") && isWord(p.peek(1), "binds"), p.atWord("part") && p.peek(1).Kind == token.IDENT && isWord(p.peek(2), "binds"):
+		from := p.tok.Pos
+		p.oldSyntax(p.tok.Text+" … binds", "children(what) or part Name(what)")
+		p.expectNewline()
+		return &ast.BadNode{From: from, To: p.prevEnd}
+	case p.atWord("children") && p.peek(1).Kind == token.LPAREN:
 		it := &ast.PartItem{Part: p.tok.Pos, Children: true}
 		p.next()
 		p.parsePartBinds(it)
@@ -382,7 +471,7 @@ func (p *parser) parsePrimItem() ast.PrimItem {
 		it := &ast.PartItem{Part: p.tok.Pos}
 		p.next()
 		it.Name = p.parseIdent()
-		if p.atWord("binds") {
+		if p.at(token.LPAREN) {
 			p.parsePartBinds(it)
 		}
 		p.expectNewline()
@@ -403,10 +492,11 @@ func (p *parser) parsePrimItem() ast.PrimItem {
 	return &ast.BadNode{From: from, To: p.prevEnd}
 }
 
-// parsePartBinds reads "binds what" of a part; the current token is binds.
+// parsePartBinds reads "(what)" of a part; the current token is "(".
 func (p *parser) parsePartBinds(it *ast.PartItem) {
 	it.BindsPos = p.tok.Pos
 	p.next()
+	defer p.expectClose(token.RPAREN)
 	switch {
 	case p.atWord(ast.PartParams), p.atWord(ast.PartInputs), p.atWord(ast.PartScreens):
 		it.KindPos, it.Kind = p.tok.Pos, p.tok.Text

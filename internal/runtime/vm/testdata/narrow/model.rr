@@ -13,20 +13,20 @@ aggregate Box
   label Label?
 
   command(admin) Check(extra string?)
-    if note is not none
+    if note != none
       tooBig(text: "x" + note)
-    if size is not none
+    if size != none
       tooBig(text: "n" + string(size + 1))
     let copy = note
-    if copy is not none
+    if copy != none
       tooBig(text: "c" + copy)
-    if extra is not none
+    if extra != none
       tooBig(text: "e" + extra)
-    if label is not none
-      if label.text is not none
+    if label != none
+      if label.text != none
         tooBig(text: "l" + label.text)
     let t = label?.text
-    if t is not none
+    if t != none
       tooBig(text: "t" + t)
 
   error tooBig(text string)

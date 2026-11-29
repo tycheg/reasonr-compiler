@@ -29,19 +29,19 @@ func (p *printer) expr(x ast.Expr) doc {
 		return listNoComma(p, "(", x.Lparen, []ast.Expr{x.X}, x.Rparen, ")", p.expr)
 	case *ast.UnaryExpr:
 		if x.Op == token.NOT {
-			return cat(text("not "), p.expr(x.X))
+			return cat(text("!"), p.expr(x.X))
 		}
 		return cat(text("-"), p.expr(x.X))
 	case *ast.BinaryExpr:
 		return cat(p.expr(x.X), text(" "+x.Op.String()+" "), p.expr(x.Y))
 	case *ast.IsNoneExpr:
 		if x.Not {
-			return cat(p.expr(x.X), text(" is not none"))
+			return cat(p.expr(x.X), text(" != none"))
 		}
-		return cat(p.expr(x.X), text(" is none"))
+		return cat(p.expr(x.X), text(" == none"))
 	case *ast.InExpr:
 		if x.Not {
-			return cat(p.expr(x.X), text(" not in "), p.expr(x.Y))
+			return cat(p.expr(x.X), text(" !in "), p.expr(x.Y))
 		}
 		return cat(p.expr(x.X), text(" in "), p.expr(x.Y))
 	case *ast.SelectorExpr:
@@ -161,18 +161,22 @@ func (p *printer) docAfter(pos source.Pos) bool {
 	return i < len(p.comments) && !p.used[i] && p.comments[i].Doc && p.line(p.comments[i].Pos) == p.line(pos)
 }
 
-// search prints a search: [Type] and sections on the next lines.
+// search prints a search: [Type] and its chain of methods, each on its own
+// line under the source.
 func (p *printer) search(s *ast.SearchExpr) doc {
-	type clause struct {
+	type method struct {
 		pos, end source.Pos
 		d        func() doc
 	}
-	var cs []clause
+	var ms []method
+	call := func(name string, x ast.Expr) func() doc {
+		return func() doc { return cat(text("."+name+"("), p.expr(x), text(")")) }
+	}
 	if s.Where != nil {
-		cs = append(cs, clause{s.WherePos, s.Where.End(), func() doc { return cat(text("where "), p.expr(s.Where)) }})
+		ms = append(ms, method{s.WherePos, s.Where.End(), call("where", s.Where)})
 	}
 	if len(s.Sort) > 0 {
-		cs = append(cs, clause{s.SortPos, s.Sort[len(s.Sort)-1].End(), func() doc {
+		ms = append(ms, method{s.SortPos, s.Sort[len(s.Sort)-1].End(), func() doc {
 			var parts concat
 			for i, k := range s.Sort {
 				if i > 0 {
@@ -180,25 +184,25 @@ func (p *printer) search(s *ast.SearchExpr) doc {
 				}
 				parts = append(parts, p.sortKey(k))
 			}
-			return cat(text("sort "), parts)
+			return cat(text(".sort("), parts, text(")"))
 		}})
 	}
 	if s.Page != nil {
-		cs = append(cs, clause{s.PagePos, s.Page.End(), func() doc { return cat(text("page "), p.expr(s.Page)) }})
+		ms = append(ms, method{s.PagePos, s.Page.End(), call("page", s.Page)})
 	}
 	if s.Limit != nil {
-		cs = append(cs, clause{s.LimitPos, s.Limit.End(), func() doc { return cat(text("limit "), p.expr(s.Limit)) }})
+		ms = append(ms, method{s.LimitPos, s.Limit.End(), call("limit", s.Limit)})
 	}
 	if s.Select != nil {
-		cs = append(cs, clause{s.SelectPos, s.Select.End(), func() doc { return cat(text("select "), p.expr(s.Select)) }})
+		ms = append(ms, method{s.SelectPos, s.Select.End(), call("select", s.Select)})
 	}
 	head := cat(listNoComma(p, "[", s.Lbrack, []*ast.Ident{s.Type}, s.Rbrack, "]", p.ident), p.trailing(s.Rbrack+1))
 	l := &lines{p: p}
-	for _, c := range cs {
-		l.add(c.pos, c.end, c.d)
+	for _, m := range ms {
+		l.add(m.pos, m.end, m.d)
 	}
-	if len(cs) > 0 {
-		l.tail(p.col(cs[0].pos), cs[len(cs)-1].end)
+	if len(ms) > 0 {
+		l.tail(p.col(ms[0].pos), ms[len(ms)-1].end)
 	}
 	return cat(head, indent(hardline, l.doc()))
 }

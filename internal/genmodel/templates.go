@@ -35,7 +35,7 @@ actor Member
 
   query(auditor) Profile(memberId Member.Id) MemberRow
     let m = [memberId]
-    if m is none
+    if m == none
       notMember()
       return
     return MemberRow(nick: m.nick, joinedAt: m.joinedAt)
@@ -76,8 +76,8 @@ aggregate {{.Name}}
   ref {{.Prev}}.Id?
 {{- end}}
 
-  index byOwner(owner, updatedAt desc)
-  index byStage(stage, updatedAt desc)
+  index byOwner(owner, desc(updatedAt))
+  index byStage(stage, desc(updatedAt))
 
   ## Create an item
   command(Member) Create(name string, price decimal, count int)
@@ -117,7 +117,7 @@ aggregate {{.Name}}
 
   ## Add quantity
   command(owner) AddQty(delta int)
-    if delta == 0 or qty + delta <= 0
+    if delta == 0 || qty + delta <= 0
       {{.P}}BadQty(qty: qty + delta)
       return
     qtyChanged(itemQty: qty + delta, at: now)
@@ -150,7 +150,7 @@ aggregate {{.Name}}
 
   ## Link to item {{.Prev}}: it records the touch
   command(owner) Link(target {{.Prev}}.Id)
-    if not [target]
+    if ![target]
       {{.P}}NotFound()
       return
     linked(target: target, at: now)
@@ -225,24 +225,24 @@ aggregate {{.Name}}
 
   query(Member, auditor) Details(itemId {{.Name}}.Id) {{.Name}}Row
     let x = [itemId]
-    if x is none
+    if x == none
       {{.P}}NotFound()
       return
     return {{.Name}}Row(itemId: itemId, title: x.title, stage: x.stage, amount: x.amount, qty: x.qty)
 
   query(Member) Mine(pageReq PageRequest) page<{{.Name}}Row>
     return [{{.Name}}]
-      where owner == me
-      sort updatedAt desc
-      page pageReq
-      select {{.Name}}Row(itemId: id, title: title, stage: stage, amount: amount, qty: qty)
+      .where(owner == me)
+      .sort(desc(updatedAt))
+      .page(pageReq)
+      .select({{.Name}}Row(itemId: id, title: title, stage: stage, amount: amount, qty: qty))
 
   query(auditor) ByStage(wanted Stage, pageReq PageRequest) page<{{.Name}}Row>
     return [{{.Name}}]
-      where stage == wanted
-      sort updatedAt desc
-      page pageReq
-      select {{.Name}}Row(itemId: id, title: title, stage: stage, amount: amount, qty: qty)
+      .where(stage == wanted)
+      .sort(desc(updatedAt))
+      .page(pageReq)
+      .select({{.Name}}Row(itemId: id, title: title, stage: stage, amount: amount, qty: qty))
 `)
 
 var testTmpl = tmpl(`
@@ -250,49 +250,49 @@ test "{{.Ctx}}.{{.Name}}: create and read"
   let m1 = new Member.Id
   let x1 = new {{.Name}}.Id
   given
-    [m1].Join(nickname: "m1") as m1
+    [m1].Join(nickname: "m1").as(m1)
   when
-    [x1].Create(name: "first", price: 10, count: 2) as m1
+    [x1].Create(name: "first", price: 10, count: 2).as(m1)
   then
-    notification {{.P}}Created(itemId: x1) to m1
-    {{.Name}}.Details(itemId: x1) as m1 matches (title: "first", qty: 2)
+    notification({{.P}}Created(itemId: x1), to: m1)
+    {{.Name}}.Details(itemId: x1).as(m1).matches(title: "first", qty: 2)
 
 test "{{.Ctx}}.{{.Name}}: all creation errors at once"
   let m1 = new Member.Id
   let x1 = new {{.Name}}.Id
   given
-    [m1].Join(nickname: "m1") as m1
+    [m1].Join(nickname: "m1").as(m1)
   when
-    [x1].Create(name: "", price: -1, count: 0) as m1
+    [x1].Create(name: "", price: -1, count: 0).as(m1)
   then
-    error {{.P}}EmptyTitle
-    error {{.P}}NegativeAmount(amount: -1)
-    error {{.P}}BadQty(qty: 0)
+    error({{.P}}EmptyTitle)
+    error({{.P}}NegativeAmount(amount: -1))
+    error({{.P}}BadQty(qty: 0))
 
 test "{{.Ctx}}.{{.Name}}: approval"
   let m1 = new Member.Id
   let x1 = new {{.Name}}.Id
   given
-    [m1].Join(nickname: "m1") as m1
-    [x1].Create(name: "to approve", price: 100, count: 3) as m1
-    [x1].AddQty(delta: 2) as m1
+    [m1].Join(nickname: "m1").as(m1)
+    [x1].Create(name: "to approve", price: 100, count: 3).as(m1)
+    [x1].AddQty(delta: 2).as(m1)
   when
-    [x1].Approve(comment: "ok") as m1
+    [x1].Approve(comment: "ok").as(m1)
   then
-    notification {{.P}}Approved(itemId: x1, total: 100) to m1
-    {{.Name}}.Details(itemId: x1) as auditor matches (stage: approved, qty: 5)
+    notification({{.P}}Approved(itemId: x1, total: 100), to: m1)
+    {{.Name}}.Details(itemId: x1).as(auditor).matches(stage: approved, qty: 5)
 
 test "{{.Ctx}}.{{.Name}}: an archived item cannot be renamed"
   let m1 = new Member.Id
   let x1 = new {{.Name}}.Id
   given
-    [m1].Join(nickname: "m1") as m1
-    [x1].Create(name: "old", price: 1, count: 1) as m1
-    [x1].Archive() as m1
+    [m1].Join(nickname: "m1").as(m1)
+    [x1].Create(name: "old", price: 1, count: 1).as(m1)
+    [x1].Archive().as(m1)
   when
-    [x1].Rename(name: "new") as m1
+    [x1].Rename(name: "new").as(m1)
   then
-    error {{.P}}Archived(itemId: x1)
+    error({{.P}}Archived(itemId: x1))
 `)
 
 var aclTmpl = tmpl(`
@@ -314,35 +314,36 @@ test "{{.Name}}: item {{.Prev}} is copied through the ACL"
   let m1 = new {{.Prev}}.Member.Id
   let x1 = new {{.Prev}}.Item0.Id
   given
-    [m1].Join(nickname: "m1") as m1
+    [m1].Join(nickname: "m1").as(m1)
   when
-    [x1].Create(name: "from a neighbor", price: 7, count: 1) as m1
+    [x1].Create(name: "from a neighbor", price: 7, count: 1).as(m1)
   then
-    {{.Name}}.Item0.Details(itemId: {{.Name}}.Item0.Id(x1)) as auditor matches (title: "from a neighbor", amount: 7)
+    {{.Name}}.Item0.Details(itemId: {{.Name}}.Item0.Id(x1)).as(auditor).matches(title: "from a neighbor", amount: 7)
 `)
 
 var uiTmpl = tmpl(`
 # contexts/{{.Name}}/ui.rr
 
-screen Positions{{.Name}} "My items"
-  List Item0.Mine
+@title("My items")
+screen Positions{{.Name}}
+  List(Item0.Mine, onOpen: Position{{.Name}})
     title
     stage
-    on open Position{{.Name}}
 
-screen Position{{.Name}}(itemId Item0.Id) "Item"
-  Card Item0.Details
+@title("Item")
+screen Position{{.Name}}(itemId Item0.Id)
+  Card(Item0.Details)
     Actions
-      Edit Item0.Rename "Rename"
-      Edit Item0.SetAmount "Amount"
-      Confirm Item0.Archive
+      Edit(Item0.Rename, label: "Rename")
+      Edit(Item0.SetAmount, label: "Amount")
+      Confirm(Item0.Archive)
 `)
 
 var appTmpl = tmpl(`
 # apps/App{{.Name}}/app.rr
 
-app({{.Name}}.Member) App{{.Name}} "Items of {{.Name}}"
-  language de
+@title("Items of {{.Name}}") @language(de)
+app({{.Name}}.Member) App{{.Name}}
   Menu
     Positions{{.Name}}
 `)

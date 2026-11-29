@@ -18,33 +18,33 @@ value ClientProfile
 
 actor Client
   id uuid
-  fullName string? personal
+  @personal fullName string?
 
-  command(self) Join(clientName string personal)
+  command(self) Join(@personal clientName string)
     if [id]
       alreadyJoined()
       return
     joined(clientName: clientName)
 
   ## Change the name
-  command(self) Rename(clientName string personal)
-    if not [id]
+  command(self) Rename(@personal clientName string)
+    if ![id]
       notJoined()
       return
     renamed(clientName: clientName)
 
   ## Delete the client's personal data: the accounts and the transfer history stay
   command(self, compliance) Forget()
-    if not [id]
+    if ![id]
       notJoined()
       return
-    forget id
+    forget(id)
     forgotten()
 
-  event joined(clientName string? personal)
+  event joined(@personal clientName string?)
     fullName = clientName
 
-  event renamed(clientName string? personal)
+  event renamed(@personal clientName string?)
     fullName = clientName
 
   event forgotten()
@@ -54,7 +54,7 @@ actor Client
 
   query(Client) Profile() ClientProfile
     let c = [me]
-    if c is none
+    if c == none
       notJoined()
       return
     return ClientProfile(fullName: c.fullName)
@@ -69,7 +69,8 @@ aggregate Account
   index byOwner(owner)
 
   ## Open an account: the bank issues the number, the client learns it from the response
-  command(Client) create Open()
+  @create
+  command(Client) Open()
     accountCreated(ownerId: me)
     accountOpened(accountId: id)
 
@@ -79,7 +80,7 @@ aggregate Account
       invalidSum(sum: sum)
     if target == id
       sameAccount()
-    if not [target]
+    if ![target]
       accountNotFound(accountId: target)
     if frozen
       accountFrozen(accountId: id)
@@ -140,13 +141,13 @@ aggregate Account
 
   query(Client) MyAccounts(pageReq PageRequest) page<AccountRow>
     return [Account]
-      where owner == me
-      page pageReq
-      select AccountRow(accountId: id, balance: balance, frozen: frozen)
+      .where(owner == me)
+      .page(pageReq)
+      .select(AccountRow(accountId: id, balance: balance, frozen: frozen))
 
   query(Client) Details(accountId Account.Id) AccountRow
     let a = [accountId]
-    if a is none or a.owner != me
+    if a == none || a.owner != me
       accountNotFound(accountId: accountId)
       return
     return AccountRow(accountId: accountId, balance: a.balance, frozen: a.frozen)
@@ -183,15 +184,15 @@ The client app ([§22](03-systems-access-ui.md#22-interface-ui)). A client does 
 
 ## Account number: input of an identifier the client knows but cannot search for
 primitive AccountNumber<K id>
-  binds input K
+  binds(input K)
 ```
 
 ```rr
 # bank/apps/Bank/app.rr
 
-app(Client) Bank "Bank"
-  language en
-  default Account.Id AccountNumber
+@title("Bank") @language(en)
+app(Client) Bank
+  default(Account.Id, AccountNumber)
   Menu
     MyAccounts
     Profile
@@ -201,24 +202,26 @@ app(Client) Bank "Bank"
 # bank/contexts/Accounts/ui.rr
 # Bank client screens (apps/Bank): accounts, a transfer, the profile (§22)
 
-screen MyAccounts "My accounts"
-  Button Account.Open "Open an account"         # the engine issues the number
-  List Account.MyAccounts
+@title("My accounts")
+screen MyAccounts
+  Button(Account.Open, label: "Open an account")  # the engine issues the number
+  List(Account.MyAccounts, onOpen: AccountCard)
     balance
     frozen
-    on open AccountCard
 
-screen AccountCard(accountId Account.Id) "Account"
-  Card Account.Details
+@title("Account")
+screen AccountCard(accountId Account.Id)
+  Card(Account.Details)
     Actions
-      Edit Account.Transfer "Transfer"
+      Edit(Account.Transfer, label: "Transfer")
 
-screen Profile "Profile"
-  Edit Client.Join "Become a client"
-  Card Client.Profile
+@title("Profile")
+screen Profile
+  Edit(Client.Join, label: "Become a client")
+  Card(Client.Profile)
     Actions
-      Edit Client.Rename "Change name"
-      Confirm Client.Forget
+      Edit(Client.Rename, label: "Change name")
+      Confirm(Client.Forget)
 ```
 
 Bank acceptance tests ([§27](08-tests.md#27-acceptance-tests)):
@@ -231,13 +234,13 @@ test "All validation errors come at once"
   let a1 = new Account.Id
   let a2 = new Account.Id
   given
-    [c1].Join(clientName: "Anna") as c1
-    [a1].Open() as c1
+    [c1].Join(clientName: "Anna").as(c1)
+    [a1].Open().as(c1)
   when
-    [a1].Transfer(target: a2, sum: -5, comment: "") as c1
+    [a1].Transfer(target: a2, sum: -5, comment: "").as(c1)
   then
-    error invalidSum(sum: -5)
-    error accountNotFound(accountId: a2)
+    error(invalidSum(sum: -5))
+    error(accountNotFound(accountId: a2))
 
 test "A transfer within the overdraft"
   let c1 = new Client.Id
@@ -245,17 +248,17 @@ test "A transfer within the overdraft"
   let a1 = new Account.Id
   let a2 = new Account.Id
   given
-    [c1].Join(clientName: "Anna") as c1
-    [c2].Join(clientName: "Boris") as c2
-    [a1].Open() as c1
-    [a2].Open() as c2
-    [a1].SetOverdraft(limit: 500) as compliance
+    [c1].Join(clientName: "Anna").as(c1)
+    [c2].Join(clientName: "Boris").as(c2)
+    [a1].Open().as(c1)
+    [a2].Open().as(c2)
+    [a1].SetOverdraft(limit: 500).as(compliance)
   when
-    [a1].Transfer(target: a2, sum: 200, comment: "for lunch") as c1
+    [a1].Transfer(target: a2, sum: 200, comment: "for lunch").as(c1)
   then
-    notification transferDone(newBalance: -200) to c1
-    Account.Details(accountId: a1) as c1 matches (balance: -200)
-    Account.Details(accountId: a2) as c2 matches (balance: 200)
+    notification(transferDone(newBalance: -200), to: c1)
+    Account.Details(accountId: a1).as(c1).matches(balance: -200)
+    Account.Details(accountId: a2).as(c2).matches(balance: 200)
 
 test "A transfer beyond the overdraft is rejected as a whole"
   let c1 = new Client.Id
@@ -263,16 +266,16 @@ test "A transfer beyond the overdraft is rejected as a whole"
   let a1 = new Account.Id
   let a2 = new Account.Id
   given
-    [c1].Join(clientName: "Anna") as c1
-    [c2].Join(clientName: "Boris") as c2
-    [a1].Open() as c1
-    [a2].Open() as c2
-    [a1].SetOverdraft(limit: 100) as compliance
+    [c1].Join(clientName: "Anna").as(c1)
+    [c2].Join(clientName: "Boris").as(c2)
+    [a1].Open().as(c1)
+    [a2].Open().as(c2)
+    [a1].SetOverdraft(limit: 100).as(compliance)
   when
-    [a1].Transfer(target: a2, sum: 150, comment: "") as c1
+    [a1].Transfer(target: a2, sum: 150, comment: "").as(c1)
   then
-    error insufficientFunds(available: 100)
-    Account.Details(accountId: a1) as c1 matches (balance: 0)
+    error(insufficientFunds(available: 100))
+    Account.Details(accountId: a1).as(c1).matches(balance: 0)
 
 test "An error of the target cancels the transfer"
   let c1 = new Client.Id
@@ -280,17 +283,17 @@ test "An error of the target cancels the transfer"
   let a1 = new Account.Id
   let a2 = new Account.Id
   given
-    [c1].Join(clientName: "Anna") as c1
-    [c2].Join(clientName: "Boris") as c2
-    [a1].Open() as c1
-    [a2].Open() as c2
-    [a1].SetOverdraft(limit: 500) as compliance
-    [a2].Freeze(reason: "review") as compliance
+    [c1].Join(clientName: "Anna").as(c1)
+    [c2].Join(clientName: "Boris").as(c2)
+    [a1].Open().as(c1)
+    [a2].Open().as(c2)
+    [a1].SetOverdraft(limit: 500).as(compliance)
+    [a2].Freeze(reason: "review").as(compliance)
   when
-    [a1].Transfer(target: a2, sum: 100, comment: "") as c1
+    [a1].Transfer(target: a2, sum: 100, comment: "").as(c1)
   then
-    error accountFrozen(accountId: a2)
-    Account.Details(accountId: a1) as c1 matches (balance: 0)
+    error(accountFrozen(accountId: a2))
+    Account.Details(accountId: a1).as(c1).matches(balance: 0)
 
 test "Another client's account is not accessible"
   let c1 = new Client.Id
@@ -298,49 +301,49 @@ test "Another client's account is not accessible"
   let a1 = new Account.Id
   let a2 = new Account.Id
   given
-    [c1].Join(clientName: "Anna") as c1
-    [c2].Join(clientName: "Boris") as c2
-    [a1].Open() as c1
-    [a2].Open() as c2
+    [c1].Join(clientName: "Anna").as(c1)
+    [c2].Join(clientName: "Boris").as(c2)
+    [a1].Open().as(c1)
+    [a2].Open().as(c2)
   when
-    [a1].Transfer(target: a2, sum: 1, comment: "") as c2
+    [a1].Transfer(target: a2, sum: 1, comment: "").as(c2)
   then
-    error forbidden
+    error(forbidden)
 
 test "Another client's account is not visible"
   let c1 = new Client.Id
   let c2 = new Client.Id
   let a1 = new Account.Id
   given
-    [c1].Join(clientName: "Anna") as c1
-    [c2].Join(clientName: "Boris") as c2
-    [a1].Open() as c1
+    [c1].Join(clientName: "Anna").as(c1)
+    [c2].Join(clientName: "Boris").as(c2)
+    [a1].Open().as(c1)
   when
-    Account.Details(accountId: a1) as c2
+    Account.Details(accountId: a1).as(c2)
   then
-    error accountNotFound(accountId: a1)
+    error(accountNotFound(accountId: a1))
 
 test "After forgetting, the client name is unreadable and the accounts stay"
   let c1 = new Client.Id
   let a1 = new Account.Id
   given
-    [c1].Join(clientName: "Anna") as c1
-    [a1].Open() as c1
+    [c1].Join(clientName: "Anna").as(c1)
+    [a1].Open().as(c1)
   when
-    [c1].Forget() as compliance
+    [c1].Forget().as(compliance)
   then
-    Client.Profile() as c1 matches (fullName: none)
-    Account.Details(accountId: a1) as c1 matches (balance: 0)
+    Client.Profile().as(c1).matches(fullName: none)
+    Account.Details(accountId: a1).as(c1).matches(balance: 0)
 
 test "After forgetting, the client gives their name again"
   let c1 = new Client.Id
   given
-    [c1].Join(clientName: "Anna") as c1
-    [c1].Forget() as c1
+    [c1].Join(clientName: "Anna").as(c1)
+    [c1].Forget().as(c1)
   when
-    [c1].Rename(clientName: "Anna Smith") as c1
+    [c1].Rename(clientName: "Anna Smith").as(c1)
   then
-    Client.Profile() as c1 matches (fullName: "Anna Smith")
+    Client.Profile().as(c1).matches(fullName: "Anna Smith")
 ```
 
 Antifraud scenarios run on the fake: the test does not call the system's answer itself.
@@ -355,16 +358,16 @@ test "Antifraud freezes the account after a large transfer"
   let a2 = new Account.Id
   given
     Antifraud.Setup(limitAmount: 1000)
-    [c1].Join(clientName: "Anna") as c1
-    [c2].Join(clientName: "Boris") as c2
-    [a1].Open() as c1
-    [a2].Open() as c2
-    [a1].SetOverdraft(limit: 5000) as compliance
+    [c1].Join(clientName: "Anna").as(c1)
+    [c2].Join(clientName: "Boris").as(c2)
+    [a1].Open().as(c1)
+    [a2].Open().as(c2)
+    [a1].SetOverdraft(limit: 5000).as(compliance)
   when
-    [a1].Transfer(target: a2, sum: 2000, comment: "for a car") as c1
+    [a1].Transfer(target: a2, sum: 2000, comment: "for a car").as(c1)
   then
-    request Antifraud.score(accountId: a1, target: a2, sum: 2000)
-    Account.Details(accountId: a1) as c1 matches (balance: -2000, frozen: true)
+    request(Antifraud.score(accountId: a1, target: a2, sum: 2000))
+    Account.Details(accountId: a1).as(c1).matches(balance: -2000, frozen: true)
 
 test "A transfer within the antifraud limit does not freeze the account"
   let c1 = new Client.Id
@@ -373,13 +376,13 @@ test "A transfer within the antifraud limit does not freeze the account"
   let a2 = new Account.Id
   given
     Antifraud.Setup(limitAmount: 1000)
-    [c1].Join(clientName: "Anna") as c1
-    [c2].Join(clientName: "Boris") as c2
-    [a1].Open() as c1
-    [a2].Open() as c2
-    [a1].SetOverdraft(limit: 5000) as compliance
+    [c1].Join(clientName: "Anna").as(c1)
+    [c2].Join(clientName: "Boris").as(c2)
+    [a1].Open().as(c1)
+    [a2].Open().as(c2)
+    [a1].SetOverdraft(limit: 5000).as(compliance)
   when
-    [a1].Transfer(target: a2, sum: 300, comment: "") as c1
+    [a1].Transfer(target: a2, sum: 300, comment: "").as(c1)
   then
-    Account.Details(accountId: a1) as c1 matches (balance: -300, frozen: false)
+    Account.Details(accountId: a1).as(c1).matches(balance: -300, frozen: false)
 ```

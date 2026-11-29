@@ -36,15 +36,23 @@ func (p *printer) stmt(s ast.Stmt) doc {
 		}
 		return cat(text("return "), p.expr(s.Result))
 	case *ast.ExprStmt:
-		d := p.expr(s.X)
 		if s.To != nil {
-			d = cat(d, text(" to "), p.expr(s.To))
+			if c, ok := s.X.(*ast.CallExpr); ok {
+				// The recipient of a notification is its last argument to:.
+				args := *c.Args
+				args.Args = append(append([]*ast.Arg(nil), c.Args.Args...),
+					&ast.Arg{Name: &ast.Ident{NamePos: s.ToPos, Name: "to"}, Colon: s.ToPos, Value: s.To})
+				return cat(p.expr(c.Fun), p.args(&args))
+			}
 		}
-		return d
+		return p.expr(s.X)
 	case *ast.DeleteStmt:
-		return cat(text("delete "), p.expr(s.X))
+		if b, ok := s.X.(*ast.BracketExpr); ok && len(b.Elems) == 1 {
+			return cat(text("delete("), p.expr(b.Elems[0]), text(")"))
+		}
+		return cat(text("cancel("), p.expr(s.X), text(")"))
 	case *ast.ForgetStmt:
-		return cat(text("forget "), p.expr(s.X))
+		return cat(text("forget("), p.expr(s.X), text(")"))
 	}
 	panic("format: unexpected statement")
 }

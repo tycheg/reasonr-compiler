@@ -2,17 +2,20 @@
 # Driver screens (apps/DriverApp), free drivers for the dispatcher (apps/Dispatch)
 # and a new driver for the admin app (apps/Admin)
 
-screen Shift "Shift"
-  Card Driver.MyState
+@title("Shift")
+screen Shift
+  Card(Driver.MyState)
     Actions
-      Button Driver.GoOnline if status == offline
-      Button Driver.GoOffline if status == free
-      Button Driver.Accept if status == offered
-      Button Driver.Decline if status == offered
-      Button Driver.FinishRide if status == busy
+      Button(Driver.GoOnline, visible: status == offline)
+      Button(Driver.GoOffline, visible: status == free)
+      Button(Driver.Accept, visible: status == offered)
+      Button(Driver.Decline, visible: status == offered)
+      Button(Driver.FinishRide, visible: status == busy)
 
-screen FreeDrivers "Free drivers"
-  Table Driver.FreeDrivers
+@title("Free drivers")
+screen FreeDrivers
+  Table(Driver.FreeDrivers)
 
-screen NewDriver "New driver"
-  Form [new Driver.Id].Register
+@title("New driver")
+screen NewDriver
+  Form([new Driver.Id].Register)

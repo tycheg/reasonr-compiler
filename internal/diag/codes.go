@@ -56,16 +56,22 @@ var (
 		"%s must be followed by a body indented by 2 spaces")
 	E0017 = errorSpec("E0017",
 		"chained comparison",
-		"comparisons cannot be chained: use and")
+		"comparisons cannot be chained: use &&")
 	E0018 = errorSpec("E0018",
 		"duplicate clause",
-		"clause %s is already specified")
+		"method .%s is already given")
 	E0020 = errorSpec("E0020",
 		"test section order",
 		"section %s is out of order: the order is feature, let, given, when, then")
 	E0021 = errorSpec("E0021",
 		"search clause order",
-		"clause %s is out of order: the order is where, sort, page or limit, select")
+		"method .%s is out of order: the order is where, sort, page or limit, select")
+	E0022 = errorSpec("E0022",
+		"old syntax",
+		"%s is the syntax of v0.2: write %s, or run reasonr fmt --migrate")
+	E0023 = errorSpec("E0023",
+		"misplaced annotation",
+		"annotation @%s is not allowed here")
 )
 
 // E01xx — names.
@@ -557,7 +563,7 @@ var (
 var (
 	E1501 = errorSpec("E1501",
 		"invalid feature flag date",
-		"the creation date of flag %s is a YYYY-MM-DD string with a valid date, e.g. \"2026-11-07\", got %s")
+		"the creation date of flag %s is a date literal with a valid date, e.g. since: date\"2026-11-07\", got %s")
 	E1502 = errorSpec("E1502",
 		"nested feature flag",
 		"flag %s is read inside a branch of flag %s: flags do not nest")

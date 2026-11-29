@@ -12,10 +12,10 @@ projection OrderMart
 
   query(dispatcher) Board(wanted OrderStatus, pageReq PageRequest) page<BoardRow>
     return [OrderMart]
-      where status == wanted
-      sort placedAt
-      page pageReq
-      select BoardRow(orderId: Order.Id(id), status: status, driverName: driverName, plate: plate)
+      .where(status == wanted)
+      .sort(placedAt)
+      .page(pageReq)
+      .select(BoardRow(orderId: Order.Id(id), status: status, driverName: driverName, plate: plate))
 
 external(payments) Payments
   request charge(paymentId Order.Id, amount Money)

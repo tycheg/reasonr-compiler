@@ -1,58 +1,57 @@
-app(Staff) Admin "Admin"
-  language en
-  platforms web, mobile
-  default Customer.Id EntityPicker(search: Customer.FindByPhone(phoneNumber: text))
+@title("Admin") @language(en) @platforms(web, mobile)
+app(Staff) Admin
+  default(Customer.Id, EntityPicker(search: Customer.FindByPhone(phoneNumber: text)))
   Menu
     AdminOrders
 
-app(dispatcher) Dispatch auto
+@auto
+app(dispatcher) Dispatch
 
-default enum Tag
-default set<enum> MultiSelect
+default(enum, Tag)
+default(set<enum>, MultiSelect)
 
-screen AdminOrders "Orders"
+@title("Orders")
+screen AdminOrders
   Toolbar
-    Link AdminNewOrder
-  Table(size: 50) Order.List
+    Link(AdminNewOrder)
+  Table(Order.List, size: 50, onOpen: AdminOrder)
     Columns
       placedAt
-      status Tag "Status"
+      status(Tag, label: "Status")
     RowActions
-      Confirm Order.Cancel if status in [searching, offered]
-    on open AdminOrder
+      Confirm(Order.Cancel, visible: status in [searching, offered])
 
-screen AdminOrder(orderId Order.Id) "Order"
-  Card Order.Details
-    customer EntityPicker(search: Customer.FindByPhone(phoneNumber: text), key: customerId)
+@title("Order")
+screen AdminOrder(orderId Order.Id)
+  Card(Order.Details)
+    customer(EntityPicker(search: Customer.FindByPhone(phoneNumber: text), key: customerId))
     Actions
-      Edit Order.Edit "Edit" if status == searching
-      Form [new Driver.Id].Register
-        on done back
-  Form Customer.OrderTaxi(orderId: new)
-    on done AdminOrder(orderId: orderId)
+      Edit(Order.Edit, label: "Edit", visible: status == searching)
+      Form([new Driver.Id].Register, onDone: back)
+  Form(Customer.OrderTaxi(orderId: new), onDone: AdminOrder(orderId: orderId))
 
 primitive Table<Row>(size int = 20)
-  binds page<Row>
-  part Filters binds params
-  part Columns binds Row
-  part RowActions binds Row
+  binds(page<Row>)
+  part Filters(params)
+  part Columns(Row)
+  part RowActions(Row)
   event open(row Row)
 
 primitive Toolbar
 
 primitive EntityPicker<R, K id>(search(text string) list<R>, key field<R, K> = auto, label field<R> = auto)
-  binds input K | set<K>
+  binds(input K | set<K>)
 
 primitive Edit
-  binds command
-  children binds inputs
+  binds(command)
+  children(inputs)
   event done
 
 primitive Menu
-  children binds screens
+  children(screens)
 
 primitive Link
-  binds screen
+  binds(screen)
 
 texts en
   Admin "Admin"

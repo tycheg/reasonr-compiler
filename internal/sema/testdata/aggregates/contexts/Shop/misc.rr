@@ -10,12 +10,13 @@ value StopRef
 aggregate Cart
   id uuid
   stop Order.Stop.Id?  # want "E1423"
-  ref StopRef?  # want "E1423"
+  ref StopRef?         # want "E1423"
 
   command(admin) Touch(s Order.Stop.Id)  # want "E1423"
-    [s].arrive()  # want "E1422"
+    [s].arrive()                         # want "E1422"
 
-  command(admin) create Make()
+  @create
+  command(admin) Make()
     made()
 
   event made()
@@ -23,10 +24,12 @@ aggregate Cart
 aggregate Named
   id string
 
-  command(admin) create Make()  # want "E1424"
+  @create  # want "E1424"
+  command(admin) Make()
     made()
 
-  command create hidden()  # want "E1424"
+  @create  # want "E1424"
+  command hidden()
     made()
 
   event made()

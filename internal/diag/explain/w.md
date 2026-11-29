@@ -197,7 +197,7 @@ aggregate Order
     started(t: t)
 
   command remind()
-    reminder() to customer
+    reminder(to: customer)
 
   event started(t Timer.Id)
     timer = t
@@ -276,16 +276,16 @@ actor Customer
   phone string?
 
   command(self) Forget()
-    forget id
+    forget(id)
 ```
 
 ```rr
 actor Customer
   id uuid
-  phone string? personal
+  @personal phone string?
 
   command(self) Forget()
-    forget id
+    forget(id)
 ```
 
 ## W1021
@@ -295,24 +295,24 @@ A non-personal command parameter flows into a personal place. The value is encry
 ```rr
 actor Customer
   id uuid
-  phone string? personal
+  @personal phone string?
 
   command(self) SignUp(phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(phoneNumber string? personal)
+  event signedUp(@personal phoneNumber string?)
     phone = phoneNumber
 ```
 
 ```rr
 actor Customer
   id uuid
-  phone string? personal
+  @personal phone string?
 
-  command(self) SignUp(phoneNumber string personal)
+  command(self) SignUp(@personal phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(phoneNumber string? personal)
+  event signedUp(@personal phoneNumber string?)
     phone = phoneNumber
 ```
 
@@ -394,7 +394,7 @@ aggregate Order
 # file: new/m.rr
 aggregate Order
   id uuid
-  comment string was note
+  @was(note) comment string
 ```
 
 ## W1103
@@ -414,7 +414,8 @@ actor Customer
   id uuid
   phone string
 
-  index byPhone(phone) unique phoneTaken
+  @unique(phoneTaken)
+  index byPhone(phone)
 
   error phoneTaken(phone string)
 ```
@@ -425,7 +426,8 @@ actor Customer
   id uuid
   phone string
 
-  index byPhone(phone) unique phoneTaken
+  @unique(phoneTaken)
+  index byPhone(phone)
 
   error phoneTaken(phone string)
 
@@ -434,7 +436,8 @@ actor Customer
   id uuid
   phone string
 
-  index byPhone(phone) unique phoneTaken
+  @unique(phoneTaken)
+  index byPhone(phone)
 
   error phoneTaken(phone string)
 ```
@@ -461,7 +464,7 @@ app(Customer) Shop
     Home
 
 screen Home
-  Card Driver.State
+  Card(Driver.State)
 ```
 
 ```rr
@@ -482,7 +485,7 @@ app(Driver) Cab
     Home
 
 screen Home
-  Card Driver.State
+  Card(Driver.State)
 ```
 
 ## W1302
@@ -528,8 +531,8 @@ The model has texts in another language, but this text of the app's base languag
 actor Customer
   id uuid
 
-app(Customer) Shop "Shop"
-  language de
+@title("Shop") @language(de)
+app(Customer) Shop
   Menu
     Home
 
@@ -544,8 +547,8 @@ texts en
 actor Customer
   id uuid
 
-app(Customer) Shop "Shop"
-  language de
+@title("Shop") @language(de)
+app(Customer) Shop
   Menu
     Home
 

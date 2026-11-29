@@ -5,7 +5,7 @@
 - Blocks are set by indentation. A new block opens with an indent of **exactly 2 spaces** more than its parent; it may close at any of the open levels. Tabs are forbidden.
 - **Declarations have no colons.** A declaration starts with a keyword (`entity`, `command`, `event`, `query`…) or a field name, and the body follows below, indented.
 - **A colon is used only to pass arguments:** `driverAssigned(driverId: driverId)`. The only exception is a map literal `["a": 1]`.
-- A field or parameter is declared as `name Type [attributes]`, for example `driver Driver.Id?` or `(phoneNumber string personal)`.
+- A field or parameter is declared as `name Type`, with its marks as annotations in front of it: `driver Driver.Id?`, `(@personal phoneNumber string)` (§6.5).
 - One statement per line. A long expression may wrap inside parentheses.
 - `#` starts a comment to the end of the line. `##` is a doc comment for the next declaration; it goes to the documentation, `explain` and LSP hints. Interface texts — §22.11.
 
@@ -44,20 +44,52 @@ The visibility of a command or query is set by the case of its first letter; the
 aggregate entity actor value enum projection external role app screen primitive texts migration test
 extend command event notification error query rule request index
 let if else for in while break continue return delete forget
-and or not is none true false new
+none true false new
 ```
 
 **Contextual** — keywords only in their position; elsewhere they are ordinary names:
 
 ```
-id unique personal check timeout was on fake feature acl create
-where sort page limit select desc all
-after hasErrors now today me caller schedule self
-given when then as matches time offset passes exclude because to
-platforms language default auto back binds part children params inputs screens field input
+id check on fake feature acl
+after hasErrors now today me caller schedule cancel self all
+given when then matches clock exclude
+default back binds part children params inputs screens field input
 ```
 
-For example, `page` is a keyword in a search (`page pageReq`) and in the type `page<T>`, but may be a field name. Built-in values (`id`, `now`, `me`…) cannot be redeclared as a field, parameter or variable.
+The logical operators are symbols (`&&`, `||`, `!`), so `and`, `or`, `not` and `is` are ordinary names.
+
+For example, `page` is a method of a search (`.page(pageReq)`) and the type `page<T>`, but may be a field name. Built-in values (`id`, `now`, `me`…) cannot be redeclared as a field, parameter or variable.
+
+### 6.5. Annotations
+
+A mark of a declaration is an **annotation**: `@name` or `@name(arguments)`. It goes on the line above the declaration, or in front of a parameter or a short field on the same line. Several annotations may share a line. The language's own annotations are:
+
+| Annotation | On | Meaning |
+|---|---|---|
+| `@personal`, `@personal(subject)` | fields, parameters | Personal data (§20) |
+| `@was(oldName)` | fields, parameters, enum values, commands, queries | The old name for clients of earlier API versions (§31.3.1) |
+| `@unique(error)` | indexes | A unique index and the error on a violation (§10.2) |
+| `@create` | commands | A create command (§10.3) |
+| `@title("…")` | apps, screens | The title (§22) |
+| `@language(code)`, `@platforms(…)`, `@auto` | apps | The base language, the platforms, the automatic UI (§22.2) |
+| `@feature(name, …)` | tests | Feature flags turned on in the test (§23.4) |
+
+An annotation the declaration does not allow is error E0023. Modules and the engine adapters may declare their own annotations: they carry meaning only, and the engine configuration decides how they are built.
+
+```rr
+actor Customer
+  id uuid
+  @personal phone string?
+
+  @unique(phoneTaken)
+  index byPhone(phone)
+
+  @create
+  command(admin) Register(@personal phoneNumber string)
+    registered(phoneNumber: phoneNumber)
+```
+
+The syntax of v0.2 — trailing words such as `personal`, `unique phoneTaken`, `create`, `and`, `is none`, search sections without dots — is error E0022, and `reasonr fmt --migrate` rewrites it.
 
 ---
 
@@ -116,7 +148,7 @@ An identifier type is formed from the entity name with a dot: `Order.Id`, `Drive
 
 - **No implicit conversions** except lifting `T` → `T?`. `int + decimal` is a compile error. Conversions are explicit: `decimal(x)`, `int(x)`, `string(x)`, and between an identifier type and its base identifier: `OrderMart.Id(orderId)`, `Order.Id(martId)` (see [§16](#16-projections)).
 - **No `null`.** Only `T?` can have no value, written as `none`.
-- **Flow typing (smart cast).** After `if x is none` that exits with `return`, and inside an `if x is not none` branch, the variable `x` has type `T`. Narrowing works for entity fields too, because fields do not change within a command.
+- **Flow typing (smart cast).** After `if x == none` that exits with `return`, and inside an `if x != none` branch, the variable `x` has type `T`. Narrowing works for entity fields too, because fields do not change within a command.
 - **Structural equality** for value objects, collections and identifiers.
 - **Overflow and division by zero** are an execution fault, not a business error. The effects are not applied; the client gets `internalError`, the developers get a trace.
 
@@ -133,7 +165,7 @@ An identifier type is formed from the entity name with a dot: `Order.Id`, `Drive
 | `*` `/` `%` | Multiplicative |
 | `+` `-` | Additive; for `string` — concatenation, `timestamp + duration` — a shift in time |
 | `??` | Default for an optional: `name ?? "—"` |
-| `==` `!=` `<` `<=` `>` `>=` `in` `not in` `is none` `is not none` | Comparisons |
+| `==` `!=` `<` `<=` `>` `>=` `in` `!in` `== none` `!= none` | Comparisons |
 | `and` | Logical AND (lazy) |
 | `or` | Logical OR (lazy) |
 
@@ -208,7 +240,7 @@ value Money
   amount decimal
   currency Currency
 
-  check amount >= 0
+  check(amount >= 0)
 
   times(k decimal) Money
     return Money(amount: round(amount * k, 2), currency: currency)
@@ -217,8 +249,8 @@ value GeoPoint
   lat float
   lon float
 
-  check lat >= -90 and lat <= 90
-  check lon >= -180 and lon <= 180
+  check(lat >= -90 && lat <= 90)
+  check(lon >= -180 && lon <= 180)
 ```
 
 A method is declared as `name(parameters) ResultType`, a field as `name Type`. A value object is created by a call with named arguments: `Money(amount: 100, currency: rub)`.
@@ -233,12 +265,14 @@ A method is declared as `name(parameters) ResultType`, a field as `name Type`. A
 aggregate <Name>
   id <strategy or type>
 
-  <field> <Type> [= value] [personal[(<subject>)]]
+  [@personal[(<subject>)]] <field> <Type> [= value]
   ...
 
-  index <name>(<field> [desc], ...) [unique <error>]
+  [@unique(<error>)]
+  index <name>(<field> | desc(<field>), ...)
 
-  command[(<access>)] [create] <name>(<parameters>)
+  [@create]
+  command[(<access>)] <name>(<parameters>)
   event <name>(<parameters>)
   notification <name>(<parameters>)
   error <name>[(<parameters>)]
@@ -273,16 +307,17 @@ aggregate Shift
 ```rr
 actor Customer
   id uuid
-  phone string? personal
+  @personal phone string?
 
-  index byPhone(phone) unique phoneTaken
+  @unique(phoneTaken)
+  index byPhone(phone)
 
   error phoneTaken
 ```
 
 - Uniqueness is checked against the state **after** the unit of work. If two entities get the same value, the unit of work is rejected with `phoneTaken` and its effects are not applied.
 - `none` values do not take part in uniqueness.
-- Composite uniqueness: `index byOwnerName(owner, name) unique nameTaken`.
+- Composite uniqueness: `@unique(nameTaken) index byOwnerName(owner, name)`.
 - The error may have parameters named after the index fields (the last path segment); the engine fills them with the values.
 - Unique indexes may be declared on projections as well.
 - How to enforce uniqueness (a unique database index, a lock, a separate table) is up to the engine.
@@ -291,13 +326,14 @@ actor Customer
 
 **An entity exists if at least one event has happened to it.** An identifier always refers to an entity, but an entity to which nothing has happened does not exist, and its fields have default values. So an aggregate whose identifier the caller chooses (`uuid`, `string`, composite) is created by its first command.
 
-A **create command** is for an aggregate whose identifier the engine issues (`id uuid` or `id sequence`): `command(access) create Name(…)` (E1424). The client calls it without an identifier — `POST /api/Billing.Invoice/Issue`; the engine issues an identifier by the strategy, runs the command on the new aggregate and returns the id in the response: `{"status":"accepted","id":"42",…}`. If an aggregate with the issued id already exists, the `alreadyExists` error arises by itself. In tests, the test chooses the identifier itself, as with `new`: `[a1].Open() as c1`; through the test mode API — `POST /api/{Type}/{id}/{Command}`. In the UI, a create command form has no target.
+A **create command** is for an aggregate whose identifier the engine issues (`id uuid` or `id sequence`): `@create command(access) Name(…)` (E1424). The client calls it without an identifier — `POST /api/Billing.Invoice/Issue`; the engine issues an identifier by the strategy, runs the command on the new aggregate and returns the id in the response: `{"status":"accepted","id":"42",…}`. If an aggregate with the issued id already exists, the `alreadyExists` error arises by itself. In tests, the test chooses the identifier itself, as with `new`: `[a1].Open().as(c1)`; through the test mode API — `POST /api/{Type}/{id}/{Command}`. In the UI, a create command form has no target.
 
 ```rr
 aggregate Invoice
   id sequence
 
-  command(accountant) create Issue(amount Money)     # POST /api/Billing.Invoice/Issue — no id
+  @create
+  command(accountant) Issue(amount Money)            # POST /api/Billing.Invoice/Issue — no id
     issued(amount: amount)
 ```
 
@@ -305,16 +341,16 @@ aggregate Invoice
 |---|---|---|
 | `[x]` | commands | An opaque reference `Ref<T>?`: `none` if the entity does not exist or `x` is `none`. It can check existence and call a command, but not read fields |
 | `[x]` | queries of its own type | `T?`: the record with fields |
-| `if [x]` / `if not [x]` | everywhere | Short for `if [x] is not none` / `if [x] is none` |
+| `if [x]` / `if ![x]` | everywhere | Short for `if [x] != none` / `if [x] == none` |
 | `[x].cmd(...)` | commands | A command call. If the entity does not exist, the command starts with default fields — **that is how entities are created**. `x` must not be optional |
 | `[x]?.cmd(...)` | commands | A call **only if the entity exists**. If it does not or `x` is `none`, nothing happens and there is no error |
 | `[Order]` | queries of its own type | All entities of the type — a search source |
 | `[stop]`, `[Stop]` | commands and rules of the aggregate | The inner entity record `Stop?` and all its records `list<Stop>` (§10.7) |
 | `[martId]` | projection queries | A projection row: `OrderMart?` (`martId` has type `OrderMart.Id`) |
 | `[OrderMart]` | projection queries | All projection rows — a search source |
-| `delete [martId]` | commands | Delete a projection row |
+| `delete(martId)` | commands | Delete a projection row |
 
-The short form `if [x]` is allowed **only** for entity and projection access. Other optional values need an explicit `is none` / `is not none`, so that `if balance` does not become a trap.
+The short form `if [x]` is allowed **only** for entity and projection access. Other optional values need an explicit `== none` / `!= none`, so that `if balance` does not become a trap.
 
 **Access or list.** A one-element `[a]` may be either entity access or a list literal. The type decides:
 
@@ -324,7 +360,7 @@ The short form `if [x]` is allowed **only** for entity and projection access. Ot
 4. In every other case — a list literal.
 
 ```rr
-command(self) SignUp(phoneNumber string personal)
+command(self) SignUp(@personal phoneNumber string)
   if [id]                          # the entity already exists
     alreadyRegistered()
     return
@@ -350,9 +386,10 @@ command(customer, support) Cancel(reason string)
 Indexes are declared in entities and projections. Queries search only by them ([§17](#17-queries)). An index field may be a path into a value object.
 
 ```rr
-index byCustomer(customer, placedAt desc)
+index byCustomer(customer, desc(placedAt))
 index byStatus(status, car.carClass)
-index byPlate(car.plate) unique plateTaken
+@unique(plateTaken)
+index byPlate(car.plate)
 ```
 
 ### 10.6. Methods
@@ -411,7 +448,7 @@ Access to a public command is given in parentheses ([§19](03-systems-access-ui.
 ```rr
 command(admin) Register(driverName string, driverCar Car)        # role admin
 command(self) GoOnline()                                         # the actor itself
-command(customer, support) Cancel(reason string)                 # the order's customer or role support
+command(customer, support) Cancel(reason string)                 # the order's customer || role support
 command Ping()                                                   # any authenticated caller
 command offerOrder(orderId Order.Id, pickup GeoPoint)             # private
 ```
@@ -422,17 +459,17 @@ command offerOrder(orderId Order.Id, pickup GeoPoint)             # private
 |---|---|---|
 | 1 | Call a command of its own entity | `searchAgain(skipped: driverId)` |
 | 2 | Access any entity by identifier and call its command | `[driverId].offerOrder(...)`, `[driver]?.releaseOrder(...)` |
-| 3 | Check that an entity exists | `if [orderId]`, `if not [target]` |
+| 3 | Check that an entity exists | `if [orderId]`, `if ![target]` |
 | 4 | Create an entity — call a command on a new id | `[new Order.Id].place(...)` |
 | 5 | Raise an event of the current entity | `driverAssigned(driverId: driverId)` |
 | 6 | Send a notification | `orderPlaced(orderId: id)`, addressed: `... to customer` |
 | 7 | Raise an error | `offerNoLongerValid()` |
 | 8 | Write a whole projection row (upsert) | `OrderMart(id: OrderMart.Id(id), status: status, placedAt: placedAt)` |
-| 9 | Delete a projection row | `delete [martId]` |
+| 9 | Delete a projection row | `delete(martId)` |
 | 10 | Schedule a timer | `let t = schedule(at: now + 20s, run: expireOffer(driverId: d))` |
-| 11 | Delete a timer | `delete offerTimer` |
+| 11 | Delete a timer | `cancel(offerTimer)` |
 | 12 | Send a request to an external system | `Matching.findDriver(orderId: id, ...)` |
-| 13 | Crypto-shred a subject's data | `forget id` |
+| 13 | Crypto-shred a subject's data | `forget(id)` |
 | 14 | Declare a local variable | `let total = price.times(2)`, `let perKm decimal = 30` |
 | 15 | Assign a local variable | `total = total.times(0.9)` |
 | 16 | Read (but not change) arguments and fields | `if status == offered` |
@@ -533,7 +570,7 @@ notification orderPlaced(orderId Order.Id, price Money)
 notification driverOnTheWay(orderId Order.Id)
 
 orderPlaced(orderId: id, price: orderPrice)        # to the initiator
-driverOnTheWay(orderId: id) to customer            # to the order's customer (customer is Customer.Id?)
+driverOnTheWay(orderId: id, to: customer)            # to the order's customer (customer is Customer.Id?)
 ```
 
 A notification without `to` in a command that only a timer can call gives a **compiler warning**: such a command has no human initiator.
@@ -580,7 +617,7 @@ offerSent(driverId: driverId, timer: timer)      # keep the timer id in the enti
 
 1. Arguments: the run time `at` and a command `run` of the current entity (public or private).
 2. `schedule` returns a `Timer.Id`. If the timer may need deleting, its id is kept in a field through an event.
-3. Deletion: `delete <Timer.Id or Timer.Id?>`. Deleting a timer that has fired or was deleted, or `none`, is allowed — nothing happens. `delete` has no other forms besides a timer and a projection row (`delete [martId]`).
+3. Deletion: `cancel(<Timer.Id or Timer.Id?>)`. Cancelling a timer that has fired or was cancelled, or `none`, is allowed — nothing happens.
 4. An entity may have any number of timers.
 5. Purpose: deferred execution of commands, spreading load, replacing jobs.
 6. A timer also sets the deadline of an external request: it is passed as a `timeout Timer.Id` parameter (§18). The timer's command is the reaction to the system not answering, and deleting the timer (the answer arrived) stops the request retries.
@@ -595,7 +632,7 @@ Where timers are stored and how they fire is up to the engine.
 2. Identifier strategies are the same as for an entity (`uuid`, `sequence`, `string`, composite). There is one more: **based on an entity identifier**. A "one row per order" projection declares `id Order.Id`, and then `OrderMart.Id` is a separate nominal type with an `Order.Id` inside. The conversion is explicit both ways: `OrderMart.Id(orderId)` and `Order.Id(martId)`.
 3. Fields have default values, as an entity's do.
 4. Writing a row (upsert) is a call by name with named arguments: `OrderMart(id: OrderMart.Id(orderId), status: status, placedAt: placedAt)`. **A row is written whole:** every field is passed except optional ones (`T?`) and fields with an explicit `= value`, otherwise error E0305; fields not passed get their default (`none` or the explicit one) rather than keep the previous value. The row is written by the entity that has all its data; data of other entities comes to it as command arguments (in the taxi, `Driver.Accept` passes the driver name and the car plate to `Order.assignDriver`). So the order of writes does not matter: a row has a version — the position of its unit of work — and a write applies only if its version is greater than the stored one. An asynchronous projection applies writes in any order; a repeat is safe.
-5. Deletion: `delete [martId]`. A deleted row remembers the deletion version: a late write with a smaller version does not resurrect it.
+5. Deletion: `delete(martId)`. A deleted row remembers the deletion version: a late write with a smaller version does not resurrect it.
 6. A projection declares indexes (unique ones included) and queries the same way an entity does.
 7. Where and how projections are stored is up to the engine.
 8. Purpose: fast search over a schema optimized for search, when the search spans data of several entities.
@@ -615,13 +652,13 @@ A query is a method of an entity or projection that reads data and returns **onl
 | Construct | Result |
 |---|---|
 | `[orderId]` | `Order?` — the record with fields; `none` if the entity does not exist |
-| `[Order]` + `where` / `sort` / `page` / `select` | `page<V>` |
-| `[Order]` + `where` / `sort` / `limit` / `select` | `list<V>`, `limit` ≤ 100 |
+| `[Order]` + `.where` / `.sort` / `.page` / `.select` | `page<V>` |
+| `[Order]` + `.where` / `.sort` / `.limit` / `.select` | `list<V>`, `.limit` ≤ 100 |
 | `[martId]`, `[OrderMart]` | The same for a projection (in projection queries) |
 | `Driver.info(driverId: d)` | The result of a query of another type (a value object) |
 
-4. In `where`, `sort` and `select`, bare names are record fields. Query parameters must not share names with them.
-5. `where` is a conjunction (`and`) of comparisons of index fields with expressions of parameters. `where` and `sort` use **only the fields of one declared index**. `select` builds a value object from the record. The compiler checks all of this.
+4. In `.where`, `.sort` and `.select`, bare names are record fields. Query parameters must not share names with them.
+5. A search is a chain of methods on its source: `[Order].where(…).sort(…).page(…).select(…)`, each on its own line or on one line. `.where` is a conjunction (`&&`) of comparisons of index fields with expressions of parameters; repeated `.where` calls join with `&&`. `.where` and `.sort` use **only the fields of one declared index**. `.select` builds a value object from the record, and it comes last. The compiler checks all of this.
 6. A query has no effects: commands, events, projections and timers are forbidden.
 7. Query errors are declared as `error` of the same entity or projection.
 8. Every execution path of a query ends with `return <value>` or a bare `return` **after raising an error**. A bare `return` without an error on its path is a compile error.
@@ -635,24 +672,24 @@ value OrderRow
 
 aggregate Order
   ...
-  index byCustomer(customer, placedAt desc)
+  index byCustomer(customer, desc(placedAt))
 
   ## My orders, newest first
   query(Customer) MyOrders(pageReq PageRequest) page<OrderRow>
     return [Order]
-      where customer == me
-      sort placedAt desc
-      page pageReq
-      select OrderRow(orderId: id, status: status, price: price, placedAt: placedAt)
+      .where(customer == me)
+      .sort(desc(placedAt))
+      .page(pageReq)
+      .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## Order card
   query(Customer) Card(orderId Order.Id) OrderCard
     let o = [orderId]
-    if o is none or o.customer != me
+    if o == none || o.customer != me
       orderNotFound()           # do not reveal whether someone else's order exists
       return
     let driverInfo DriverInfo? = none
-    if o.driver is not none
+    if o.driver != none
       driverInfo = Driver.info(driverId: o.driver)
     return OrderCard(status: o.status, price: o.price, driver: driverInfo)
 ```

@@ -22,7 +22,7 @@ fake Matching
     if silent
       return
     for d in drivers
-      if d not in exclude
+      if d !in exclude
         [tripId].DriverFound(driverId: d)
         return
     [tripId].NoDriverFound()

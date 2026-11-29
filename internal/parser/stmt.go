@@ -51,18 +51,37 @@ func (p *parser) parseStmt() ast.Stmt {
 		p.expectNewline()
 		return s
 	case token.DELETE:
+		// delete(martId): a projection row; the argument is the row's identifier.
 		s := &ast.DeleteStmt{Delete: p.tok.Pos}
 		p.next()
-		s.X = p.parseExpr()
+		if !p.at(token.LPAREN) {
+			p.oldSyntax("delete without parentheses", "delete(rowId) for a row, cancel(timer) for a timer")
+			s.X = &ast.BadExpr{From: s.Delete, To: p.prevEnd}
+			p.expectNewline()
+			return s
+		}
+		lp := p.tok.Pos
+		p.next()
+		x := p.parseExpr()
+		rp := p.expectClose(token.RPAREN)
+		s.X = &ast.BracketExpr{Lbrack: lp, Elems: []ast.Expr{x}, Rbrack: rp}
 		p.expectNewline()
 		return s
 	case token.FORGET:
 		s := &ast.ForgetStmt{Forget: p.tok.Pos}
 		p.next()
+		if !p.at(token.LPAREN) {
+			p.oldSyntax("forget without parentheses", "forget(id)")
+			s.X = &ast.BadExpr{From: s.Forget, To: p.prevEnd}
+			p.expectNewline()
+			return s
+		}
+		p.next()
 		s.X = p.parseExpr()
+		p.expectClose(token.RPAREN)
 		p.expectNewline()
 		return s
-	case token.ELSE, token.IN, token.AND, token.OR, token.IS,
+	case token.ELSE, token.IN, token.AND, token.OR,
 		token.RPAREN, token.RBRACK, token.COMMA, token.DOT, token.COLON, token.ASSIGN:
 		from := p.tok.Pos
 		p.errorExpected(wantStmt)
@@ -82,7 +101,7 @@ func (p *parser) parseStmt() ast.Stmt {
 // startsExpr reports whether a reserved word can start an expression.
 func startsExpr(k token.Kind) bool {
 	switch k {
-	case token.NOT, token.NONE, token.TRUE, token.FALSE, token.NEW:
+	case token.NONE, token.TRUE, token.FALSE, token.NEW:
 		return true
 	}
 	return false
@@ -125,18 +144,23 @@ func (p *parser) parseSimpleStmt() ast.Stmt {
 	if p.test > 0 && p.atTime() {
 		return p.parseTimeOffset()
 	}
+	if p.test > 0 && p.atClock() {
+		return p.parseClock()
+	}
+	if p.atWord("cancel") && p.peek(1).Kind == token.LPAREN {
+		// cancel(timer): deleting a timer.
+		s := &ast.DeleteStmt{Delete: p.tok.Pos}
+		p.next()
+		p.next()
+		s.X = p.parseExpr()
+		p.expectClose(token.RPAREN)
+		p.expectNewline()
+		return s
+	}
 	x := p.parseExpr()
 	if p.test > 0 && !p.at(token.ASSIGN) {
-		// In a test section a call is a step: a command or query [as who].
-		c := &ast.TestCall{Call: x}
-		if _, ok := x.(*ast.CallExpr); !ok && !isBad(x) {
-			p.error(source.Range{Start: x.Pos(), End: x.End()}, diag.E0011)
-		}
-		if p.atWord("as") {
-			c.AsPos = p.tok.Pos
-			p.next()
-			c.As = p.parseIdent()
-		}
+		// In a test section a call is a step: a command or query[.as(who)].
+		c := p.testCallOf(x)
 		p.expectNewline()
 		return c
 	}
@@ -151,10 +175,20 @@ func (p *parser) parseSimpleStmt() ast.Stmt {
 		return s
 	}
 	s := &ast.ExprStmt{X: x}
+	if c, ok := x.(*ast.CallExpr); ok {
+		if _, own := c.Fun.(*ast.Ident); own {
+			// A notification's recipient is its reserved argument to:.
+			for i, a := range c.Args.Args {
+				if a.Name != nil && a.Name.Name == "to" {
+					s.ToPos, s.To = a.Name.Pos(), a.Value
+					c.Args.Args = append(c.Args.Args[:i:i], c.Args.Args[i+1:]...)
+					break
+				}
+			}
+		}
+	}
 	if p.atWord("to") {
-		s.ToPos = p.tok.Pos
-		p.next()
-		s.To = p.parseExpr()
+		p.oldSyntax("to after a notification", "the argument to: recipient")
 	}
 	if _, ok := x.(*ast.CallExpr); !ok && !isBad(x) {
 		d := p.error(source.Range{Start: x.Pos(), End: x.End()}, diag.E0011)

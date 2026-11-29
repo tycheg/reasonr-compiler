@@ -318,7 +318,7 @@ func TestUIEjectParts(t *testing.T) {
 	if err := os.CopyFS(dir, os.DirFS(filepath.Join(rfcblocks.Examples(), "taxi"))); err != nil {
 		t.Fatal(err)
 	}
-	app := "app(Driver) DriverApp \"Driver\" auto\n  language en\n  platforms mobile\n"
+	app := "@title(\"Driver\") @language(en) @platforms(mobile) @auto\napp(Driver) DriverApp\n"
 	if err := os.WriteFile(filepath.Join(dir, "apps", "DriverApp", "app.rr"), []byte(app), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -335,7 +335,7 @@ func TestUIEjectParts(t *testing.T) {
 	if code := run([]string{"ui", "eject", "DriverApp", dir}, &out, &errOut); code != 0 {
 		t.Fatalf("code %d\n%s", code, errOut.String())
 	}
-	for _, want := range []string{"# apps/DriverApp/app.rr\n\napp(Driver) DriverApp", "# contexts/Dispatch/driverapp.rr\n\nscreen DriverAppDriver"} {
+	for _, want := range []string{"# apps/DriverApp/app.rr\n\n@title(\"Driver\") @language(en) @platforms(mobile)\napp(Driver) DriverApp", "# contexts/Dispatch/driverapp.rr\n\nscreen DriverAppDriver"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("no %q:\n%s", want, out.String())
 		}

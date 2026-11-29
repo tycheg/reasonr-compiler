@@ -33,6 +33,16 @@ func (p *parser) parseFile() *ast.File {
 
 func (p *parser) parseDecl() ast.Decl {
 	doc := p.doc(p.tok.Pos)
+	anns := p.parseAnnotations()
+	switch p.tok.Kind {
+	case token.APP:
+		return p.parseApp(doc, anns)
+	case token.SCREEN:
+		return p.parseScreen(doc, anns)
+	case token.TEST:
+		return p.parseTest(doc, anns)
+	}
+	anns.done()
 	switch p.tok.Kind {
 	case token.ROLE:
 		d := &ast.RoleDecl{Doc: doc, Role: p.tok.Pos}
@@ -71,10 +81,6 @@ func (p *parser) parseDecl() ast.Decl {
 		d.Members = p.parseMemberBlock(d.Pos(), d.Name, whatExternal, p.parseExternalMember)
 		d.EndPos = p.prevEnd
 		return d
-	case token.APP:
-		return p.parseApp(doc)
-	case token.SCREEN:
-		return p.parseScreen(doc)
 	case token.PRIMITIVE:
 		return p.parsePrimitive(doc)
 	case token.TEXTS:
@@ -86,8 +92,6 @@ func (p *parser) parseDecl() ast.Decl {
 		p.expectNewline()
 		d.Body = p.parseBlock(headerRange(d.Migration, d.Name), whatMigration)
 		return d
-	case token.TEST:
-		return p.parseTest(doc)
 	case token.EXTEND:
 		return p.parseExtend(doc)
 	case token.LET:
@@ -97,12 +101,7 @@ func (p *parser) parseDecl() ast.Decl {
 		return p.parseDefault(doc)
 	}
 	if p.atWord("feature") && p.peek(1).Kind == token.IDENT {
-		d := &ast.FeatureDecl{Doc: doc, Feature: p.tok.Pos}
-		p.next()
-		d.Name = p.parseIdent()
-		d.Date = p.parseStringLit()
-		p.expectNewline()
-		return d
+		return p.parseFeature(doc)
 	}
 	if p.atWord("acl") && p.peek(1).Kind == token.IDENT {
 		d := &ast.ACLDecl{Doc: doc, ACL: p.tok.Pos}
@@ -112,7 +111,7 @@ func (p *parser) parseDecl() ast.Decl {
 		d.EndPos = p.prevEnd
 		return d
 	}
-	if p.atWord("exclude") && p.peek(1).Kind == token.TEST {
+	if p.atWord("exclude") && (p.peek(1).Kind == token.LPAREN || p.peek(1).Kind == token.TEST) {
 		return p.parseExclude()
 	}
 	if p.atWord("fake") && p.peek(1).Kind == token.IDENT {
@@ -140,8 +139,16 @@ func (p *parser) parseEnum(doc *ast.CommentGroup) *ast.EnumDecl {
 	p.expectNewline()
 	if p.openBody(headerRange(d.Enum, d.Name), whatEnum) {
 		p.blockLoop(func() {
-			v := &ast.EnumValue{Doc: p.doc(p.tok.Pos), Name: p.parseIdent()}
-			v.Was = p.parseWas()
+			doc := p.doc(p.tok.Pos)
+			anns := p.parseAnnotations()
+			v := &ast.EnumValue{AnnPos: anns.pos(), Doc: doc, Name: p.parseIdent()}
+			if w := anns.take("was"); w != nil {
+				v.Was = p.annIdent(w, 0)
+			}
+			anns.done()
+			if p.atWord("was") && p.peek(1).Kind == token.IDENT {
+				p.oldSyntax("was after the value", "@was(old) before it")
+			}
 			d.Values = append(d.Values, v)
 			p.expectNewline()
 		})
@@ -185,11 +192,13 @@ func (p *parser) badMember(from source.Pos, what string) ast.Member {
 // parseEntityMember parses a member of an entity, actor, projection or extension.
 func (p *parser) parseEntityMember() ast.Member {
 	doc := p.doc(p.tok.Pos)
+	anns := p.parseAnnotations()
+	defer anns.done()
 	switch p.tok.Kind {
 	case token.INDEX:
-		return p.parseIndex(doc)
+		return p.parseIndex(doc, anns)
 	case token.COMMAND:
-		return p.parseCommand(doc)
+		return p.parseCommand(doc, anns)
 	case token.EVENT:
 		return p.parseEvent(doc)
 	case token.NOTIFICATION:
@@ -209,7 +218,7 @@ func (p *parser) parseEntityMember() ast.Member {
 		p.expectNewline()
 		return m
 	case token.QUERY:
-		return p.parseQuery(doc)
+		return p.parseQuery(doc, anns)
 	case token.RULE:
 		m := &ast.RuleDecl{Doc: doc, Rule: p.tok.Pos}
 		p.next()
@@ -234,7 +243,7 @@ func (p *parser) parseEntityMember() ast.Member {
 		case p.peek(1).Kind == token.LPAREN:
 			return p.parseMethod(doc)
 		}
-		return p.parseField(doc)
+		return p.parseField(doc, anns)
 	}
 	return p.badMember(p.tok.Pos, wantMember)
 }
@@ -262,20 +271,21 @@ func (p *parser) parseACLMember() ast.Member {
 	case p.atWord("on") && p.onHeader():
 		return p.parseOnDecl(doc)
 	case p.at(token.ACTOR):
+		// actor Customer = Auth.User
 		m := &ast.ActorAsDecl{Doc: doc, Actor: p.tok.Pos}
 		p.next()
+		m.To = p.parseIdent()
+		if p.at(token.DOT) || p.atWord("as") {
+			p.oldSyntax("actor Source.Actor as Actor", "actor Actor = Source.Actor")
+			p.expectNewline()
+			return &ast.BadMember{From: m.Actor, To: p.prevEnd}
+		}
+		p.expect(token.ASSIGN)
 		m.From = append(m.From, p.parseIdent())
 		for p.at(token.DOT) {
 			p.next()
 			m.From = append(m.From, p.parseIdent())
 		}
-		if !p.atWord("as") {
-			p.errorExpected(quote("as"))
-			p.syncLine()
-			return &ast.BadMember{From: m.Actor, To: p.prevEnd}
-		}
-		p.next()
-		m.To = p.parseIdent()
 		p.expectNewline()
 		return m
 	}
@@ -285,6 +295,8 @@ func (p *parser) parseACLMember() ast.Member {
 // parseValueMember parses a value object member.
 func (p *parser) parseValueMember() ast.Member {
 	doc := p.doc(p.tok.Pos)
+	anns := p.parseAnnotations()
+	defer anns.done()
 	if p.at(token.IDENT) {
 		switch {
 		case p.atWord("check"):
@@ -292,7 +304,7 @@ func (p *parser) parseValueMember() ast.Member {
 		case p.peek(1).Kind == token.LPAREN:
 			return p.parseMethod(doc)
 		}
-		return p.parseField(doc)
+		return p.parseField(doc, anns)
 	}
 	return p.badMember(p.tok.Pos, wantValueMember)
 }
@@ -308,16 +320,18 @@ func (p *parser) parseExternalMember() ast.Member {
 // request implementation.
 func (p *parser) parseFakeMember() ast.Member {
 	doc := p.doc(p.tok.Pos)
+	anns := p.parseAnnotations()
+	defer anns.done()
 	switch p.tok.Kind {
 	case token.COMMAND:
-		return p.parseCommand(doc)
+		return p.parseCommand(doc, anns)
 	case token.EVENT:
 		return p.parseEvent(doc)
 	case token.REQUEST:
 		return p.parseRequest(true)
 	case token.IDENT:
 		if p.peek(1).Kind != token.LPAREN {
-			return p.parseField(doc)
+			return p.parseField(doc, anns)
 		}
 	}
 	return p.badMember(p.tok.Pos, wantFakeMember)
@@ -341,29 +355,41 @@ func (p *parser) parseRequest(body bool) *ast.RequestDecl {
 	return m
 }
 
-func (p *parser) parseField(doc *ast.CommentGroup) *ast.FieldDecl {
-	m := &ast.FieldDecl{Doc: doc, Name: p.parseIdent()}
+// parseField reads a field: [@personal[(subject)]] [@was(old)] name Type [= default].
+func (p *parser) parseField(doc *ast.CommentGroup, anns *annotations) *ast.FieldDecl {
+	if anns == nil {
+		anns = p.parseAnnotations()
+		defer anns.done()
+	}
+	m := &ast.FieldDecl{AnnPos: anns.pos(), Doc: doc, Name: p.parseIdent()}
 	m.Type = p.parseType()
 	if p.at(token.ASSIGN) {
 		p.next()
 		m.Default = p.parseExpr()
 	}
-	if p.atWord("personal") {
-		m.Personal = p.parsePersonal()
-	}
-	if p.atWord("was") {
-		m.WasPos = p.tok.Pos
-		p.next()
-		m.Was = p.parseIdent()
+	p.oldMarks()
+	m.Personal = p.personalOf(anns.take("personal"))
+	if w := anns.take("was"); w != nil {
+		m.WasPos = w.Name.Pos()
+		m.Was = p.annIdent(w, 0)
 	}
 	p.expectNewline()
 	return m
 }
 
+// parseCheck reads check(expression).
 func (p *parser) parseCheck(doc *ast.CommentGroup) *ast.CheckDecl {
 	m := &ast.CheckDecl{Doc: doc, Check: p.tok.Pos}
 	p.next()
+	if !p.at(token.LPAREN) {
+		p.oldSyntax("check without parentheses", "check(expression)")
+		m.Cond = &ast.BadExpr{From: m.Check, To: p.prevEnd}
+		p.expectNewline()
+		return m
+	}
+	p.next()
 	m.Cond = p.parseExpr()
+	p.expectClose(token.RPAREN)
 	p.expectNewline()
 	return m
 }
@@ -377,8 +403,9 @@ func (p *parser) parseMethod(doc *ast.CommentGroup) *ast.MethodDecl {
 	return m
 }
 
-func (p *parser) parseIndex(doc *ast.CommentGroup) *ast.IndexDecl {
-	m := &ast.IndexDecl{Doc: doc, Index: p.tok.Pos}
+// parseIndex reads [@unique(error)] index name(keys).
+func (p *parser) parseIndex(doc *ast.CommentGroup, anns *annotations) *ast.IndexDecl {
+	m := &ast.IndexDecl{AnnPos: anns.pos(), Doc: doc, Index: p.tok.Pos}
 	p.next()
 	m.Name = p.parseIdent()
 	m.Lparen = p.expect(token.LPAREN)
@@ -386,26 +413,37 @@ func (p *parser) parseIndex(doc *ast.CommentGroup) *ast.IndexDecl {
 		m.Keys = p.parseSortKeys()
 	}
 	m.Rparen = p.expectClose(token.RPAREN)
+	if u := anns.take("unique"); u != nil {
+		m.UniquePos = u.Name.Pos()
+		m.Error = p.annIdent(u, 0)
+	}
 	if p.atWord("unique") {
-		m.UniquePos = p.tok.Pos
-		p.next()
-		m.Error = p.parseIdent()
+		p.oldSyntax("unique after the index", "@unique(error) above it")
 	}
 	p.expectNewline()
 	return m
 }
 
-func (p *parser) parseCommand(doc *ast.CommentGroup) *ast.CommandDecl {
-	m := &ast.CommandDecl{Doc: doc, Command: p.tok.Pos}
+// parseCommand reads [@create] [@was(Old)] command[(access)] Name(params) and the body.
+func (p *parser) parseCommand(doc *ast.CommentGroup, anns *annotations) *ast.CommandDecl {
+	m := &ast.CommandDecl{AnnPos: anns.pos(), Doc: doc, Command: p.tok.Pos}
 	p.next()
 	m.Access = p.parseAccess()
+	if c := anns.take("create"); c != nil {
+		m.Create = c.Name.Pos()
+	}
 	if p.atWord("create") && p.peek(1).Kind == token.IDENT {
-		m.Create = p.tok.Pos
+		p.error(p.tokRange(), diag.E0022, "command create", "@create above the command")
 		p.next()
 	}
 	m.Name = p.parseIdent()
 	m.Params = p.parseParams()
-	m.Was = p.parseWas()
+	if w := anns.take("was"); w != nil {
+		m.Was = p.annIdent(w, 0)
+	}
+	if p.atWord("was") {
+		p.oldSyntax("was after the command", "@was(Old) above it")
+	}
 	p.expectNewline()
 	m.Body = p.parseBlock(headerRange(m.Command, m.Name), whatCommand)
 	return m
@@ -423,14 +461,19 @@ func (p *parser) parseEvent(doc *ast.CommentGroup) *ast.EventDecl {
 	return m
 }
 
-func (p *parser) parseQuery(doc *ast.CommentGroup) *ast.QueryDecl {
-	m := &ast.QueryDecl{Doc: doc, Query: p.tok.Pos}
+func (p *parser) parseQuery(doc *ast.CommentGroup, anns *annotations) *ast.QueryDecl {
+	m := &ast.QueryDecl{AnnPos: anns.pos(), Doc: doc, Query: p.tok.Pos}
 	p.next()
 	m.Access = p.parseAccess()
 	m.Name = p.parseIdent()
 	m.Params = p.parseParams()
 	m.Result = p.parseType()
-	m.Was = p.parseWas()
+	if w := anns.take("was"); w != nil {
+		m.Was = p.annIdent(w, 0)
+	}
+	if p.atWord("was") {
+		p.oldSyntax("was after the query", "@was(Old) above it")
+	}
 	p.expectNewline()
 	m.Body = p.parseBlock(headerRange(m.Query, m.Name), whatQuery)
 	return m
@@ -443,32 +486,90 @@ func (p *parser) parseExtend(doc *ast.CommentGroup) *ast.ExtendDecl {
 	d := &ast.ExtendDecl{Doc: doc, Extend: p.tok.Pos}
 	p.next()
 	if p.at(token.SCREEN) {
-		d.ScreenPos = p.tok.Pos
-		p.next()
-		d.Name = p.parseIdent()
-		d.Ins = p.parseExtendScreen(headerRange(d.Extend, d.Name))
+		p.oldSyntax("extend screen with in", "extend Screen.Part")
+		p.syncLine()
+		d.Name = &ast.Ident{NamePos: p.prevEnd}
 		d.EndPos = p.prevEnd
 		return d
 	}
 	d.Name = p.parseIdent()
+	if p.at(token.DOT) {
+		// extend MyOrder.Actions: the lines a screen extension adds to a part.
+		d.ScreenPos = d.Name.Pos()
+		in := &ast.ExtendIn{In: p.tok.Pos}
+		p.next()
+		in.Part = p.parseIdent()
+		p.expectNewline()
+		if p.openBody(headerRange(d.Extend, in.Part), whatExtend) {
+			p.layout = true
+			in.Nodes = p.parseNodeList()
+			p.layout = false
+			p.expectDedent()
+		}
+		in.EndPos = p.prevEnd
+		d.Ins = []*ast.ExtendIn{in}
+		d.EndPos = p.prevEnd
+		return d
+	}
 	d.Members = p.parseMemberBlock(d.Extend, d.Name, whatExtend, p.parseEntityMember)
 	d.EndPos = p.prevEnd
 	return d
 }
 
+// parseExclude reads exclude(test: "name", reason: "why").
 func (p *parser) parseExclude() *ast.ExcludeDecl {
 	d := &ast.ExcludeDecl{Exclude: p.tok.Pos}
 	p.next()
-	d.TestPos = p.tok.Pos
-	p.next() // test
-	d.Test = p.parseStringLit()
-	d.Because = p.tok.Pos
-	if p.atWord("because") {
-		p.next()
-	} else {
-		p.errorExpected(quote("because"))
+	if p.at(token.TEST) {
+		p.oldSyntax("exclude test … because …", `exclude(test: "…", reason: "…")`)
+		p.expectNewline()
+		d.Test = &ast.BasicLit{ValuePos: p.prevEnd, Kind: token.STRING}
+		d.Reason = d.Test
+		return d
 	}
+	p.expect(token.LPAREN)
+	d.TestPos = p.tok.Pos
+	p.namedArg("test")
+	d.Test = p.parseStringLit()
+	p.expect(token.COMMA)
+	d.Because = p.tok.Pos
+	p.namedArg("reason")
 	d.Reason = p.parseStringLit()
+	p.expectClose(token.RPAREN)
+	p.expectNewline()
+	return d
+}
+
+// namedArg reads "name:" of a fixed argument.
+func (p *parser) namedArg(name string) {
+	if !p.atWord(name) && !(name == "test" && p.at(token.TEST)) {
+		p.errorExpected(quote(name + ":"))
+		return
+	}
+	p.next()
+	p.expect(token.COLON)
+}
+
+// parseFeature reads feature name(since: date"YYYY-MM-DD").
+func (p *parser) parseFeature(doc *ast.CommentGroup) *ast.FeatureDecl {
+	d := &ast.FeatureDecl{Doc: doc, Feature: p.tok.Pos}
+	p.next()
+	d.Name = p.parseIdent()
+	if p.at(token.STRING) {
+		p.oldSyntax(`feature name "date"`, `feature name(since: date"YYYY-MM-DD")`)
+		d.Date = &ast.BasicLit{ValuePos: p.prevEnd, Kind: token.DATE}
+		p.expectNewline()
+		return d
+	}
+	p.expect(token.LPAREN)
+	p.namedArg("since")
+	if p.at(token.DATE) || p.at(token.STRING) {
+		d.Date = p.parseStringOrDate()
+	} else {
+		p.errorExpected(`a date: date"YYYY-MM-DD"`)
+		d.Date = &ast.BasicLit{ValuePos: p.missing(), Kind: token.DATE}
+	}
+	p.expectClose(token.RPAREN)
 	p.expectNewline()
 	return d
 }
@@ -501,4 +602,12 @@ func (p *parser) onHeader() bool {
 		i += 2
 	}
 	return p.peek(i+1).Kind == token.NEWLINE && p.peek(i+2).Kind == token.INDENT
+}
+
+// parseStringOrDate reads a date literal, or a string that sema reports as not a date.
+func (p *parser) parseStringOrDate() *ast.BasicLit {
+	if p.at(token.STRING) {
+		return p.parseStringLit()
+	}
+	return p.parseOperand().(*ast.BasicLit)
 }

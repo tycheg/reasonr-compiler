@@ -42,7 +42,7 @@ File
                                         Value: sum
                       Else: IfStmt
                         Cond: UnaryExpr
-                          Op: not
+                          Op: !
                           X: BracketExpr
                             Elems:
                               - target
@@ -295,11 +295,11 @@ File
                               Elems:
                                 - searching
                                 - offered
-                          Op: and
+                          Op: &&
                           Y: IsNoneExpr
                             X: o
                             Not: true
-                        Op: or
+                        Op: ||
                         Y: IsNoneExpr
                           X: x
                       Body: Block
@@ -329,7 +329,7 @@ File
                             X: owner
                             Op: ==
                             Y: me
-                          Op: and
+                          Op: &&
                           Y: BinaryExpr
                             X: balance
                             Op: >

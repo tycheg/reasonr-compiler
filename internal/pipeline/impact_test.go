@@ -93,9 +93,9 @@ func TestImpact(t *testing.T) {
 	_ = os.Remove(filepath.Join(root, "engine.yaml"))
 
 	// A flag plus a change of an old test is a violation; an explicit exception lifts it.
-	edit(model, "role compliance\n", "## New limits\nfeature limits \"2026-11-13\"\n\nrole compliance\n")
+	edit(model, "role compliance\n", "## New limits\nfeature limits(since: date\"2026-11-13\")\n\nrole compliance\n")
 	edit(tests, `[a1].Transfer(target: a2, sum: -5, comment: "")`, `[a1].Transfer(target: a2, sum: -6, comment: "")`)
-	edit(tests, "error invalidSum(sum: -5)", "error invalidSum(sum: -6)")
+	edit(tests, "error(invalidSum(sum: -5))", "error(invalidSum(sum: -6))")
 	const old = "All validation errors come at once"
 	if rep := impact(nil); len(rep.Violations) != 1 || !strings.Contains(rep.Violations[0], old) {
 		t.Errorf("flag and old test: %v", rep.Violations)

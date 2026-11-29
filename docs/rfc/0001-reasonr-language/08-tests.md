@@ -40,17 +40,17 @@ test "The driver accepts the offer and the order is assigned"
   let d1 = new Driver.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000000") as c1
-    [d1].Register(driverName: "John", driverCar: car1) as admin
-    [d1].GoOnline() as d1
-    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy) as c1
-    [Trip.Id(o1)].DriverFound(driverId: d1) as matching
+    [c1].SignUp(phoneNumber: "+79990000000").as(c1)
+    [d1].Register(driverName: "John", driverCar: car1).as(admin)
+    [d1].GoOnline().as(d1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy).as(c1)
+    [Trip.Id(o1)].DriverFound(driverId: d1).as(matching)
   when
-    [d1].Accept() as d1
+    [d1].Accept().as(d1)
   then
-    notification driverOnTheWay(orderId: o1) to c1
-    Order.Card(orderId: o1) as c1 matches (status: assigned)
-    Driver.MyState() as d1 matches (status: busy, currentTrip: Trip.Id(o1))
+    notification(driverOnTheWay(orderId: o1), to: c1)
+    Order.Card(orderId: o1).as(c1).matches(status: assigned)
+    Driver.MyState().as(d1).matches(status: busy, currentTrip: Trip.Id(o1))
 
 test "A busy driver: the order goes to the next driver"
   let c1 = new Customer.Id
@@ -59,88 +59,88 @@ test "A busy driver: the order goes to the next driver"
   let o1 = new Order.Id
   let o2 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000001") as c1
-    [c2].SignUp(phoneNumber: "+79990000002") as c2
-    [d1].Register(driverName: "John", driverCar: car1) as admin
-    [d1].GoOnline() as d1
-    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy) as c1
-    [Trip.Id(o1)].DriverFound(driverId: d1) as matching
-    [d1].Accept() as d1
-    [c2].OrderTaxi(orderId: o2, orderRoute: ride, requestedClass: economy) as c2
+    [c1].SignUp(phoneNumber: "+79990000001").as(c1)
+    [c2].SignUp(phoneNumber: "+79990000002").as(c2)
+    [d1].Register(driverName: "John", driverCar: car1).as(admin)
+    [d1].GoOnline().as(d1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy).as(c1)
+    [Trip.Id(o1)].DriverFound(driverId: d1).as(matching)
+    [d1].Accept().as(d1)
+    [c2].OrderTaxi(orderId: o2, orderRoute: ride, requestedClass: economy).as(c2)
   when
-    [Trip.Id(o2)].DriverFound(driverId: d1) as matching
+    [Trip.Id(o2)].DriverFound(driverId: d1).as(matching)
   then
-    request Matching.findDriver(tripId: Trip.Id(o2), exclude: [d1])
-    Order.Card(orderId: o2) as c2 matches (status: searching)
-    Driver.MyState() as d1 matches (status: busy, currentTrip: Trip.Id(o1))
+    request(Matching.findDriver(tripId: Trip.Id(o2), exclude: [d1]))
+    Order.Card(orderId: o2).as(c2).matches(status: searching)
+    Driver.MyState().as(d1).matches(status: busy, currentTrip: Trip.Id(o1))
 
 test "A search without an answer restarts"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000000") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000000").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy).as(c1)
   when
-    time offset +60s
+    clock(+60s)
   then
-    request Matching.findDriver(tripId: Trip.Id(o1))
-    Order.Card(orderId: o1) as c1 matches (status: searching)
+    request(Matching.findDriver(tripId: Trip.Id(o1)))
+    Order.Card(orderId: o1).as(c1).matches(status: searching)
 
 test "The car plate is unique"
   let d1 = new Driver.Id
   let d2 = new Driver.Id
   given
-    [d1].Register(driverName: "John", driverCar: car1) as admin
+    [d1].Register(driverName: "John", driverCar: car1).as(admin)
   when
-    [d2].Register(driverName: "Peter", driverCar: car1) as admin
+    [d2].Register(driverName: "Peter", driverCar: car1).as(admin)
   then
-    error plateTaken
+    error(plateTaken)
 
 test "After forgetting personal data the phone is unreadable"
   let c1 = new Customer.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000000") as c1
+    [c1].SignUp(phoneNumber: "+79990000000").as(c1)
   when
-    [c1].Forget() as c1
+    [c1].Forget().as(c1)
   then
-    Customer.Profile() as c1 matches (phone: none)
+    Customer.Profile().as(c1).matches(phone: none)
 
 test "Another customer may take a forgotten customer's number"
   let c1 = new Customer.Id
   let c2 = new Customer.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000000") as c1
-    [c1].Forget() as c1
+    [c1].SignUp(phoneNumber: "+79990000000").as(c1)
+    [c1].Forget().as(c1)
   when
-    [c2].SignUp(phoneNumber: "+79990000000") as c2
+    [c2].SignUp(phoneNumber: "+79990000000").as(c2)
   then
-    Customer.Profile() as c2 matches (phone: "+79990000000")
-    Customer.Profile() as c1 matches (phone: none)
+    Customer.Profile().as(c2).matches(phone: "+79990000000")
+    Customer.Profile().as(c1).matches(phone: none)
 
 test "Forgetting with an active order erases nothing"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000000") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000000").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy).as(c1)
   when
-    [c1].Forget() as c1
+    [c1].Forget().as(c1)
   then
-    error hasActiveOrder
-    Customer.Profile() as c1 matches (phone: "+79990000000")
+    error(hasActiveOrder)
+    Customer.Profile().as(c1).matches(phone: "+79990000000")
 
 test "Another customer's order is not visible"
   let c1 = new Customer.Id
   let c2 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000001") as c1
-    [c2].SignUp(phoneNumber: "+79990000002") as c2
-    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000001").as(c1)
+    [c2].SignUp(phoneNumber: "+79990000002").as(c2)
+    [c1].OrderTaxi(orderId: o1, orderRoute: ride, requestedClass: economy).as(c1)
   when
-    Order.Card(orderId: o1) as c2
+    Order.Card(orderId: o1).as(c2)
   then
-    error orderNotFound
+    error(orderNotFound)
 ```
 
 End-to-end taxi scenarios on fakes of the matching and payment systems:
@@ -163,55 +163,55 @@ test "A ride on fakes: matching, the ride, payment"
   given
     Matching.Setup(freeDrivers: [d1])
     Payments.Setup(limitAmount: 1000)
-    [c1].SignUp(phoneNumber: "+79990000010") as c1
-    [d1].Register(driverName: "John", driverCar: kia) as admin
-    [d1].GoOnline() as d1
-    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy) as c1
-    [d1].Accept() as d1
-    [d1].FinishRide() as d1
+    [c1].SignUp(phoneNumber: "+79990000010").as(c1)
+    [d1].Register(driverName: "John", driverCar: kia).as(admin)
+    [d1].GoOnline().as(d1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy).as(c1)
+    [d1].Accept().as(d1)
+    [d1].FinishRide().as(d1)
   when
-    time offset +5s
+    clock(+5s)
   then
-    notification receipt(orderId: o1) to c1
-    Order.Card(orderId: o1) as c1 matches (status: paid)
+    notification(receipt(orderId: o1), to: c1)
+    Order.Card(orderId: o1).as(c1).matches(status: paid)
 
+@feature(tips)
 test "A customer tips the driver"
-  feature tips
   let c1 = new Customer.Id
   let d1 = new Driver.Id
   let o1 = new Order.Id
   given
     Matching.Setup(freeDrivers: [d1])
     Payments.Setup(limitAmount: 1000)
-    [c1].SignUp(phoneNumber: "+79990000013") as c1
-    [d1].Register(driverName: "John", driverCar: kia) as admin
-    [d1].GoOnline() as d1
-    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy) as c1
-    [d1].Accept() as d1
-    [d1].FinishRide() as d1
-    time offset +5s
+    [c1].SignUp(phoneNumber: "+79990000013").as(c1)
+    [d1].Register(driverName: "John", driverCar: kia).as(admin)
+    [d1].GoOnline().as(d1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy).as(c1)
+    [d1].Accept().as(d1)
+    [d1].FinishRide().as(d1)
+    clock(+5s)
   when
-    [o1].LeaveTip(amount: Money(amount: 50, currency: rub)) as c1
+    [o1].LeaveTip(amount: Money(amount: 50, currency: rub)).as(c1)
   then
-    notification tipReceived(tripId: Trip.Id(o1)) to d1
-    Order.Card(orderId: o1) as c1 matches (status: paid, tip: Money(amount: 50, currency: rub))
+    notification(tipReceived(tripId: Trip.Id(o1)), to: d1)
+    Order.Card(orderId: o1).as(c1).matches(status: paid, tip: Money(amount: 50, currency: rub))
 
+@feature(tips)
 test "No tips before payment"
-  feature tips
   let c1 = new Customer.Id
   let d1 = new Driver.Id
   let o1 = new Order.Id
   given
     Matching.Setup(freeDrivers: [d1])
-    [c1].SignUp(phoneNumber: "+79990000014") as c1
-    [d1].Register(driverName: "John", driverCar: kia) as admin
-    [d1].GoOnline() as d1
-    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy) as c1
-    [d1].Accept() as d1
+    [c1].SignUp(phoneNumber: "+79990000014").as(c1)
+    [d1].Register(driverName: "John", driverCar: kia).as(admin)
+    [d1].GoOnline().as(d1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy).as(c1)
+    [d1].Accept().as(d1)
   when
-    [o1].LeaveTip(amount: Money(amount: 50, currency: rub)) as c1
+    [o1].LeaveTip(amount: Money(amount: 50, currency: rub)).as(c1)
   then
-    error cannotTip(currentStatus: assigned)
+    error(cannotTip(currentStatus: assigned))
 
 test "A payment over the limit is declined"
   let c1 = new Customer.Id
@@ -220,28 +220,28 @@ test "A payment over the limit is declined"
   given
     Matching.Setup(freeDrivers: [d1])
     Payments.Setup(limitAmount: 100)
-    [c1].SignUp(phoneNumber: "+79990000011") as c1
-    [d1].Register(driverName: "John", driverCar: kia) as admin
-    [d1].GoOnline() as d1
-    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy) as c1
-    [d1].Accept() as d1
+    [c1].SignUp(phoneNumber: "+79990000011").as(c1)
+    [d1].Register(driverName: "John", driverCar: kia).as(admin)
+    [d1].GoOnline().as(d1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy).as(c1)
+    [d1].Accept().as(d1)
   when
-    [d1].FinishRide() as d1
+    [d1].FinishRide().as(d1)
   then
-    notification paymentProblem(orderId: o1, reason: "limit exceeded") to c1
-    Order.Card(orderId: o1) as c1 matches (status: unpaid)
+    notification(paymentProblem(orderId: o1, reason: "limit exceeded"), to: c1)
+    Order.Card(orderId: o1).as(c1).matches(status: unpaid)
 
 test "No free drivers"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
     Matching.Setup(freeDrivers: [])
-    [c1].SignUp(phoneNumber: "+79990000012") as c1
+    [c1].SignUp(phoneNumber: "+79990000012").as(c1)
   when
-    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy) as c1
+    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy).as(c1)
   then
-    notification noDriversAvailable(orderId: o1) to c1
-    Order.Card(orderId: o1) as c1 matches (status: noDrivers)
+    notification(noDriversAvailable(orderId: o1), to: c1)
+    Order.Card(orderId: o1).as(c1).matches(status: noDrivers)
 
 test "The first driver is busy: the fake offers the next one"
   let c1 = new Customer.Id
@@ -252,46 +252,46 @@ test "The first driver is busy: the fake offers the next one"
   let o2 = new Order.Id
   given
     Matching.Setup(freeDrivers: [d1, d2])
-    [c1].SignUp(phoneNumber: "+79990000013") as c1
-    [c2].SignUp(phoneNumber: "+79990000014") as c2
-    [d1].Register(driverName: "John", driverCar: kia) as admin
-    [d2].Register(driverName: "Peter", driverCar: lada) as admin
-    [d1].GoOnline() as d1
-    [d2].GoOnline() as d2
-    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy) as c1
-    [d1].Accept() as d1
+    [c1].SignUp(phoneNumber: "+79990000013").as(c1)
+    [c2].SignUp(phoneNumber: "+79990000014").as(c2)
+    [d1].Register(driverName: "John", driverCar: kia).as(admin)
+    [d2].Register(driverName: "Peter", driverCar: lada).as(admin)
+    [d1].GoOnline().as(d1)
+    [d2].GoOnline().as(d2)
+    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy).as(c1)
+    [d1].Accept().as(d1)
   when
-    [c2].OrderTaxi(orderId: o2, orderRoute: trip, requestedClass: economy) as c2
+    [c2].OrderTaxi(orderId: o2, orderRoute: trip, requestedClass: economy).as(c2)
   then
-    request Matching.findDriver(tripId: Trip.Id(o2), exclude: [d1])
-    Order.Card(orderId: o2) as c2 matches (status: offered)
-    Driver.MyState() as d2 matches (status: offered)
+    request(Matching.findDriver(tripId: Trip.Id(o2), exclude: [d1]))
+    Order.Card(orderId: o2).as(c2).matches(status: offered)
+    Driver.MyState().as(d2).matches(status: offered)
 
 test "The matching service is silent: no drivers after three attempts"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
     Matching.GoSilent()
-    [c1].SignUp(phoneNumber: "+79990000015") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000015").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy).as(c1)
   when
-    time offset +240s
+    clock(+240s)
   then
-    notification noDriversAvailable(orderId: o1) to c1
-    Order.Card(orderId: o1) as c1 matches (status: noDrivers)
+    notification(noDriversAvailable(orderId: o1), to: c1)
+    Order.Card(orderId: o1).as(c1).matches(status: noDrivers)
 
 test "Cancelling an order while matching is silent"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
     Matching.GoSilent()
-    [c1].SignUp(phoneNumber: "+79990000016") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy) as c1
-    [o1].Cancel(reason: "changed my mind") as c1
+    [c1].SignUp(phoneNumber: "+79990000016").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: trip, requestedClass: economy).as(c1)
+    [o1].Cancel(reason: "changed my mind").as(c1)
   when
-    time offset +60s
+    clock(+60s)
   then
-    Order.Card(orderId: o1) as c1 matches (status: cancelled)
+    Order.Card(orderId: o1).as(c1).matches(status: cancelled)
 ```
 
 
@@ -365,91 +365,91 @@ let hop = Route(from: here, to: here, distanceKm: 2)
 test "A driver goes online"
   let d1 = new Driver.Id
   given
-    [d1].Register(driverName: "John", driverCar: car) as admin
+    [d1].Register(driverName: "John", driverCar: car).as(admin)
   when
-    [d1].GoOnline() as d1
+    [d1].GoOnline().as(d1)
   then
-    Driver.MyState() as d1 matches (status: free)
+    Driver.MyState().as(d1).matches(status: free)
 
 test "A driver goes offline"
   let d1 = new Driver.Id
   given
-    [d1].Register(driverName: "John", driverCar: car) as admin
-    [d1].GoOnline() as d1
+    [d1].Register(driverName: "John", driverCar: car).as(admin)
+    [d1].GoOnline().as(d1)
   when
-    [d1].GoOffline() as d1
+    [d1].GoOffline().as(d1)
   then
-    Driver.MyState() as d1 matches (status: offline)
+    Driver.MyState().as(d1).matches(status: offline)
 
 test "A driver declines an offer"
   let c1 = new Customer.Id
   let d1 = new Driver.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000020") as c1
-    [d1].Register(driverName: "John", driverCar: car) as admin
-    [d1].GoOnline() as d1
-    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy) as c1
-    [Trip.Id(o1)].DriverFound(driverId: d1) as matching
+    [c1].SignUp(phoneNumber: "+79990000020").as(c1)
+    [d1].Register(driverName: "John", driverCar: car).as(admin)
+    [d1].GoOnline().as(d1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy).as(c1)
+    [Trip.Id(o1)].DriverFound(driverId: d1).as(matching)
   when
-    [d1].Decline() as d1
+    [d1].Decline().as(d1)
   then
-    request Matching.findDriver(tripId: Trip.Id(o1), exclude: [d1])
-    Driver.MyState() as d1 matches (status: free)
+    request(Matching.findDriver(tripId: Trip.Id(o1), exclude: [d1]))
+    Driver.MyState().as(d1).matches(status: free)
 
 test "A passenger cancels their order"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000021") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000021").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy).as(c1)
   when
-    [o1].Cancel(reason: "changed my mind") as c1
+    [o1].Cancel(reason: "changed my mind").as(c1)
   then
-    Order.Card(orderId: o1) as c1 matches (status: cancelled)
+    Order.Card(orderId: o1).as(c1).matches(status: cancelled)
 
 test "A passenger opens their orders"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000022") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000022").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy).as(c1)
   when
-    Order.MyOrders() as c1
+    Order.MyOrders().as(c1)
   then
-    Order.Card(orderId: o1) as c1 matches (status: searching)
+    Order.Card(orderId: o1).as(c1).matches(status: searching)
 
 test "Staff open the orders being matched"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000023") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000023").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy).as(c1)
   when
-    Order.List() as admin
+    Order.List().as(admin)
   then
-    Order.Details(orderId: o1) as admin matches (status: searching)
+    Order.Details(orderId: o1).as(admin).matches(status: searching)
 
 test "The dispatcher opens the order board"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000024") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000024").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: hop, requestedClass: economy).as(c1)
   when
-    OrderMart.Board(wanted: searching) as dispatcher
+    OrderMart.Board(wanted: searching).as(dispatcher)
   then
-    Order.Details(orderId: o1) as admin matches (status: searching)
+    Order.Details(orderId: o1).as(admin).matches(status: searching)
 
 test "The dispatcher opens the free drivers"
   let d1 = new Driver.Id
   given
-    [d1].Register(driverName: "John", driverCar: car) as admin
-    [d1].GoOnline() as d1
+    [d1].Register(driverName: "John", driverCar: car).as(admin)
+    [d1].GoOnline().as(d1)
   when
-    Driver.FreeDrivers(wantedClass: economy) as dispatcher
+    Driver.FreeDrivers(wantedClass: economy).as(dispatcher)
   then
-    Driver.MyState() as d1 matches (status: free)
+    Driver.MyState().as(d1).matches(status: free)
 ```
 
 ```rr
@@ -460,12 +460,12 @@ test "An empty cost center is rejected"
   let c1 = new Customer.Id
   let o1 = new Order.Id
   given
-    [c1].SignUp(phoneNumber: "+79990000030") as c1
-    [c1].OrderTaxi(orderId: o1, orderRoute: Route(from: spot, to: spot, distanceKm: 2), requestedClass: economy) as c1
+    [c1].SignUp(phoneNumber: "+79990000030").as(c1)
+    [c1].OrderTaxi(orderId: o1, orderRoute: Route(from: spot, to: spot, distanceKm: 2), requestedClass: economy).as(c1)
   when
-    [o1].SetCostCenter(code: "") as c1
+    [o1].SetCostCenter(code: "").as(c1)
   then
-    error invalidCostCenter
+    error(invalidCostCenter)
 ```
 
 A test calls a page query as a client does: `PageRequest` may be omitted, `size 20` by default (§7.2). `matches` compares only value objects, so the result of a list query is checked by the UI (the place is shown, the value is displayed), and the state by a query in `then`.
@@ -513,17 +513,17 @@ let moscow = GeoPoint(lat: 55.75, lon: 37.62)
 
 test "A week of rides in Moscow"
   given
-    time offset -7d
+    clock(-7d)
     for day in range(7)
       for k in range(12)
         let c = new Customer.Id
         let o = new Order.Id
-        [c].SignUp(phoneNumber: faker.phone()) as c
+        [c].SignUp(phoneNumber: faker.phone()).as(c)
         [c].OrderTaxi(
           orderId: o,
           orderRoute: Route(from: moscow, to: moscow, distanceKm: faker.float(1, 30)),
           requestedClass: economy,
-        ) as c
+        ).as(c)
         if faker.chance(0.75)
           let d = new Driver.Id
           [d].Register(
@@ -533,17 +533,17 @@ test "A week of rides in Moscow"
               model: faker.pick(["Kia Rio", "Lada Vesta", "Hyundai Solaris"]),
               carClass: economy,
             ),
-          ) as admin
-          [d].GoOnline() as d
-          [Trip.Id(o)].DriverFound(driverId: d) as matching
-          [d].Accept() as d
+          ).as(admin)
+          [d].GoOnline().as(d)
+          [Trip.Id(o)].DriverFound(driverId: d).as(matching)
+          [d].Accept().as(d)
           if faker.chance(0.8)
-            [d].FinishRide() as d
-            [o].PaymentCaptured(transactionId: faker.pattern("tx-########")) as payments
+            [d].FinishRide().as(d)
+            [o].PaymentCaptured(transactionId: faker.pattern("tx-########")).as(payments)
         else if faker.chance(0.5)
-          [o].Cancel(reason: faker.pick(["changed my mind", "the wait is too long", "plans changed"])) as c
-        time offset +40m
-      time offset +16h
+          [o].Cancel(reason: faker.pick(["changed my mind", "the wait is too long", "plans changed"])).as(c)
+        clock(+40m)
+      clock(+16h)
 ```
 
 The bank demo is a month of transfers between accounts with an overdraft:
@@ -556,18 +556,18 @@ The bank demo is a month of transfers between accounts with an overdraft:
 
 test "A month of transfers"
   given
-    time offset -30d
+    clock(-30d)
     for i in range(10)
       let c = new Client.Id
       let main = new Account.Id
       let savings = new Account.Id
-      [c].Join(clientName: faker.name()) as c
-      [main].Open() as c
-      [savings].Open() as c
-      [main].SetOverdraft(limit: faker.decimal(3000, 5000)) as compliance
+      [c].Join(clientName: faker.name()).as(c)
+      [main].Open().as(c)
+      [savings].Open().as(c)
+      [main].SetOverdraft(limit: faker.decimal(3000, 5000)).as(compliance)
       for day in range(faker.int(3, 6))
-        [main].Transfer(target: savings, sum: faker.decimal(10, 500), comment: faker.text(3)) as c
-        time offset +1d
+        [main].Transfer(target: savings, sum: faker.decimal(10, 500), comment: faker.text(3)).as(c)
+        clock(+1d)
 ```
 
 **The offset belongs to the scenario, not to the tenant.** The runner passes it in every request with the header `Reasonr-Time-Offset: -7d`: for the unit of work of that request, `now` = the current time + the offset. A timer remembers the offset of the unit that set it and is stored by the real moment: a 60-second timer set "a week ago" fires after 60 real seconds. Moving forward is `POST /_test/{tenant}/clock` with the same header: the engine at once runs the tenant's timers whose moment has come by the scenario clock. Two scenarios in one tenant each live in their own time. The header is accepted by a test mode server and by tenants with `demo: true` in `engine.yaml`; others answer 400: time is not shifted in production.
@@ -613,14 +613,14 @@ test "Peak hour"
       [d].Register(
         driverName: faker.name(),
         driverCar: Car(plate: faker.pattern("?###??77"), model: "Kia Rio", carClass: economy),
-      ) as admin
-      [d].GoOnline() as d
+      ).as(admin)
+      [d].GoOnline().as(d)
   when
     let c = new Customer.Id
     let o = new Order.Id
-    [c].SignUp(phoneNumber: faker.phone()) as c
-    [c].OrderTaxi(orderId: o, orderRoute: peakRide, requestedClass: economy) as c
-    Order.Card(orderId: o) as c
+    [c].SignUp(phoneNumber: faker.phone()).as(c)
+    [c].OrderTaxi(orderId: o, orderRoute: peakRide, requestedClass: economy).as(c)
+    Order.Card(orderId: o).as(c)
   then
     stats.p95 < 100ms
     stats.of(Customer.OrderTaxi).p99 < 300ms

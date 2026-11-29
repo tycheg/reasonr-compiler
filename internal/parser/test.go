@@ -10,8 +10,8 @@ import (
 
 // parseTest parses an acceptance test:
 //
+//	@feature(tips, Auth.newLogin)
 //	test "Name"
-//	  feature tips, Auth.newLogin
 //	  let x = ...
 //	  given
 //	    ...
@@ -19,8 +19,15 @@ import (
 //	    ...
 //	  then
 //	    ...
-func (p *parser) parseTest(doc *ast.CommentGroup) *ast.TestDecl {
-	d := &ast.TestDecl{Doc: doc, Test: p.tok.Pos}
+func (p *parser) parseTest(doc *ast.CommentGroup, anns *annotations) *ast.TestDecl {
+	d := &ast.TestDecl{AnnPos: anns.pos(), Doc: doc, Test: p.tok.Pos}
+	if f := anns.take("feature"); f != nil {
+		d.Features = &ast.TestFeatures{Feature: f.Name.Pos()}
+		for i := range f.Args.Args {
+			d.Features.Names = append(d.Features.Names, p.annIdent(f, i))
+		}
+	}
+	anns.done()
 	p.next()
 	d.Name = p.parseStringLit()
 	p.expectNewline()
@@ -38,7 +45,8 @@ var testOrder = map[string]int{"let": 0, "given": 1, "when": 2, "then": 3}
 
 func (p *parser) parseTestItem(d *ast.TestDecl, stage *int) {
 	if p.atWord("feature") && p.peek(1).Kind == token.IDENT {
-		p.parseTestFeatures(d, *stage)
+		p.oldSyntax("a feature line in a test", "@feature(name) above the test")
+		p.expectNewline()
 		return
 	}
 	word := p.tok.Text
@@ -99,29 +107,6 @@ func (p *parser) parseTestItem(d *ast.TestDecl, stage *int) {
 	}
 }
 
-// parseTestFeatures reads the feature line: it is the first in a test.
-func (p *parser) parseTestFeatures(d *ast.TestDecl, stage int) {
-	f := &ast.TestFeatures{Feature: p.tok.Pos}
-	header := p.tokRange()
-	p.next()
-	for {
-		f.Names = append(f.Names, p.parseDottedName())
-		if !p.at(token.COMMA) {
-			break
-		}
-		p.next()
-	}
-	switch {
-	case d.Features != nil:
-		p.error(header, diag.E0018, "feature")
-	case stage > 0 || len(d.Setup) > 0:
-		p.error(header, diag.E0020, "feature")
-	default:
-		d.Features = f
-	}
-	p.expectNewline()
-}
-
 func (p *parser) parseSteps(header source.Range) []ast.TestStep {
 	if !p.openBody(header, whatSection) {
 		return nil
@@ -132,6 +117,8 @@ func (p *parser) parseSteps(header source.Range) []ast.TestStep {
 		switch {
 		case p.atTime():
 			steps = append(steps, p.parseTimeOffset())
+		case p.atClock():
+			steps = append(steps, p.parseClock())
 		case p.at(token.LET), p.at(token.FOR), p.at(token.WHILE), p.at(token.IF):
 			steps = append(steps, &ast.TestStmt{Stmt: p.parseStmt()})
 		case p.at(token.IDENT) && p.peek(1).Kind == token.ASSIGN:
@@ -146,39 +133,76 @@ func (p *parser) parseSteps(header source.Range) []ast.TestStep {
 	return steps
 }
 
-// atTime reports whether the line starts with time offset or time passes.
+// atTime reports whether the line starts with time offset or time passes of v0.2.
 func (p *parser) atTime() bool {
 	return p.atWord("time") && (isWord(p.peek(1), "offset") || isWord(p.peek(1), "passes"))
 }
 
-// parseTimeOffset parses time offset ±d or the old time passes d.
+// parseTimeOffset reports time offset of v0.2 and skips it.
 func (p *parser) parseTimeOffset() *ast.TimeOffset {
 	s := &ast.TimeOffset{Time: p.tok.Pos}
-	p.next()
-	passes := p.tok.Text == "passes"
-	p.next()
-	if !passes && p.at(token.ADD) {
-		p.next() // +d is the same as d
-	}
-	s.Duration = p.parseExpr()
+	p.oldSyntax("time offset", "clock(+duration)")
+	s.Duration = &ast.BadExpr{From: s.Time, To: p.prevEnd}
 	p.expectNewline()
 	return s
 }
 
-// parseTestCall parses a call [as who].
+// atClock reports whether the line is clock(…): a shift of the scenario clock.
+func (p *parser) atClock() bool {
+	return p.atWord("clock") && p.peek(1).Kind == token.LPAREN
+}
+
+// parseClock parses clock(±duration); +d is the same as d.
+func (p *parser) parseClock() *ast.TimeOffset {
+	s := &ast.TimeOffset{Time: p.tok.Pos}
+	p.next()
+	p.next()
+	if p.at(token.ADD) {
+		p.next()
+	}
+	s.Duration = p.parseExpr()
+	p.expectClose(token.RPAREN)
+	p.expectNewline()
+	return s
+}
+
+// parseTestCall parses a step: call[.as(who)].
 func (p *parser) parseTestCall() *ast.TestCall {
-	c := &ast.TestCall{Call: p.parseExpr()}
+	return p.testCallOf(p.parseExpr())
+}
+
+// testCallOf splits call.as(who) into the call and who.
+func (p *parser) testCallOf(x ast.Expr) *ast.TestCall {
+	c := &ast.TestCall{Call: x}
+	if call, ok := x.(*ast.CallExpr); ok {
+		if sel, ok := call.Fun.(*ast.SelectorExpr); ok && !sel.Safe && sel.Sel.Name == "as" {
+			c.Call, c.AsPos = sel.X, sel.Sel.Pos()
+			if len(call.Args.Args) == 1 && call.Args.Args[0].Name == nil {
+				if id, ok := call.Args.Args[0].Value.(*ast.Ident); ok {
+					c.As = id
+				}
+			}
+			if c.As == nil {
+				p.error(source.Range{Start: call.Args.Pos(), End: call.Args.End()}, diag.E0012, wantName, "arguments")
+			}
+		}
+	}
 	if _, ok := c.Call.(*ast.CallExpr); !ok && !isBad(c.Call) {
 		p.error(source.Range{Start: c.Call.Pos(), End: c.Call.End()}, diag.E0011)
 	}
 	if p.atWord("as") {
-		c.AsPos = p.tok.Pos
-		p.next()
-		c.As = p.parseIdent()
+		p.oldSyntax("as after a step", ".as(who)")
 	}
 	return c
 }
 
+// parseThenItem parses a check:
+//
+//	Order.Card(orderId: o1).as(c1).matches(status: assigned)
+//	matches(status: assigned)
+//	error(cannotCancel(currentStatus: paid))
+//	notification(driverOnTheWay(orderId: o1), to: c1)
+//	request(Matching.findDriver(tripId: t1))
 func (p *parser) parseThenItem() ast.ThenItem {
 	if strings.HasSuffix(p.file.Name(), ".perf.rr") {
 		// A performance test: a check is a boolean expression over stats.
@@ -186,58 +210,76 @@ func (p *parser) parseThenItem() ast.ThenItem {
 		p.expectNewline()
 		return t
 	}
+	from := p.tok.Pos
+	if (p.at(token.NOTIFICATION) || p.at(token.ERROR) || p.at(token.REQUEST)) && p.peek(1).Kind != token.LPAREN ||
+		p.atWord("matches") && p.peek(1).Kind != token.LPAREN {
+		p.oldSyntax(p.tok.Text+" without parentheses", p.tok.Text+"(…)")
+		p.expectNewline()
+		return &ast.BadStmt{From: from, To: p.prevEnd}
+	}
 	switch {
 	case p.at(token.NOTIFICATION):
 		t := &ast.ThenNotification{Notification: p.tok.Pos}
 		p.next()
-		t.Name = p.parseIdent()
-		if p.at(token.LPAREN) {
-			t.Args = p.parseArgs()
-		}
-		if p.atWord("to") {
-			t.ToPos = p.tok.Pos
+		p.next()
+		t.Name, t.Args = p.namedCall()
+		if p.at(token.COMMA) {
 			p.next()
+			t.ToPos = p.tok.Pos
+			p.namedArg("to")
 			t.To = p.parseExpr()
 		}
+		p.expectClose(token.RPAREN)
 		p.expectNewline()
 		return t
 	case p.at(token.ERROR):
 		t := &ast.ThenError{Error: p.tok.Pos}
 		p.next()
-		t.Name = p.parseIdent()
-		if p.at(token.LPAREN) {
-			t.Args = p.parseArgs()
-		}
+		p.next()
+		t.Name, t.Args = p.namedCall()
+		p.expectClose(token.RPAREN)
 		p.expectNewline()
 		return t
 	case p.at(token.REQUEST):
 		t := &ast.ThenRequest{Request: p.tok.Pos}
 		p.next()
+		p.next()
 		t.System = p.parseIdent()
 		p.expect(token.DOT)
-		t.Name = p.parseIdent()
-		if p.at(token.LPAREN) {
-			t.Args = p.parseArgs()
-		}
+		t.Name, t.Args = p.namedCall()
+		p.expectClose(token.RPAREN)
 		p.expectNewline()
 		return t
-	case p.atWord("matches") && p.peek(1).Kind == token.LPAREN:
+	case p.atWord("matches"):
 		t := &ast.ThenMatches{Matches: p.tok.Pos}
 		p.next()
 		t.Fields = p.parseArgs()
 		p.expectNewline()
 		return t
 	}
-	from := p.tok.Pos
-	call := p.parseTestCall()
-	if !p.atWord("matches") {
-		p.errorExpected(wantMatches)
+	x := p.parseExpr()
+	call, ok := x.(*ast.CallExpr)
+	sel, ok2 := (*ast.SelectorExpr)(nil), false
+	if ok {
+		sel, ok2 = call.Fun.(*ast.SelectorExpr)
+	}
+	if !ok2 || sel.Safe || sel.Sel.Name != "matches" {
+		if !isBad(x) {
+			p.errorExpected(wantMatches)
+		}
 		p.syncLine()
 		return &ast.BadStmt{From: from, To: p.prevEnd}
 	}
-	t := &ast.ThenMatches{Call: call, Matches: p.tok.Pos}
-	p.next()
-	t.Fields = p.parseArgs()
+	t := &ast.ThenMatches{Call: p.testCallOf(sel.X), Matches: sel.Sel.Pos(), Fields: call.Args}
 	p.expectNewline()
 	return t
+}
+
+// namedCall reads name or name(arguments) inside a check.
+func (p *parser) namedCall() (*ast.Ident, *ast.ArgList) {
+	name := p.parseIdent()
+	if p.at(token.LPAREN) {
+		return name, p.parseArgs()
+	}
+	return name, nil
 }

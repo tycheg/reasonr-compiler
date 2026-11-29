@@ -41,6 +41,6 @@ test "Test"
   let shared = 3  # want "E0104"
   let local = 1
   when
-    time offset +1s
+    clock(+1s)
   then
-    error failed
+    error(failed)

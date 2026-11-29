@@ -55,6 +55,10 @@ const (
 	COALESCE // ??
 	PIPE     // | — type variants in primitive declarations
 	HASH     // # before a number in a text key: AdminOrder:Order.Cancel#2
+	AND      // &&
+	OR       // ||
+	NOT      // !
+	AT       // @ before an annotation (plan 0025)
 
 	keywordBeg
 	// Reserved words (RFC §6.4).
@@ -92,15 +96,15 @@ const (
 	RETURN
 	DELETE
 	FORGET
-	AND
-	OR
-	NOT
-	IS
 	NONE
 	TRUE
 	FALSE
 	NEW
 	keywordEnd
+
+	// IS is the word "is" of the syntax of v0.2: only the legacy lexer of
+	// reasonr fmt --migrate emits it (plan 0025).
+	IS
 )
 
 var names = [...]string{
@@ -142,6 +146,10 @@ var names = [...]string{
 	COALESCE: "??",
 	PIPE:     "|",
 	HASH:     "#",
+	AND:      "&&",
+	OR:       "||",
+	NOT:      "!",
+	AT:       "@",
 
 	AGGREGATE:    "aggregate",
 	ENTITY:       "entity",
@@ -177,9 +185,6 @@ var names = [...]string{
 	RETURN:       "return",
 	DELETE:       "delete",
 	FORGET:       "forget",
-	AND:          "and",
-	OR:           "or",
-	NOT:          "not",
 	IS:           "is",
 	NONE:         "none",
 	TRUE:         "true",
@@ -201,7 +206,7 @@ func (k Kind) IsKeyword() bool { return keywordBeg < k && k < keywordEnd }
 func (k Kind) IsLiteral() bool { return INT <= k && k <= TIMESTAMP }
 
 // IsOperator reports whether the kind is an operator or a separator.
-func (k Kind) IsOperator() bool { return LPAREN <= k && k <= HASH }
+func (k Kind) IsOperator() bool { return LPAREN <= k && k <= AT }
 
 var keywords = func() map[string]Kind {
 	m := make(map[string]Kind, keywordEnd-keywordBeg)

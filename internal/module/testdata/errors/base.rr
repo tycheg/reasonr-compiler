@@ -28,4 +28,4 @@ screen Twice
 extend Order  # want "E1009"
   x int
 
-exclude test "Base" because "no"  # want "E1009"
+exclude(test: "Base", reason: "no")  # want "E1009"

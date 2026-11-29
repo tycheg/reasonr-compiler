@@ -12,13 +12,14 @@ aggregate Item  # want "W1102" "W1101" "E1102"
   id uuid
   title string
   count string  # want "E1101"
-  note string  # want "E1103"
+  note string   # want "E1103"
   color Color
-  total int was renamed
+  @was(renamed) total int
   tag Tag
   extra int
 
-  index byTitle(title) unique titleTaken  # want "W1103"
+  @unique(titleTaken)
+  index byTitle(title)                    # want "W1103"
   index byCount(count)
 
   command(admin) Make(t string)

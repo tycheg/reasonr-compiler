@@ -10,6 +10,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/diag"
 	"github.com/tycheg/reasonr-compiler/internal/model"
 	"github.com/tycheg/reasonr-compiler/internal/source"
+	"github.com/tycheg/reasonr-compiler/internal/token"
 )
 
 // Feature flags (RFC §23.4): a flag belongs to a
@@ -40,7 +41,7 @@ func (c *checker) collectFeature(f *ast.FeatureDecl) {
 		c.bag.Add(diag.E0108, rangeOf(f.Name), f.Name.Name)
 	}
 	if f.Date != nil && f.Date.Raw != "" {
-		if _, err := time.Parse(time.DateOnly, f.Date.Value); err != nil || !featureDate.MatchString(f.Date.Value) {
+		if _, err := time.Parse(time.DateOnly, f.Date.Value); err != nil || !featureDate.MatchString(f.Date.Value) || f.Date.Kind != token.DATE {
 			c.bag.Add(diag.E1501, rangeOf(f.Date), f.Name.Name, f.Date.Raw)
 		}
 	}

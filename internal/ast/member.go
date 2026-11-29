@@ -11,6 +11,7 @@ type IDDecl struct {
 
 // FieldDecl is a field: name Type [= value] [personal[(subject)]] [was oldName].
 type FieldDecl struct {
+	AnnPos   source.Pos // the first annotation in front of it, or NoPos
 	Doc      *CommentGroup
 	Name     *Ident
 	Type     TypeExpr
@@ -22,6 +23,7 @@ type FieldDecl struct {
 
 // IndexDecl is index name(keys) [unique error].
 type IndexDecl struct {
+	AnnPos    source.Pos // the first annotation above it, or NoPos
 	Doc       *CommentGroup
 	Index     source.Pos
 	Name      *Ident
@@ -37,6 +39,7 @@ func (d *IndexDecl) IsUnique() bool { return d.UniquePos.IsValid() }
 
 // CommandDecl is a command.
 type CommandDecl struct {
+	AnnPos  source.Pos // the first annotation above it, or NoPos
 	Doc     *CommentGroup
 	Command source.Pos
 	Access  *AccessList // or nil
@@ -79,6 +82,7 @@ type ErrorDecl struct {
 
 // QueryDecl is a query.
 type QueryDecl struct {
+	AnnPos source.Pos // the first annotation above it, or NoPos
 	Doc    *CommentGroup
 	Query  source.Pos
 	Access *AccessList // or nil
@@ -154,13 +158,13 @@ type BadMember struct {
 }
 
 func (m *IDDecl) Pos() source.Pos           { return m.ID }
-func (m *FieldDecl) Pos() source.Pos        { return m.Name.Pos() }
-func (m *IndexDecl) Pos() source.Pos        { return m.Index }
-func (m *CommandDecl) Pos() source.Pos      { return m.Command }
+func (m *FieldDecl) Pos() source.Pos        { return annStart(m.AnnPos, m.Name.Pos()) }
+func (m *IndexDecl) Pos() source.Pos        { return annStart(m.AnnPos, m.Index) }
+func (m *CommandDecl) Pos() source.Pos      { return annStart(m.AnnPos, m.Command) }
 func (m *EventDecl) Pos() source.Pos        { return m.Event }
 func (m *NotificationDecl) Pos() source.Pos { return m.Notification }
 func (m *ErrorDecl) Pos() source.Pos        { return m.Error }
-func (m *QueryDecl) Pos() source.Pos        { return m.Query }
+func (m *QueryDecl) Pos() source.Pos        { return annStart(m.AnnPos, m.Query) }
 func (m *RuleDecl) Pos() source.Pos         { return m.Rule }
 func (m *OnDecl) Pos() source.Pos           { return m.On }
 func (m *CheckDecl) Pos() source.Pos        { return m.Check }
@@ -171,6 +175,12 @@ func (m *BadMember) Pos() source.Pos        { return m.From }
 
 func (m *IDDecl) End() source.Pos { return m.Type.End() }
 func (m *FieldDecl) End() source.Pos {
+	if m.AnnPos.IsValid() {
+		if m.Default != nil {
+			return m.Default.End()
+		}
+		return m.Type.End()
+	}
 	switch {
 	case m.Was != nil:
 		return m.Was.End()
@@ -182,7 +192,7 @@ func (m *FieldDecl) End() source.Pos {
 	return m.Type.End()
 }
 func (m *IndexDecl) End() source.Pos {
-	if m.Error != nil {
+	if m.Error != nil && !m.AnnPos.IsValid() {
 		return m.Error.End()
 	}
 	return m.Rparen + 1
@@ -201,12 +211,17 @@ func (m *ErrorDecl) End() source.Pos {
 	}
 	return m.Name.End()
 }
-func (m *QueryDecl) End() source.Pos   { return m.Body.End() }
-func (m *RuleDecl) End() source.Pos    { return m.Body.End() }
-func (m *OnDecl) End() source.Pos      { return m.Body.End() }
-func (m *CheckDecl) End() source.Pos   { return m.Cond.End() }
-func (m *ActorAsDecl) End() source.Pos { return m.To.End() }
-func (m *MethodDecl) End() source.Pos  { return m.Body.End() }
+func (m *QueryDecl) End() source.Pos { return m.Body.End() }
+func (m *RuleDecl) End() source.Pos  { return m.Body.End() }
+func (m *OnDecl) End() source.Pos    { return m.Body.End() }
+func (m *CheckDecl) End() source.Pos { return m.Cond.End() }
+func (m *ActorAsDecl) End() source.Pos {
+	if n := len(m.From); n > 0 {
+		return maxPos(m.To.End(), m.From[n-1].End())
+	}
+	return m.To.End()
+}
+func (m *MethodDecl) End() source.Pos { return m.Body.End() }
 func (m *RequestDecl) End() source.Pos {
 	if m.Body != nil {
 		return m.Body.End()

@@ -390,47 +390,53 @@ func (p *parser) parseParams() *ast.ParamList {
 	return l
 }
 
+// parseParam reads a parameter: [@personal[(subject)]] [@was(old)] name Type [= default].
 func (p *parser) parseParam() *ast.Param {
-	prm := &ast.Param{Name: p.parseIdent()}
+	anns := p.parseAnnotations()
+	prm := &ast.Param{AnnPos: anns.pos(), Name: p.parseIdent()}
 	prm.Type = p.parseType()
 	if p.at(token.ASSIGN) {
 		p.next()
 		prm.Default = p.parseExpr()
 	}
-	if p.atWord("personal") {
-		prm.Personal = p.parsePersonal()
+	p.oldMarks()
+	prm.Personal = p.personalOf(anns.take("personal"))
+	if w := anns.take("was"); w != nil {
+		prm.Was = p.annIdent(w, 0)
 	}
-	prm.Was = p.parseWas()
+	anns.done()
 	return prm
 }
 
-// parseWas reads "was oldName" or returns nil.
-func (p *parser) parseWas() *ast.Ident {
-	if !p.atWord("was") || p.peek(1).Kind != token.IDENT {
-		return nil
+// oldMarks reports the trailing marks of v0.2 after a field or a parameter
+// (personal, was) and skips them.
+func (p *parser) oldMarks() {
+	switch {
+	case p.atWord("personal"):
+		p.error(p.tokRange(), diag.E0022, "personal after the type", "@personal before the name")
+	case p.atWord("was") && p.peek(1).Kind == token.IDENT:
+		p.error(p.tokRange(), diag.E0022, "was after the type", "@was(old) before the name")
+	default:
+		return
 	}
-	p.next()
-	return p.parseIdent()
-}
-
-func (p *parser) parsePersonal() *ast.Personal {
-	pers := &ast.Personal{PersonalPos: p.tok.Pos}
-	p.next()
-	if p.at(token.LPAREN) {
+	for !p.atLineEnd() && !p.at(token.COMMA) && !p.at(token.RPAREN) {
 		p.next()
-		pers.Subject = p.parsePath()
-		pers.Rparen = p.expectClose(token.RPAREN)
 	}
-	return pers
 }
 
+// parseSortKeys reads index or sort keys: path or desc(path), separated by commas.
 func (p *parser) parseSortKeys() []*ast.SortKey {
 	var keys []*ast.SortKey
 	for {
-		k := &ast.SortKey{Path: p.parsePath()}
-		if p.atWord("desc") {
+		k := &ast.SortKey{}
+		if p.atWord("desc") && p.peek(1).Kind == token.LPAREN {
 			k.DescPos = p.tok.Pos
 			p.next()
+			p.next()
+			k.Path = p.parsePath()
+			k.Rparen = p.expectClose(token.RPAREN)
+		} else {
+			k.Path = p.parsePath()
 		}
 		keys = append(keys, k)
 		if !p.at(token.COMMA) {

@@ -145,24 +145,39 @@ func (g *autoGen) place(m *types.Method) {
 	g.placed[m] = true
 }
 
-// appHeaderText is the app heading without auto, and its language,
-// platforms and default lines as written.
+// appHeaderText is the app heading without @auto: its annotations (title,
+// language, platforms) and its default lines as written.
 func (c *checker) appHeaderText(a *App) string {
 	var names []string
 	for _, id := range a.Node.Access.Names {
 		names = append(names, id.Name)
 	}
-	head := "app(" + strings.Join(names, ", ") + ") " + a.Name
+	var anns []string
 	if a.Title != "" {
-		head += " " + strconv.Quote(a.Title)
+		anns = append(anns, "@title("+strconv.Quote(a.Title)+")")
 	}
-	head += "\n"
+	var defaults []string
 	for _, it := range a.Node.Items {
-		if _, node := it.(ast.UINode); !node {
-			head += "  " + c.sourceText(it) + "\n"
+		switch it := it.(type) {
+		case *ast.LanguageItem:
+			anns = append(anns, "@language("+it.Name.Name+")")
+		case *ast.PlatformsItem:
+			var ps []string
+			for _, id := range it.Names {
+				ps = append(ps, id.Name)
+			}
+			anns = append(anns, "@platforms("+strings.Join(ps, ", ")+")")
+		case ast.UINode:
+		default:
+			defaults = append(defaults, "  "+c.sourceText(it)+"\n")
 		}
 	}
-	return head
+	head := ""
+	if len(anns) > 0 {
+		head = strings.Join(anns, " ") + "\n"
+	}
+	head += "app(" + strings.Join(names, ", ") + ") " + a.Name + "\n"
+	return head + strings.Join(defaults, "")
 }
 
 // sourceText is the source text of a node.
@@ -184,13 +199,14 @@ func (g *autoGen) menuScreen(v *autoTypeView) string {
 		if _, page := m.Result.(*types.Page); page {
 			prim = "Table"
 		}
-		b.WriteString("  " + prim + " " + d.Short + "." + m.Name + "\n")
+		props := ""
 		if open := g.openRow(elemOf(m.Result)); open != "" {
-			b.WriteString("    " + open + "\n")
+			props = ", onOpen: " + open
 		}
+		b.WriteString("  " + prim + "(" + d.Short + "." + m.Name + props + ")\n")
 	}
 	for _, m := range v.values {
-		b.WriteString("  Card " + d.Short + "." + m.Name + "\n")
+		b.WriteString("  Card(" + d.Short + "." + m.Name + ")\n")
 		if g.a.Me != nil && sameEntity(g.a.Me, d) {
 			g.actions(&b, v, "    ")
 		}
@@ -212,9 +228,9 @@ func (g *autoGen) openRow(row types.Type) string {
 		for _, v := range g.views {
 			if sameEntity(v.decl, id.Owner) && v.card != "" {
 				if f.Name == v.param {
-					return "on open " + v.card
+					return v.card
 				}
-				return "on open " + v.card + "(" + v.param + ": " + f.Name + ")"
+				return v.card + "(" + v.param + ": " + f.Name + ")"
 			}
 		}
 	}
@@ -230,7 +246,7 @@ func (g *autoGen) cardScreen(v *autoTypeView) string {
 		if p := ownIDParam(m, d); p.Name != v.param {
 			args = "(" + p.Name + ": " + v.param + ")"
 		}
-		b.WriteString("  Card " + d.Short + "." + m.Name + args + "\n")
+		b.WriteString("  Card(" + d.Short + "." + m.Name + args + ")\n")
 		if i == 0 {
 			g.actions(&b, v, "    ")
 		}
@@ -254,7 +270,7 @@ func (g *autoGen) actions(b *strings.Builder, v *autoTypeView, indent string) {
 		if g.hasInputs(m, args) {
 			prim = "Edit"
 		}
-		lines = append(lines, indent+"  "+prim+" "+v.decl.Short+"."+m.Name+args)
+		lines = append(lines, indent+"  "+prim+"("+v.decl.Short+"."+m.Name+args+")")
 		g.place(m)
 	}
 	if len(lines) > 0 {
@@ -280,7 +296,7 @@ func (g *autoGen) formScreen(v *autoTypeView, m *types.Method) string {
 	}
 	g.place(m)
 	g.lastForm = g.name(g.a.Name + d.Short + m.Name)
-	return "screen " + g.lastForm + "\n  Form " + target + args + "\n"
+	return "screen " + g.lastForm + "\n  Form(" + target + args + ")\n"
 }
 
 // idArgs are the identifier arguments that cannot be entered: new if the

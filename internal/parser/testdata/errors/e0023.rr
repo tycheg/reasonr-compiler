@@ -1,0 +1,6 @@
+@title("A")                     # want "E0023"
+aggregate A
+  @create                       # want "E0023"
+  event e()
+  @nope                         # want "E0023"
+  x int

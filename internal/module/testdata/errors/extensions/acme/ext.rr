@@ -28,16 +28,14 @@ extend Mart  # want "E1010"
 extend Nope  # want "E1002"
   x int
 
-extend screen Nowhere  # want "E1002"
-  in Actions
-    Toolbar
+extend Nowhere.Actions  # want "E1002"
 
-extend screen OrderPage
-  in Actions  # want "E1002"
-    Toolbar
+  Toolbar
 
-extend screen Twice
-  in Actions  # want "E1011"
-    Toolbar
+extend OrderPage.Actions  # want "E1002"
+  Toolbar
 
-exclude test "No such test" because "x"  # want "E1007"
+extend Twice.Actions  # want "E1011"
+  Toolbar
+
+exclude(test: "No such test", reason: "x")  # want "E1007"

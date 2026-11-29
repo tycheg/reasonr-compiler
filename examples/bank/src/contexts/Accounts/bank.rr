@@ -13,33 +13,33 @@ value ClientProfile
 
 actor Client
   id uuid
-  fullName string? personal
+  @personal fullName string?
 
-  command(self) Join(clientName string personal)
+  command(self) Join(@personal clientName string)
     if [id]
       alreadyJoined()
       return
     joined(clientName: clientName)
 
   ## Change the name
-  command(self) Rename(clientName string personal)
-    if not [id]
+  command(self) Rename(@personal clientName string)
+    if ![id]
       notJoined()
       return
     renamed(clientName: clientName)
 
   ## Delete the client's personal data: the accounts and the transfer history stay
   command(self, compliance) Forget()
-    if not [id]
+    if ![id]
       notJoined()
       return
-    forget id
+    forget(id)
     forgotten()
 
-  event joined(clientName string? personal)
+  event joined(@personal clientName string?)
     fullName = clientName
 
-  event renamed(clientName string? personal)
+  event renamed(@personal clientName string?)
     fullName = clientName
 
   event forgotten()
@@ -49,7 +49,7 @@ actor Client
 
   query(Client) Profile() ClientProfile
     let c = [me]
-    if c is none
+    if c == none
       notJoined()
       return
     return ClientProfile(fullName: c.fullName)
@@ -64,7 +64,8 @@ aggregate Account
   index byOwner(owner)
 
   ## Open an account: the bank issues the number, the client learns it from the response
-  command(Client) create Open()
+  @create
+  command(Client) Open()
     accountCreated(ownerId: me)
     accountOpened(accountId: id)
 
@@ -74,7 +75,7 @@ aggregate Account
       invalidSum(sum: sum)
     if target == id
       sameAccount()
-    if not [target]
+    if ![target]
       accountNotFound(accountId: target)
     if frozen
       accountFrozen(accountId: id)
@@ -135,13 +136,13 @@ aggregate Account
 
   query(Client) MyAccounts(pageReq PageRequest) page<AccountRow>
     return [Account]
-      where owner == me
-      page pageReq
-      select AccountRow(accountId: id, balance: balance, frozen: frozen)
+      .where(owner == me)
+      .page(pageReq)
+      .select(AccountRow(accountId: id, balance: balance, frozen: frozen))
 
   query(Client) Details(accountId Account.Id) AccountRow
     let a = [accountId]
-    if a is none or a.owner != me
+    if a == none || a.owner != me
       accountNotFound(accountId: accountId)
       return
     return AccountRow(accountId: accountId, balance: a.balance, frozen: a.frozen)

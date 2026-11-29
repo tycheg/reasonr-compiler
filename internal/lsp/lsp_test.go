@@ -131,12 +131,12 @@ func TestHover(t *testing.T) {
 		{"reason.trim", 7, []string{"trim", "built-in"}},
 		{"note)", 0, []string{"let note string", "variable"}},
 		{"why: note", 0, []string{"why string", "parameter of `Order.cancelled`"}},
-		{"phone = phoneNumber", 0, []string{"phone string? personal", "Personal data of `Customer`"}},
+		{"phone = phoneNumber", 0, []string{"@personal phone string?", "Personal data of `Customer`"}},
 		{"aggregate Order", 10, []string{"aggregate Order", "A customer order"}},
 		{"placed\n", 0, []string{"OrderStatus.placed", "A new order"}},
 		{"byCustomer", 0, []string{"index byCustomer(customer)"}},
 		{"(admin)", 1, []string{"role admin"}},
-		{"where customer", 6, []string{"customer Customer.Id?"}},
+		{".where(customer", 7, []string{"customer Customer.Id?"}},
 	}
 	for _, tt := range tests {
 		got := hoverAt(t, c, uri, at(t, text, tt.needle, tt.delta))
@@ -235,7 +235,7 @@ func TestCompletion(t *testing.T) {
 		{"enum values", "if status == OrderStatus.cancelled", "if status == |", []string{"OrderStatus.paid", "OrderStatus.cancelled"}, nil},
 		{"values after a dot", "if status == OrderStatus.cancelled", "if status == OrderStatus.|", []string{"placed", "paid"}, []string{"trim"}},
 		{"entity commands", "    archived()\n", "    [id].|\n    archived()\n", []string{"Cancel", "Archive"}, []string{"cancelled"}},
-		{"fields in where", "where customer == me", "where | == me", []string{"customer", "status", "id"}, nil},
+		{"fields in where", ".where(customer == me", ".where(| == me", []string{"customer", "status", "id"}, nil},
 		{"statement", "    return\n    let note", "    return\n    |\n    let note", []string{"let", "if", "reason", "status", "cancelled", "alreadyCancelled"}, []string{"entity", "and"}},
 		{"variables", "cancelled(why: note)", "cancelled(why: n|)", []string{"note", "reason"}, nil},
 		{"entity members", "  error alreadyCancelled\n", "  error alreadyCancelled\n  |\n", []string{"command", "event", "index"}, []string{"let"}},
@@ -279,7 +279,7 @@ func TestCompletionSearchIndex(t *testing.T) {
 	dir := copyModule(t, "shop")
 	c := start(t)
 	path := filepath.Join(dir, "order.rr")
-	text := strings.Replace(read(t, path), "where customer == me", "where  == me", 1)
+	text := strings.Replace(read(t, path), ".where(customer == me", ".where( == me", 1)
 	uri := c.open(path, text)
 	c.waitDiags(uri)
 	items := completeAt(t, c, uri, at(t, text, " == me", 0))

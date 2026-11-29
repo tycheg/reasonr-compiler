@@ -33,8 +33,8 @@ aggregate Order   # after the heading
     ]
     return [Order]   # after the search
       # before a section
-      where status == active   # after where
-      sort placedAt desc
+      .where(status == active)  # after where
+      .sort(desc(placedAt))
       # at the end of the search
     # at the end of the command body
 
@@ -49,10 +49,10 @@ enum Status
 test "Test"   # after the test name
   given       # after given
     # before a step
-    [c1].SignUp() as c1   # after a step
+    [c1].SignUp().as(c1)  # after a step
   when
-    [c1].Order() as c1
+    [c1].Order().as(c1)
   then
-    error failed   # after a check
+    error(failed)  # after a check
 # At the end of the file
 # indented at the end of the file

@@ -80,7 +80,7 @@ The first module is authentication through Keycloak (`auth/` of the repository):
 acl Auth
   ## An Auth user acts as a customer: passes self and Customer access,
   ## me is their customer
-  actor Auth.User as Customer
+  actor Customer = Auth.User
 ```
 
 An app over the screens of two bounded contexts — `Ordering` and the module's `Auth`:
@@ -88,8 +88,8 @@ An app over the screens of two bounded contexts — `Ordering` and the module's 
 ```rr
 # taxi/apps/Join/app.rr
 
-app(Auth.User) Join "Taxi with an account"
-  language en
+@title("Taxi with an account") @language(en)
+app(Auth.User) Join
   Menu
     JoinTaxi
     TaxiAccount
@@ -103,25 +103,25 @@ app(Auth.User) Join "Taxi with an account"
 test "A Keycloak user becomes a customer"
   let u1 = new Auth.User.Id
   when
-    [Customer.Id(u1)].Join(phoneNumber: "+79990000077") as u1
+    [Customer.Id(u1)].Join(phoneNumber: "+79990000077").as(u1)
   then
-    Customer.Profile() as u1 matches (phone: "+79990000077", blocked: false)
+    Customer.Profile().as(u1).matches(phone: "+79990000077", blocked: false)
 
 test "The customer's home address from the account"
   let u1 = new Auth.User.Id
   given
-    [Customer.Id(u1)].Join(phoneNumber: "+79990000078") as u1
+    [Customer.Id(u1)].Join(phoneNumber: "+79990000078").as(u1)
   when
-    [Customer.Id(u1)].SetHome(address: "1 Main Street") as u1
+    [Customer.Id(u1)].SetHome(address: "1 Main Street").as(u1)
   then
-    Customer.Home() as u1 matches (address: "1 Main Street")
+    Customer.Home().as(u1).matches(address: "1 Main Street")
 
 test "A user updates their name in the account"
   let u1 = new Auth.User.Id
   when
-    [u1].Sync(userName: "Anna") as u1
+    [u1].Sync(userName: "Anna").as(u1)
   then
-    User.Me() as u1 matches (name: "Anna")
+    User.Me().as(u1).matches(name: "Anna")
 ```
 
 
@@ -137,7 +137,7 @@ A **feature flag** is a boolean value of a bounded context with which unfinished
 
 ```rr
 ## Tips for the driver after the ride
-feature tips "2026-11-07"
+feature tips(since: date"2026-11-07")
 
 aggregate Order
   command(customer) LeaveTip(amount Money)
@@ -169,14 +169,14 @@ aggregate Order
 **Tests.** A line `feature tips[, …]` at the very start of a test switches the flags on for everyone in this test; in a test without it every flag is off. A flag that no test switches on is warning W1501.
 
 ```rr
+@feature(tips)
 test "A customer leaves a tip"
-  feature tips
   given
-    [o1].Complete() as d1
+    [o1].Complete().as(d1)
   when
-    [o1].LeaveTip(amount: Money(amount: 100.00)) as c1
+    [o1].LeaveTip(amount: Money(amount: 100.00)).as(c1)
   then
-    notification tipped(amount: Money(amount: 100.00)) to d1
+    notification(tipped(amount: Money(amount: 100.00)), to: d1)
 ```
 
 **Interface.** The app API returns the current user's flags, and the runtime evaluates `if` with a flag in the layout. A UI place under a switched-off flag is hidden: `--driver web` does not find it.

@@ -13,14 +13,14 @@ test "Peak hour"
       [d].Register(
         driverName: faker.name(),
         driverCar: Car(plate: faker.pattern("?###??77"), model: "Kia Rio", carClass: economy),
-      ) as admin
-      [d].GoOnline() as d
+      ).as(admin)
+      [d].GoOnline().as(d)
   when
     let c = new Customer.Id
     let o = new Order.Id
-    [c].SignUp(phoneNumber: faker.phone()) as c
-    [c].OrderTaxi(orderId: o, orderRoute: peakRide, requestedClass: economy) as c
-    Order.Card(orderId: o) as c
+    [c].SignUp(phoneNumber: faker.phone()).as(c)
+    [c].OrderTaxi(orderId: o, orderRoute: peakRide, requestedClass: economy).as(c)
+    Order.Card(orderId: o).as(c)
   then
     stats.p95 < 100ms
     stats.of(Customer.OrderTaxi).p99 < 300ms

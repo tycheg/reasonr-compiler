@@ -11,12 +11,12 @@ func (p *printer) decl(d ast.Decl) doc {
 	case *ast.RoleDecl:
 		return cat(text("role "), p.ident(d.Name))
 	case *ast.FeatureDecl:
-		return cat(text("feature "), p.ident(d.Name), text(" "), p.lit(d.Date))
+		return cat(text("feature "), p.ident(d.Name), text("(since: "), p.date(d.Date), text(")"))
 	case *ast.EnumDecl:
 		return cat(text("enum "), p.ident(d.Name), p.trailing(d.Name.End()),
 			body(p, d.Values, func(v *ast.EnumValue) doc {
 				if v.Was != nil {
-					return cat(p.ident(v.Name), text(" was "), p.ident(v.Was))
+					return cat(text("@was("), p.ident(v.Was), text(") "), p.ident(v.Name))
 				}
 				return p.ident(v.Name)
 			}))
@@ -56,13 +56,19 @@ func (p *printer) decl(d ast.Decl) doc {
 		return p.test(d)
 	case *ast.ExtendDecl:
 		if d.IsScreen() {
-			return cat(text("extend screen "), p.ident(d.Name), p.trailing(d.Name.End()), body(p, d.Ins, func(in *ast.ExtendIn) doc {
-				return cat(text("in "), p.ident(in.Part), p.trailing(in.Part.End()), body(p, in.Nodes, p.node))
-			}))
+			// A part per declaration: extend MyOrder.Actions.
+			var out concat
+			for i, in := range d.Ins {
+				if i > 0 {
+					out = append(out, hardline, hardline)
+				}
+				out = append(out, text("extend "), p.ident(d.Name), text("."), p.ident(in.Part), p.trailing(in.Part.End()), p.nodes(in.Nodes))
+			}
+			return out
 		}
 		return p.typeDecl("extend ", d.Name, d.Members)
 	case *ast.ExcludeDecl:
-		return cat(text("exclude test "), p.lit(d.Test), text(" because "), p.lit(d.Reason))
+		return cat(text("exclude(test: "), p.lit(d.Test), text(", reason: "), p.lit(d.Reason), text(")"))
 	case *ast.LetDecl:
 		return p.stmt(d.Let)
 	}
@@ -78,35 +84,28 @@ func (p *printer) member(m ast.Member) doc {
 	case *ast.IDDecl:
 		return cat(text("id "), p.typ(m.Type))
 	case *ast.FieldDecl:
-		d := cat(p.ident(m.Name), text(" "), p.typ(m.Type))
+		d := cat(p.marks(m.Personal, m.Was), p.ident(m.Name), text(" "), p.typ(m.Type))
 		if m.Default != nil {
 			d = cat(d, text(" = "), p.expr(m.Default))
-		}
-		if m.Personal != nil {
-			d = cat(d, text(" "), p.personal(m.Personal))
-		}
-		if m.Was != nil {
-			d = cat(d, text(" was "), p.ident(m.Was))
 		}
 		return d
 	case *ast.IndexDecl:
 		d := cat(text("index "), p.ident(m.Name),
 			listNoComma(p, "(", m.Lparen, m.Keys, m.Rparen, ")", p.sortKey))
 		if m.Error != nil {
-			d = cat(d, text(" unique "), p.ident(m.Error))
+			d = cat(text("@unique("), p.ident(m.Error), text(")"), hardline, d)
 		}
 		return d
 	case *ast.CommandDecl:
-		head := cat(text("command"), p.access(m.Access), text(" "))
+		var anns doc
 		if m.Create.IsValid() {
-			head = cat(head, text("create "))
+			anns = cat(text("@create"), hardline)
 		}
-		head = cat(head, p.ident(m.Name), p.params(m.Params))
-		end := m.Params.End()
 		if m.Was != nil {
-			head, end = cat(head, text(" was "), p.ident(m.Was)), m.Was.End()
+			anns = cat(anns, text("@was("), p.ident(m.Was), text(")"), hardline)
 		}
-		return cat(head, p.trailing(end), p.stmts(m.Body))
+		head := cat(anns, text("command"), p.access(m.Access), text(" "), p.ident(m.Name), p.params(m.Params))
+		return cat(head, p.trailing(m.Params.End()), p.stmts(m.Body))
 	case *ast.EventDecl:
 		d := cat(text("event "), p.ident(m.Name), p.params(m.Params))
 		if m.Body != nil {
@@ -122,13 +121,13 @@ func (p *printer) member(m ast.Member) doc {
 		}
 		return d
 	case *ast.QueryDecl:
-		head := cat(text("query"), p.access(m.Access), text(" "), p.ident(m.Name), p.params(m.Params),
-			text(" "), p.typ(m.Result))
-		end := m.Result.End()
+		var anns doc
 		if m.Was != nil {
-			head, end = cat(head, text(" was "), p.ident(m.Was)), m.Was.End()
+			anns = cat(text("@was("), p.ident(m.Was), text(")"), hardline)
 		}
-		return cat(head, p.trailing(end), p.stmts(m.Body))
+		head := cat(anns, text("query"), p.access(m.Access), text(" "), p.ident(m.Name), p.params(m.Params),
+			text(" "), p.typ(m.Result))
+		return cat(head, p.trailing(m.Result.End()), p.stmts(m.Body))
 	case *ast.RuleDecl:
 		head := cat(text("rule "), p.ident(m.Name), p.params(m.Params), text(" "), p.typ(m.Result))
 		return cat(head, p.trailing(m.Result.End()), p.stmts(m.Body))
@@ -139,16 +138,16 @@ func (p *printer) member(m ast.Member) doc {
 		}
 		return cat(head, p.ident(m.Event), p.trailing(m.Event.End()), p.stmts(m.Body))
 	case *ast.ActorAsDecl:
-		var head doc = text("actor ")
+		head := cat(text("actor "), p.ident(m.To), text(" = "))
 		for i, id := range m.From {
 			if i > 0 {
 				head = cat(head, text("."))
 			}
 			head = cat(head, p.ident(id))
 		}
-		return cat(head, text(" as "), p.ident(m.To))
+		return head
 	case *ast.CheckDecl:
-		return cat(text("check "), p.expr(m.Cond))
+		return cat(text("check("), p.expr(m.Cond), text(")"))
 	case *ast.MethodDecl:
 		head := cat(p.ident(m.Name), p.params(m.Params), text(" "), p.typ(m.Result))
 		return cat(head, p.trailing(m.Result.End()), p.stmts(m.Body))
@@ -181,30 +180,40 @@ func (p *printer) params(l *ast.ParamList) doc {
 }
 
 func (p *printer) param(prm *ast.Param) doc {
-	d := cat(p.ident(prm.Name), text(" "), p.typ(prm.Type))
+	d := cat(p.marks(prm.Personal, prm.Was), p.ident(prm.Name), text(" "), p.typ(prm.Type))
 	if prm.Default != nil {
 		d = cat(d, text(" = "), p.expr(prm.Default))
-	}
-	if prm.Personal != nil {
-		d = cat(d, text(" "), p.personal(prm.Personal))
-	}
-	if prm.Was != nil {
-		d = cat(d, text(" was "), p.ident(prm.Was))
 	}
 	return d
 }
 
-func (p *printer) personal(pers *ast.Personal) doc {
-	if pers.Subject == nil {
-		return text("personal")
+// marks prints the annotations in front of a field or a parameter: @personal, @was(old).
+func (p *printer) marks(pers *ast.Personal, was *ast.Ident) doc {
+	var d doc
+	if pers != nil {
+		if pers.Subject == nil {
+			d = text("@personal ")
+		} else {
+			d = text("@personal(" + pers.Subject.String() + ") ")
+		}
 	}
-	return listNoComma(p, "personal(", pers.PersonalPos, []*ast.Path{pers.Subject}, pers.Rparen, ")",
-		func(path *ast.Path) doc { return text(path.String()) })
+	if was != nil {
+		d = cat(d, text("@was("), p.ident(was), text(") "))
+	}
+	return d
+}
+
+// date prints a feature's date as a date literal: the string of v0.2 becomes date"…".
+func (p *printer) date(x *ast.BasicLit) doc {
+	if x.Kind == token.DATE {
+		return p.lit(x)
+	}
+	return text(`date"` + x.Value + `"`)
 }
 
 func (p *printer) sortKey(k *ast.SortKey) doc {
 	if k.Desc() {
-		return text(k.Path.String() + " desc")
+		return text("desc(" + k.Path.String() + ")")
 	}
 	return text(k.Path.String())
 }
@@ -214,8 +223,16 @@ func (p *printer) sortKey(k *ast.SortKey) doc {
 
 func (p *printer) test(d *ast.TestDecl) doc {
 	var items []ast.Node
+	var anns doc
 	if d.Features != nil {
-		items = append(items, d.Features)
+		var names concat
+		for i, name := range d.Features.Names {
+			if i > 0 {
+				names = append(names, text(", "))
+			}
+			names = append(names, p.ident(name))
+		}
+		anns = cat(text("@feature("), names, text(")"), hardline)
 	}
 	for _, s := range d.Setup {
 		items = append(items, s)
@@ -229,7 +246,7 @@ func (p *printer) test(d *ast.TestDecl) doc {
 	if d.Then != nil {
 		items = append(items, d.Then)
 	}
-	return cat(text("test "), p.lit(d.Name), p.trailing(d.Name.End()), body(p, items, p.testItem))
+	return cat(anns, text("test "), p.lit(d.Name), p.trailing(d.Name.End()), body(p, items, p.testItem))
 }
 
 func (p *printer) testItem(n ast.Node) doc {
@@ -271,19 +288,18 @@ func (p *printer) testStep(s ast.TestStep) doc {
 	panic("format: unexpected test step")
 }
 
-// timeOffset prints time offset with a sign: the old time passes d becomes
-// time offset +d (RFC §27.5).
+// timeOffset prints a clock shift with a sign: clock(+20s), clock(-30d) (RFC §27.5).
 func (p *printer) timeOffset(s *ast.TimeOffset) doc {
 	if u, ok := s.Duration.(*ast.UnaryExpr); ok && u.Op == token.SUB {
-		return cat(text("time offset "), p.expr(s.Duration))
+		return cat(text("clock("), p.expr(s.Duration), text(")"))
 	}
-	return cat(text("time offset +"), p.expr(s.Duration))
+	return cat(text("clock(+"), p.expr(s.Duration), text(")"))
 }
 
 func (p *printer) testCall(c *ast.TestCall) doc {
 	d := p.expr(c.Call)
 	if c.As != nil {
-		d = cat(d, text(" as "), p.ident(c.As))
+		d = cat(d, text(".as("), p.ident(c.As), text(")"))
 	}
 	return d
 }
@@ -293,30 +309,30 @@ func (p *printer) thenItem(t ast.ThenItem) doc {
 	case *ast.ThenExpr:
 		return p.expr(t.X)
 	case *ast.ThenNotification:
-		d := cat(text("notification "), p.ident(t.Name))
+		d := cat(text("notification("), p.ident(t.Name))
 		if t.Args != nil {
 			d = cat(d, p.args(t.Args))
 		}
 		if t.To != nil {
-			d = cat(d, text(" to "), p.expr(t.To))
+			d = cat(d, text(", to: "), p.expr(t.To))
 		}
-		return d
+		return cat(d, text(")"))
 	case *ast.ThenError:
-		d := cat(text("error "), p.ident(t.Name))
+		d := cat(text("error("), p.ident(t.Name))
 		if t.Args != nil {
 			d = cat(d, p.args(t.Args))
 		}
-		return d
+		return cat(d, text(")"))
 	case *ast.ThenRequest:
-		d := cat(text("request "), p.ident(t.System), text("."), p.ident(t.Name))
+		d := cat(text("request("), p.ident(t.System), text("."), p.ident(t.Name))
 		if t.Args != nil {
 			d = cat(d, p.args(t.Args))
 		}
-		return d
+		return cat(d, text(")"))
 	case *ast.ThenMatches:
-		d := cat(text("matches "), p.args(t.Fields))
+		d := cat(text("matches"), p.args(t.Fields))
 		if t.Call != nil {
-			d = cat(p.testCall(t.Call), text(" "), d)
+			d = cat(p.testCall(t.Call), text("."), d)
 		}
 		return d
 	}

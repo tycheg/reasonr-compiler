@@ -1,6 +1,9 @@
 package ast
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 // Visitor is called by Walk for every node. If Visit returns w != nil, Walk
 // visits the node's children with visitor w and then calls w.Visit(nil).
@@ -56,6 +59,35 @@ func walkArgs(v Visitor, l *ArgList) {
 	}
 }
 
+// walkNodeParts walks the parts of a layout node in source order: in
+// Primitive(binding, prop: value, label: "…", visible: c, onDone: S) they
+// are written in any order. Arguments without their own parentheses
+// (Lparen is NoPos) are walked one by one.
+func walkNodeParts(v Visitor, parts []Node, args *ArgList, label *BasicLit, cond Expr, children []UINode) {
+	if args != nil {
+		if args.Lparen.IsValid() {
+			parts = append(parts, args)
+		} else {
+			for _, a := range args.Args {
+				parts = append(parts, a)
+			}
+		}
+	}
+	if label != nil {
+		parts = append(parts, label)
+	}
+	if cond != nil {
+		parts = append(parts, cond)
+	}
+	for _, c := range children {
+		parts = append(parts, c)
+	}
+	sort.SliceStable(parts, func(i, j int) bool { return parts[i].Pos() < parts[j].Pos() })
+	for _, n := range parts {
+		Walk(v, n)
+	}
+}
+
 func walkParams(v Visitor, l *ParamList) {
 	if l != nil {
 		Walk(v, l)
@@ -107,10 +139,16 @@ func walkChildren(v Visitor, node Node) {
 			Walk(v, p)
 		}
 	case *Param:
+		if n.AnnPos.IsValid() {
+			walkPersonal(v, n.Personal) // @personal in front of the name
+			walkIdent(v, n.Was)
+		}
 		walkIdent(v, n.Name)
 		walkType(v, n.Type)
 		walkExpr(v, n.Default)
-		walkPersonal(v, n.Personal)
+		if !n.AnnPos.IsValid() {
+			walkPersonal(v, n.Personal)
+		}
 	case *Personal:
 		if n.Subject != nil {
 			Walk(v, n.Subject)
@@ -176,17 +214,40 @@ func walkChildren(v Visitor, node Node) {
 		walkMembers(v, n.Members)
 	case *AppDecl:
 		walkDoc(v, n.Doc)
+		// The annotations above the app: the title, the language, the platforms.
+		var anns []Node
+		if n.Title != nil && n.Title.Pos() < n.App {
+			anns = append(anns, n.Title)
+		}
+		for _, it := range n.Items {
+			if it.Pos() < n.App {
+				anns = append(anns, it)
+			}
+		}
+		sort.Slice(anns, func(i, j int) bool { return anns[i].Pos() < anns[j].Pos() })
+		for _, a := range anns {
+			Walk(v, a)
+		}
 		walkAccess(v, n.Access)
 		walkIdent(v, n.Name)
-		walkLit(v, n.Title)
+		if n.Title != nil && n.Title.Pos() > n.App {
+			walkLit(v, n.Title)
+		}
 		for _, it := range n.Items {
-			Walk(v, it)
+			if it.Pos() > n.App {
+				Walk(v, it)
+			}
 		}
 	case *ScreenDecl:
 		walkDoc(v, n.Doc)
+		if n.Title != nil && n.Title.Pos() < n.Screen {
+			walkLit(v, n.Title) // @title above the screen
+		}
 		walkIdent(v, n.Name)
 		walkParams(v, n.Params)
-		walkLit(v, n.Title)
+		if n.Title != nil && n.Title.Pos() > n.Screen {
+			walkLit(v, n.Title)
+		}
 		walkNodes(v, n.Nodes)
 	case *DefaultDecl:
 		walkDoc(v, n.Doc)
@@ -217,8 +278,11 @@ func walkChildren(v Visitor, node Node) {
 		walkBlock(v, n.Body)
 	case *TestDecl:
 		walkDoc(v, n.Doc)
+		if n.Features != nil && n.Features.Pos() < n.Test {
+			Walk(v, n.Features) // @feature above the test
+		}
 		walkExpr(v, n.Name)
-		if n.Features != nil {
+		if n.Features != nil && n.Features.Pos() > n.Test {
 			Walk(v, n.Features)
 		}
 		for _, s := range n.Setup {
@@ -256,18 +320,29 @@ func walkChildren(v Visitor, node Node) {
 		walkType(v, n.Type)
 	case *FieldDecl:
 		walkDoc(v, n.Doc)
+		if n.AnnPos.IsValid() {
+			walkPersonal(v, n.Personal) // @personal and @was in front of the name
+			walkIdent(v, n.Was)
+		}
 		walkIdent(v, n.Name)
 		walkType(v, n.Type)
 		walkExpr(v, n.Default)
-		walkPersonal(v, n.Personal)
-		walkIdent(v, n.Was)
+		if !n.AnnPos.IsValid() {
+			walkPersonal(v, n.Personal)
+			walkIdent(v, n.Was)
+		}
 	case *IndexDecl:
 		walkDoc(v, n.Doc)
+		if n.AnnPos.IsValid() {
+			walkIdent(v, n.Error) // @unique(error) above the index
+		}
 		walkIdent(v, n.Name)
 		for _, k := range n.Keys {
 			Walk(v, k)
 		}
-		walkIdent(v, n.Error)
+		if !n.AnnPos.IsValid() {
+			walkIdent(v, n.Error)
+		}
 	case *CommandDecl:
 		walkDoc(v, n.Doc)
 		walkAccess(v, n.Access)
@@ -309,10 +384,16 @@ func walkChildren(v Visitor, node Node) {
 		walkBlock(v, n.Body)
 	case *ActorAsDecl:
 		walkDoc(v, n.Doc)
+		toFirst := len(n.From) > 0 && n.To.Pos() < n.From[0].Pos() // actor Customer = Auth.User
+		if toFirst {
+			walkIdent(v, n.To)
+		}
 		for _, id := range n.From {
 			walkIdent(v, id)
 		}
-		walkIdent(v, n.To)
+		if !toFirst {
+			walkIdent(v, n.To)
+		}
 	case *CheckDecl:
 		walkDoc(v, n.Doc)
 		walkExpr(v, n.Cond)
@@ -340,13 +421,11 @@ func walkChildren(v Visitor, node Node) {
 		}
 	case *PrimNode:
 		walkIdent(v, n.Name)
-		walkArgs(v, n.Args)
+		var parts []Node
 		if n.Binding != nil {
-			Walk(v, n.Binding)
+			parts = append(parts, n.Binding)
 		}
-		walkLit(v, n.Label)
-		walkExpr(v, n.Cond)
-		walkNodes(v, n.Children)
+		walkNodeParts(v, parts, n.Args, n.Label, n.Cond, n.Children)
 	case *Binding:
 		if n.Target != nil {
 			Walk(v, n.Target)
@@ -358,9 +437,7 @@ func walkChildren(v Visitor, node Node) {
 		walkIdent(v, n.Name)
 		walkIdent(v, n.Prim)
 		walkArgs(v, n.PrimArgs)
-		walkLit(v, n.Label)
-		walkExpr(v, n.Cond)
-		walkNodes(v, n.Children)
+		walkNodeParts(v, nil, nil, n.Label, n.Cond, n.Children)
 	case *OnNode:
 		walkIdent(v, n.Event)
 		walkIdent(v, n.Screen)

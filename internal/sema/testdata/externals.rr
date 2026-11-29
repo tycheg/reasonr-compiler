@@ -13,7 +13,7 @@ external(matching, payments) Twice  # want "E1201"
 
 external Pay
   request charge(amount int, timeout int)  # want "E1202"
-  request refund(amount int) timeout 30s  # want "E1203"
+  request refund(amount int) timeout 30s   # want "E1203"
 
 external(payments) Silent  # want "W1030"
   request poke()

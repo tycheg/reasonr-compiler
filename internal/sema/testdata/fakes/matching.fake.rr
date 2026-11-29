@@ -1,6 +1,6 @@
 fake Matching
   count int
-  secret string? personal  # want "E1209"
+  @personal secret string?  # want "E1209"
 
   command Setup()
     configured()
@@ -10,14 +10,14 @@ fake Matching
 
   request findDriver(orderId Order.Id)
     [orderId].Found(driver: count)
-    [orderId].Close()  # want "E1208"
-    [orderId].touch()  # want "E1208"
+    [orderId].Close()            # want "E1208"
+    [orderId].touch()            # want "E1208"
     [orderId]?.Found(driver: 1)  # want "E1209"
-    if [orderId]  # want "E1209"
+    if [orderId]                 # want "E1209"
       return
-    Matching.ping()  # want "E1209"
+    Matching.ping()                     # want "E1209"
     Board(id: Board.Id(orderId), n: 1)  # want "E1209"
-    let x = id  # want "E1209"
+    let x = id                          # want "E1209"
     configured()
 
   request ping(extra int)  # want "E1207"

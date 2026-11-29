@@ -1,7 +1,6 @@
 # taxi/apps/DriverApp/app.rr
 
-app(Driver) DriverApp "Driver"
-  language en
-  platforms mobile
+@title("Driver") @language(en) @platforms(mobile)
+app(Driver) DriverApp
   Menu
     Shift

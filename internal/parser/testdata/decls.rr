@@ -9,7 +9,7 @@ enum OrderStatus
 value Money
   amount decimal
   currency Currency = rub
-  check amount >= 0
+  check(amount >= 0)
 
   times(k decimal) Money
     return Money(amount: round(amount * k, 2), currency: currency)
@@ -20,19 +20,21 @@ value ShiftKey
 
 actor Customer
   id uuid
-  phone string? personal
-  route Route? personal(customer)
-  fullName string? was name
+  @personal phone string?
+  @personal(customer) route Route?
+  @was(name) fullName string?
   tags map<string, list<int>>
 
-  index byPhone(phone) unique phoneTaken
-  index byStatus(status, car.carClass desc)
+  @unique(phoneTaken)
+  index byPhone(phone)
+  index byStatus(status, desc(car.carClass))
 
   command(self, support) Forget()
-    forget id
+    forget(id)
 
-  event signedUp(phoneNumber string? personal, promo string = "")
+  event signedUp(@personal phoneNumber string?, promo string = "")
     phone = phoneNumber
+
   event forgotten()
 
   notification orderPlaced(orderId Order.Id, price Money)
@@ -54,7 +56,7 @@ external(matching) Matching
   request ping()
 
 primitive Grid<Row>
-  binds page<Row>
+  binds(page<Row>)
 
 migration fillOrderMart
   for orderId in all Order

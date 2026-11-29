@@ -48,28 +48,35 @@
 5:1 IDENT "w"
 5:3 =
 5:5 IDENT "status"
-5:12 not
-5:16 in
-5:19 [
-5:20 IDENT "searching"
-5:29 ]
-5:31 and
-5:35 IDENT "x"
-5:37 is
-5:40 not
-5:44 none
-5:49 or
-5:52 not
-5:56 IDENT "done"
-5:60 NEWLINE
-6:1 IDENT "page"
-6:6 IDENT "where"
-6:12 IDENT "sort"
-6:17 IDENT "select"
-6:24 IDENT "limit"
-6:30 IDENT "id"
-6:33 IDENT "me"
-6:36 IDENT "now"
-6:40 IDENT "after"
-6:45 NEWLINE
-7:1 EOF
+5:12 !
+5:13 in
+5:16 [
+5:17 IDENT "searching"
+5:26 ]
+5:28 &&
+5:31 IDENT "x"
+5:33 !=
+5:36 none
+5:41 ||
+5:44 !
+5:45 IDENT "done"
+5:49 NEWLINE
+6:1 IDENT "v"
+6:3 =
+6:5 @
+6:6 IDENT "unique"
+6:12 (
+6:13 IDENT "phoneTaken"
+6:23 )
+6:24 NEWLINE
+7:1 IDENT "page"
+7:6 IDENT "where"
+7:12 IDENT "sort"
+7:17 IDENT "select"
+7:24 IDENT "limit"
+7:30 IDENT "id"
+7:33 IDENT "me"
+7:36 IDENT "now"
+7:40 IDENT "after"
+7:45 NEWLINE
+8:1 EOF

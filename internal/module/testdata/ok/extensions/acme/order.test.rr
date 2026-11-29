@@ -1,7 +1,7 @@
-exclude test "Second test" because "acme has a different scenario"
+exclude(test: "Second test", reason: "acme has a different scenario")
 
 test "Cost center"
   when
-    [o].noted() as admin
+    [o].noted().as(admin)
   then
-    error failed
+    error(failed)

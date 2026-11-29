@@ -24,7 +24,8 @@ aggregate Order
       orderPrice: price,
       comment: comment,
       requestedClass: requestedClass,
-    ) to driver
+      to: driver,
+    )
     let short = f(a: 1, b: 2)
     let ids = [
       firstCandidateDriverId,
@@ -39,5 +40,5 @@ aggregate Order
       "third": thirdCandidateDriverName,
     ]
     return [Order]
-      where customer == me
-      select OrderRow(orderId: id, status: status, price: price, placedAt: placedAt, driver: driver, comment: comment)
+      .where(customer == me)
+      .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt, driver: driver, comment: comment))

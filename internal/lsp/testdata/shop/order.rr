@@ -12,12 +12,12 @@ value OrderRow
 
 actor Customer
   id uuid
-  phone string? personal
+  @personal phone string?
 
-  command(self) SignUp(phoneNumber string personal)
+  command(self) SignUp(@personal phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(phoneNumber string? personal)
+  event signedUp(@personal phoneNumber string?)
     phone = phoneNumber
 
 ## A customer order
@@ -48,6 +48,6 @@ aggregate Order
 
   query(Customer) MyOrders(pageReq PageRequest) page<OrderRow>
     return [Order]
-      where customer == me
-      page pageReq
-      select OrderRow(orderId: id, status: status)
+      .where(customer == me)
+      .page(pageReq)
+      .select(OrderRow(orderId: id, status: status))

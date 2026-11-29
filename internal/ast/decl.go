@@ -28,15 +28,16 @@ type EnumDecl struct {
 
 // EnumValue is an enum value.
 type EnumValue struct {
-	Doc  *CommentGroup
-	Name *Ident
-	Was  *Ident // the old name for clients of earlier API versions (RFC §31.3.1); nil when none
+	AnnPos source.Pos // the first annotation in front of it, or NoPos
+	Doc    *CommentGroup
+	Name   *Ident
+	Was    *Ident // the old name for clients of earlier API versions (RFC §31.3.1); nil when none
 }
 
-func (v *EnumValue) Pos() source.Pos { return v.Name.Pos() }
+func (v *EnumValue) Pos() source.Pos { return annStart(v.AnnPos, v.Name.Pos()) }
 func (v *EnumValue) End() source.Pos {
 	if v.Was != nil {
-		return v.Was.End()
+		return maxPos(v.Was.End(), v.Name.End())
 	}
 	return v.Name.End()
 }
@@ -116,6 +117,7 @@ type MigrationDecl struct {
 
 // TestDecl is an acceptance test.
 type TestDecl struct {
+	AnnPos   source.Pos // the first annotation above it, or NoPos
 	Doc      *CommentGroup
 	Test     source.Pos
 	Name     *BasicLit     // a string
@@ -197,7 +199,7 @@ func (d *ExternalDecl) Pos() source.Pos   { return d.External }
 func (d *FakeDecl) Pos() source.Pos       { return d.Fake }
 func (d *ACLDecl) Pos() source.Pos        { return d.ACL }
 func (d *MigrationDecl) Pos() source.Pos  { return d.Migration }
-func (d *TestDecl) Pos() source.Pos       { return d.Test }
+func (d *TestDecl) Pos() source.Pos       { return annStart(d.AnnPos, d.Test) }
 func (d *ExtendDecl) Pos() source.Pos     { return d.Extend }
 func (d *ExcludeDecl) Pos() source.Pos    { return d.Exclude }
 func (d *LetDecl) Pos() source.Pos        { return d.Let.Pos() }

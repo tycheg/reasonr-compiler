@@ -8,4 +8,4 @@ extend Order
   rule perKmRate(requestedClass CarClass) decimal
     return 25
 
-exclude test "A customer orders a taxi" because "acme has a 5000 limit"
+exclude(test: "A customer orders a taxi", reason: "acme has a 5000 limit")

@@ -52,9 +52,9 @@ aggregate OrderN
 
   query(CustomerN) MyOrders(pageReq PageRequest) page<RowN>
     return [OrderN]
-      where customer == me
-      page pageReq
-      select RowN(orderId: id, total: total)
+      .where(customer == me)
+      .page(pageReq)
+      .select(RowN(orderId: id, total: total))
 
 enum StatusN
   placed
@@ -67,7 +67,7 @@ value RowN
 
 actor CustomerN
   id uuid
-  phone string? personal
+  @personal phone string?
   spent decimal
 
   command charge(sum decimal)
@@ -75,7 +75,6 @@ actor CustomerN
 
   event charged(sum decimal)
     spent = spent + sum
-
 `
 
 // writeLargeModule creates a module of files files with perFile entities

@@ -45,6 +45,12 @@ func positionsError(file *ast.File) (err error) {
 				err = fmt.Errorf("%T [%d, %d) outside parent %T [%d, %d)", n, pos, end, parent.node, parent.node.Pos(), parent.node.End())
 				return false
 			}
+			// The recipient of a notification is written as its argument to:
+			// it lies inside the call.
+			if es, ok := parent.node.(*ast.ExprStmt); ok && n == ast.Node(es.To) {
+				stack = append(stack, &frame{node: n})
+				return true
+			}
 			if pos < parent.lastEnd {
 				err = fmt.Errorf("%T [%d, %d) overlaps the previous sibling (end %d) in %T", n, pos, end, parent.lastEnd, parent.node)
 				return false

@@ -2,7 +2,7 @@
 aggregate Order
   command(admin) Rename(newStatus string)
     for s in [Stop]
-      if not s.arrived
+      if !s.arrived
         return
     renamed(newStatus: newStatus)
 

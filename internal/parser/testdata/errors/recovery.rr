@@ -13,6 +13,6 @@ aggregate A
 
 value V
   amount decimal
-  check amount >= 0 0        # want "E0012"
+  check(amount >= 0 0)       # want "E0012"
 
 role admin

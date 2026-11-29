@@ -21,7 +21,7 @@ role matching
 role payments
 
 ## Tips for the driver after a paid ride
-feature tips "2026-11-07"
+feature tips(since: date"2026-11-07")
 
 enum OrderStatus
   searching
@@ -43,13 +43,13 @@ enum Currency
 value Money
   amount decimal
   currency Currency
-  check amount >= 0
+  check(amount >= 0)
 
 value GeoPoint
   lat float
   lon float
-  check lat >= -90 and lat <= 90
-  check lon >= -180 and lon <= 180
+  check(lat >= -90 && lat <= 90)
+  check(lon >= -180 && lon <= 180)
 
 value Route
   from GeoPoint
@@ -111,15 +111,16 @@ value CustomerRow
 
 actor Customer
   id uuid
-  phone string? personal
+  @personal phone string?
   blocked bool
   activeOrder Order.Id?
   homeAddress string?
 
-  index byPhone(phone) unique phoneTaken
+  @unique(phoneTaken)
+  index byPhone(phone)
 
   ## Sign up
-  command(self) SignUp(phoneNumber string personal)
+  command(self) SignUp(@personal phoneNumber string)
     if [id]
       alreadyRegistered()
       return
@@ -127,7 +128,7 @@ actor Customer
 
   ## Become a customer through a Keycloak account: an Auth user is a
   ## customer with the same identifier (auth.acl.rr)
-  command(self) Join(phoneNumber string personal)
+  command(self) Join(@personal phoneNumber string)
     if [id]
       alreadyRegistered()
       return
@@ -140,11 +141,11 @@ actor Customer
   ## Order a taxi. The client generates the order identifier; staff may
   ## also place an order for a customer.
   command(self, admin, support) OrderTaxi(orderId Order.Id, orderRoute Route, requestedClass CarClass)
-    if not [id]
+    if ![id]
       notRegistered()
     if blocked
       customerBlocked()
-    if activeOrder is not none
+    if activeOrder != none
       alreadyHasOrder(orderId: activeOrder)
     if hasErrors
       return
@@ -153,10 +154,10 @@ actor Customer
 
   ## Delete personal data
   command(self, support) Forget()
-    if activeOrder is not none
+    if activeOrder != none
       hasActiveOrder()
       return
-    forget id
+    forget(id)
     forgotten()
 
   command orderFinished(orderId Order.Id)
@@ -166,10 +167,10 @@ actor Customer
   command orderUnpaid(orderId Order.Id)
     blockedForDebt(orderId: orderId)
 
-  event signedUp(phoneNumber string? personal)
+  event signedUp(@personal phoneNumber string?)
     phone = phoneNumber
 
-  event joined(phoneNumber string? personal)
+  event joined(@personal phoneNumber string?)
     phone = phoneNumber
 
   event homeSet(address string)
@@ -196,23 +197,23 @@ actor Customer
 
   query(Customer) Profile() CustomerProfile
     let c = [me]
-    if c is none
+    if c == none
       notRegistered()
       return
     return CustomerProfile(phone: c.phone, blocked: c.blocked)
 
   query(Customer) Home() HomeAddress
     let c = [me]
-    if c is none
+    if c == none
       return HomeAddress(address: none)
     return HomeAddress(address: c.homeAddress)
 
   ## Find a customer by phone
-  query(admin, support) FindByPhone(phoneNumber string personal) list<CustomerRow>
+  query(admin, support) FindByPhone(@personal phoneNumber string) list<CustomerRow>
     return [Customer]
-      where phone == phoneNumber
-      limit 10
-      select CustomerRow(customerId: id, phone: phone)
+      .where(phone == phoneNumber)
+      .limit(10)
+      .select(CustomerRow(customerId: id, phone: phone))
 ```
 
 ### 25.3. Order: bounded context Ordering
@@ -236,8 +237,8 @@ aggregate Order
   placedAt timestamp
   tip Money?
 
-  index byCustomer(customer, placedAt desc)
-  index byStatus(status, placedAt desc)
+  index byCustomer(customer, desc(placedAt))
+  index byStatus(status, desc(placedAt))
 
   # ---------- rules ----------
 
@@ -274,7 +275,7 @@ aggregate Order
     paymentReceived(transactionId: transactionId)
     writeMart()
     [customer]?.orderFinished(orderId: id)
-    receipt(orderId: id, amount: price) to customer
+    receipt(orderId: id, amount: price, to: customer)
 
   ## The payment service answers: declined
   command(payments) PaymentDeclined(reason string)
@@ -283,7 +284,7 @@ aggregate Order
     paymentFailed(reason: reason)
     writeMart()
     [customer]?.orderUnpaid(orderId: id)
-    paymentProblem(orderId: id, reason: reason) to customer
+    paymentProblem(orderId: id, reason: reason, to: customer)
 
   ## Tips for the driver after a paid ride, under flag tips
   command(customer) LeaveTip(amount Money)
@@ -311,7 +312,7 @@ aggregate Order
   ## Cancelling an order by the customer, support or an administrator;
   ## Dispatch releases the offer and the driver on the orderCancelled event
   command(customer, support, admin) Cancel(reason string)
-    if status not in [searching, offered, assigned]
+    if status !in [searching, offered, assigned]
       cannotCancel(currentStatus: status)
       return
     orderCancelled(reason: reason, at: now)
@@ -337,13 +338,13 @@ aggregate Order
   command confirmDriver(assignedName string, assignedPlate string)
     driverConfirmed(assignedName: assignedName, assignedPlate: assignedPlate)
     writeMart()
-    driverOnTheWay(orderId: id) to customer
+    driverOnTheWay(orderId: id, to: customer)
 
   command failSearch()
     searchExhausted()
     writeMart()
     [customer]?.orderFinished(orderId: id)
-    noDriversAvailable(orderId: id) to customer
+    noDriversAvailable(orderId: id, to: customer)
 
   ## The ride is over: charge the payment
   command finishRide()
@@ -415,19 +416,19 @@ aggregate Order
   ## My orders, newest first
   query(Customer) MyOrders(pageReq PageRequest) page<OrderRow>
     return [Order]
-      where customer == me
-      sort placedAt desc
-      page pageReq
-      select OrderRow(orderId: id, status: status, price: price, placedAt: placedAt)
+      .where(customer == me)
+      .sort(desc(placedAt))
+      .page(pageReq)
+      .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## Order card
   query(Customer) Card(orderId Order.Id) OrderCard
     let o = [orderId]
-    if o is none or o.customer != me
+    if o == none || o.customer != me
       orderNotFound()
       return
     let driverInfo AssignedDriver? = none
-    if o.driverName is not none
+    if o.driverName != none
       driverInfo = AssignedDriver(name: o.driverName, plate: o.driverPlate ?? "")
     let tipAmount Money? = none
     if tips
@@ -437,15 +438,15 @@ aggregate Order
   ## Orders by status, newest first
   query(admin, support) List(wanted OrderStatus = searching, pageReq PageRequest) page<OrderRow>
     return [Order]
-      where status == wanted
-      sort placedAt desc
-      page pageReq
-      select OrderRow(orderId: id, status: status, price: price, placedAt: placedAt)
+      .where(status == wanted)
+      .sort(desc(placedAt))
+      .page(pageReq)
+      .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## The whole order
   query(admin, support) Details(orderId Order.Id) OrderDetails
     let o = [orderId]
-    if o is none
+    if o == none
       orderNotFound()
       return
     return OrderDetails(

@@ -4,7 +4,7 @@
 actor Staff
   id uuid
   name string
-  email string? personal
+  @personal email string?
 
   ## Hire a staff member
   command(admin) Hire(staffName string)
@@ -14,13 +14,13 @@ actor Staff
     hired(staffName: staffName)
 
   ## Change the email
-  command(self) ChangeEmail(newEmail string personal)
+  command(self) ChangeEmail(@personal newEmail string)
     emailChanged(newEmail: newEmail)
 
   event hired(staffName string)
     name = staffName
 
-  event emailChanged(newEmail string? personal)
+  event emailChanged(@personal newEmail string?)
     email = newEmail
 
   error alreadyHired
@@ -29,7 +29,7 @@ actor Staff
   ## My profile
   query(Staff) Profile() StaffProfile
     let s = [me]
-    if s is none
+    if s == none
       notStaff()
       return
     return StaffProfile(name: s.name, email: s.email)

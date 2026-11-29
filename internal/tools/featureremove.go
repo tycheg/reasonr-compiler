@@ -297,7 +297,8 @@ func (r *remover) test(d *ast.TestDecl) bool {
 	if len(keep) == 0 {
 		r.edit(r.lineStart(d.Features.Pos()), r.lineEnd(d.Features.End()), "")
 	} else {
-		r.edit(r.off(d.Features.Pos()), r.off(d.Features.End()), "feature "+strings.Join(keep, ", "))
+		// @feature(tips, bonus): the names inside the annotation.
+		r.edit(r.off(d.Features.Pos()), r.off(d.Features.End()), "feature("+strings.Join(keep, ", "))
 	}
 	return false
 }
@@ -451,8 +452,12 @@ func (r *remover) uiNode(n ast.Node, ifPos source.Pos, cond ast.Expr, children [
 	case !known:
 		r.edit(r.off(cond.Pos()), r.off(cond.End()), text)
 	case value:
+		// visible: cond goes with the comma before it.
 		from := r.off(ifPos)
 		for from > 0 && r.src[from-1] == ' ' {
+			from--
+		}
+		if from > 0 && r.src[from-1] == ',' {
 			from--
 		}
 		r.edit(from, r.off(cond.End()), "")

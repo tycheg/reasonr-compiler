@@ -1,39 +1,45 @@
 # taxi/contexts/Ordering/ui.rr
 # Passenger screens (apps/Taxi) and the dispatcher board (apps/Dispatch); admin screens are in admin.rr (§22.3)
 
-screen NewOrder "Order a taxi"
-  Form Customer.OrderTaxi(orderId: new)          # the target is me; route and class are form fields
-    on done MyOrder
+@title("Order a taxi")
+screen NewOrder
+  Form(Customer.OrderTaxi(orderId: new), onDone: MyOrder)  # the target is me; route and class are form fields
 
-screen MyOrders "My orders"
-  List Order.MyOrders                            # pageReq is pagination
+@title("My orders")
+screen MyOrders
+  List(Order.MyOrders, onOpen: MyOrder)          # pageReq is pagination
     status
     price
     placedAt
-    on open MyOrder
 
-screen MyOrder(orderId Order.Id) "Order"
-  Card Order.Card                                # fields are automatic
+@title("Order")
+screen MyOrder(orderId Order.Id)
+  Card(Order.Card)                               # fields are automatic
     Actions
-      Confirm Order.Cancel if status in [searching, offered, assigned]
-      Edit Order.LeaveTip "Tip" if tips and status == paid
+      Confirm(Order.Cancel, visible: status in [searching, offered, assigned])
+      Edit(Order.LeaveTip, label: "Tip", visible: tips && status == paid)
 
-screen Profile "Profile"
-  Edit Customer.SignUp "Sign up"
-  Card Customer.Profile
+@title("Profile")
+screen Profile
+  Edit(Customer.SignUp, label: "Sign up")
+  Card(Customer.Profile)
     Actions
-      Confirm Customer.Forget
+      Confirm(Customer.Forget)
 
-screen JoinTaxi "Become a customer"
-  Form Customer.Join                             # the target is me: an Auth user acts as a customer
+@title("Become a customer")
+screen JoinTaxi
+  Form(Customer.Join)                            # the target is me: an Auth user acts as a customer
 
-screen TaxiAccount "Taxi customer"
-  Card Customer.Profile
+@title("Taxi customer")
+screen TaxiAccount
+  Card(Customer.Profile)
 
-screen Home "Home"
-  Card Customer.Home
+@title("Home")
+screen Home
+  Card(Customer.Home)
     Actions
-      Edit Customer.SetHome "Change address"
+      Edit(Customer.SetHome, label: "Change address")
 
-screen Board "Order board"
-  Table OrderMart.Board                          # wanted is a filter, pageReq is pagination
+@title("Order board")
+screen Board
+  Table(OrderMart.Board)                         # wanted is a filter, pageReq is pagination

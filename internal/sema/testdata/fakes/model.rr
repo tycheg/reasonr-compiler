@@ -32,7 +32,7 @@ aggregate Order
 
   query(support) Card(orderId Order.Id) int
     let o = [orderId]
-    if o is none
+    if o == none
       return 0
     return o.status
 

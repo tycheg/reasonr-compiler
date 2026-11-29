@@ -1,15 +1,15 @@
 # The automatic UI of app DriverApp (reasonr ui eject DriverApp)
 
-app(Driver) DriverApp "Driver"
-  platforms mobile
+@title("Driver") @platforms(mobile)
+app(Driver) DriverApp
   Menu
     DriverAppDriver
 
 screen DriverAppDriver
-  Card Driver.MyState
+  Card(Driver.MyState)
     Actions
-      Button Driver.GoOnline
-      Button Driver.GoOffline
-      Button Driver.Accept
-      Button Driver.Decline
-      Button Driver.FinishRide
+      Button(Driver.GoOnline)
+      Button(Driver.GoOffline)
+      Button(Driver.Accept)
+      Button(Driver.Decline)
+      Button(Driver.FinishRide)

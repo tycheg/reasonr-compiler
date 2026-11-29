@@ -7,19 +7,21 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/tycheg/reasonr-compiler/internal/diag"
 	"github.com/tycheg/reasonr-compiler/internal/format"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 )
 
-// fmtCmd is reasonr fmt [-w] [-l] [--check] [path ...].
+// fmtCmd is reasonr fmt [-w] [-l] [--check] [--migrate] [path ...].
 func fmtCmd(args []string, stdout, stderr io.Writer) int {
 	fl := flag.NewFlagSet("fmt", flag.ContinueOnError)
 	fl.SetOutput(stderr)
 	write := fl.Bool("w", false, "write the result to the files")
 	listOnly := fl.Bool("l", false, "list the files whose formatting differs")
 	checkOnly := fl.Bool("check", false, "like -l, but exit with code 1 if there are such files (for CI)")
+	migrate := fl.Bool("migrate", false, "rewrite files from the syntax of v0.2 (plan 0025); Markdown files given as arguments get their rr blocks rewritten")
 	if err := fl.Parse(args); err != nil {
 		return 2
 	}
@@ -42,7 +44,28 @@ func fmtCmd(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "reasonr: %v\n", err)
 			return 2
 		}
-		out, diags := format.Source(fset, filepath.ToSlash(name), src)
+		var (
+			out   []byte
+			diags []*diag.Diagnostic
+		)
+		switch {
+		case *migrate && strings.HasSuffix(name, ".go"):
+			var n int
+			out, n = format.MigrateGo(src)
+			if n > 0 {
+				fmt.Fprintf(stderr, "%s: %d model sources migrated\n", name, n)
+			}
+		case *migrate && strings.HasSuffix(name, ".md"):
+			var skipped int
+			out, skipped = format.MigrateMarkdown(src)
+			if skipped > 0 {
+				fmt.Fprintf(stderr, "%s: %d rr blocks left as they are (excerpts)\n", name, skipped)
+			}
+		case *migrate:
+			out, diags = format.Migrate(fset, filepath.ToSlash(name), src)
+		default:
+			out, diags = format.Source(fset, filepath.ToSlash(name), src)
+		}
 		if diag.HasErrors(diags) {
 			all = append(all, diags...)
 			continue

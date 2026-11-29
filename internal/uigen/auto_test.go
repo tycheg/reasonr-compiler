@@ -23,18 +23,18 @@ import (
 )
 
 // autoApps are the taxi apps whose UI the automatic UI builds.
-const autoApps = `app(Staff, admin, support) Admin "Admin" auto
-  language en
-  default Customer.Id EntityPicker(search: Customer.FindByPhone(phoneNumber: text))
+const autoApps = `@title("Admin") @language(en) @auto
+app(Staff, admin, support) Admin
+  default(Customer.Id, EntityPicker(search: Customer.FindByPhone(phoneNumber: text)))
 
-app(Customer) Taxi "Taxi" auto
-  language en
-  platforms web, mobile
+@title("Taxi") @language(en) @platforms(web, mobile) @auto
+app(Customer) Taxi
 
-app(dispatcher) Dispatch "Dispatch" auto
+@title("Dispatch") @auto
+app(dispatcher) Dispatch
 
-app(Driver) DriverApp "Driver" auto
-  platforms mobile
+@title("Driver") @platforms(mobile) @auto
+app(Driver) DriverApp
 `
 
 // taxiWith is the taxi model without its layout and texts, with layout ui:
@@ -48,14 +48,18 @@ func taxiWith(t *testing.T, ui string, screenCtx map[string]string) fstest.MapFS
 	screens := map[string]*strings.Builder{}
 	for _, decl := range strings.SplitAfter(strings.ReplaceAll(ui, "\n\n", "\n\n\x00"), "\x00") {
 		decl = strings.TrimSuffix(decl, "\x00")
-		if rest, ok := strings.CutPrefix(decl, "app("); ok {
+		head := decl // the declaration line after its annotations
+		for strings.HasPrefix(head, "@") {
+			_, head, _ = strings.Cut(head, "\n")
+		}
+		if rest, ok := strings.CutPrefix(head, "app("); ok {
 			_, rest, _ = strings.Cut(rest, ") ")
-			name, _, _ := strings.Cut(rest, " ")
+			name := strings.FieldsFunc(rest, func(r rune) bool { return r == ' ' || r == '\n' })[0]
 			fsys["apps/"+name+"/app.rr"] = &fstest.MapFile{Data: []byte(decl)}
 			continue
 		}
 		ctx := "Ordering"
-		if rest, ok := strings.CutPrefix(decl, "screen "); ok {
+		if rest, ok := strings.CutPrefix(head, "screen "); ok {
 			name, _, _ := strings.Cut(strings.TrimSpace(rest), "(")
 			name, _, _ = strings.Cut(name, "\n")
 			if c := screenCtx[strings.TrimSpace(name)]; c != "" {

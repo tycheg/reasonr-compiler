@@ -12,8 +12,8 @@ import (
 const flagged = `role admin
 
 ## Tips
-feature tips "2026-11-07"
-feature bonus "2026-11-08"
+feature tips(since: date"2026-11-07")
+feature bonus(since: date"2026-11-08")
 
 aggregate Order
   id uuid
@@ -27,7 +27,7 @@ aggregate Order
       tipped(amount: amount)
     else
       tipsDisabled()
-    if big and tips
+    if big && tips
       tipped(amount: amount * 2)
     if amount > 100
       noted(text: "much")
@@ -35,7 +35,7 @@ aggregate Order
       noted(text: "tips")
     else
       noted(text: "little")
-    if not tips
+    if !tips
       return
     noted(text: "end")
 
@@ -57,38 +57,40 @@ aggregate Order
   event closed(withTips bool)
     note = "closed"
 
-screen Tips "Tips"
-  Form [new Order.Id].LeaveTip if tips
-  Form [new Order.Id].Only if tips
-  Form [new Order.Id].Bonus
+@title("Tips")
+screen Tips
+  Form([new Order.Id].LeaveTip, visible: tips)
+  Form([new Order.Id].Only, visible: tips)
+  Form([new Order.Id].Bonus)
 
-app(admin) Admin "Admin"
+@title("Admin")
+app(admin) Admin
   Menu
     Tips
 
+@feature(tips, bonus)
 test "Tips"
-  feature tips, bonus
   let o1 = new Order.Id
   when
-    [o1].LeaveTip(amount: 10, big: false) as admin
+    [o1].LeaveTip(amount: 10, big: false).as(admin)
 
+@feature(tips)
 test "Only tips"
-  feature tips
   let o1 = new Order.Id
   when
-    [o1].Only() as admin
+    [o1].Only().as(admin)
 
 test "No flags"
   let o1 = new Order.Id
   when
-    [o1].LeaveTip(amount: 10, big: false) as admin
+    [o1].LeaveTip(amount: 10, big: false).as(admin)
   then
-    error tipsDisabled
+    error(tipsDisabled)
 `
 
 const removedOn = `role admin
 
-feature bonus "2026-11-08"
+feature bonus(since: date"2026-11-08")
 
 aggregate Order
   id uuid
@@ -124,37 +126,39 @@ aggregate Order
   event closed(withTips bool)
     note = "closed"
 
-screen Tips "Tips"
-  Form [new Order.Id].LeaveTip
-  Form [new Order.Id].Only
-  Form [new Order.Id].Bonus
+@title("Tips")
+screen Tips
+  Form([new Order.Id].LeaveTip)
+  Form([new Order.Id].Only)
+  Form([new Order.Id].Bonus)
 
-app(admin) Admin "Admin"
+@title("Admin")
+app(admin) Admin
   Menu
     Tips
 
+@feature(bonus)
 test "Tips"
-  feature bonus
   let o1 = new Order.Id
   when
-    [o1].LeaveTip(amount: 10, big: false) as admin
+    [o1].LeaveTip(amount: 10, big: false).as(admin)
 
 test "Only tips"
   let o1 = new Order.Id
   when
-    [o1].Only() as admin
+    [o1].Only().as(admin)
 
 test "No flags"
   let o1 = new Order.Id
   when
-    [o1].LeaveTip(amount: 10, big: false) as admin
+    [o1].LeaveTip(amount: 10, big: false).as(admin)
   then
-    error tipsDisabled
+    error(tipsDisabled)
 `
 
 const removedOff = `role admin
 
-feature bonus "2026-11-08"
+feature bonus(since: date"2026-11-08")
 
 aggregate Order
   id uuid
@@ -189,19 +193,21 @@ aggregate Order
   event closed(withTips bool)
     note = "closed"
 
-screen Tips "Tips"
-  Form [new Order.Id].Bonus
+@title("Tips")
+screen Tips
+  Form([new Order.Id].Bonus)
 
-app(admin) Admin "Admin"
+@title("Admin")
+app(admin) Admin
   Menu
     Tips
 
 test "No flags"
   let o1 = new Order.Id
   when
-    [o1].LeaveTip(amount: 10, big: false) as admin
+    [o1].LeaveTip(amount: 10, big: false).as(admin)
   then
-    error tipsDisabled
+    error(tipsDisabled)
 `
 
 func TestRemoveFeature(t *testing.T) {

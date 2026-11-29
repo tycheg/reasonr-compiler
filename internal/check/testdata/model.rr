@@ -5,9 +5,12 @@ aggregate Account
   owner string
   name string
 
-  index byName(owner, name) unique nameTaken
-  index byOwner(owner) unique missing  # want "E0511"
-  index byOwner2(owner) unique wrongParams
+  @unique(nameTaken)
+  index byName(owner, name)
+  @unique(missing)  # want "E0511"
+  index byOwner(owner)
+  @unique(wrongParams)
+  index byOwner2(owner)
 
   error nameTaken(owner string, name string)
   error wrongParams(other int)  # want "E0512"

@@ -14,7 +14,7 @@ aggregate Order
 
   query(admin) Card(orderId Order.Id) OrderCard
     let o = [orderId]
-    if o is none
+    if o == none
       orderNotFound()
       return
     return OrderCard(status: o.status)
@@ -22,8 +22,10 @@ aggregate Order
 value OrderCard
   status string
 
-screen Orders "Orders"
-  Link OrderPage(orderId: new)
+@title("Orders")
+screen Orders
+  Link(OrderPage(orderId: new))
 
-screen OrderPage(orderId Order.Id) "Order"
-  Card Order.Card
+@title("Order")
+screen OrderPage(orderId Order.Id)
+  Card(Order.Card)

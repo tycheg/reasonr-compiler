@@ -1,12 +1,13 @@
 # The automatic UI of app Dispatch (reasonr ui eject Dispatch)
 
-app(dispatcher) Dispatch "Dispatch"
+@title("Dispatch")
+app(dispatcher) Dispatch
   Menu
     DispatchDriver
     DispatchOrderMart
 
 screen DispatchDriver
-  Table Driver.FreeDrivers
+  Table(Driver.FreeDrivers)
 
 screen DispatchOrderMart
-  Table OrderMart.Board
+  Table(OrderMart.Board)

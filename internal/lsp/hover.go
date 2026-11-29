@@ -96,7 +96,7 @@ func (s *server) describe(r *resolver, t *target) string {
 	case tRole:
 		code, doc = "role "+t.name, t.role.Doc
 	case tFeature:
-		code, doc = "feature "+t.name+" "+t.flag.Date.Raw, t.flag.Doc
+		code, doc = "feature "+t.name+"(since: "+t.flag.Date.Raw+")", t.flag.Doc
 		note = tr(lblFeature, t.flag.Date.Value)
 	case tNamespace:
 		code = t.name // a system or a bounded context
@@ -152,7 +152,7 @@ func isVoid(t types.Type) bool {
 
 func rangeOf(n ast.Node) source.Range { return source.Range{Start: n.Pos(), End: n.End()} }
 
-// declHeader returns the heading of a declaration: "aggregate Order", `screen AdminOrder(orderId Order.Id) "Order"`.
+// declHeader returns the heading of a declaration: "aggregate Order", `screen AdminOrder(orderId Order.Id)`.
 func declHeader(r *resolver, d *types.Decl) string {
 	switch n := d.Node.(type) {
 	case *ast.EntityDecl:
@@ -168,16 +168,9 @@ func declHeader(r *resolver, d *types.Decl) string {
 		if n.Params != nil {
 			end = n.Params.End()
 		}
-		if n.Title != nil {
-			end = n.Title.End()
-		}
-		return r.m.Source(source.Range{Start: n.Screen, End: end})
+		return withTitle(n.Title, r.m.Source(source.Range{Start: n.Screen, End: end}))
 	case *ast.AppDecl:
-		end := n.Name.End()
-		if n.Title != nil {
-			end = n.Title.End()
-		}
-		return r.m.Source(source.Range{Start: n.App, End: end})
+		return withTitle(n.Title, r.m.Source(source.Range{Start: n.App, End: n.Name.End()}))
 	case *ast.PrimitiveDecl:
 		end := n.Name.End()
 		if n.Params != nil {
@@ -188,6 +181,14 @@ func declHeader(r *resolver, d *types.Decl) string {
 		return r.uiSource(source.Range{Start: n.Primitive, End: end})
 	}
 	return d.Kind.String() + " " + d.Name
+}
+
+// withTitle puts @title("…") on the line above a heading.
+func withTitle(title *ast.BasicLit, head string) string {
+	if title == nil {
+		return head
+	}
+	return "@title(" + title.Raw + ")\n" + head
 }
 
 // memberHeader returns the range of a member heading: without the body.

@@ -158,6 +158,7 @@ func (l *ParamList) End() source.Pos { return l.Rparen + 1 }
 
 // Param is a parameter: name Type [= value] [personal[(path)]].
 type Param struct {
+	AnnPos   source.Pos // the first annotation in front of it, or NoPos
 	Name     *Ident
 	Type     TypeExpr
 	Default  Expr      // or nil
@@ -168,9 +169,13 @@ type Param struct {
 	Was *Ident
 }
 
-func (p *Param) Pos() source.Pos { return p.Name.Pos() }
+func (p *Param) Pos() source.Pos { return annStart(p.AnnPos, p.Name.Pos()) }
 func (p *Param) End() source.Pos {
 	switch {
+	case p.AnnPos.IsValid() && p.Default != nil:
+		return p.Default.End()
+	case p.AnnPos.IsValid() && p.Type != nil:
+		return p.Type.End()
 	case p.Was != nil:
 		return p.Was.End()
 	case p.Personal != nil:
@@ -201,12 +206,21 @@ func (p *Personal) End() source.Pos {
 // SortKey is an index or sort key: path [desc].
 type SortKey struct {
 	Path    *Path
-	DescPos source.Pos // NoPos for ascending
+	DescPos source.Pos // NoPos for ascending: desc(path), or "path desc" of v0.2
+	Rparen  source.Pos // the ")" of desc(path); NoPos in v0.2
 }
 
-func (k *SortKey) Pos() source.Pos { return k.Path.Pos() }
+func (k *SortKey) Pos() source.Pos {
+	if k.DescPos.IsValid() && k.DescPos < k.Path.Pos() {
+		return k.DescPos
+	}
+	return k.Path.Pos()
+}
 func (k *SortKey) End() source.Pos {
-	if k.DescPos.IsValid() {
+	switch {
+	case k.Rparen.IsValid():
+		return k.Rparen + 1
+	case k.DescPos.IsValid():
 		return k.DescPos + source.Pos(len("desc"))
 	}
 	return k.Path.End()
@@ -222,8 +236,18 @@ type ArgList struct {
 	Rparen source.Pos
 }
 
-func (l *ArgList) Pos() source.Pos { return l.Lparen }
-func (l *ArgList) End() source.Pos { return l.Rparen + 1 }
+func (l *ArgList) Pos() source.Pos {
+	if !l.Lparen.IsValid() && len(l.Args) > 0 {
+		return l.Args[0].Pos() // the arguments of a layout node share its parentheses
+	}
+	return l.Lparen
+}
+func (l *ArgList) End() source.Pos {
+	if !l.Lparen.IsValid() && len(l.Args) > 0 {
+		return l.Args[len(l.Args)-1].End()
+	}
+	return l.Rparen + 1
+}
 
 // Arg is an argument: name: value. Name == nil is a positional argument
 // (allowed only for built-in functions and conversions).
@@ -240,3 +264,40 @@ func (a *Arg) Pos() source.Pos {
 	return a.Value.Pos()
 }
 func (a *Arg) End() source.Pos { return a.Value.End() }
+
+// Annotation is a mark of a declaration, a member or a parameter: @name or
+// @name(arguments), RFC §6 (plan 0025). The language's own annotations
+// (@personal, @was, @unique, @create, @title, @language, @platforms, @auto,
+// @feature) fill the fields of their node and are not kept in Annotations.
+type Annotation struct {
+	At   source.Pos
+	Name *Ident   // a dotted name of a module's annotation: geo.near
+	Args *ArgList // or nil
+}
+
+func (a *Annotation) Pos() source.Pos { return a.At }
+func (a *Annotation) End() source.Pos {
+	if a.Args != nil {
+		return a.Args.End()
+	}
+	return a.Name.End()
+}
+
+// annStart is the start of a node with annotations in front of it.
+func annStart(ann, pos source.Pos) source.Pos {
+	if ann.IsValid() && ann < pos {
+		return ann
+	}
+	return pos
+}
+
+// maxPos is the largest of the valid positions.
+func maxPos(ps ...source.Pos) source.Pos {
+	var m source.Pos
+	for _, p := range ps {
+		if p.IsValid() && p > m {
+			m = p
+		}
+	}
+	return m
+}

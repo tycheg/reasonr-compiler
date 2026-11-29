@@ -24,6 +24,5 @@ extend Order
   error invalidCostCenter
   error orderLimitExceeded(limit decimal)
 
-extend screen MyOrder
-  in Actions
-    Edit Order.SetCostCenter
+extend MyOrder.Actions
+  Edit(Order.SetCostCenter)

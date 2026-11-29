@@ -239,13 +239,15 @@ func (e *explainer) nodes(s *sema.Screen, nodes []*sema.Node, indent int) {
 
 func (e *explainer) nodeHead(s *sema.Screen, n *sema.Node) string {
 	var b strings.Builder
+	var props []string // the node's parentheses, as written in the layout
 	switch n.Kind {
 	case sema.NodePart:
 		b.WriteString(n.Part.Name)
 	case sema.NodeScreen:
 		b.WriteString(n.To.Name)
 	case sema.NodeOn:
-		b.WriteString("on " + n.Event.Name + " ")
+		ev := n.Event.Name
+		b.WriteString("on" + strings.ToUpper(ev[:1]) + ev[1:] + ": ")
 		if n.Back {
 			b.WriteString("back")
 		} else {
@@ -254,25 +256,28 @@ func (e *explainer) nodeHead(s *sema.Screen, n *sema.Node) string {
 	case sema.NodeField:
 		b.WriteString(n.Field)
 		if n.Prim != nil {
-			b.WriteString(" " + n.Prim.Name)
-		}
-		if n.Default != nil {
-			b.WriteString(" (" + e.t(lblDefault, n.Default.Pattern.String()) + ")")
+			props = append(props, n.Prim.Name)
 		}
 	default:
 		b.WriteString(n.Prim.Name)
 		switch {
 		case n.Method != nil:
-			b.WriteString(" " + n.Owner.Name + "." + n.Method.Name)
+			props = append(props, n.Owner.Name+"."+n.Method.Name)
 		case n.To != nil:
-			b.WriteString(" " + n.To.Name)
+			props = append(props, n.To.Name)
 		}
 	}
 	if n.Label != "" {
-		b.WriteString(` "` + n.Label + `"`)
+		props = append(props, `label: "`+n.Label+`"`)
 	}
 	if n.Cond != nil {
-		b.WriteString(" if " + e.src(n.Cond.X))
+		props = append(props, "visible: "+e.src(n.Cond.X))
+	}
+	if len(props) > 0 {
+		b.WriteString("(" + strings.Join(props, ", ") + ")")
+	}
+	if n.Kind == sema.NodeField && n.Default != nil {
+		b.WriteString(" (" + e.t(lblDefault, n.Default.Pattern.String()) + ")")
 	}
 	if n.Bound() {
 		for _, a := range s.Apps {

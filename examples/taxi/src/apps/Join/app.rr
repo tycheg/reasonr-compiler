@@ -1,7 +1,7 @@
 # taxi/apps/Join/app.rr
 
-app(Auth.User) Join "Taxi with an account"
-  language en
+@title("Taxi with an account") @language(en)
+app(Auth.User) Join
   Menu
     JoinTaxi
     TaxiAccount

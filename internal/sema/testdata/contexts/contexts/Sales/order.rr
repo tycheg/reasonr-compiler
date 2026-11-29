@@ -21,7 +21,7 @@ aggregate Order
 
   query(admin) Status(orderId Order.Id) string
     let o = [orderId]
-    if o is none
+    if o == none
       return ""
     return o.status
 

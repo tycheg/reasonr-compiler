@@ -5,6 +5,7 @@ import "github.com/tycheg/reasonr-compiler/internal/source"
 // AppDecl is an app (RFC §22.2): app(access) Name "Title" [auto], followed
 // by language, platforms, default and the root layout (usually a menu).
 type AppDecl struct {
+	AnnPos  source.Pos // the first annotation above it, or NoPos
 	Doc     *CommentGroup
 	App     source.Pos
 	Access  *AccessList
@@ -45,11 +46,13 @@ type DefaultDecl struct {
 	Default source.Pos
 	Type    TypeExpr
 	Prim    *Ident
-	Args    *ArgList // or nil
+	Args    *ArgList   // or nil
+	Rparen  source.Pos // the ")" of default(Type, Primitive(…)); NoPos in v0.2
 }
 
 // ScreenDecl is a screen (RFC §22.3): screen Name(parameters) "Title" and a layout.
 type ScreenDecl struct {
+	AnnPos source.Pos // the first annotation above it, or NoPos
 	Doc    *CommentGroup
 	Screen source.Pos
 	Name   *Ident
@@ -125,10 +128,10 @@ type BadNode struct {
 	From, To source.Pos
 }
 
-func (d *AppDecl) Pos() source.Pos       { return d.App }
+func (d *AppDecl) Pos() source.Pos       { return annStart(d.AnnPos, d.App) }
 func (d *AppDecl) End() source.Pos       { return d.EndPos }
 func (d *DefaultDecl) Pos() source.Pos   { return d.Default }
-func (d *ScreenDecl) Pos() source.Pos    { return d.Screen }
+func (d *ScreenDecl) Pos() source.Pos    { return annStart(d.AnnPos, d.Screen) }
 func (d *ScreenDecl) End() source.Pos    { return d.EndPos }
 func (i *LanguageItem) Pos() source.Pos  { return i.Language }
 func (i *LanguageItem) End() source.Pos  { return i.Name.End() }
@@ -140,6 +143,9 @@ func (i *PlatformsItem) End() source.Pos {
 	return i.Names[len(i.Names)-1].End()
 }
 func (d *DefaultDecl) End() source.Pos {
+	if d.Rparen.IsValid() {
+		return d.Rparen + 1
+	}
 	switch {
 	case d.Args != nil:
 		return d.Args.End()

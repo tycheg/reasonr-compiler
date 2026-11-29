@@ -1,0 +1,14 @@
+## The syntax of v0.2: each construct names its replacement.
+aggregate A
+  phone string? personal        # want "E0022"
+  index byPhone(phone) unique t # want "E0022"
+  command create B()            # want "E0022"
+    if x is none                # want "E0022"
+      ok()
+    if a and b                  # want "E0022"
+      ok()
+    delete t                    # want "E0022"
+    forget id                   # want "E0022"
+  query q() int
+    return [A]
+      where x == 1              # want "E0015"

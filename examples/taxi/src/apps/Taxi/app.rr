@@ -1,8 +1,7 @@
 # taxi/apps/Taxi/app.rr
 
-app(Customer) Taxi "Taxi"
-  language en
-  platforms web, mobile
+@title("Taxi") @language(en) @platforms(web, mobile)
+app(Customer) Taxi
   Menu
     NewOrder
     MyOrders

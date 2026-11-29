@@ -9,10 +9,10 @@ aggregate A
     ok()
   query q() int
     return [Order]
-      where x == 1
-      group x           # want "E0012"
-      limit 10
-      select 1
+      .where(x == 1)
+      .group(x)         # want "E0012"
+      .limit(10)
+      .select(1)
   ??                    # want "E0012"
   status Status
 garbage here            # want "E0012"

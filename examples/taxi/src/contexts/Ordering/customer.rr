@@ -2,15 +2,16 @@
 
 actor Customer
   id uuid
-  phone string? personal
+  @personal phone string?
   blocked bool
   activeOrder Order.Id?
   homeAddress string?
 
-  index byPhone(phone) unique phoneTaken
+  @unique(phoneTaken)
+  index byPhone(phone)
 
   ## Sign up
-  command(self) SignUp(phoneNumber string personal)
+  command(self) SignUp(@personal phoneNumber string)
     if [id]
       alreadyRegistered()
       return
@@ -18,7 +19,7 @@ actor Customer
 
   ## Become a customer through a Keycloak account: an Auth user is a
   ## customer with the same identifier (auth.acl.rr)
-  command(self) Join(phoneNumber string personal)
+  command(self) Join(@personal phoneNumber string)
     if [id]
       alreadyRegistered()
       return
@@ -31,11 +32,11 @@ actor Customer
   ## Order a taxi. The client generates the order identifier; staff may
   ## also place an order for a customer.
   command(self, admin, support) OrderTaxi(orderId Order.Id, orderRoute Route, requestedClass CarClass)
-    if not [id]
+    if ![id]
       notRegistered()
     if blocked
       customerBlocked()
-    if activeOrder is not none
+    if activeOrder != none
       alreadyHasOrder(orderId: activeOrder)
     if hasErrors
       return
@@ -44,10 +45,10 @@ actor Customer
 
   ## Delete personal data
   command(self, support) Forget()
-    if activeOrder is not none
+    if activeOrder != none
       hasActiveOrder()
       return
-    forget id
+    forget(id)
     forgotten()
 
   command orderFinished(orderId Order.Id)
@@ -57,10 +58,10 @@ actor Customer
   command orderUnpaid(orderId Order.Id)
     blockedForDebt(orderId: orderId)
 
-  event signedUp(phoneNumber string? personal)
+  event signedUp(@personal phoneNumber string?)
     phone = phoneNumber
 
-  event joined(phoneNumber string? personal)
+  event joined(@personal phoneNumber string?)
     phone = phoneNumber
 
   event homeSet(address string)
@@ -87,20 +88,20 @@ actor Customer
 
   query(Customer) Profile() CustomerProfile
     let c = [me]
-    if c is none
+    if c == none
       notRegistered()
       return
     return CustomerProfile(phone: c.phone, blocked: c.blocked)
 
   query(Customer) Home() HomeAddress
     let c = [me]
-    if c is none
+    if c == none
       return HomeAddress(address: none)
     return HomeAddress(address: c.homeAddress)
 
   ## Find a customer by phone
-  query(admin, support) FindByPhone(phoneNumber string personal) list<CustomerRow>
+  query(admin, support) FindByPhone(@personal phoneNumber string) list<CustomerRow>
     return [Customer]
-      where phone == phoneNumber
-      limit 10
-      select CustomerRow(customerId: id, phone: phone)
+      .where(phone == phoneNumber)
+      .limit(10)
+      .select(CustomerRow(customerId: id, phone: phone))

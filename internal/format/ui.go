@@ -1,43 +1,65 @@
 package format
 
 import (
+	"strings"
+
 	"github.com/tycheg/reasonr-compiler/internal/ast"
-	"github.com/tycheg/reasonr-compiler/internal/source"
 )
 
 // UI: apps, screens, layout, primitives, default, texts.
 
+// app prints the annotations of an app (title, language, platforms, auto)
+// on the line above it, and its layout.
 func (p *printer) app(d *ast.AppDecl) doc {
-	head := cat(text("app"), p.access(d.Access), text(" "), p.ident(d.Name))
-	end := d.Name.End()
+	var anns []doc
 	if d.Title != nil {
-		head = cat(head, text(" "), p.lit(d.Title))
-		end = d.Title.End()
+		anns = append(anns, cat(text("@title("), p.lit(d.Title), text(")")))
+	}
+	var items []ast.AppItem
+	for _, it := range d.Items {
+		switch it := it.(type) {
+		case *ast.LanguageItem:
+			anns = append(anns, cat(text("@language("), p.ident(it.Name), text(")")))
+		case *ast.PlatformsItem:
+			var names concat
+			for i, id := range it.Names {
+				if i > 0 {
+					names = append(names, text(", "))
+				}
+				names = append(names, p.ident(id))
+			}
+			anns = append(anns, cat(text("@platforms("), names, text(")")))
+		default:
+			items = append(items, it)
+		}
 	}
 	if d.IsAuto() {
-		head = cat(head, text(" auto"))
-		end = d.AutoPos + source.Pos(len("auto"))
+		anns = append(anns, text("@auto"))
 	}
-	if len(d.Items) == 0 {
+	head := cat(annLine(anns), text("app"), p.access(d.Access), text(" "), p.ident(d.Name))
+	if len(items) == 0 {
 		return head
 	}
-	return cat(head, p.trailing(end), body(p, d.Items, p.appItem))
+	return cat(head, p.trailing(d.Name.End()), body(p, items, p.appItem))
+}
+
+// annLine is annotations on one line above a declaration.
+func annLine(anns []doc) doc {
+	if len(anns) == 0 {
+		return nil
+	}
+	var d concat
+	for i, a := range anns {
+		if i > 0 {
+			d = append(d, text(" "))
+		}
+		d = append(d, a)
+	}
+	return cat(d, hardline)
 }
 
 func (p *printer) appItem(it ast.AppItem) doc {
 	switch it := it.(type) {
-	case *ast.LanguageItem:
-		return cat(text("language "), p.ident(it.Name))
-	case *ast.PlatformsItem:
-		var d concat
-		d = append(d, text("platforms "))
-		for i, id := range it.Names {
-			if i > 0 {
-				d = append(d, text(", "))
-			}
-			d = append(d, p.ident(id))
-		}
-		return d
 	case *ast.DefaultDecl:
 		return p.defaultDecl(it)
 	case ast.UINode:
@@ -47,66 +69,112 @@ func (p *printer) appItem(it ast.AppItem) doc {
 }
 
 func (p *printer) defaultDecl(d *ast.DefaultDecl) doc {
-	out := cat(text("default "), p.typ(d.Type), text(" "), p.ident(d.Prim))
+	out := cat(text("default("), p.typ(d.Type), text(", "), p.ident(d.Prim))
 	if d.Args != nil {
 		out = cat(out, p.args(d.Args))
 	}
-	return out
+	return cat(out, text(")"))
 }
 
 func (p *printer) screen(d *ast.ScreenDecl) doc {
-	head := cat(text("screen "), p.ident(d.Name))
+	var anns []doc
+	if d.Title != nil {
+		anns = append(anns, cat(text("@title("), p.lit(d.Title), text(")")))
+	}
+	head := cat(annLine(anns), text("screen "), p.ident(d.Name))
 	end := d.Name.End()
 	if d.Params != nil {
 		head = cat(head, p.params(d.Params))
 		end = d.Params.End()
 	}
-	if d.Title != nil {
-		head = cat(head, text(" "), p.lit(d.Title))
-		end = d.Title.End()
+	return cat(head, p.trailing(end), p.nodes(d.Nodes))
+}
+
+// nodes prints the children of a node: the transitions are its properties, not lines.
+func (p *printer) nodes(list []ast.UINode) doc {
+	var lines []ast.UINode
+	for _, n := range list {
+		if _, ok := n.(*ast.OnNode); !ok {
+			lines = append(lines, n)
+		}
 	}
-	return cat(head, p.trailing(end), body(p, d.Nodes, p.node))
+	if len(lines) == 0 {
+		return nil
+	}
+	return body(p, lines, p.node)
+}
+
+// props prints the parentheses of a node: the binding or the primitive
+// first, then the arguments, the label, the condition and the transitions.
+func (p *printer) props(first doc, args *ast.ArgList, label *ast.BasicLit, cond ast.Expr, children []ast.UINode) doc {
+	var parts []doc
+	if first != nil {
+		parts = append(parts, first)
+	}
+	if args != nil {
+		for _, a := range args.Args {
+			if a.Name == nil {
+				parts = append(parts, p.expr(a.Value))
+			} else {
+				parts = append(parts, cat(p.ident(a.Name), text(": "), p.expr(a.Value)))
+			}
+		}
+	}
+	if label != nil {
+		parts = append(parts, cat(text("label: "), p.lit(label)))
+	}
+	if cond != nil {
+		parts = append(parts, cat(text("visible: "), p.expr(cond)))
+	}
+	for _, c := range children {
+		on, ok := c.(*ast.OnNode)
+		if !ok {
+			continue
+		}
+		ev := on.Event.Name
+		name := "on" + strings.ToUpper(ev[:1]) + ev[1:]
+		var to doc = text("back")
+		if !on.IsBack() {
+			to = p.ident(on.Screen)
+			if on.Args != nil {
+				to = cat(to, p.args(on.Args))
+			}
+		}
+		parts = append(parts, cat(text(name+": "), to))
+	}
+	if len(parts) == 0 {
+		return nil
+	}
+	var joined concat
+	for i, d := range parts {
+		if i > 0 {
+			joined = append(joined, text(","), spaceline)
+		}
+		joined = append(joined, d)
+	}
+	return grp(text("("), indent(softline, joined, &ifBreak{brk: text(",")}), softline, text(")"))
 }
 
 // node prints a layout line and its children.
 func (p *printer) node(n ast.UINode) doc {
 	switch n := n.(type) {
 	case *ast.PrimNode:
-		d := p.ident(n.Name)
-		end := n.Name.End()
-		if n.Args != nil {
-			d = cat(d, p.args(n.Args))
-			end = n.Args.End()
-		}
+		var first doc
 		if n.Binding != nil {
-			d = cat(d, text(" "), p.binding(n.Binding))
-			end = n.Binding.End()
+			first = p.binding(n.Binding)
 		}
-		d, end = p.nodeTail(d, end, n.Label, n.Cond)
-		return p.nodeChildren(d, end, n.Children)
+		d := cat(p.ident(n.Name), p.props(first, n.Args, n.Label, n.Cond, n.Children))
+		return cat(d, p.trailing(n.Name.End()), p.nodes(n.Children))
 	case *ast.FieldNode:
-		d := p.ident(n.Name)
-		end := n.Name.End()
+		var first doc
 		if n.Prim != nil {
-			d = cat(d, text(" "), p.ident(n.Prim))
-			end = n.Prim.End()
+			first = p.ident(n.Prim)
 			if n.PrimArgs != nil {
-				d = cat(d, p.args(n.PrimArgs))
-				end = n.PrimArgs.End()
+				first = cat(first, p.args(n.PrimArgs))
 			}
 		}
-		d, end = p.nodeTail(d, end, n.Label, n.Cond)
-		return p.nodeChildren(d, end, n.Children)
-	case *ast.OnNode:
-		d := cat(text("on "), p.ident(n.Event))
-		if n.IsBack() {
-			return cat(d, text(" back"))
-		}
-		d = cat(d, text(" "), p.ident(n.Screen))
-		if n.Args != nil {
-			d = cat(d, p.args(n.Args))
-		}
-		return d
+		d := cat(p.ident(n.Name), p.props(first, nil, n.Label, n.Cond, n.Children))
+		return cat(d, p.trailing(n.Name.End()), p.nodes(n.Children))
 	}
 	panic("format: unexpected layout line")
 }
@@ -125,25 +193,6 @@ func (p *printer) binding(b *ast.Binding) doc {
 		d = cat(d, p.args(b.Args))
 	}
 	return d
-}
-
-func (p *printer) nodeTail(d doc, end source.Pos, label *ast.BasicLit, cond ast.Expr) (doc, source.Pos) {
-	if label != nil {
-		d = cat(d, text(" "), p.lit(label))
-		end = label.End()
-	}
-	if cond != nil {
-		d = cat(d, text(" if "), p.expr(cond))
-		end = cond.End()
-	}
-	return d, end
-}
-
-func (p *printer) nodeChildren(d doc, end source.Pos, children []ast.UINode) doc {
-	if len(children) == 0 {
-		return d
-	}
-	return cat(d, p.trailing(end), body(p, children, p.node))
 }
 
 // ---------------------------------------------------------------------------
@@ -189,27 +238,14 @@ func (p *printer) primParam(pp *ast.PrimParam) doc {
 func (p *printer) primItem(it ast.PrimItem) doc {
 	switch it := it.(type) {
 	case *ast.BindsItem:
-		var d doc = text("binds")
-		if it.Kind != "" {
-			d = cat(d, text(" "+it.Kind))
-		}
-		if it.Type != nil {
-			d = cat(d, text(" "), p.typ(it.Type))
-		}
-		return d
+		return cat(text("binds("), bindWhat(p, it.Kind, it.Type), text(")"))
 	case *ast.PartItem:
 		var d doc = text("children")
 		if !it.Children {
 			d = cat(text("part "), p.ident(it.Name))
 		}
 		if it.BindsPos.IsValid() {
-			d = cat(d, text(" binds"))
-			if it.Kind != "" {
-				d = cat(d, text(" "+it.Kind))
-			}
-			if it.Type != nil {
-				d = cat(d, text(" "), p.typ(it.Type))
-			}
+			d = cat(d, text("("), bindWhat(p, it.Kind, it.Type), text(")"))
 		}
 		return d
 	case *ast.PrimEvent:
@@ -220,6 +256,19 @@ func (p *printer) primItem(it ast.PrimItem) doc {
 		return d
 	}
 	panic("format: unexpected primitive line")
+}
+
+// bindWhat prints what a primitive or a part binds: a kind word, a type, or both.
+func bindWhat(p *printer, kind string, t ast.TypeExpr) doc {
+	switch {
+	case kind != "" && t != nil:
+		return cat(text(kind+" "), p.typ(t))
+	case kind != "":
+		return text(kind)
+	case t != nil:
+		return p.typ(t)
+	}
+	return nil
 }
 
 // ---------------------------------------------------------------------------

@@ -16,8 +16,8 @@ aggregate Order
   placedAt timestamp
   tip Money?
 
-  index byCustomer(customer, placedAt desc)
-  index byStatus(status, placedAt desc)
+  index byCustomer(customer, desc(placedAt))
+  index byStatus(status, desc(placedAt))
 
   # ---------- rules ----------
 
@@ -54,7 +54,7 @@ aggregate Order
     paymentReceived(transactionId: transactionId)
     writeMart()
     [customer]?.orderFinished(orderId: id)
-    receipt(orderId: id, amount: price) to customer
+    receipt(orderId: id, amount: price, to: customer)
 
   ## The payment service answers: declined
   command(payments) PaymentDeclined(reason string)
@@ -63,7 +63,7 @@ aggregate Order
     paymentFailed(reason: reason)
     writeMart()
     [customer]?.orderUnpaid(orderId: id)
-    paymentProblem(orderId: id, reason: reason) to customer
+    paymentProblem(orderId: id, reason: reason, to: customer)
 
   ## Tips for the driver after a paid ride, under flag tips
   command(customer) LeaveTip(amount Money)
@@ -91,7 +91,7 @@ aggregate Order
   ## Cancelling an order by the customer, support or an administrator;
   ## Dispatch releases the offer and the driver on the orderCancelled event
   command(customer, support, admin) Cancel(reason string)
-    if status not in [searching, offered, assigned]
+    if status !in [searching, offered, assigned]
       cannotCancel(currentStatus: status)
       return
     orderCancelled(reason: reason, at: now)
@@ -117,13 +117,13 @@ aggregate Order
   command confirmDriver(assignedName string, assignedPlate string)
     driverConfirmed(assignedName: assignedName, assignedPlate: assignedPlate)
     writeMart()
-    driverOnTheWay(orderId: id) to customer
+    driverOnTheWay(orderId: id, to: customer)
 
   command failSearch()
     searchExhausted()
     writeMart()
     [customer]?.orderFinished(orderId: id)
-    noDriversAvailable(orderId: id) to customer
+    noDriversAvailable(orderId: id, to: customer)
 
   ## The ride is over: charge the payment
   command finishRide()
@@ -195,19 +195,19 @@ aggregate Order
   ## My orders, newest first
   query(Customer) MyOrders(pageReq PageRequest) page<OrderRow>
     return [Order]
-      where customer == me
-      sort placedAt desc
-      page pageReq
-      select OrderRow(orderId: id, status: status, price: price, placedAt: placedAt)
+      .where(customer == me)
+      .sort(desc(placedAt))
+      .page(pageReq)
+      .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## Order card
   query(Customer) Card(orderId Order.Id) OrderCard
     let o = [orderId]
-    if o is none or o.customer != me
+    if o == none || o.customer != me
       orderNotFound()
       return
     let driverInfo AssignedDriver? = none
-    if o.driverName is not none
+    if o.driverName != none
       driverInfo = AssignedDriver(name: o.driverName, plate: o.driverPlate ?? "")
     let tipAmount Money? = none
     if tips
@@ -217,15 +217,15 @@ aggregate Order
   ## Orders by status, newest first
   query(admin, support) List(wanted OrderStatus = searching, pageReq PageRequest) page<OrderRow>
     return [Order]
-      where status == wanted
-      sort placedAt desc
-      page pageReq
-      select OrderRow(orderId: id, status: status, price: price, placedAt: placedAt)
+      .where(status == wanted)
+      .sort(desc(placedAt))
+      .page(pageReq)
+      .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## The whole order
   query(admin, support) Details(orderId Order.Id) OrderDetails
     let o = [orderId]
-    if o is none
+    if o == none
       orderNotFound()
       return
     return OrderDetails(

@@ -11,8 +11,8 @@ Fields:
   placedAt timestamp
   tip Ordering.Money?
 Indexes:
-  byCustomer(customer, placedAt desc)
-  byStatus(status, placedAt desc)
+  byCustomer(customer, desc(placedAt))
+  byStatus(status, desc(placedAt))
 Members:
   rule perKmRate(requestedClass Ordering.CarClass)
   command place(customerId Ordering.Customer.Id, orderRoute Ordering.Route, requestedClass Ordering.CarClass)
@@ -60,7 +60,7 @@ command Ordering.Order.Cancel(reason string) — public
   Dispatch releases the offer and the driver on the orderCancelled event
 Access: the actor in field customer, role support, role admin
 Checks:
-  if status not in [searching, offered, assigned] → errors: cannotCancel(currentStatus: status), exit
+  if status !in [searching, offered, assigned] → errors: cannotCancel(currentStatus: status), exit
 Actions in order:
   event orderCancelled: status
   command writeMart
@@ -74,7 +74,7 @@ command Dispatch.Trip.DriverFound(driverId Dispatch.Driver.Id) — public
   they return the order at once (driverDeclined), and matching the next driver starts.
 Access: role matching
 Checks:
-  if not [id] or stage != searching → exit without changes
+  if ![id] || stage != searching → exit without changes
 Actions in order:
   deletes timer searchTimer
   schedules a timer for expireOffer
@@ -106,7 +106,7 @@ query Ordering.Order.Card(orderId Ordering.Order.Id) Ordering.OrderCard — publ
   Order card
 Access: actor Ordering.Customer
 Checks:
-  if o is none or o.customer != me → errors: orderNotFound(), exit
+  if o == none || o.customer != me → errors: orderNotFound(), exit
 Under feature flags:
   if Ordering.tips is on (since 2026-11-07): nothing
 UI places: Taxi.MyOrder:Order.Card
@@ -159,23 +159,23 @@ Not in the interface:
 screen Ordering.AdminOrder(orderId Ordering.Order.Id) "Order"
 Apps: Admin
 Layout:
-  Card Ordering.Order.Details — place Admin.Ordering.AdminOrder:Order.Details
+  Card(Ordering.Order.Details) — place Admin.Ordering.AdminOrder:Order.Details
     orderId ← screen parameter orderId
-    status Tag (default for enum)
-    price Fields (default for value)
+    status(Tag) (default for enum)
+    price(Fields) (default for value)
       automatically: children
-    orderRoute Fields (default for value)
+    orderRoute(Fields) (default for value)
       automatically: children
-    requestedClass Tag (default for enum)
-    placedAt DateTime (default for timestamp)
-    driverName Text (default for string)
+    requestedClass(Tag) (default for enum)
+    placedAt(DateTime) (default for timestamp)
+    driverName(Text) (default for string)
     Actions
-      Edit Ordering.Order.Edit "Edit" if status == searching — place Admin.Ordering.AdminOrder:Order.Edit
+      Edit(Ordering.Order.Edit, label: "Edit", visible: status == searching) — place Admin.Ordering.AdminOrder:Order.Edit
         target ← data Order.Details.orderId
         orderRoute ← input, initial value from data Order.Details.orderRoute
         requestedClass ← input, initial value from data Order.Details.requestedClass
         automatically: children
-      Confirm Ordering.Order.Cancel "Cancel" if status in [searching, offered, assigned] — place Admin.Ordering.AdminOrder:Order.Cancel
+      Confirm(Ordering.Order.Cancel, label: "Cancel", visible: status in [searching, offered, assigned]) — place Admin.Ordering.AdminOrder:Order.Cancel
         target ← data Order.Details.orderId
         reason ← input
         automatically: children
@@ -185,54 +185,54 @@ screen Ordering.AdminOrders "Orders"
 Apps: Admin
 Layout:
   Toolbar
-    Link Ordering.AdminNewOrder
-  Table Ordering.Order.List — place Admin.Ordering.AdminOrders:Order.List
+    Link(Ordering.AdminNewOrder)
+  Table(Ordering.Order.List) — place Admin.Ordering.AdminOrders:Order.List
     wanted ← input, the parameter default
     pageReq ← the primitive (paging)
     automatically: Filters
     Columns
-      placedAt DateTime (default for timestamp)
-      status Tag (default for enum)
-      price Fields (default for value)
+      placedAt(DateTime) (default for timestamp)
+      status(Tag) (default for enum)
+      price(Fields) (default for value)
         automatically: children
     RowActions
-      Confirm Ordering.Order.Cancel if status in [searching, offered, assigned] — place Admin.Ordering.AdminOrders:Order.Cancel
+      Confirm(Ordering.Order.Cancel, visible: status in [searching, offered, assigned]) — place Admin.Ordering.AdminOrders:Order.Cancel
         target ← row Order.List.orderId
         reason ← input
         automatically: children
-    on open Ordering.AdminOrder
+    onOpen: Ordering.AdminOrder
       orderId ← event orderId
 
 === taxi Taxi.MyOrders
 screen Ordering.MyOrders "My orders"
 Apps: Taxi
 Layout:
-  List Ordering.Order.MyOrders — place Taxi.Ordering.MyOrders:Order.MyOrders
+  List(Ordering.Order.MyOrders) — place Taxi.Ordering.MyOrders:Order.MyOrders
     pageReq ← the primitive (paging)
-    status Tag (default for enum)
-    price Fields (default for value)
+    status(Tag) (default for enum)
+    price(Fields) (default for value)
       automatically: children
-    placedAt DateTime (default for timestamp)
-    on open Ordering.MyOrder
+    placedAt(DateTime) (default for timestamp)
+    onOpen: Ordering.MyOrder
       orderId ← event orderId
 
 === taxi (acme) MyOrder
 screen Ordering.MyOrder(orderId Ordering.Order.Id) "Order"
 Apps: Taxi
 Layout:
-  Card Ordering.Order.Card — place Taxi.Ordering.MyOrder:Order.Card
+  Card(Ordering.Order.Card) — place Taxi.Ordering.MyOrder:Order.Card
     orderId ← screen parameter orderId
     automatically: children
     Actions
-      Confirm Ordering.Order.Cancel if status in [searching, offered, assigned] — place Taxi.Ordering.MyOrder:Order.Cancel
+      Confirm(Ordering.Order.Cancel, visible: status in [searching, offered, assigned]) — place Taxi.Ordering.MyOrder:Order.Cancel
         target ← screen parameter orderId
         reason ← input
         automatically: children
-      Edit Ordering.Order.LeaveTip "Tip" if tips and status == paid — place Taxi.Ordering.MyOrder:Order.LeaveTip
+      Edit(Ordering.Order.LeaveTip, label: "Tip", visible: tips && status == paid) — place Taxi.Ordering.MyOrder:Order.LeaveTip
         target ← screen parameter orderId
         amount ← input
         automatically: children
-      Edit Ordering.Order.SetCostCenter — place Taxi.Ordering.MyOrder:Order.SetCostCenter
+      Edit(Ordering.Order.SetCostCenter) — place Taxi.Ordering.MyOrder:Order.SetCostCenter
         target ← screen parameter orderId
         code ← input
         automatically: children
@@ -249,7 +249,7 @@ Access: the actor in field owner
 Checks:
   if sum <= 0 → errors: invalidSum(sum: sum)
   if target == id → errors: sameAccount()
-  if not [target] → errors: accountNotFound(accountId: target)
+  if ![target] → errors: accountNotFound(accountId: target)
   if frozen → errors: accountFrozen(accountId: id)
   if comment.length > 140 → errors: commentTooLong(max: 140)
   if hasErrors → exit

@@ -1,21 +1,23 @@
 # bank/contexts/Accounts/ui.rr
 # Bank client screens (apps/Bank): accounts, a transfer, the profile (§22)
 
-screen MyAccounts "My accounts"
-  Button Account.Open "Open an account"         # the engine issues the number
-  List Account.MyAccounts
+@title("My accounts")
+screen MyAccounts
+  Button(Account.Open, label: "Open an account")  # the engine issues the number
+  List(Account.MyAccounts, onOpen: AccountCard)
     balance
     frozen
-    on open AccountCard
 
-screen AccountCard(accountId Account.Id) "Account"
-  Card Account.Details
+@title("Account")
+screen AccountCard(accountId Account.Id)
+  Card(Account.Details)
     Actions
-      Edit Account.Transfer "Transfer"
+      Edit(Account.Transfer, label: "Transfer")
 
-screen Profile "Profile"
-  Edit Client.Join "Become a client"
-  Card Client.Profile
+@title("Profile")
+screen Profile
+  Edit(Client.Join, label: "Become a client")
+  Card(Client.Profile)
     Actions
-      Edit Client.Rename "Change name"
-      Confirm Client.Forget
+      Edit(Client.Rename, label: "Change name")
+      Confirm(Client.Forget)

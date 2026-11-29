@@ -374,22 +374,23 @@ func (s *scanner) scanToken(inInterp bool) (tok token.Token, ok bool) {
 			kind = token.NE
 			break
 		}
-		s.errorf(start, s.off, diag.E0001, "!").Hint(hintNot)
-		return tok, false
+		kind = token.NOT
 	case '|':
 		if s.peek(0) != '|' {
 			kind = token.PIPE
 			break
 		}
 		s.off++
-		s.errorf(start, s.off, diag.E0001, "||").Hint(hintOr)
-		return tok, false
+		kind = token.OR
 	case '&':
-		if s.peek(0) == c {
-			s.off++
+		if s.peek(0) != '&' {
+			s.errorf(start, s.off, diag.E0001, "&").Hint(hintAnd)
+			return tok, false
 		}
-		s.errorf(start, s.off, diag.E0001, string(s.src[start:s.off])).Hint(hintAnd)
-		return tok, false
+		s.off++
+		kind = token.AND
+	case '@':
+		kind = token.AT
 	default:
 		s.errorf(start, s.off, diag.E0001, string(r))
 		return tok, false
@@ -398,9 +399,7 @@ func (s *scanner) scanToken(inInterp bool) (tok token.Token, ok bool) {
 }
 
 var (
-	hintNot = `use "not" for negation and "!=" for inequality`
-	hintAnd = `use "and"`
-	hintOr  = `use "or"`
+	hintAnd = `use "&&"`
 )
 
 func (s *scanner) scanIdent() token.Token {

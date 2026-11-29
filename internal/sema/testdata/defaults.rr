@@ -3,11 +3,11 @@ enum Status
 
 value Money
   amount decimal
-  check amount >= 0
+  check(amount >= 0)
 
 value Positive
   amount decimal
-  check amount > 0
+  check(amount > 0)
 
 value WithID
   order Order.Id

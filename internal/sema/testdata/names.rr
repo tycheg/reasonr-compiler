@@ -51,8 +51,8 @@ migration cleanup  # want "E0101"
 
 test "one"
   when
-    time offset +1s
+    clock(+1s)
 
 test "one"  # want "E0101"
   when
-    time offset +1s
+    clock(+1s)

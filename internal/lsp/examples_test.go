@@ -218,17 +218,21 @@ func TestFeatureFlag(t *testing.T) {
 	}
 	c := start(t)
 	defPath := filepath.Join(root, "contexts", "Ordering", "types.rr")
-	want := at(t, read(t, defPath), "tips \"2026", 0)
+	want := at(t, read(t, defPath), "tips(since", 0)
 	for _, tt := range []struct{ file, needle string }{
 		{"contexts/Ordering/order.rr", "tips\n      if status"},
-		{"contexts/Ordering/ride.test.rr", "tips\n  let c1"},
-		{"contexts/Ordering/ui.rr", "tips and status"},
+		{"contexts/Ordering/ride.test.rr", "@feature(tips"},
+		{"contexts/Ordering/ui.rr", "tips && status"},
 	} {
 		path := filepath.Join(root, filepath.FromSlash(tt.file))
 		text := read(t, path)
 		uri := c.open(path, text)
 		c.waitDiags(uri)
-		pos := at(t, text, tt.needle, 1)
+		off := 1
+		if strings.HasPrefix(tt.needle, "@feature(") {
+			off = len("@feature(") + 1
+		}
+		pos := at(t, text, tt.needle, off)
 		var locs []Location
 		if err := c.call("textDocument/definition", textDocumentPositionParams{
 			TextDocument: textDocumentIdentifier{URI: uri}, Position: pos,
@@ -238,7 +242,7 @@ func TestFeatureFlag(t *testing.T) {
 		if len(locs) != 1 || locs[0].URI != uriFromPath(defPath) || locs[0].Range.Start != want {
 			t.Errorf("%s: definition %+v, expected %+v", tt.file, locs, want)
 		}
-		if got := hoverAt(t, c, uri, pos); !strings.Contains(got, `feature Ordering.tips "2026-11-07"`) || !strings.Contains(got, "Tips for the driver") {
+		if got := hoverAt(t, c, uri, pos); !strings.Contains(got, `feature Ordering.tips(since: date"2026-11-07")`) || !strings.Contains(got, "Tips for the driver") {
 			t.Errorf("%s: hover %q", tt.file, got)
 		}
 	}

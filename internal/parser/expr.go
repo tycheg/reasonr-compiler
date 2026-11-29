@@ -10,14 +10,15 @@ import (
 )
 
 // Operator precedence, RFC §8.1, ascending:
-// or < and < comparisons < ?? < + - < * / % < unary < postfix.
+// || < && < comparisons < ?? < + - < * / % < unary < postfix.
 
 func (p *parser) parseExpr() ast.Expr { return p.parseOr() }
 
 func (p *parser) parseOr() ast.Expr {
 	x := p.parseAnd()
-	for p.at(token.OR) && !p.lineDone {
+	for (p.at(token.OR) || p.oldWord("or", "||")) && !p.lineDone {
 		op := p.tok
+		op.Kind = token.OR
 		p.next()
 		x = &ast.BinaryExpr{X: x, OpPos: op.Pos, Op: op.Kind, Y: p.parseAnd()}
 	}
@@ -26,8 +27,9 @@ func (p *parser) parseOr() ast.Expr {
 
 func (p *parser) parseAnd() ast.Expr {
 	x := p.parseCompare()
-	for p.at(token.AND) && !p.lineDone {
+	for (p.at(token.AND) || p.oldWord("and", "&&")) && !p.lineDone {
 		op := p.tok
+		op.Kind = token.AND
 		p.next()
 		x = &ast.BinaryExpr{X: x, OpPos: op.Pos, Op: op.Kind, Y: p.parseCompare()}
 	}
@@ -48,31 +50,37 @@ func (p *parser) parseCompare() ast.Expr {
 	for n := 0; !p.lineDone; n++ {
 		start := p.tok
 		switch {
+		case (p.at(token.EQ) || p.at(token.NE)) && p.peek(1).Kind == token.NONE:
+			// x == none, x != none: the check for no value with flow typing.
+			p.next()
+			x = &ast.IsNoneExpr{X: x, Is: start.Pos, Not: start.Kind == token.NE, EndPos: p.tok.End}
+			p.next()
 		case isComparison(p.tok.Kind):
 			p.next()
 			x = &ast.BinaryExpr{X: x, OpPos: start.Pos, Op: start.Kind, Y: p.parseCoalesce()}
 		case p.at(token.IN):
 			p.next()
 			x = &ast.InExpr{X: x, OpPos: start.Pos, Y: p.parseCoalesce()}
-		case p.at(token.NOT) && p.peek(1).Kind == token.IN:
-			p.next()
-			p.next()
-			x = &ast.InExpr{X: x, OpPos: start.Pos, Not: true, Y: p.parseCoalesce()}
-		case p.at(token.IS):
+		case p.atWord("is") && (p.peek(1).Kind == token.NONE || isWord(p.peek(1), "not")):
+			p.error(p.tokRange(), diag.E0022, "is none", "== none or != none")
 			p.next()
 			e := &ast.IsNoneExpr{X: x, Is: start.Pos}
-			if p.at(token.NOT) {
+			if p.atWord("not") {
 				e.Not = true
 				p.next()
 			}
 			e.EndPos = p.tok.End
-			if p.at(token.NONE) {
-				p.next()
-			} else {
-				p.errorExpected(quote("none"))
-				e.EndPos = p.prevEnd
-			}
+			p.expect(token.NONE)
 			x = e
+		case p.atWord("not") && p.peek(1).Kind == token.IN:
+			p.error(p.tokRange(), diag.E0022, "not in", "!in")
+			p.next()
+			p.next()
+			x = &ast.InExpr{X: x, OpPos: start.Pos, Not: true, Y: p.parseCoalesce()}
+		case p.at(token.NOT) && p.peek(1).Kind == token.IN && p.peek(1).Pos == p.tok.End:
+			p.next()
+			p.next()
+			x = &ast.InExpr{X: x, OpPos: start.Pos, Not: true, Y: p.parseCoalesce()}
 		default:
 			return x
 		}
@@ -118,8 +126,11 @@ func (p *parser) parseMultiplicative() ast.Expr {
 }
 
 func (p *parser) parseUnary() ast.Expr {
-	if p.at(token.SUB) || p.at(token.NOT) {
+	if p.at(token.SUB) || p.at(token.NOT) || p.atWord("not") && p.peek(1).Kind != token.IN && startsOperand(p.peek(1)) && p.oldWord("not", "!") {
 		op := p.tok
+		if op.Kind == token.IDENT {
+			op.Kind = token.NOT
+		}
 		p.next()
 		return &ast.UnaryExpr{OpPos: op.Pos, Op: op.Kind, X: p.parseUnary()}
 	}
@@ -246,16 +257,21 @@ func (p *parser) parseString() ast.Expr {
 	return s
 }
 
-// clauseOrder lists search sections and their order; page and limit are mutually exclusive.
+// clauseOrder lists the methods of a search chain and their order; page
+// and limit are mutually exclusive, where may repeat.
 var clauseOrder = map[string]int{"where": 1, "sort": 2, "page": 3, "limit": 3, "select": 4}
 
-// isSearchStart: [Type] followed by search sections on the next lines.
+// isSearchStart: [Type] followed by a chain of search methods, on the same
+// line (.where(…)) or on the next lines, each starting with a dot.
 func (p *parser) isSearchStart() bool {
-	return p.at(token.IDENT) && isUpper(p.tok.Text) &&
-		p.peek(1).Kind == token.RBRACK &&
-		p.peek(2).Kind == token.NEWLINE &&
-		p.peek(3).Kind == token.INDENT &&
-		p.peek(4).Kind == token.IDENT && clauseOrder[p.peek(4).Text] > 0
+	if !p.at(token.IDENT) || !isUpper(p.tok.Text) || p.peek(1).Kind != token.RBRACK {
+		return false
+	}
+	method := func(i int) bool {
+		return p.peek(i).Kind == token.DOT && p.peek(i+1).Kind == token.IDENT &&
+			clauseOrder[p.peek(i+1).Text] > 0 && p.peek(i+2).Kind == token.LPAREN
+	}
+	return method(2) || p.peek(2).Kind == token.NEWLINE && p.peek(3).Kind == token.INDENT && method(4)
 }
 
 func (p *parser) parseBracket() ast.Expr {
@@ -310,65 +326,109 @@ func (p *parser) parseMap(lb source.Pos, firstKey ast.Expr) *ast.MapLit {
 	return m
 }
 
-// parseSearch parses [Type] with sections on the next lines:
+// parseSearch parses [Type] with a chain of methods:
 //
 //	[Order]
-//	  where customer == me
-//	  sort placedAt desc
-//	  page pageReq
-//	  select OrderRow(...)
+//	  .where(customer == me)
+//	  .sort(desc(placedAt))
+//	  .page(pageReq)
+//	  .select(OrderRow(...))
 //
-// If sections repeat or come out of order, the search becomes a BadExpr:
-// some sections were dropped, and the search checks (indexes, page/limit)
-// would report false errors.
+// The chain may also stay on one line. Repeated where conditions join with
+// &&. If another method repeats or the methods come out of order, the search
+// becomes a BadExpr: the search checks would report false errors.
 func (p *parser) parseSearch(lb source.Pos) ast.Expr {
 	s := &ast.SearchExpr{Lbrack: lb, Type: p.parseIdent()}
 	bad := false
 	s.Rbrack = p.expectClose(token.RBRACK)
-	p.next() // NEWLINE
-	p.next() // INDENT
 	stage := 0
-	p.blockLoop(func() {
+	method := func() {
+		dot := p.tok.Pos
+		p.next() // .
 		order, ok := clauseOrder[p.tok.Text]
 		if !p.at(token.IDENT) || !ok {
 			p.errorExpected(wantClause)
-			p.syncLine()
+			p.skipToNewline()
+			bad = true
 			return
 		}
+		word := p.tok.Text
 		switch {
-		case order == stage:
-			p.error(p.tokRange(), diag.E0018, p.tok.Text)
-			p.syncLine()
+		case order == stage && word != "where":
+			p.error(p.tokRange(), diag.E0018, word)
 			bad = true
-			return
 		case order < stage:
-			p.error(p.tokRange(), diag.E0021, p.tok.Text)
-			p.syncLine()
+			p.error(p.tokRange(), diag.E0021, word)
 			bad = true
-			return
 		}
 		stage = order
-		pos, word := p.tok.Pos, p.tok.Text
 		p.next()
+		lp := p.expect(token.LPAREN)
+		_ = lp
 		switch word {
 		case "where":
-			s.WherePos, s.Where = pos, p.parseExpr()
+			x := p.parseExpr()
+			if s.Where == nil {
+				s.WherePos, s.Where = dot, x
+			} else {
+				s.Where = &ast.BinaryExpr{X: s.Where, OpPos: dot, Op: token.AND, Y: x}
+			}
 		case "sort":
-			s.SortPos, s.Sort = pos, p.parseSortKeys()
+			s.SortPos, s.Sort = dot, p.parseSortKeys()
 		case "page":
-			s.PagePos, s.Page = pos, p.parseExpr()
+			s.PagePos, s.Page = dot, p.parseExpr()
 		case "limit":
-			s.LimitPos, s.Limit = pos, p.parseExpr()
+			s.LimitPos, s.Limit = dot, p.parseExpr()
 		case "select":
-			s.SelectPos, s.Select = pos, p.parseExpr()
+			s.SelectPos, s.Select = dot, p.parseExpr()
 		}
-		p.expectNewline()
-	})
-	s.EndPos = p.prevEnd
-	p.expectDedent()
-	p.lineDone = true
+		p.expectClose(token.RPAREN)
+	}
+	for p.at(token.DOT) {
+		method()
+	}
+	if p.at(token.NEWLINE) && p.peek(1).Kind == token.INDENT && p.peek(2).Kind == token.DOT {
+		p.next() // NEWLINE
+		p.next() // INDENT
+		p.blockLoop(func() {
+			if !p.at(token.DOT) {
+				p.errorExpected(wantClause)
+				p.syncLine()
+				return
+			}
+			for p.at(token.DOT) {
+				method()
+			}
+			p.expectNewline()
+		})
+		s.EndPos = p.prevEnd
+		p.expectDedent()
+		p.lineDone = true
+	} else {
+		s.EndPos = p.prevEnd
+	}
 	if bad {
 		return &ast.BadExpr{From: s.Pos(), To: s.End()}
 	}
 	return s
+}
+
+// oldWord reports the logical word of v0.2 at the current position (and, or,
+// not) with E0022 and returns true, so the expression parses on.
+func (p *parser) oldWord(word, instead string) bool {
+	if !p.atWord(word) {
+		return false
+	}
+	p.error(p.tokRange(), diag.E0022, word, instead)
+	return true
+}
+
+// startsOperand reports whether a token can start an operand.
+func startsOperand(t token.Token) bool {
+	switch t.Kind {
+	case token.IDENT, token.INT, token.DECIMAL, token.DURATION, token.STRING, token.DATE, token.TIMESTAMP,
+		token.TRUE, token.FALSE, token.NONE, token.NEW, token.LPAREN, token.LBRACK, token.NOT, token.SUB:
+		return true
+	}
+	return false
 }

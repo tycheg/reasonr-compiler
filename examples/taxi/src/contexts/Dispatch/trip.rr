@@ -33,16 +33,16 @@ aggregate Trip
     searchUpdated(pickupPoint: pickupPoint, requestedClass: requestedClass, tripFare: price)
 
   command close()
-    delete searchTimer
-    delete offerTimer
+    cancel(searchTimer)
+    cancel(offerTimer)
     closeOffer(result: withdrawn)
     [candidate]?.withdrawOffer(tripId: id)
     [driver]?.releaseTrip(tripId: id)
-    rideCancelled(tripId: id) to driver
+    rideCancelled(tripId: id, to: driver)
     dispatchClosed()
 
   command tip(amount Money)
-    tipReceived(tripId: id, amount: amount) to driver
+    tipReceived(tripId: id, amount: amount, to: driver)
 
   # ---------- matching ----------
 
@@ -50,7 +50,7 @@ aggregate Trip
   command findDriver()
     let offered set<Driver.Id> = []
     for o in [Offer]
-      if o.driver is not none
+      if o.driver != none
         offered = offered.with(o.driver)
     let timer = schedule(at: now + 60s, run: searchTimedOut())
     Matching.findDriver(tripId: id, pickup: pickup, requestedClass: carClass, exclude: offered, timeout: timer)
@@ -60,9 +60,9 @@ aggregate Trip
   ## The offer goes to the driver as the last step: if the driver is busy,
   ## they return the order at once (driverDeclined), and matching the next driver starts.
   command(matching) DriverFound(driverId Driver.Id)
-    if not [id] or stage != searching
+    if ![id] || stage != searching
       return                                   # no trip or it is closed: a stale answer
-    delete searchTimer
+    cancel(searchTimer)
     let timer = schedule(at: now + 20s, run: expireOffer(driverId: driverId))
     [new Offer.Id].open(offeredTo: driverId)
     offerSent(driverId: driverId, timer: timer)
@@ -70,9 +70,9 @@ aggregate Trip
 
   ## The matching service answers: no drivers
   command(matching) NoDriverFound()
-    if not [id] or stage != searching
+    if ![id] || stage != searching
       return
-    delete searchTimer
+    cancel(searchTimer)
     giveUp()
 
   ## The search gave no result in time: start over, give up after three attempts
@@ -93,7 +93,7 @@ aggregate Trip
     findDriver()
 
   command expireOffer(driverId Driver.Id)
-    if stage != offered or candidate != driverId
+    if stage != offered || candidate != driverId
       return
     closeOffer(result: expired)
     [driverId].withdrawOffer(tripId: id)
@@ -101,9 +101,9 @@ aggregate Trip
 
   ## The driver declined the offer or was busy
   command driverDeclined(driverId Driver.Id)
-    if stage != offered or candidate != driverId
+    if stage != offered || candidate != driverId
       return
-    delete offerTimer
+    cancel(offerTimer)
     closeOffer(result: declined)
     searchAgain(skipped: driverId)
 
@@ -116,15 +116,15 @@ aggregate Trip
   # ---------- the ride ----------
 
   command assignDriver(driverId Driver.Id, assignedName string, assignedPlate string)
-    if stage != offered or candidate != driverId
+    if stage != offered || candidate != driverId
       offerNoLongerValid()
       return
-    delete offerTimer
+    cancel(offerTimer)
     closeOffer(result: accepted)
     driverAssigned(driverId: driverId, assignedName: assignedName, assignedPlate: assignedPlate)
 
   command finishRide(driverId Driver.Id)
-    if stage != assigned or driver != driverId
+    if stage != assigned || driver != driverId
       rideNotActive()
       return
     rideCompleted(at: now)

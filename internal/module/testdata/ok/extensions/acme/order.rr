@@ -17,4 +17,4 @@ extend Order
     return
 
 screen CostCenter(orderId Order.Id)
-  Button [orderId].Noted
+  Button([orderId].Noted)

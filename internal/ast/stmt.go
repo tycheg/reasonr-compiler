@@ -125,7 +125,7 @@ func (s *ReturnStmt) End() source.Pos {
 }
 func (s *ExprStmt) End() source.Pos {
 	if s.To != nil {
-		return s.To.End()
+		return maxPos(s.To.End(), s.X.End())
 	}
 	return s.X.End()
 }

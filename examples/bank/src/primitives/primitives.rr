@@ -2,4 +2,4 @@
 
 ## Account number: input of an identifier the client knows but cannot search for
 primitive AccountNumber<K id>
-  binds input K
+  binds(input K)

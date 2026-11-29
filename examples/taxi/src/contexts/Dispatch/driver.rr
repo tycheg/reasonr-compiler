@@ -8,7 +8,8 @@ actor Driver
   currentTrip Trip.Id?
 
   index byStatus(status, car.carClass)
-  index byPlate(car.plate) unique plateTaken
+  @unique(plateTaken)
+  index byPlate(car.plate)
 
   command(admin) Register(driverName string, driverCar Car)
     if [id]
@@ -17,7 +18,7 @@ actor Driver
     driverRegistered(driverName: driverName, driverCar: driverCar)
 
   command(self) GoOnline()
-    if not [id]
+    if ![id]
       notRegistered()
     if status != offline
       alreadyOnline()
@@ -37,11 +38,11 @@ actor Driver
       [tripId].driverDeclined(driverId: id)    # the trip goes to the next driver
       return
     tripOffered(tripId: tripId)
-    newOffer(tripId: tripId, pickup: pickup, fare: fare) to id
+    newOffer(tripId: tripId, pickup: pickup, fare: fare, to: id)
 
   ## Accept the offered order
   command(self) Accept()
-    if status != offered or currentTrip is none
+    if status != offered || currentTrip == none
       noActiveOffer()
       return
     offerAccepted()
@@ -49,21 +50,21 @@ actor Driver
 
   ## Decline the offered order
   command(self) Decline()
-    if status != offered or currentTrip is none
+    if status != offered || currentTrip == none
       noActiveOffer()
       return
     offerDeclined()
     [currentTrip].driverDeclined(driverId: id)
 
   command withdrawOffer(tripId Trip.Id)
-    if status != offered or currentTrip != tripId
+    if status != offered || currentTrip != tripId
       return
     offerWithdrawn()
-    offerCancelled(tripId: tripId) to id
+    offerCancelled(tripId: tripId, to: id)
 
   ## Finish the ride
   command(self) FinishRide()
-    if status != busy or currentTrip is none
+    if status != busy || currentTrip == none
       noActiveRide()
       return
     rideFinished()
@@ -120,7 +121,7 @@ actor Driver
   ## The current driver's state
   query(Driver) MyState() DriverState
     let d = [me]
-    if d is none
+    if d == none
       notRegistered()
       return
     return DriverState(status: d.status, currentTrip: d.currentTrip)
@@ -128,13 +129,13 @@ actor Driver
   ## Free drivers for the dispatcher
   query(dispatcher) FreeDrivers(wantedClass CarClass, pageReq PageRequest) page<DriverInfo>
     return [Driver]
-      where status == free and car.carClass == wantedClass
-      page pageReq
-      select DriverInfo(driverId: id, name: name, plate: car.plate)
+      .where(status == free && car.carClass == wantedClass)
+      .page(pageReq)
+      .select(DriverInfo(driverId: id, name: name, plate: car.plate))
 
   query info(driverId Driver.Id) DriverInfo
     let d = [driverId]
-    if d is none
+    if d == none
       driverNotFound()
       return
     return DriverInfo(driverId: driverId, name: d.name, plate: d.car.plate)

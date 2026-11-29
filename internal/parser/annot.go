@@ -1,0 +1,137 @@
+package parser
+
+import (
+	"github.com/tycheg/reasonr-compiler/internal/ast"
+	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/source"
+	"github.com/tycheg/reasonr-compiler/internal/token"
+)
+
+// parseAnnotations reads the annotations in front of a declaration, a member
+// or a parameter (plan 0025). A line of annotations of its own annotates the
+// declaration on the next line.
+func (p *parser) parseAnnotations() *annotations {
+	a := &annotations{p: p}
+	for p.at(token.AT) {
+		ann := &ast.Annotation{At: p.tok.Pos}
+		p.next()
+		ann.Name = p.parseDottedName()
+		if p.at(token.LPAREN) && p.tok.Pos == ann.Name.End() {
+			ann.Args = p.parseArgs()
+		}
+		a.list = append(a.list, ann)
+		if !a.start.IsValid() {
+			a.start = ann.At
+		}
+		if p.at(token.NEWLINE) {
+			switch p.peek(1).Kind {
+			case token.INDENT, token.DEDENT, token.EOF:
+			default:
+				p.next() // the annotated declaration is on the next line
+			}
+		}
+	}
+	return a
+}
+
+// annotations are the annotations read and not yet applied to a node.
+type annotations struct {
+	p     *parser
+	list  []*ast.Annotation
+	start source.Pos // the first annotation read, or NoPos
+}
+
+// pos is the start of the annotations, or NoPos.
+func (a *annotations) pos() source.Pos {
+	if a == nil {
+		return source.NoPos
+	}
+	return a.start
+}
+
+// take removes and returns the first annotation with the name, or nil.
+func (a *annotations) take(name string) *ast.Annotation {
+	if a == nil {
+		return nil
+	}
+	for i, ann := range a.list {
+		if ann.Name.Name == name {
+			a.list = append(a.list[:i], a.list[i+1:]...)
+			return ann
+		}
+	}
+	return nil
+}
+
+// done reports every annotation that no rule took: it is not allowed where it stands.
+func (a *annotations) done() {
+	if a == nil {
+		return
+	}
+	for _, ann := range a.list {
+		a.p.error(source.Range{Start: ann.Pos(), End: ann.End()}, diag.E0023, ann.Name.Name)
+	}
+	a.list = nil
+}
+
+// arg returns the i-th argument of an annotation, or nil.
+func annArg(ann *ast.Annotation, i int) ast.Expr {
+	if ann == nil || ann.Args == nil || i >= len(ann.Args.Args) {
+		return nil
+	}
+	return ann.Args.Args[i].Value
+}
+
+// annIdent returns the i-th argument of an annotation as a name; a missing or
+// non-name argument is an error.
+func (p *parser) annIdent(ann *ast.Annotation, i int) *ast.Ident {
+	if id, ok := annArg(ann, i).(*ast.Ident); ok {
+		return id
+	}
+	end := ann.End()
+	p.error(source.Range{Start: ann.Pos(), End: end}, diag.E0012, wantName, "@"+ann.Name.Name)
+	return &ast.Ident{NamePos: end}
+}
+
+// personalOf turns @personal or @personal(subject) into the node.
+func (p *parser) personalOf(ann *ast.Annotation) *ast.Personal {
+	if ann == nil {
+		return nil
+	}
+	pers := &ast.Personal{PersonalPos: ann.Name.Pos()}
+	if x := annArg(ann, 0); x != nil {
+		pers.Subject = exprPath(x)
+		if pers.Subject == nil {
+			p.error(source.Range{Start: x.Pos(), End: x.End()}, diag.E0012, wantName, describeExpr(x))
+		}
+		pers.Rparen = ann.Args.Rparen
+	}
+	return pers
+}
+
+// exprPath turns a name or a chain of selectors into a path, or nil.
+func exprPath(x ast.Expr) *ast.Path {
+	switch x := x.(type) {
+	case *ast.Ident:
+		return &ast.Path{Elems: []*ast.Ident{x}}
+	case *ast.SelectorExpr:
+		if x.Safe {
+			return nil
+		}
+		if base := exprPath(x.X); base != nil {
+			base.Elems = append(base.Elems, x.Sel)
+			return base
+		}
+	}
+	return nil
+}
+
+func describeExpr(x ast.Expr) string { return "an expression" }
+
+// oldSyntax reports a construct of v0.2 and skips the rest of the line.
+func (p *parser) oldSyntax(what, instead string) {
+	p.error(p.tokRange(), diag.E0022, what, instead)
+	for !p.atLineEnd() {
+		p.next()
+	}
+}

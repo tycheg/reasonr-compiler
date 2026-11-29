@@ -10,14 +10,14 @@ aggregate Order
 
   ## The driver reached the stop
   command(admin) ArriveAt(stop Stop.Id)
-    if [stop] is none
+    if [stop] == none
       noStop()
       return
     [stop].arrive()
 
   command(admin) ArriveAll()
     for s in [Stop]
-      if not s.arrived
+      if !s.arrived
         [s.id].arrive()
 
   query(admin) Stops(orderId Order.Id) StopCount

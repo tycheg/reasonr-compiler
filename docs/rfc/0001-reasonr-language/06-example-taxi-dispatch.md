@@ -61,7 +61,8 @@ actor Driver
   currentTrip Trip.Id?
 
   index byStatus(status, car.carClass)
-  index byPlate(car.plate) unique plateTaken
+  @unique(plateTaken)
+  index byPlate(car.plate)
 
   command(admin) Register(driverName string, driverCar Car)
     if [id]
@@ -70,7 +71,7 @@ actor Driver
     driverRegistered(driverName: driverName, driverCar: driverCar)
 
   command(self) GoOnline()
-    if not [id]
+    if ![id]
       notRegistered()
     if status != offline
       alreadyOnline()
@@ -90,11 +91,11 @@ actor Driver
       [tripId].driverDeclined(driverId: id)    # the trip goes to the next driver
       return
     tripOffered(tripId: tripId)
-    newOffer(tripId: tripId, pickup: pickup, fare: fare) to id
+    newOffer(tripId: tripId, pickup: pickup, fare: fare, to: id)
 
   ## Accept the offered order
   command(self) Accept()
-    if status != offered or currentTrip is none
+    if status != offered || currentTrip == none
       noActiveOffer()
       return
     offerAccepted()
@@ -102,21 +103,21 @@ actor Driver
 
   ## Decline the offered order
   command(self) Decline()
-    if status != offered or currentTrip is none
+    if status != offered || currentTrip == none
       noActiveOffer()
       return
     offerDeclined()
     [currentTrip].driverDeclined(driverId: id)
 
   command withdrawOffer(tripId Trip.Id)
-    if status != offered or currentTrip != tripId
+    if status != offered || currentTrip != tripId
       return
     offerWithdrawn()
-    offerCancelled(tripId: tripId) to id
+    offerCancelled(tripId: tripId, to: id)
 
   ## Finish the ride
   command(self) FinishRide()
-    if status != busy or currentTrip is none
+    if status != busy || currentTrip == none
       noActiveRide()
       return
     rideFinished()
@@ -173,7 +174,7 @@ actor Driver
   ## The current driver's state
   query(Driver) MyState() DriverState
     let d = [me]
-    if d is none
+    if d == none
       notRegistered()
       return
     return DriverState(status: d.status, currentTrip: d.currentTrip)
@@ -181,13 +182,13 @@ actor Driver
   ## Free drivers for the dispatcher
   query(dispatcher) FreeDrivers(wantedClass CarClass, pageReq PageRequest) page<DriverInfo>
     return [Driver]
-      where status == free and car.carClass == wantedClass
-      page pageReq
-      select DriverInfo(driverId: id, name: name, plate: car.plate)
+      .where(status == free && car.carClass == wantedClass)
+      .page(pageReq)
+      .select(DriverInfo(driverId: id, name: name, plate: car.plate))
 
   query info(driverId Driver.Id) DriverInfo
     let d = [driverId]
-    if d is none
+    if d == none
       driverNotFound()
       return
     return DriverInfo(driverId: driverId, name: d.name, plate: d.car.plate)
@@ -231,16 +232,16 @@ aggregate Trip
     searchUpdated(pickupPoint: pickupPoint, requestedClass: requestedClass, tripFare: price)
 
   command close()
-    delete searchTimer
-    delete offerTimer
+    cancel(searchTimer)
+    cancel(offerTimer)
     closeOffer(result: withdrawn)
     [candidate]?.withdrawOffer(tripId: id)
     [driver]?.releaseTrip(tripId: id)
-    rideCancelled(tripId: id) to driver
+    rideCancelled(tripId: id, to: driver)
     dispatchClosed()
 
   command tip(amount Money)
-    tipReceived(tripId: id, amount: amount) to driver
+    tipReceived(tripId: id, amount: amount, to: driver)
 
   # ---------- matching ----------
 
@@ -248,7 +249,7 @@ aggregate Trip
   command findDriver()
     let offered set<Driver.Id> = []
     for o in [Offer]
-      if o.driver is not none
+      if o.driver != none
         offered = offered.with(o.driver)
     let timer = schedule(at: now + 60s, run: searchTimedOut())
     Matching.findDriver(tripId: id, pickup: pickup, requestedClass: carClass, exclude: offered, timeout: timer)
@@ -258,9 +259,9 @@ aggregate Trip
   ## The offer goes to the driver as the last step: if the driver is busy,
   ## they return the order at once (driverDeclined), and matching the next driver starts.
   command(matching) DriverFound(driverId Driver.Id)
-    if not [id] or stage != searching
+    if ![id] || stage != searching
       return                                   # no trip or it is closed: a stale answer
-    delete searchTimer
+    cancel(searchTimer)
     let timer = schedule(at: now + 20s, run: expireOffer(driverId: driverId))
     [new Offer.Id].open(offeredTo: driverId)
     offerSent(driverId: driverId, timer: timer)
@@ -268,9 +269,9 @@ aggregate Trip
 
   ## The matching service answers: no drivers
   command(matching) NoDriverFound()
-    if not [id] or stage != searching
+    if ![id] || stage != searching
       return
-    delete searchTimer
+    cancel(searchTimer)
     giveUp()
 
   ## The search gave no result in time: start over, give up after three attempts
@@ -291,7 +292,7 @@ aggregate Trip
     findDriver()
 
   command expireOffer(driverId Driver.Id)
-    if stage != offered or candidate != driverId
+    if stage != offered || candidate != driverId
       return
     closeOffer(result: expired)
     [driverId].withdrawOffer(tripId: id)
@@ -299,9 +300,9 @@ aggregate Trip
 
   ## The driver declined the offer or was busy
   command driverDeclined(driverId Driver.Id)
-    if stage != offered or candidate != driverId
+    if stage != offered || candidate != driverId
       return
-    delete offerTimer
+    cancel(offerTimer)
     closeOffer(result: declined)
     searchAgain(skipped: driverId)
 
@@ -314,15 +315,15 @@ aggregate Trip
   # ---------- the ride ----------
 
   command assignDriver(driverId Driver.Id, assignedName string, assignedPlate string)
-    if stage != offered or candidate != driverId
+    if stage != offered || candidate != driverId
       offerNoLongerValid()
       return
-    delete offerTimer
+    cancel(offerTimer)
     closeOffer(result: accepted)
     driverAssigned(driverId: driverId, assignedName: assignedName, assignedPlate: assignedPlate)
 
   command finishRide(driverId Driver.Id)
-    if stage != assigned or driver != driverId
+    if stage != assigned || driver != driverId
       rideNotActive()
       return
     rideCompleted(at: now)
@@ -467,10 +468,10 @@ projection OrderMart
 
   query(dispatcher) Board(wanted OrderStatus, pageReq PageRequest) page<BoardRow>
     return [OrderMart]
-      where status == wanted
-      sort placedAt
-      page pageReq
-      select BoardRow(orderId: Order.Id(id), status: status, driverName: driverName, plate: plate)
+      .where(status == wanted)
+      .sort(placedAt)
+      .page(pageReq)
+      .select(BoardRow(orderId: Order.Id(id), status: status, driverName: driverName, plate: plate))
 
 external(payments) Payments
   request charge(paymentId Order.Id, amount Money)
@@ -482,42 +483,48 @@ Screens live in the bounded contexts of their data: the passenger's and the disp
 # taxi/contexts/Ordering/ui.rr
 # Passenger screens (apps/Taxi) and the dispatcher board (apps/Dispatch); admin screens are in admin.rr (§22.3)
 
-screen NewOrder "Order a taxi"
-  Form Customer.OrderTaxi(orderId: new)          # the target is me; route and class are form fields
-    on done MyOrder
+@title("Order a taxi")
+screen NewOrder
+  Form(Customer.OrderTaxi(orderId: new), onDone: MyOrder)  # the target is me; route and class are form fields
 
-screen MyOrders "My orders"
-  List Order.MyOrders                            # pageReq is pagination
+@title("My orders")
+screen MyOrders
+  List(Order.MyOrders, onOpen: MyOrder)          # pageReq is pagination
     status
     price
     placedAt
-    on open MyOrder
 
-screen MyOrder(orderId Order.Id) "Order"
-  Card Order.Card                                # fields are automatic
+@title("Order")
+screen MyOrder(orderId Order.Id)
+  Card(Order.Card)                               # fields are automatic
     Actions
-      Confirm Order.Cancel if status in [searching, offered, assigned]
-      Edit Order.LeaveTip "Tip" if tips and status == paid
+      Confirm(Order.Cancel, visible: status in [searching, offered, assigned])
+      Edit(Order.LeaveTip, label: "Tip", visible: tips && status == paid)
 
-screen Profile "Profile"
-  Edit Customer.SignUp "Sign up"
-  Card Customer.Profile
+@title("Profile")
+screen Profile
+  Edit(Customer.SignUp, label: "Sign up")
+  Card(Customer.Profile)
     Actions
-      Confirm Customer.Forget
+      Confirm(Customer.Forget)
 
-screen JoinTaxi "Become a customer"
-  Form Customer.Join                             # the target is me: an Auth user acts as a customer
+@title("Become a customer")
+screen JoinTaxi
+  Form(Customer.Join)                            # the target is me: an Auth user acts as a customer
 
-screen TaxiAccount "Taxi customer"
-  Card Customer.Profile
+@title("Taxi customer")
+screen TaxiAccount
+  Card(Customer.Profile)
 
-screen Home "Home"
-  Card Customer.Home
+@title("Home")
+screen Home
+  Card(Customer.Home)
     Actions
-      Edit Customer.SetHome "Change address"
+      Edit(Customer.SetHome, label: "Change address")
 
-screen Board "Order board"
-  Table OrderMart.Board                          # wanted is a filter, pageReq is pagination
+@title("Order board")
+screen Board
+  Table(OrderMart.Board)                         # wanted is a filter, pageReq is pagination
 ```
 
 ```rr
@@ -525,20 +532,23 @@ screen Board "Order board"
 # Driver screens (apps/DriverApp), free drivers for the dispatcher (apps/Dispatch)
 # and a new driver for the admin app (apps/Admin)
 
-screen Shift "Shift"
-  Card Driver.MyState
+@title("Shift")
+screen Shift
+  Card(Driver.MyState)
     Actions
-      Button Driver.GoOnline if status == offline
-      Button Driver.GoOffline if status == free
-      Button Driver.Accept if status == offered
-      Button Driver.Decline if status == offered
-      Button Driver.FinishRide if status == busy
+      Button(Driver.GoOnline, visible: status == offline)
+      Button(Driver.GoOffline, visible: status == free)
+      Button(Driver.Accept, visible: status == offered)
+      Button(Driver.Decline, visible: status == offered)
+      Button(Driver.FinishRide, visible: status == busy)
 
-screen FreeDrivers "Free drivers"
-  Table Driver.FreeDrivers
+@title("Free drivers")
+screen FreeDrivers
+  Table(Driver.FreeDrivers)
 
-screen NewDriver "New driver"
-  Form [new Driver.Id].Register
+@title("New driver")
+screen NewDriver
+  Form([new Driver.Id].Register)
 ```
 
 Dispatch texts:
@@ -554,9 +564,8 @@ texts en
 ```rr
 # taxi/apps/Taxi/app.rr
 
-app(Customer) Taxi "Taxi"
-  language en
-  platforms web, mobile
+@title("Taxi") @language(en) @platforms(web, mobile)
+app(Customer) Taxi
   Menu
     NewOrder
     MyOrders
@@ -566,9 +575,8 @@ app(Customer) Taxi "Taxi"
 ```rr
 # taxi/apps/DriverApp/app.rr
 
-app(Driver) DriverApp "Driver"
-  language en
-  platforms mobile
+@title("Driver") @language(en) @platforms(mobile)
+app(Driver) DriverApp
   Menu
     Shift
 ```
@@ -576,8 +584,8 @@ app(Driver) DriverApp "Driver"
 ```rr
 # taxi/apps/Dispatch/app.rr
 
-app(dispatcher) Dispatch "Dispatch"
-  language en
+@title("Dispatch") @language(en)
+app(dispatcher) Dispatch
   Menu
     Board
     FreeDrivers

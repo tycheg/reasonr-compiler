@@ -53,8 +53,8 @@ aggregate Order
     [customer].touch()  # want "E0206"
     [customer]?.touch()
     let v = price?.amount  # want "E0207"
-    delete status          # want "E0208"
-    sent() to status       # want "E0209"
+    cancel(status)         # want "E0208"
+    sent(to: status)       # want "E0209"
     let u = Order          # want "E0214"
 
   event placed()
@@ -67,7 +67,7 @@ aggregate Order
 
   command peek(o Order.Id)
     let r = [o]
-    if r is not none
+    if r != none
       return
     let w = [customer]
     return
@@ -93,7 +93,7 @@ projection Mart
   command touch(o Order.Id, other Customer.Id)
     Mart(id: Mart.Id(o), status: active)
     Mart(id: Mart.Id(other), status: active)  # want "E0216"
-    Mart(id: Mart.Id(o))  # want "E0305"
+    Mart(id: Mart.Id(o))                      # want "E0305"
 
 aggregate Peer
   id uuid
@@ -105,6 +105,6 @@ aggregate Peer
 
   command ping(p Peer.Id)
     let r = [p]
-    if r is none
+    if r == none
       return
     let s = r.partner  # want "E0217"

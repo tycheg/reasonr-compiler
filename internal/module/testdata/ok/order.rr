@@ -17,4 +17,4 @@ projection OrderMart
   status string
 
 screen OrderPage(orderId Order.Id)
-  Button [orderId].Place
+  Button([orderId].Place)

@@ -5,4 +5,4 @@
 acl Auth
   ## An Auth user acts as a customer: passes self and Customer access,
   ## me is their customer
-  actor Auth.User as Customer
+  actor Customer = Auth.User

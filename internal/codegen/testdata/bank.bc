@@ -112,9 +112,9 @@ func command Accounts.Account.Open()
   regs: r0 id Accounts.Account.Id, r1 me Accounts.Client.Id
      0  id             r0
      1  me             r1
-        # contexts/Accounts/bank.rr:68
-     2  event          Accounts.Account.accountCreated(ownerId: r1) → Accounts.Account.accountCreated
         # contexts/Accounts/bank.rr:69
+     2  event          Accounts.Account.accountCreated(ownerId: r1) → Accounts.Account.accountCreated
+        # contexts/Accounts/bank.rr:70
      3  notify         Accounts.Account.accountOpened(accountId: r0) to none
      4  ret
 
@@ -122,57 +122,57 @@ func command Accounts.Account.Transfer(target Accounts.Account.Id, sum decimal, 
   regs: r0 target Accounts.Account.Id, r1 sum decimal, r2 comment string, r3 id Accounts.Account.Id, r4 bool, r5 int, r6 decimal, r7 decimal, r8 decimal, r9 decimal, r10 decimal, r11 decimal
   consts: r12 = k0, r13 = k1
      0  id             r3
-        # contexts/Accounts/bank.rr:73
+        # contexts/Accounts/bank.rr:74
      1  le.dec         r4, r1, r12
      2  br.false       r4, 4
-        # contexts/Accounts/bank.rr:74
-     3  error          Accounts.Account.invalidSum(sum: r1)
         # contexts/Accounts/bank.rr:75
+     3  error          Accounts.Account.invalidSum(sum: r1)
+        # contexts/Accounts/bank.rr:76
      4  eq.id          r4, r0, r3
      5  br.false       r4, 7
-        # contexts/Accounts/bank.rr:76
-     6  error          Accounts.Account.sameAccount()
         # contexts/Accounts/bank.rr:77
+     6  error          Accounts.Account.sameAccount()
+        # contexts/Accounts/bank.rr:78
      7  ref.exists     r4, r0, Accounts.Account
      8  br.true        r4, 10
-        # contexts/Accounts/bank.rr:78
-     9  error          Accounts.Account.accountNotFound(accountId: r0)
         # contexts/Accounts/bank.rr:79
+     9  error          Accounts.Account.accountNotFound(accountId: r0)
+        # contexts/Accounts/bank.rr:80
     10  field          r4, frozen
     11  br.false       r4, 13
-        # contexts/Accounts/bank.rr:80
-    12  error          Accounts.Account.accountFrozen(accountId: r3)
         # contexts/Accounts/bank.rr:81
+    12  error          Accounts.Account.accountFrozen(accountId: r3)
+        # contexts/Accounts/bank.rr:82
     13  intrinsic      r5, str.length(r2)
     14  gt.i32         r4, r5, r13
     15  br.false       r4, 17
-        # contexts/Accounts/bank.rr:82
-    16  error          Accounts.Account.commentTooLong(max: r13)
         # contexts/Accounts/bank.rr:83
+    16  error          Accounts.Account.commentTooLong(max: r13)
+        # contexts/Accounts/bank.rr:84
     17  haserrors      r4
     18  br.false       r4, 20
-        # contexts/Accounts/bank.rr:84
+        # contexts/Accounts/bank.rr:85
     19  ret
-        # contexts/Accounts/bank.rr:86
-    20  event          Accounts.Account.withdrawn(amount: r1, target: r0, note: r2) → Accounts.Account.withdrawn
         # contexts/Accounts/bank.rr:87
+    20  event          Accounts.Account.withdrawn(amount: r1, target: r0, note: r2) → Accounts.Account.withdrawn
+        # contexts/Accounts/bank.rr:88
     21  after.field    r6, balance
     22  field          r7, overdraft
     23  neg.dec        r8, r7
     24  lt.dec         r4, r6, r8
     25  br.false       r4, 31
-        # contexts/Accounts/bank.rr:88
+        # contexts/Accounts/bank.rr:89
     26  field          r9, balance
     27  field          r10, overdraft
     28  add.dec        r11, r9, r10
     29  error          Accounts.Account.insufficientFunds(available: r11)
-        # contexts/Accounts/bank.rr:89
+        # contexts/Accounts/bank.rr:90
     30  ret
-        # contexts/Accounts/bank.rr:91
-    31  cmd            [r0].Accounts.Account.deposit(amount: r1, source: r3) → Accounts.Account.deposit
         # contexts/Accounts/bank.rr:92
-    32  request        Accounts.Antifraud.score(accountId: r3, target: r0, sum: r1)
+    31  cmd            [r0].Accounts.Account.deposit(amount: r1, source: r3) → Accounts.Account.deposit
         # contexts/Accounts/bank.rr:93
+    32  request        Accounts.Antifraud.score(accountId: r3, target: r0, sum: r1)
+        # contexts/Accounts/bank.rr:94
     33  after.field    r8, balance
     34  notify         Accounts.Account.transferDone(newBalance: r8) to none
     35  ret
@@ -180,46 +180,46 @@ func command Accounts.Account.Transfer(target Accounts.Account.Id, sum decimal, 
 func command Accounts.Account.deposit(amount decimal, source Accounts.Account.Id)
   regs: r0 amount decimal, r1 source Accounts.Account.Id, r2 id Accounts.Account.Id, r3 bool
      0  id             r2
-        # contexts/Accounts/bank.rr:96
+        # contexts/Accounts/bank.rr:97
      1  field          r3, frozen
      2  br.false       r3, 5
-        # contexts/Accounts/bank.rr:97
-     3  error          Accounts.Account.accountFrozen(accountId: r2)
         # contexts/Accounts/bank.rr:98
-     4  ret
+     3  error          Accounts.Account.accountFrozen(accountId: r2)
         # contexts/Accounts/bank.rr:99
+     4  ret
+        # contexts/Accounts/bank.rr:100
      5  event          Accounts.Account.deposited(amount: r0, source: r1) → Accounts.Account.deposited
      6  ret
 
 func command Accounts.Account.Freeze(reason string)
   regs: r0 reason string
-        # contexts/Accounts/bank.rr:102
+        # contexts/Accounts/bank.rr:103
      0  event          Accounts.Account.frozenBy(reason: r0) → Accounts.Account.frozenBy
      1  ret
 
 func command Accounts.Account.SetOverdraft(limit decimal)
   regs: r0 limit decimal, r1 bool
   consts: r2 = k0
-        # contexts/Accounts/bank.rr:106
+        # contexts/Accounts/bank.rr:107
      0  lt.dec         r1, r0, r2
      1  br.false       r1, 4
-        # contexts/Accounts/bank.rr:107
-     2  error          Accounts.Account.invalidSum(sum: r0)
         # contexts/Accounts/bank.rr:108
-     3  ret
+     2  error          Accounts.Account.invalidSum(sum: r0)
         # contexts/Accounts/bank.rr:109
+     3  ret
+        # contexts/Accounts/bank.rr:110
      4  event          Accounts.Account.overdraftSet(limit: r0) → Accounts.Account.overdraftSet
      5  ret
 
 func apply Accounts.Account.accountCreated(ownerId Accounts.Client.Id)
   regs: r0 ownerId Accounts.Client.Id
-        # contexts/Accounts/bank.rr:112
+        # contexts/Accounts/bank.rr:113
      0  set            owner, r0
      1  ret
 
 func apply Accounts.Account.withdrawn(amount decimal, target Accounts.Account.Id, note string)
   regs: r0 amount decimal, r1 target Accounts.Account.Id, r2 note string, r3 decimal, r4 decimal
-        # contexts/Accounts/bank.rr:115
+        # contexts/Accounts/bank.rr:116
      0  field          r3, balance
      1  sub.dec        r4, r3, r0
      2  set            balance, r4
@@ -227,7 +227,7 @@ func apply Accounts.Account.withdrawn(amount decimal, target Accounts.Account.Id
 
 func apply Accounts.Account.deposited(amount decimal, source Accounts.Account.Id)
   regs: r0 amount decimal, r1 source Accounts.Account.Id, r2 decimal, r3 decimal
-        # contexts/Accounts/bank.rr:118
+        # contexts/Accounts/bank.rr:119
      0  field          r2, balance
      1  add.dec        r3, r2, r0
      2  set            balance, r3
@@ -236,13 +236,13 @@ func apply Accounts.Account.deposited(amount decimal, source Accounts.Account.Id
 func apply Accounts.Account.frozenBy(reason string)
   regs: r0 reason string
   consts: r1 = k2
-        # contexts/Accounts/bank.rr:121
+        # contexts/Accounts/bank.rr:122
      0  set            frozen, r1
      1  ret
 
 func apply Accounts.Account.overdraftSet(limit decimal)
   regs: r0 limit decimal
-        # contexts/Accounts/bank.rr:124
+        # contexts/Accounts/bank.rr:125
      0  set            overdraft, r0
      1  ret
 
@@ -250,7 +250,7 @@ func query Accounts.Account.MyAccounts(pageReq PageRequest) page<Accounts.Accoun
   regs: r0 pageReq PageRequest, r1 me Accounts.Client.Id, r2 page<Accounts.Account>, r3 list<Accounts.Account>, r4 list<Accounts.AccountRow>, r5 int, r6 int, r7 bool, r8 Accounts.Account, r9 Accounts.Account.Id, r10 decimal, r11 bool, r12 Accounts.AccountRow, r13 page<Accounts.AccountRow>
   consts: r14 = k3, r15 = k4
      0  me             r1
-        # contexts/Accounts/bank.rr:137
+        # contexts/Accounts/bank.rr:138
      1  find           r2, Accounts.Account by byOwner where owner == r1 page r0
      2  intrinsic      r3, page.items(r2)
      3  coll.list      r4, []
@@ -273,19 +273,19 @@ func query Accounts.Account.MyAccounts(pageReq PageRequest) page<Accounts.Accoun
 func query Accounts.Account.Details(accountId Accounts.Account.Id) Accounts.AccountRow
   regs: r0 accountId Accounts.Account.Id, r1 me Accounts.Client.Id, r2 a Accounts.Account?, r3 bool, r4 Accounts.Client.Id?, r5 bool, r6 decimal, r7 Accounts.AccountRow
      0  me             r1
-        # contexts/Accounts/bank.rr:143
-     1  rec.load       r2, r0, Accounts.Account
         # contexts/Accounts/bank.rr:144
+     1  rec.load       r2, r0, Accounts.Account
+        # contexts/Accounts/bank.rr:145
      2  opt.isnone     r3, r2
      3  br.true        r3, 7
      4  rec.get        r4, r2, owner
      5  ne.id          r5, r4, r1
      6  br.false       r5, 9
-        # contexts/Accounts/bank.rr:145
-     7  error          Accounts.Account.accountNotFound(accountId: r0)
         # contexts/Accounts/bank.rr:146
-     8  ret
+     7  error          Accounts.Account.accountNotFound(accountId: r0)
         # contexts/Accounts/bank.rr:147
+     8  ret
+        # contexts/Accounts/bank.rr:148
      9  rec.get        r6, r2, balance
     10  rec.get        r5, r2, frozen
     11  val.new        r7, Accounts.AccountRow(accountId: r0, balance: r6, frozen: r5)

@@ -1,8 +1,10 @@
-app(admin) Backoffice "Admin"  # want "E1403"
+@title("Admin")
+app(admin) Backoffice          # want "E1403"
   Menu
     Home
 
-app(admin) Admin "Admin"  # want "E1403"
+@title("Admin")
+app(admin) Admin          # want "E1403"
   Menu
     Home
 

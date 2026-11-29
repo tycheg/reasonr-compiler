@@ -8,9 +8,9 @@ Subject Ordering.Customer
     Ordering.Customer.joined: phoneNumber → field Ordering.Customer.phone
     Ordering.Customer.Profile: CustomerProfile(phone: c.phone, blocked: c.blocked) → result of Ordering.Customer.Profile
     Ordering.Customer.FindByPhone: [Customer]
-      where phone == phoneNumber
-      limit 10
-      select CustomerRow(customerId: id, phone: phone) → result of Ordering.Customer.FindByPhone
+      .where(phone == phoneNumber)
+      .limit(10)
+      .select(CustomerRow(customerId: id, phone: phone)) → result of Ordering.Customer.FindByPhone
   forgotten in: Ordering.Customer.Forget
 
 Subject Ordering.Staff
@@ -71,7 +71,7 @@ Subject Ordering.Staff
         },
         {
           "in": "Ordering.Customer.FindByPhone",
-          "value": "[Customer]\n      where phone == phoneNumber\n      limit 10\n      select CustomerRow(customerId: id, phone: phone)",
+          "value": "[Customer]\n      .where(phone == phoneNumber)\n      .limit(10)\n      .select(CustomerRow(customerId: id, phone: phone))",
           "kind": "result",
           "target": "Ordering.Customer.FindByPhone"
         }

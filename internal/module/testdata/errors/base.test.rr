@@ -1,5 +1,5 @@
 test "Base"
   when
-    [o].place() as admin
+    [o].place().as(admin)
   then
-    error failed
+    error(failed)

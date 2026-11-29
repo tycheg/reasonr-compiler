@@ -3,10 +3,12 @@ role admin
 aggregate Order
   id uuid
 
-screen Home "Home"
-  Link Home
+@title("Home")
+screen Home
+  Link(Home)
 
-app(admin) Inline "Inline"  # want "E1404"
+@title("Inline")  # want "E1404"
+app(admin) Inline
   Menu
     Home
 

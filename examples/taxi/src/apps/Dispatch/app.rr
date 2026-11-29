@@ -1,7 +1,7 @@
 # taxi/apps/Dispatch/app.rr
 
-app(dispatcher) Dispatch "Dispatch"
-  language en
+@title("Dispatch") @language(en)
+app(dispatcher) Dispatch
   Menu
     Board
     FreeDrivers

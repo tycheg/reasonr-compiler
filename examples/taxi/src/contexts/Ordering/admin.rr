@@ -1,20 +1,21 @@
 # taxi/contexts/Ordering/admin.rr
 # Admin app screens (apps/Admin)
 
-screen AdminOrders "Orders"
+@title("Orders")
+screen AdminOrders
   Toolbar
-    Link AdminNewOrder
-  Table Order.List                               # no Filters written: the wanted filter is automatic
+    Link(AdminNewOrder)
+  Table(Order.List, onOpen: AdminOrder)          # no Filters written: the wanted filter is automatic
     Columns
       placedAt
       status
       price
     RowActions
-      Confirm Order.Cancel if status in [searching, offered, assigned]   # the target is the row's orderId
-    on open AdminOrder                                                   # AdminOrder(orderId) ← the row
+      Confirm(Order.Cancel, visible: status in [searching, offered, assigned])  # the target is the row's orderId # AdminOrder(orderId) ← the row
 
-screen AdminOrder(orderId Order.Id) "Order"
-  Card Order.Details                             # orderId ← the screen parameter
+@title("Order")
+screen AdminOrder(orderId Order.Id)
+  Card(Order.Details)                            # orderId ← the screen parameter
     status
     price
     orderRoute
@@ -22,14 +23,15 @@ screen AdminOrder(orderId Order.Id) "Order"
     placedAt
     driverName
     Actions
-      Edit Order.Edit "Edit" if status == searching                               # orderRoute, requestedClass ← card fields
-      Confirm Order.Cancel "Cancel" if status in [searching, offered, assigned]   # reason is a confirmation field
+      Edit(Order.Edit, label: "Edit", visible: status == searching)                              # orderRoute, requestedClass ← card fields
+      Confirm(Order.Cancel, label: "Cancel", visible: status in [searching, offered, assigned])  # reason is a confirmation field
 
-screen AdminNewOrder "New order"
-  Form Customer.OrderTaxi(orderId: new)          # the customer target is a form field, the app's EntityPicker
-    on done AdminOrder                           # AdminOrder(orderId) ← the form values
+@title("New order")
+screen AdminNewOrder
+  Form(Customer.OrderTaxi(orderId: new), onDone: AdminOrder)  # the customer target is a form field, the app's EntityPicker # AdminOrder(orderId) ← the form values
 
-screen AdminProfile "Profile"
-  Card Staff.Profile
+@title("Profile")
+screen AdminProfile
+  Card(Staff.Profile)
     Actions
-      Edit Staff.ChangeEmail(newEmail: email) "Change email"   # the names differ, so the link is explicit
+      Edit(Staff.ChangeEmail(newEmail: email), label: "Change email")  # the names differ, so the link is explicit

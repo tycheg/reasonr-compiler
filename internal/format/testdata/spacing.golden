@@ -8,7 +8,7 @@ enum Status
 value Money
   amount decimal = 0
   currency string
-  check amount >= 0 and currency != ""
+  check(amount >= 0 && currency != "")
 
   rounded(digits int) decimal
     return round(amount, digits)
@@ -16,15 +16,16 @@ value Money
 entity Order
   id uuid
   status Status
-  phone string? personal
-  owner Customer.Id? personal(owner)
+  @personal phone string?
+  @personal(owner) owner Customer.Id?
   tags list<string>
   prices map<string, Money>
-  title string was name
-  index byStatus(status, placedAt desc) unique duplicate
+  @was(name) title string
+  @unique(duplicate)
+  index byStatus(status, desc(placedAt))
 
   command(admin, support) Cancel(reason string, force bool = false)
-    if not force and status == closed
+    if !force && status == closed
       cannotCancel()
       return
     else if status in [active]
@@ -36,15 +37,15 @@ entity Order
       continue
     while n < 10
       break
-    delete timer
-    forget [owner]
-    closed(reason: reason) to owner
+    cancel(timer)
+    forget([owner])
+    closed(reason: reason, to: owner)
     let found = [Order]?.status ?? active
     let m = [:]
     let mm = ["a": 1, "b": 2]
     let id = new Order.Id
     let s = "Order {id}  {{ braces }}"
-    if x is not none and y is none and z not in [1, 2]
+    if x != none && y == none && z !in [1, 2]
       return
 
   event closed(reason string)
@@ -56,10 +57,10 @@ entity Order
 
   query(admin) All(q PageRequest) page<Order>
     return [Order]
-      where status == active
-      sort placedAt desc, id
-      page q
-      select Row(id: id)
+      .where(status == active)
+      .sort(desc(placedAt), id)
+      .page(q)
+      .select(Row(id: id))
 
   rule rate(c string) decimal
     return 1.5
@@ -71,28 +72,26 @@ external(payments) Pay
   request charge(amount Money, timeout Timer.Id)
 
 primitive Grid<Row>(size int = 20, search(text string) list<Row>, key field<Row, K> = auto)
-  binds page<Row> | list<Row>
-  part Columns binds Row
-  children binds inputs
+  binds(page<Row> | list<Row>)
+  part Columns(Row)
+  children(inputs)
   event open(row Row)
 
-default enum Tag
+default(enum, Tag)
 
-app(admin) Back "Admin"
-  language de
-  platforms web, mobile
-  default Customer.Id EntityPicker(search: Customer.Find)
+@title("Admin") @language(de) @platforms(web, mobile)
+app(admin) Back
+  default(Customer.Id, EntityPicker(search: Customer.Find))
   Menu
     OrderPage
 
-screen OrderPage(orderId Order.Id) "Order"
-  Card Order.Details(orderId: orderId)
-    status Tag "Status" if status == active
+@title("Order")
+screen OrderPage(orderId Order.Id)
+  Card(Order.Details(orderId: orderId))
+    status(Tag, label: "Status", visible: status == active)
     Actions
-      Confirm [orderId].Cancel(reason: "x")
-        on done back
-  Form Customer.OrderTaxi(orderId: new)
-    on done OrderPage(orderId: orderId)
+      Confirm([orderId].Cancel(reason: "x"), onDone: back)
+  Form(Customer.OrderTaxi(orderId: new), onDone: OrderPage(orderId: orderId))
 
 texts en
   Order.Cancel "Cancel"
@@ -107,18 +106,18 @@ let car = Car(plate: "A001")
 test "Name"
   let c1 = new Customer.Id
   given
-    [c1].SignUp(phone: "1") as c1
-    time offset +60s
+    [c1].SignUp(phone: "1").as(c1)
+    clock(+60s)
   when
-    [c1].Order() as c1
+    [c1].Order().as(c1)
   then
-    notification sent(text: "x") to c1
-    error failed(code: 1)
-    request Pay.charge(amount: m)
-    matches (status: active)
-    Order.Card(orderId: o1) as c1 matches (status: active)
+    notification(sent(text: "x"), to: c1)
+    error(failed(code: 1))
+    request(Pay.charge(amount: m))
+    matches(status: active)
+    Order.Card(orderId: o1).as(c1).matches(status: active)
 
 extend Order
   extra int
 
-exclude test "Name" because "different"
+exclude(test: "Name", reason: "different")

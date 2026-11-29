@@ -7,7 +7,7 @@ role matching
 role payments
 
 ## Tips for the driver after a paid ride
-feature tips "2026-11-07"
+feature tips(since: date"2026-11-07")
 
 enum OrderStatus
   searching
@@ -29,13 +29,13 @@ enum Currency
 value Money
   amount decimal
   currency Currency
-  check amount >= 0
+  check(amount >= 0)
 
 value GeoPoint
   lat float
   lon float
-  check lat >= -90 and lat <= 90
-  check lon >= -180 and lon <= 180
+  check(lat >= -90 && lat <= 90)
+  check(lon >= -180 && lon <= 180)
 
 value Route
   from GeoPoint
