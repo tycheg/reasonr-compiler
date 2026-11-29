@@ -1,5 +1,7 @@
 # AGENTS.md — how an AI agent works with a ReasonR model
 
+The syntax reads as code (RFC §6.5, plan 0025): marks are annotations above a declaration or in front of a parameter (`@personal`, `@unique(error)`, `@create`, `@was(old)`, `@title("…")`); searches are method chains (`[Order].where(…).sort(desc(placedAt)).page(p).select(…)`); logic is `&&`, `||`, `!`, `!in`, `== none`; built-in operations are calls (`cancel(timer)`, `delete(rowId)`, `forget(id)`); a notification's recipient is its argument `to:`; layout nodes are calls with properties (`Edit(Order.LeaveTip, label: "Tip", visible: tips)`, `onDone: Screen`); test steps are `call.as(who)`, checks `query.as(who).matches(…)`, `error(…)`, `notification(…)`, `request(…)`, `clock(+20s)`. A file in the syntax of v0.2 gives E0022: run `reasonr fmt --migrate -w`.
+
 A ReasonR model is the `*.rr` files in a module directory (the project sources, `src`), laid out in parts (RFC §23): bounded contexts `contexts/<Context>/` — the model, ACLs of other bounded contexts (`*.acl.rr`), screens, tests, fakes, texts; apps `apps/<App>/` — one `app` named after the directory; primitives `primitives/`; extensions `extensions/<name>/`. A declaration outside its part is E1404, a file outside the parts is E1401. A module without `contexts/`, `apps/` and `primitives/` is flat: `*.rr` files at the root.
 
 A bounded context is a one-level namespace and the owner of its model (RFC §23.1): its declaration is named `Ordering.Order`, `Ordering.Money`; a short name is looked up in its own bounded context; roles are shared by the project (`admin`). An identifier, type or method of a bounded context works only inside it: another bounded context sees its model only in its own ACL (E1407). An ACL (RFC §23.2) is a `*.acl.rr` file in the directory of the receiving bounded context, `acl Ordering`: reactions `on Ordering.Order.placed` (the body sees the event arguments and the source `id`) and `actor Auth.User as Customer`; an identifier is translated as `Trip.Id(id)`, values with a constructor of the own type, enumerations as `CarClass(requestedClass)`. Apps and tests see the whole project.
@@ -124,16 +126,16 @@ Running tests through the UI (`reasonrd test --driver web`) is described in the 
 New functionality is written under a feature flag (RFC §23.4): it ships to production switched off and rolls out without a restart.
 
 1. Add the flag in a bounded context file with today's date: `feature tips "2026-11-07"`, with a `##` description above it.
-2. Write the new code under the condition: `if tips` in commands, queries, rules, `on` reactions, layout (`Edit Order.LeaveTip if tips and status == paid`). Events do not read flags (E1504): pass the value as an event parameter.
+2. Write the new code under the condition: `if tips` in commands, queries, rules, `on` reactions, layout (`Edit(Order.LeaveTip, visible: tips && status == paid)`). Events do not read flags (E1504): pass the value as an event parameter.
 3. Flags do not nest: one flag per condition (E1503), and a branch of a condition with a flag, `else` included, has no other flag (E1502).
-4. Cover the new behavior with tests that have a `feature tips` line at the start. Do not change old tests: they check the behavior with the flag off and must pass as they are. A flag without such a test is W1501; a change that adds a flag and changes an old test is rejected by `reasonr impact --base origin/main`.
+4. Cover the new behavior with tests marked `@feature(tips)`. Do not change old tests: they check the behavior with the flag off and must pass as they are. A flag without such a test is W1501; a change that adds a flag and changes an old test is rejected by `reasonr impact --base origin/main`.
 5. Once the flag is rolled out to everyone, remove it: `reasonr feature remove tips` (keeps the "on" branch; `--off` — the "off" branch and removes the flag's tests), then `reasonr check` and `reasonr test`. Old tests that checked the previous behavior are fixed in the same change.
 
 `reasonr feature list --format json` lists the flags of the sources: the date, the age, how many places read the flag, which tests switch it on. The production rollout is shown by `reasonrd feature list`.
 
 ## Demo data
 
-A demo scenario (RFC §27.5) is a `test` in a `*.demo.rr` file with a single `given` section (E0805): loops, `faker`, `time offset -7d` at the start, the answers of external systems as commands with their roles. `reasonrd test` runs demos in memory: a step error is a failure. Filling a tenant with `demo: true` in `engine.yaml`: `reasonrd demo load "<scenario>" --tenant demo --config engine.yaml [--repeat 4 --parallel 4]`; the list — `reasonrd demo list`.
+A demo scenario (RFC §27.5) is a `test` in a `*.demo.rr` file with a single `given` section (E0805): loops, `faker`, `clock(-7d)` at the start, the answers of external systems as commands with their roles. `reasonrd test` runs demos in memory: a step error is a failure. Filling a tenant with `demo: true` in `engine.yaml`: `reasonrd demo load "<scenario>" --tenant demo --config engine.yaml [--repeat 4 --parallel 4]`; the list — `reasonrd demo list`.
 
 ## Performance tests
 
@@ -143,18 +145,18 @@ A performance test (RFC §27.6) is a `test` in `*.perf.rr`: `given` fills the sy
 
 The model only says **whose** data it is (RFC §20); the engine handles keys and encryption.
 
-- Mark a field `personal`, and the parameters through which the value reaches it: a command parameter, an event parameter, a projection field (`personal(subject_field)`), an external request parameter. `reasonr pii` shows where values flow and where a subject is forgotten.
+- Mark a field `@personal`, and the parameters through which the value reaches it: a command parameter, an event parameter, a projection field (`@personal(subject_field)`), an external request parameter. `reasonr pii` shows where values flow and where a subject is forgotten.
 - Personal fields and event parameters are optional (`T?`). After `forget` they read as `none`: the code and the tests must handle that.
 - Indexes on a personal field are equality only, unique ones included.
-- `forget id` in a command destroys the subject key and erases its data if the unit of work has no errors. In an acceptance test, after `Forget` check that the fields became `none`, that another subject may take a freed unique value and that signing up the same subject again works.
-- The `personal` marking of a field with data may change: the engine encrypts or decrypts the values itself on `reasonrd migrate`. Key settings (`crypto` in `engine.yaml`), the `forget` journal and restoring from a backup are described in the engine's README.
+- `forget(id)` in a command destroys the subject key and erases its data if the unit of work has no errors. In an acceptance test, after `Forget` check that the fields became `none`, that another subject may take a freed unique value and that signing up the same subject again works.
+- The `@personal` marking of a field with data may change: the engine encrypts or decrypts the values itself on `reasonrd migrate`. Key settings (`crypto` in `engine.yaml`), the `forget` journal and restoring from a backup are described in the engine's README.
 
 ## External systems and fakes
 
 - A system answers with a public command with its role: `external(matching) Matching`, the answering command is `command(matching) DriverFound(…)`.
 - A request deadline is a model timer: a `timeout Timer.Id` parameter; the model sets the timer with `schedule` and passes it to the request, and the timer command is the reaction to "the answer did not come".
 - The behavior of a system in tests is described by a fake `fake Matching` in a `*.fake.rr` file (RFC §18.1): fields, events, setup commands and request implementations that call public model commands. A fake sees only the request arguments and its own fields.
-- In a test, a fake is set up with a command without `as`: `Matching.Setup(freeDrivers: [d1])` in `given`. Until the fake is created, requests are only recorded, and the test calls the answers itself (`[o1].DriverFound(…) as matching`).
+- In a test, a fake is set up with a command without `.as(…)`: `Matching.Setup(freeDrivers: [d1])` in `given`. Until the fake is created, requests are only recorded, and the test calls the answers itself (`[o1].DriverFound(…) as matching`).
 - A `fake` failure in the `reasonrd test` report means a command the fake called returned errors: check the model or the fake.
 
 ## Rules most often broken
@@ -165,7 +167,7 @@ The model only says **whose** data it is (RFC §20); the engine handles keys and
 - Fields, parameters and variables have different names (E0103).
 - A `T?` value is checked before use: `if x is not none`, `x?.field`, `x ?? fallback` (E0219).
 - A search goes only by an index, with `page` or `limit ≤ 100`, and the result is a value object (E0501–E0510).
-- Personal data goes only to places marked `personal` with the same subject (E0901–E0905).
+- Personal data goes only to places marked `@personal` with the same subject (E0901–E0905).
 - An error does not stop a command: after the checks write `if hasErrors` / `return`.
 - A projection row is written whole: pass every field except `T?` and fields with `= value` (E0305). One entity writes it; data of other entities comes to it as command arguments. An extension does not extend projections (E1010).
 - The fields of the query's value object from which a command form takes its initial values are named like the command parameters (`OrderDetails.orderRoute` — `Order.Edit(orderRoute)`); otherwise bind explicitly `(newEmail: email)` (E0706, E0708).
