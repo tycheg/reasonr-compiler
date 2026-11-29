@@ -50,7 +50,9 @@ type CommandDecl struct {
 	Name   *Ident
 	// Was is the old name of a public command for clients of earlier API
 	// versions (… was Cancel, RFC §31.3.1); nil when none.
-	Was    *Ident
+	Was *Ident
+	// When is the guard @when(…) of a state machine (plan 0031), or nil.
+	When   *Annotation
 	Params *ParamList
 	Body   *Block
 }
@@ -110,6 +112,9 @@ type OnDecl struct {
 	On    source.Pos
 	Path  []*Ident // bounded context (and system) and entity before the event; empty for an own event
 	Event *Ident
+	// State is the state of on enter(state) and on leave(state) of a state
+	// machine (plan 0031): Event is then "enter" or "leave"; nil otherwise.
+	State *Ident
 	Body  *Block
 }
 
@@ -248,3 +253,56 @@ func (*ActorAsDecl) memberNode()      {}
 func (*MethodDecl) memberNode()       {}
 func (*RequestDecl) memberNode()      {}
 func (*BadMember) memberNode()        {}
+
+// MachineDecl is a state machine of an enumeration field (plan 0031):
+// machine(status, [searching: [offered, cancelled], …]). A state that is not
+// a key of the map is final.
+type MachineDecl struct {
+	Doc     *CommentGroup
+	Machine source.Pos
+	Field   *Ident
+	Map     *MapLit
+	Rparen  source.Pos
+}
+
+// GroupDecl names a set of states of a machine: group(agent, [available, dialing]).
+type GroupDecl struct {
+	Doc    *CommentGroup
+	Group  source.Pos
+	Name   *Ident
+	States *BracketExpr
+	Rparen source.Pos
+}
+
+// TimeoutDecl is a timeout of a state: timeout(offered, after: 31s, run:
+// offerExpired()), timeout(assigned, at: pickupAt - 10m, go: searching),
+// timeout(waiting, every: 20s, run: prompt()). Args are the named arguments
+// after the state.
+type TimeoutDecl struct {
+	Doc     *CommentGroup
+	Timeout source.Pos
+	State   *Ident
+	Args    []*Arg
+	Rparen  source.Pos
+}
+
+// Arg returns the named argument, or nil.
+func (d *TimeoutDecl) Arg(name string) *Arg {
+	for _, a := range d.Args {
+		if a.Name != nil && a.Name.Name == name {
+			return a
+		}
+	}
+	return nil
+}
+
+func (m *MachineDecl) Pos() source.Pos { return m.Machine }
+func (m *MachineDecl) End() source.Pos { return m.Rparen + 1 }
+func (m *GroupDecl) Pos() source.Pos   { return m.Group }
+func (m *GroupDecl) End() source.Pos   { return m.Rparen + 1 }
+func (m *TimeoutDecl) Pos() source.Pos { return m.Timeout }
+func (m *TimeoutDecl) End() source.Pos { return m.Rparen + 1 }
+
+func (*MachineDecl) memberNode() {}
+func (*GroupDecl) memberNode()   {}
+func (*TimeoutDecl) memberNode() {}

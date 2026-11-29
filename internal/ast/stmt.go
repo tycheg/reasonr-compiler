@@ -149,3 +149,26 @@ func (*BadStmt) stmtNode()    {}
 // BadStmt can also stand in place of test steps and checks.
 func (*BadStmt) testStepNode() {}
 func (*BadStmt) thenItemNode() {}
+
+// MatchStmt is match over an enumeration value (plan 0031): arms list values,
+// else covers the rest.
+type MatchStmt struct {
+	Match   source.Pos
+	X       Expr
+	Arms    []*MatchArm
+	ElsePos source.Pos
+	Else    *Block // or nil
+	EndPos  source.Pos
+}
+
+// MatchArm is a line of values and its block.
+type MatchArm struct {
+	Values []*Ident
+	Body   *Block
+}
+
+func (s *MatchStmt) Pos() source.Pos { return s.Match }
+func (s *MatchStmt) End() source.Pos { return s.EndPos }
+func (a *MatchArm) Pos() source.Pos  { return a.Values[0].Pos() }
+func (a *MatchArm) End() source.Pos  { return a.Body.End() }
+func (*MatchStmt) stmtNode()         {}

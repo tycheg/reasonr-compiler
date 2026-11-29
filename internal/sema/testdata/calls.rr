@@ -13,7 +13,7 @@ aggregate Order
     let u = schedule(at: now, run: placed(x: 1))  # want "E0402"
     let v = placed(x: 1)                          # want "E0214"
     rate()                                        # want "E0213"
-    placed(x: 1, to: id)                          # want "E0214"
+    placed(x: 1, to: id)                          # want "E0204"
 
   event placed(x int)
 

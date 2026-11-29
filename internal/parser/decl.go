@@ -238,8 +238,16 @@ func (p *parser) parseEntityMember() ast.Member {
 			return m
 		case p.atWord("on") && p.onHeader():
 			return p.parseOnDecl(doc)
+		case p.atWord("on") && (isWord(p.peek(1), "enter") || isWord(p.peek(1), "leave")) && p.peek(2).Kind == token.LPAREN:
+			return p.parseOnState(doc)
 		case p.atWord("check"):
 			return p.parseCheck(doc)
+		case p.atWord("machine") && p.peek(1).Kind == token.LPAREN:
+			return p.parseMachine(doc)
+		case p.atWord("group") && p.peek(1).Kind == token.LPAREN:
+			return p.parseGroup(doc)
+		case p.atWord("timeout") && p.peek(1).Kind == token.LPAREN:
+			return p.parseTimeout(doc)
 		case p.peek(1).Kind == token.LPAREN:
 			return p.parseMethod(doc)
 		}
@@ -432,6 +440,7 @@ func (p *parser) parseCommand(doc *ast.CommentGroup, anns *annotations) *ast.Com
 	if c := anns.take("create"); c != nil {
 		m.Create = c.Name.Pos()
 	}
+	m.When = anns.take("when")
 	if p.atWord("create") && p.peek(1).Kind == token.IDENT {
 		p.error(p.tokRange(), diag.E0022, "command create", "@create above the command")
 		p.next()
@@ -610,4 +619,72 @@ func (p *parser) parseStringOrDate() *ast.BasicLit {
 		return p.parseStringLit()
 	}
 	return p.parseOperand().(*ast.BasicLit)
+}
+
+// parseOnState parses on enter(state) and on leave(state) of a state machine.
+func (p *parser) parseOnState(doc *ast.CommentGroup) *ast.OnDecl {
+	m := &ast.OnDecl{Doc: doc, On: p.tok.Pos}
+	p.next()
+	m.Event = p.parseIdent()
+	p.expect(token.LPAREN)
+	m.State = p.parseIdent()
+	p.expectClose(token.RPAREN)
+	p.expectNewline()
+	m.Body = p.parseBlock(headerRange(m.On, m.State), whatOn)
+	return m
+}
+
+// parseMachine parses machine(field, [state: [targets], …]).
+func (p *parser) parseMachine(doc *ast.CommentGroup) *ast.MachineDecl {
+	m := &ast.MachineDecl{Doc: doc, Machine: p.tok.Pos}
+	p.next()
+	p.expect(token.LPAREN)
+	m.Field = p.parseIdent()
+	p.expect(token.COMMA)
+	if x, ok := p.parseExpr().(*ast.MapLit); ok {
+		m.Map = x
+	} else {
+		p.error(source.Range{Start: m.Machine, End: p.prevEnd}, diag.E0012, "the transitions: a map [state: [states], …]", "an expression")
+	}
+	m.Rparen = p.expectClose(token.RPAREN)
+	p.expectNewline()
+	return m
+}
+
+// parseGroup parses group(name, [states]).
+func (p *parser) parseGroup(doc *ast.CommentGroup) *ast.GroupDecl {
+	m := &ast.GroupDecl{Doc: doc, Group: p.tok.Pos}
+	p.next()
+	p.expect(token.LPAREN)
+	m.Name = p.parseIdent()
+	p.expect(token.COMMA)
+	if x, ok := p.parseExpr().(*ast.BracketExpr); ok {
+		m.States = x
+	} else {
+		p.error(source.Range{Start: m.Group, End: p.prevEnd}, diag.E0012, "the states: a list [state, …]", "an expression")
+	}
+	m.Rparen = p.expectClose(token.RPAREN)
+	p.expectNewline()
+	return m
+}
+
+// parseTimeout parses timeout(state, after:/at:/every: …, run:/go: …).
+func (p *parser) parseTimeout(doc *ast.CommentGroup) *ast.TimeoutDecl {
+	m := &ast.TimeoutDecl{Doc: doc, Timeout: p.tok.Pos}
+	p.next()
+	args := p.parseArgs()
+	m.Rparen = args.Rparen
+	if len(args.Args) > 0 && args.Args[0].Name == nil {
+		if id, ok := args.Args[0].Value.(*ast.Ident); ok {
+			m.State = id
+		}
+	}
+	if m.State == nil {
+		p.error(source.Range{Start: m.Timeout, End: args.End()}, diag.E0012, "a state as the first argument", "arguments")
+		m.State = &ast.Ident{NamePos: m.Timeout}
+	} else {
+		m.Args = args.Args[1:]
+	}
+	p.expectNewline()
+	return m
 }

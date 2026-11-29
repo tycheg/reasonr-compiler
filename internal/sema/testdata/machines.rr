@@ -1,0 +1,34 @@
+role admin
+
+enum JobStatus
+  searching
+  offered
+  done
+  lost
+
+aggregate Job
+  id uuid
+  status JobStatus
+  note string
+  count int
+
+  machine(status, [searching: [offered, finished], offered: [done]])  # want "E1271" "W1270"
+  machine(note, [:])  # want "E1270"
+  timeout(offered, after: 30s)  # want "E1273"
+  timeout(nowhere, after: 30s, go: done)  # want "E1271"
+
+  @when(nope: done)  # want "E1274"
+  command(admin) Finish()
+    match status  # want "E1272"
+      searching
+        touched()
+
+  command(admin) Touch()
+    match status
+      searching, offered
+        touched()
+      else
+        return
+
+  event touched()
+    count = count + 1

@@ -356,12 +356,15 @@ func command Dispatch.Trip.open(pickupPoint Dispatch.GeoPoint, requestedClass Di
     r3 = id
     event Dispatch.Trip.searchOpened(pickupPoint: r0, requestedClass: r1, tripFare: r2)
     cmd [r3] Dispatch.Trip.findDriver()
+    cmd [r3] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.update(pickupPoint Dispatch.GeoPoint, requestedClass Dispatch.CarClass, price Dispatch.Money)
-  slots: r0 pickupPoint Dispatch.GeoPoint, r1 requestedClass Dispatch.CarClass, r2 price Dispatch.Money
+  slots: r0 pickupPoint Dispatch.GeoPoint, r1 requestedClass Dispatch.CarClass, r2 price Dispatch.Money, r3 id Dispatch.Trip.Id
   b0:
+    r3 = id
     event Dispatch.Trip.searchUpdated(pickupPoint: r0, requestedClass: r1, tripFare: r2)
+    cmd [r3] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.close()
@@ -380,6 +383,7 @@ func command Dispatch.Trip.close()
     r2 = field driver
     notify Dispatch.Trip.rideCancelled(tripId: r0) to r2
     event Dispatch.Trip.dispatchClosed()
+    cmd [r0] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.tip(amount Dispatch.Money)
@@ -388,6 +392,7 @@ func command Dispatch.Trip.tip(amount Dispatch.Money)
     r1 = id
     r2 = field driver
     notify Dispatch.Trip.tipReceived(tripId: r1, amount: r0) to r2
+    cmd [r1] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.findDriver()
@@ -423,6 +428,7 @@ func command Dispatch.Trip.findDriver()
     r14 = field carClass
     request Dispatch.Matching.findDriver(tripId: r0, pickup: r13, requestedClass: r14, exclude: r2, timeout: r12)
     event Dispatch.Trip.searchStarted(timer: r12)
+    cmd [r0] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.DriverFound(driverId Dispatch.Driver.Id) access=[role matching]
@@ -447,9 +453,11 @@ func command Dispatch.Trip.DriverFound(driverId Dispatch.Driver.Id) access=[role
     r10 = field pickup
     r11 = field fare
     cmd [r0] Dispatch.Driver.offerTrip(tripId: r1, pickup: r10, fare: r11)
+    cmd [r1] Dispatch.Trip._stageMoved()
     react
     ret
   b3:
+    cmd [r1] Dispatch.Trip._stageMoved()
     react
     ret
 
@@ -467,8 +475,10 @@ func command Dispatch.Trip.NoDriverFound() access=[role matching]
     r4 = field searchTimer
     timer.delete r4
     cmd [r0] Dispatch.Trip.giveUp()
+    cmd [r0] Dispatch.Trip._stageMoved()
     ret
   b3:
+    cmd [r0] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.searchTimedOut()
@@ -479,6 +489,7 @@ func command Dispatch.Trip.searchTimedOut()
     r2 = ne.enum r1, Dispatch.TripStage.searching
     br r2, b1, b2
   b1:
+    cmd [r0] Dispatch.Trip._stageMoved()
     ret
   b2:
     r3 = field searchRetries
@@ -486,17 +497,21 @@ func command Dispatch.Trip.searchTimedOut()
     br r2, b3, b4
   b3:
     cmd [r0] Dispatch.Trip.giveUp()
+    cmd [r0] Dispatch.Trip._stageMoved()
     ret
   b4:
     event Dispatch.Trip.searchRetried()
     cmd [r0] Dispatch.Trip.findDriver()
+    cmd [r0] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.giveUp()
-  slots: r0 now timestamp
+  slots: r0 id Dispatch.Trip.Id, r1 now timestamp
   b0:
-    r0 = now
-    event Dispatch.Trip.searchFailed(at: r0)
+    r0 = id
+    r1 = now
+    event Dispatch.Trip.searchFailed(at: r1)
+    cmd [r0] Dispatch.Trip._stageMoved()
     react
     ret
 
@@ -506,6 +521,7 @@ func command Dispatch.Trip.searchAgain(skipped Dispatch.Driver.Id)
     r1 = id
     event Dispatch.Trip.driverSkipped(driverId: r0)
     cmd [r1] Dispatch.Trip.findDriver()
+    cmd [r1] Dispatch.Trip._stageMoved()
     react
     ret
 
@@ -521,11 +537,13 @@ func command Dispatch.Trip.expireOffer(driverId Dispatch.Driver.Id)
     r5 = ne.id r4, r0
     br r5, b2, b3
   b2:
+    cmd [r1] Dispatch.Trip._stageMoved()
     ret
   b3:
     cmd [r1] Dispatch.Trip.closeOffer(result: Dispatch.OfferOutcome.expired)
     cmd [r0] Dispatch.Driver.withdrawOffer(tripId: r1)
     cmd [r1] Dispatch.Trip.searchAgain(skipped: r0)
+    cmd [r1] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.driverDeclined(driverId Dispatch.Driver.Id)
@@ -540,38 +558,42 @@ func command Dispatch.Trip.driverDeclined(driverId Dispatch.Driver.Id)
     r5 = ne.id r4, r0
     br r5, b2, b3
   b2:
+    cmd [r1] Dispatch.Trip._stageMoved()
     ret
   b3:
     r6 = field offerTimer
     timer.delete r6
     cmd [r1] Dispatch.Trip.closeOffer(result: Dispatch.OfferOutcome.declined)
     cmd [r1] Dispatch.Trip.searchAgain(skipped: r0)
+    cmd [r1] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.closeOffer(result Dispatch.OfferOutcome)
-  slots: r0 result Dispatch.OfferOutcome, r1 list<Dispatch.Trip.Offer>, r2 int, r3 int, r4 bool, r5 o Dispatch.Trip.Offer, r6 Dispatch.OfferOutcome, r7 bool, r8 Dispatch.Trip.Offer.Id
+  slots: r0 result Dispatch.OfferOutcome, r1 id Dispatch.Trip.Id, r2 list<Dispatch.Trip.Offer>, r3 int, r4 int, r5 bool, r6 o Dispatch.Trip.Offer, r7 Dispatch.OfferOutcome, r8 bool, r9 Dispatch.Trip.Offer.Id
   b0:
-    r1 = inner.all Dispatch.Trip.Offer
-    r2 = coll.len r1
-    r3 = move 0
+    r1 = id
+    r2 = inner.all Dispatch.Trip.Offer
+    r3 = coll.len r2
+    r4 = move 0
     jmp b1
   b1:
     loop.guard
-    r4 = lt.i64 r3, r2
-    br r4, b2, b5
+    r5 = lt.i64 r4, r3
+    br r5, b2, b5
   b2:
-    r5 = coll.get r1, r3
-    r6 = rec.get r5, outcome
-    r7 = eq.enum r6, Dispatch.OfferOutcome.pending
-    br r7, b3, b4
+    r6 = coll.get r2, r4
+    r7 = rec.get r6, outcome
+    r8 = eq.enum r7, Dispatch.OfferOutcome.pending
+    br r8, b3, b4
   b3:
-    r8 = rec.get r5, id
-    cmd [r8] Dispatch.Trip.Offer.close(result: r0)
+    r9 = rec.get r6, id
+    cmd [r9] Dispatch.Trip.Offer.close(result: r0)
     jmp b4
   b4:
-    r3 = add.i64 r3, 1
+    r4 = add.i64 r4, 1
     jmp b1
   b5:
+    cmd [r1] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.assignDriver(driverId Dispatch.Driver.Id, assignedName string, assignedPlate string)
@@ -587,6 +609,7 @@ func command Dispatch.Trip.assignDriver(driverId Dispatch.Driver.Id, assignedNam
     br r7, b2, b3
   b2:
     error Dispatch.Trip.offerNoLongerValid()
+    cmd [r3] Dispatch.Trip._stageMoved()
     react
     ret
   b3:
@@ -594,26 +617,30 @@ func command Dispatch.Trip.assignDriver(driverId Dispatch.Driver.Id, assignedNam
     timer.delete r8
     cmd [r3] Dispatch.Trip.closeOffer(result: Dispatch.OfferOutcome.accepted)
     event Dispatch.Trip.driverAssigned(driverId: r0, assignedName: r1, assignedPlate: r2)
+    cmd [r3] Dispatch.Trip._stageMoved()
     react
     ret
 
 func command Dispatch.Trip.finishRide(driverId Dispatch.Driver.Id)
-  slots: r0 driverId Dispatch.Driver.Id, r1 now timestamp, r2 Dispatch.TripStage, r3 bool, r4 Dispatch.Driver.Id?, r5 bool
+  slots: r0 driverId Dispatch.Driver.Id, r1 id Dispatch.Trip.Id, r2 now timestamp, r3 Dispatch.TripStage, r4 bool, r5 Dispatch.Driver.Id?, r6 bool
   b0:
-    r1 = now
-    r2 = field stage
-    r3 = ne.enum r2, Dispatch.TripStage.assigned
-    br r3, b2, b1
+    r1 = id
+    r2 = now
+    r3 = field stage
+    r4 = ne.enum r3, Dispatch.TripStage.assigned
+    br r4, b2, b1
   b1:
-    r4 = field driver
-    r5 = ne.id r4, r0
-    br r5, b2, b3
+    r5 = field driver
+    r6 = ne.id r5, r0
+    br r6, b2, b3
   b2:
     error Dispatch.Trip.rideNotActive()
+    cmd [r1] Dispatch.Trip._stageMoved()
     react
     ret
   b3:
-    event Dispatch.Trip.rideCompleted(at: r1)
+    event Dispatch.Trip.rideCompleted(at: r2)
+    cmd [r1] Dispatch.Trip._stageMoved()
     react
     ret
 
@@ -692,6 +719,89 @@ func apply Dispatch.Trip.dispatchClosed()
     set stage, Dispatch.TripStage.cancelled
     set searchTimer, none
     set offerTimer, none
+    ret
+
+func apply Dispatch.Trip._stageEntered(from Dispatch.TripStage?, next Dispatch.TripStage)
+  slots: r0 from Dispatch.TripStage?, r1 next Dispatch.TripStage
+  b0:
+    set _stageLast, r1
+    ret
+
+func command Dispatch.Trip._stageMoved()
+  slots: r0 bool, r1 Dispatch.TripStage?, r2 Dispatch.TripStage, r3 bool, r4 Dispatch.TripStage, r5 list<Dispatch.TripStage>, r6 bool, r7 bool, r8 Dispatch.TripStage, r9 bool, r10 Dispatch.TripStage, r11 list<Dispatch.TripStage>, r12 bool, r13 bool, r14 Dispatch.TripStage, r15 bool, r16 Dispatch.TripStage, r17 list<Dispatch.TripStage>, r18 bool, r19 bool, r20 Dispatch.TripStage, r21 bool, r22 Dispatch.TripStage, r23 bool, r24 Dispatch.TripStage, r25 list<Dispatch.TripStage>, r26 bool, r27 bool, r28 Dispatch.TripStage, r29 bool, r30 Dispatch.TripStage, r31 string, r32 Dispatch.TripStage, r33 string
+  b0:
+    r0 = haserrors
+    br r0, b2, b1
+  b1:
+    r1 = field _stageLast
+    r2 = field stage
+    r3 = eq.enum r1, r2
+    br r3, b2, b3
+  b2:
+    ret
+  b3:
+    r1 = field _stageLast
+    r3 = opt.isnone r1
+    br r3, b15, b4
+  b4:
+    r2 = field _stageLast
+    r0 = eq.enum r2, Dispatch.TripStage.searching
+    br r0, b5, b6
+  b5:
+    r4 = field stage
+    r5 = coll.list Dispatch.TripStage.cancelled, Dispatch.TripStage.noDrivers, Dispatch.TripStage.offered
+    r6 = in.list r4, r5
+    r7 = not r6
+    br r7, b14, b6
+  b6:
+    r8 = field _stageLast
+    r9 = eq.enum r8, Dispatch.TripStage.offered
+    br r9, b7, b8
+  b7:
+    r10 = field stage
+    r11 = coll.list Dispatch.TripStage.assigned, Dispatch.TripStage.cancelled, Dispatch.TripStage.searching
+    r12 = in.list r10, r11
+    r13 = not r12
+    br r13, b14, b8
+  b8:
+    r14 = field _stageLast
+    r15 = eq.enum r14, Dispatch.TripStage.assigned
+    br r15, b9, b10
+  b9:
+    r16 = field stage
+    r17 = coll.list Dispatch.TripStage.cancelled, Dispatch.TripStage.completed
+    r18 = in.list r16, r17
+    r19 = not r18
+    br r19, b14, b10
+  b10:
+    r20 = field _stageLast
+    r21 = eq.enum r20, Dispatch.TripStage.completed
+    br r21, b14, b11
+  b11:
+    r22 = field _stageLast
+    r23 = eq.enum r22, Dispatch.TripStage.noDrivers
+    br r23, b12, b13
+  b12:
+    r24 = field stage
+    r25 = coll.list Dispatch.TripStage.cancelled
+    r26 = in.list r24, r25
+    r27 = not r26
+    br r27, b14, b13
+  b13:
+    r28 = field _stageLast
+    r29 = eq.enum r28, Dispatch.TripStage.cancelled
+    br r29, b14, b15
+  b14:
+    r30 = field _stageLast
+    r31 = intrinsic string(r30)
+    r32 = field stage
+    r33 = intrinsic string(r32)
+    error Dispatch.Trip.wrongTransition(machine: "stage", from: r31, next: r33)
+    ret
+  b15:
+    r1 = field _stageLast
+    r28 = field stage
+    event Dispatch.Trip._stageEntered(from: r1, next: r28)
     ret
 
 func query Ordering.OrderMart.Board(wanted Ordering.OrderStatus, pageReq PageRequest) page<Ordering.BoardRow> access=[role dispatcher]

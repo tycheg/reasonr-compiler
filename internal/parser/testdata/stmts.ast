@@ -153,7 +153,9 @@ File
                             - Arg
                                 Name: orderId
                                 Value: id
-                      To: customer
+                            - Arg
+                                Name: to
+                                Value: customer
                   - ExprStmt
                       X: CallExpr
                         Fun: OrderMart

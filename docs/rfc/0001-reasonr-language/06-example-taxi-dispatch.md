@@ -222,6 +222,14 @@ aggregate Trip
   offerTimer Timer.Id?
   searchRetries int
 
+  ## The stages a trip goes through (§15.1): a final stage has no key
+  machine(stage, [
+    searching: [offered, noDrivers, cancelled],
+    offered: [searching, assigned, cancelled],
+    assigned: [completed, cancelled],
+    noDrivers: [cancelled],
+  ])
+
   # ---------- the order (ordering.acl.rr) ----------
 
   command open(pickupPoint GeoPoint, requestedClass CarClass, price Money)

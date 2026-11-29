@@ -51,6 +51,8 @@ func (p *printer) stmt(s ast.Stmt) doc {
 			return cat(text("delete("), p.expr(b.Elems[0]), text(")"))
 		}
 		return cat(text("cancel("), p.expr(s.X), text(")"))
+	case *ast.MatchStmt:
+		return p.matchStmt(s)
 	case *ast.ForgetStmt:
 		return cat(text("forget("), p.expr(s.X), text(")"))
 	}
@@ -71,4 +73,35 @@ func (p *printer) ifStmt(s *ast.IfStmt) doc {
 		return cat(d, text("else"), p.trailing(s.ElsePos+source.Pos(len("else"))), p.stmts(e))
 	}
 	panic("format: unexpected else branch")
+}
+
+func (p *printer) matchStmt(s *ast.MatchStmt) doc {
+	type part struct {
+		pos, end source.Pos
+		d        func() doc
+	}
+	var parts []part
+	for _, arm := range s.Arms {
+		arm := arm
+		parts = append(parts, part{arm.Pos(), arm.End(), func() doc {
+			var vals concat
+			for i, v := range arm.Values {
+				if i > 0 {
+					vals = append(vals, text(", "))
+				}
+				vals = append(vals, p.ident(v))
+			}
+			return cat(vals, p.trailing(arm.Values[len(arm.Values)-1].End()), p.stmts(arm.Body))
+		}})
+	}
+	if s.Else != nil {
+		parts = append(parts, part{s.ElsePos, s.Else.End(), func() doc {
+			return cat(text("else"), p.trailing(s.ElsePos+source.Pos(len("else"))), p.stmts(s.Else))
+		}})
+	}
+	l := &lines{p: p}
+	for _, pt := range parts {
+		l.add(pt.pos, pt.end, pt.d)
+	}
+	return cat(text("match "), p.expr(s.X), p.trailing(s.X.End()), indent(hardline, l.doc()))
 }

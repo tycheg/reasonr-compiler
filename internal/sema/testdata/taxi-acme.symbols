@@ -68,6 +68,7 @@ entity Dispatch.Trip (id uuid)
   searchTimer Timer.Id?
   offerTimer Timer.Id?
   searchRetries int
+  _stageLast Dispatch.TripStage?
   command open(pickupPoint Dispatch.GeoPoint, requestedClass Dispatch.CarClass, price Dispatch.Money)
   command update(pickupPoint Dispatch.GeoPoint, requestedClass Dispatch.CarClass, price Dispatch.Money)
   command close()
@@ -97,6 +98,9 @@ entity Dispatch.Trip (id uuid)
   notification tipReceived(tripId Dispatch.Trip.Id, amount Dispatch.Money)
   error offerNoLongerValid()
   error rideNotActive()
+  error wrongTransition(machine string, from string, next string)
+  event _stageEntered(from Dispatch.TripStage?, next Dispatch.TripStage)
+  command _stageMoved()
 enum Dispatch.DriverStatus
   offline
   free

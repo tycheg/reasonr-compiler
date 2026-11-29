@@ -101,6 +101,9 @@ func (p *printer) member(m ast.Member) doc {
 		if m.Create.IsValid() {
 			anns = cat(text("@create"), hardline)
 		}
+		if m.When != nil {
+			anns = cat(anns, text("@when"), p.args(m.When.Args), hardline)
+		}
 		if m.Was != nil {
 			anns = cat(anns, text("@was("), p.ident(m.Was), text(")"), hardline)
 		}
@@ -136,7 +139,21 @@ func (p *printer) member(m ast.Member) doc {
 		for _, id := range m.Path {
 			head = cat(head, p.ident(id), text("."))
 		}
+		if m.State != nil {
+			// on enter(state), on leave(state) of a state machine
+			return cat(head, p.ident(m.Event), text("("), p.ident(m.State), text(")"), p.trailing(m.State.End()), p.stmts(m.Body))
+		}
 		return cat(head, p.ident(m.Event), p.trailing(m.Event.End()), p.stmts(m.Body))
+	case *ast.MachineDecl:
+		return cat(text("machine("), p.ident(m.Field), text(", "), p.machineMap(m.Map), text(")"))
+	case *ast.GroupDecl:
+		return cat(text("group("), p.ident(m.Name), text(", "), p.expr(m.States), text(")"))
+	case *ast.TimeoutDecl:
+		d := cat(text("timeout("), p.ident(m.State))
+		for _, a := range m.Args {
+			d = cat(d, text(", "), p.ident(a.Name), text(": "), p.expr(a.Value))
+		}
+		return cat(d, text(")"))
 	case *ast.ActorAsDecl:
 		head := cat(text("actor "), p.ident(m.To), text(" = "))
 		for i, id := range m.From {
@@ -337,4 +354,16 @@ func (p *printer) thenItem(t ast.ThenItem) doc {
 		return d
 	}
 	panic("format: unexpected test check")
+}
+
+// machineMap prints the transitions of a machine: one state per line.
+func (p *printer) machineMap(m *ast.MapLit) doc {
+	if m == nil || len(m.Entries) == 0 {
+		return text("[:]")
+	}
+	var lines concat
+	for _, e := range m.Entries {
+		lines = append(lines, hardline, p.expr(e.Key), text(": "), p.expr(e.Value), text(","))
+	}
+	return cat(text("["), indent(lines), hardline, text("]"))
 }

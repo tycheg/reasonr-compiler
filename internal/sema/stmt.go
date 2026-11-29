@@ -1,6 +1,8 @@
 package sema
 
 import (
+	"strings"
+
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
 	"github.com/tycheg/reasonr-compiler/internal/source"
@@ -86,6 +88,8 @@ func (b *body) stmt(s ast.Stmt) bool {
 		b.assign(s)
 	case *ast.IfStmt:
 		return b.ifStmt(s)
+	case *ast.MatchStmt:
+		return b.matchStmt(s)
 	case *ast.ForStmt:
 		b.loop(s.Body, func() {
 			t := b.expr(s.X, nil)
@@ -323,6 +327,7 @@ func (b *body) exprStmt(s *ast.ExprStmt) {
 		b.expr(s.X, nil)
 		return
 	}
+	b.recipient(s, call)
 	b.call(call, nil, true)
 	c := b.c.info.Calls[call]
 	if c != nil && c.Kind == CallMethod && c.Method.Kind == types.Error {
@@ -363,4 +368,96 @@ func isUntyped(x ast.Expr) bool {
 		return x.Op == token.SUB && isUntyped(x.X)
 	}
 	return false
+}
+
+// recipient moves the argument to: of a call of an own notification into the
+// statement's recipient (RFC §13, plan 0025): to is a reserved argument of
+// notifications only, so events, errors and commands may have a parameter
+// named to. The tree is shared by the programs of a module; the move is idempotent.
+func (b *body) recipient(s *ast.ExprStmt, call *ast.CallExpr) {
+	id, ok := call.Fun.(*ast.Ident)
+	if s.To != nil || !ok || b.owner == nil || call.Args == nil {
+		return
+	}
+	if m := b.owner.Method(id.Name); m == nil || m.Kind != types.Notification {
+		return
+	}
+	for i, a := range call.Args.Args {
+		if a.Name != nil && a.Name.Name == "to" {
+			s.ToPos, s.To = a.Name.Pos(), a.Value
+			call.Args.Args = append(call.Args.Args[:i:i], call.Args.Args[i+1:]...)
+			return
+		}
+	}
+}
+
+// matchStmt checks match over an enumeration value (plan 0031): the arms
+// name values of its type, each once; without else every value is covered
+// (E1272). It is checked and lowered as the if chain x in [values] … else.
+func (b *body) matchStmt(s *ast.MatchStmt) bool {
+	t := b.expr(s.X, nil)
+	en, _ := types.Unwrap(t).(*types.Enum)
+	if en == nil {
+		if !types.IsInvalid(t) {
+			b.c.bag.Add(diag.E0220, rangeOf(s.X), "match", t.String())
+		}
+		return false
+	}
+	seen := map[string]bool{}
+	for _, arm := range s.Arms {
+		for _, v := range arm.Values {
+			if en.Decl.Value(v.Name) == nil {
+				b.c.bag.Add(diag.E1271, rangeOf(v), v.Name, "of the match", en.String())
+				continue
+			}
+			if seen[v.Name] {
+				b.c.bag.Add(diag.E0102, rangeOf(v), "match", "an arm", v.Name)
+			}
+			seen[v.Name] = true
+		}
+	}
+	if s.Else == nil {
+		var missing []string
+		for _, v := range en.Decl.Values {
+			if !seen[v.Name] {
+				missing = append(missing, v.Name)
+			}
+		}
+		if len(missing) > 0 {
+			b.c.bag.Add(diag.E1272, source.Range{Start: s.Match, End: s.X.End()}, strings.Join(missing, ", "))
+		}
+	}
+	chain := matchChain(s)
+	b.c.info.Match[s] = chain
+	if chain == nil {
+		return false
+	}
+	return b.ifStmt(chain)
+}
+
+// matchChain builds the if chain of a match: if x in [a, b] … else if x in [c] … else.
+func matchChain(s *ast.MatchStmt) *ast.IfStmt {
+	var head, prev *ast.IfStmt
+	for _, arm := range s.Arms {
+		vals := make([]ast.Expr, len(arm.Values))
+		for i, v := range arm.Values {
+			vals[i] = v
+		}
+		at := arm.Values[0].Pos()
+		ifs := &ast.IfStmt{If: at, Cond: &ast.InExpr{X: s.X, OpPos: at,
+			Y: &ast.BracketExpr{Lbrack: at, Elems: vals, Rbrack: arm.Values[len(arm.Values)-1].End() - 1}}, Body: arm.Body}
+		if prev == nil {
+			head = ifs
+		} else {
+			prev.ElsePos, prev.Else = at, ifs
+		}
+		prev = ifs
+	}
+	if s.Else != nil {
+		if prev == nil {
+			return &ast.IfStmt{If: s.Match, Cond: &ast.Ident{NamePos: s.Match, Name: "true"}, Body: s.Else}
+		}
+		prev.ElsePos, prev.Else = s.ElsePos, s.Else
+	}
+	return head
 }

@@ -464,6 +464,28 @@ var (
 		"api/contract.json publishes %s, but the model has no such public command or query")
 )
 
+// E127x — state machines (plan 0031).
+var (
+	E1270 = errorSpec("E1270",
+		"not a state machine field",
+		"machine(%s, …): the field of a state machine is a field of an enumeration type of this aggregate")
+	E1271 = errorSpec("E1271",
+		"unknown state",
+		"%q is not a state of machine %s nor a group: the states are the values of %s")
+	E1272 = errorSpec("E1272",
+		"non-exhaustive match",
+		"match does not cover %s: add arms or else")
+	E1273 = errorSpec("E1273",
+		"invalid timeout",
+		"timeout(%s, …): %s")
+	E1274 = errorSpec("E1274",
+		"invalid guard",
+		"@when(…): %s")
+	W1270 = warningSpec("W1270",
+		"unreachable state",
+		"state %s of machine %s cannot be reached from %s: no transition leads to it")
+)
+
 // E12xx — external systems and fakes.
 var (
 	E1201 = errorSpec("E1201",

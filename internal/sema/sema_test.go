@@ -78,12 +78,12 @@ func TestErrors(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			p, _, err := m.Program("")
+			p, pd, err := m.Program("")
 			if err != nil {
 				t.Fatal(err)
 			}
 			_, d := Check(p)
-			diags = append(diags, d...)
+			diags = append(append(diags, pd...), d...)
 			wanttest.Check(t, fset, m.Base[0].Src, diags)
 		})
 	}

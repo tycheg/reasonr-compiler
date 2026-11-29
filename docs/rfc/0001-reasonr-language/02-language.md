@@ -626,6 +626,65 @@ Where timers are stored and how they fire is up to the engine.
 
 ---
 
+### 15.1. State machines
+
+An enumeration field may be a **state machine** (plan 0031): the states are its values, and the machine says which states each one may go to.
+
+```rr
+enum JobStatus
+  searching
+  offered
+  assigned
+  confirmed
+  done
+  cancelled
+
+aggregate Job
+  id uuid
+  status JobStatus
+  pickupAt timestamp
+  reminders int
+
+  machine(status, [
+    searching: [offered, assigned, cancelled],
+    offered: [searching, assigned, cancelled],
+    assigned: [confirmed, searching, cancelled],
+    confirmed: [done, cancelled],
+  ])
+  group(open, [searching, offered])
+  timeout(offered, after: 31s, go: searching)
+  timeout(assigned, at: pickupAt - 15m, run: remind())
+  timeout(searching, every: 20s, run: remind())
+
+  on enter(assigned)
+    reminded()
+
+  @when(confirmed)
+  command(admin) Finish()
+    finished()
+```
+
+1. **`machine(field, transitions)`** — `transitions` is a map: a state and the states it may go to. A state that is not a key is final. A type may have several machines, one per enumeration field (a ride's life cycle and its payment). An unreachable state is warning W1270; a field that is not an enumeration field of the type is E1270; an unknown state is E1271.
+2. **A transition** is the change of the field that a command makes: its state at the end of the command against the state the machine last handled. A transition the map does not allow is the built-in error `wrongTransition(machine, from, next)`, and the unit of work is cancelled.
+3. **`@when(state)`** above a command runs it only in the listed states: `@when(confirmed)`, `@when(status: [booked, assigned])`, `@when(status: confirmed, payment: authorized)` for several machines. In another state the command gives the built-in error `wrongState(machine, current)` before its body.
+4. **`timeout(state, when, what)`** — entering the state sets the timer, leaving it cancels it, so no timer identifiers are kept by hand (E1273 for wrong arguments):
+   - when: `after: duration` from entering the state, `at: timestamp` from the fields, `every: duration` while in the state;
+   - what: `run: command(…)` — a command of the type; `go: state` — a transition by the built-in event `<field>TimedOut(from, next)`.
+5. **`on enter(state)`, `on leave(state)`** are reactions to a transition: they run after the command that made it and may raise events, call commands, notify, send requests and set timers.
+6. **`group(name, [states])`** names a set of states usable wherever a state is: in `machine`, `timeout`, `@when`, `on enter`.
+7. **`match`** is a statement over an enumeration value; arms list values, `else` covers the rest, and without `else` every value must be covered (E1272):
+
+```rr
+command remind()
+  match status
+    searching, offered, assigned
+      reminded()
+    else
+      return
+```
+
+A machine compiles into the constructs above (fields, events, private commands, timers and reactions), so the engine runs it like any other model.
+
 ## 16. Projections
 
 1. **An own identifier, like an entity's:** type `OrderMart.Id`. Row access is `[martId]`; the identifier type makes it unambiguous that this is the `OrderMart` projection.

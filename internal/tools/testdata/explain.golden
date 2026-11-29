@@ -73,14 +73,14 @@ command Dispatch.Trip.DriverFound(driverId Dispatch.Driver.Id) — public
   The offer goes to the driver as the last step: if the driver is busy,
   they return the order at once (driverDeclined), and matching the next driver starts.
 Access: role matching
-Checks:
-  if ![id] || stage != searching → exit without changes
 Actions in order:
+  command _stageMoved
   deletes timer searchTimer
   schedules a timer for expireOffer
   command Dispatch.Trip.Offer.open on new Offer.Id
   event offerSent: candidate, offerTimer, searchTimer, stage
   command Dispatch.Driver.offerTrip on driverId
+  command _stageMoved
 
 === taxi Trip.findDriver
 command Dispatch.Trip.findDriver() — private
@@ -90,6 +90,7 @@ Actions in order:
   schedules a timer for searchTimedOut
   external request Dispatch.Matching.findDriver
   event searchStarted: searchTimer
+  command _stageMoved
 Called from:
   from command Dispatch.Trip.open
   from command Dispatch.Trip.searchTimedOut

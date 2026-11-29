@@ -131,6 +131,18 @@
         },
         {
           "ref": 9,
+          "name": "_stageLast",
+          "type": {
+            "kind": "enum",
+            "ref": 31,
+            "optional": true
+          },
+          "default": {
+            "kind": "none"
+          }
+        },
+        {
+          "ref": 10,
           "name": "Offer",
           "type": {
             "kind": "map",
@@ -187,6 +199,11 @@
         },
         {
           "ref": 2,
+          "name": "_stageMoved",
+          "kind": "command"
+        },
+        {
+          "ref": 3,
           "name": "assignDriver",
           "kind": "command",
           "params": [
@@ -215,12 +232,12 @@
           ]
         },
         {
-          "ref": 3,
+          "ref": 4,
           "name": "close",
           "kind": "command"
         },
         {
-          "ref": 4,
+          "ref": 5,
           "name": "closeOffer",
           "kind": "command",
           "params": [
@@ -235,7 +252,7 @@
           ]
         },
         {
-          "ref": 5,
+          "ref": 6,
           "name": "driverDeclined",
           "kind": "command",
           "params": [
@@ -250,7 +267,7 @@
           ]
         },
         {
-          "ref": 6,
+          "ref": 7,
           "name": "expireOffer",
           "kind": "command",
           "params": [
@@ -265,12 +282,12 @@
           ]
         },
         {
-          "ref": 7,
+          "ref": 8,
           "name": "findDriver",
           "kind": "command"
         },
         {
-          "ref": 8,
+          "ref": 9,
           "name": "finishRide",
           "kind": "command",
           "params": [
@@ -285,12 +302,12 @@
           ]
         },
         {
-          "ref": 9,
+          "ref": 10,
           "name": "giveUp",
           "kind": "command"
         },
         {
-          "ref": 10,
+          "ref": 11,
           "name": "open",
           "kind": "command",
           "params": [
@@ -321,7 +338,7 @@
           ]
         },
         {
-          "ref": 11,
+          "ref": 12,
           "name": "searchAgain",
           "kind": "command",
           "params": [
@@ -336,12 +353,12 @@
           ]
         },
         {
-          "ref": 12,
+          "ref": 13,
           "name": "searchTimedOut",
           "kind": "command"
         },
         {
-          "ref": 13,
+          "ref": 14,
           "name": "tip",
           "kind": "command",
           "params": [
@@ -356,7 +373,7 @@
           ]
         },
         {
-          "ref": 14,
+          "ref": 15,
           "name": "update",
           "kind": "command",
           "params": [
@@ -387,12 +404,36 @@
           ]
         },
         {
-          "ref": 15,
+          "ref": 16,
+          "name": "_stageEntered",
+          "kind": "event",
+          "params": [
+            {
+              "ref": 0,
+              "name": "from",
+              "type": {
+                "kind": "enum",
+                "ref": 31,
+                "optional": true
+              }
+            },
+            {
+              "ref": 1,
+              "name": "next",
+              "type": {
+                "kind": "enum",
+                "ref": 31
+              }
+            }
+          ]
+        },
+        {
+          "ref": 17,
           "name": "dispatchClosed",
           "kind": "event"
         },
         {
-          "ref": 16,
+          "ref": 18,
           "name": "driverAssigned",
           "kind": "event",
           "params": [
@@ -424,7 +465,7 @@
           ]
         },
         {
-          "ref": 17,
+          "ref": 19,
           "name": "driverSkipped",
           "kind": "event",
           "params": [
@@ -442,7 +483,7 @@
           ]
         },
         {
-          "ref": 18,
+          "ref": 20,
           "name": "offerSent",
           "kind": "event",
           "params": [
@@ -467,7 +508,7 @@
           ]
         },
         {
-          "ref": 19,
+          "ref": 21,
           "name": "rideCompleted",
           "kind": "event",
           "params": [
@@ -484,7 +525,7 @@
           ]
         },
         {
-          "ref": 20,
+          "ref": 22,
           "name": "searchFailed",
           "kind": "event",
           "params": [
@@ -501,7 +542,7 @@
           ]
         },
         {
-          "ref": 21,
+          "ref": 23,
           "name": "searchOpened",
           "kind": "event",
           "params": [
@@ -532,12 +573,12 @@
           ]
         },
         {
-          "ref": 22,
+          "ref": 24,
           "name": "searchRetried",
           "kind": "event"
         },
         {
-          "ref": 23,
+          "ref": 25,
           "name": "searchStarted",
           "kind": "event",
           "params": [
@@ -551,7 +592,7 @@
           ]
         },
         {
-          "ref": 24,
+          "ref": 26,
           "name": "searchUpdated",
           "kind": "event",
           "params": [
@@ -582,7 +623,7 @@
           ]
         },
         {
-          "ref": 25,
+          "ref": 27,
           "name": "rideCancelled",
           "kind": "notification",
           "params": [
@@ -597,7 +638,7 @@
           ]
         },
         {
-          "ref": 26,
+          "ref": 28,
           "name": "tipReceived",
           "kind": "notification",
           "params": [
@@ -620,17 +661,45 @@
           ]
         },
         {
-          "ref": 27,
+          "ref": 29,
           "name": "offerNoLongerValid",
           "kind": "error"
         },
         {
-          "ref": 28,
+          "ref": 30,
           "name": "rideNotActive",
           "kind": "error"
         },
         {
-          "ref": 29,
+          "ref": 31,
+          "name": "wrongTransition",
+          "kind": "error",
+          "params": [
+            {
+              "ref": 0,
+              "name": "machine",
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "ref": 1,
+              "name": "from",
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "ref": 2,
+              "name": "next",
+              "type": {
+                "kind": "string"
+              }
+            }
+          ]
+        },
+        {
+          "ref": 32,
           "name": "Offer.closed",
           "kind": "event",
           "params": [
@@ -655,7 +724,7 @@
           "innerEvent": 2
         },
         {
-          "ref": 30,
+          "ref": 33,
           "name": "Offer.opened",
           "kind": "event",
           "params": [

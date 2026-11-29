@@ -86,6 +86,13 @@ func (s *scope) stmts(list []ast.Stmt) {
 			s.pop()
 		case *ast.WhileStmt:
 			s.block(st.Body)
+		case *ast.MatchStmt:
+			for _, arm := range st.Arms {
+				s.block(arm.Body)
+			}
+			if st.Else != nil {
+				s.block(st.Else)
+			}
 		}
 	}
 }

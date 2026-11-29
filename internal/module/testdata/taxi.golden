@@ -90,6 +90,10 @@
     Notification tipReceived
     Error offerNoLongerValid
     Error rideNotActive
+    Error wrongTransition
+    Field _stageLast
+    Event _stageEntered
+    Command _stageMoved
   Enum DriverStatus
   Enum OfferOutcome
   Enum CarClass

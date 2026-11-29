@@ -41,6 +41,10 @@ func (f *fn) stmt(s ast.Stmt) {
 		f.assign(f.slots[o.Node], v)
 	case *ast.IfStmt:
 		f.ifStmt(s)
+	case *ast.MatchStmt:
+		if chain := f.l.info.Match[s]; chain != nil {
+			f.ifStmt(chain)
+		}
 	case *ast.ForStmt:
 		f.forStmt(s)
 	case *ast.WhileStmt:

@@ -88,6 +88,9 @@ func (p *parser) parseStmt() ast.Stmt {
 		p.syncLine()
 		return &ast.BadStmt{From: from, To: p.prevEnd}
 	}
+	if p.atWord("match") && p.peek(1).Kind != token.ASSIGN && p.peek(1).Kind != token.LPAREN && p.peek(1).Kind != token.DOT {
+		return p.parseMatch()
+	}
 	if p.tok.Kind.IsKeyword() && !startsExpr(p.tok.Kind) {
 		// A declaration inside a body: for example, a forgotten DEDENT or an extra indent.
 		from := p.tok.Pos
@@ -175,18 +178,8 @@ func (p *parser) parseSimpleStmt() ast.Stmt {
 		return s
 	}
 	s := &ast.ExprStmt{X: x}
-	if c, ok := x.(*ast.CallExpr); ok {
-		if _, own := c.Fun.(*ast.Ident); own {
-			// A notification's recipient is its reserved argument to:.
-			for i, a := range c.Args.Args {
-				if a.Name != nil && a.Name.Name == "to" {
-					s.ToPos, s.To = a.Name.Pos(), a.Value
-					c.Args.Args = append(c.Args.Args[:i:i], c.Args.Args[i+1:]...)
-					break
-				}
-			}
-		}
-	}
+	// The argument to: of a notification is its recipient; sema moves it
+	// to s.To once it knows the call is a notification.
 	if p.atWord("to") {
 		p.oldSyntax("to after a notification", "the argument to: recipient")
 	}
@@ -203,4 +196,46 @@ func (p *parser) parseSimpleStmt() ast.Stmt {
 func isBad(x ast.Expr) bool {
 	_, ok := x.(*ast.BadExpr)
 	return ok
+}
+
+// parseMatch parses match over an enumeration value:
+//
+//	match status
+//	  parked, incoming
+//	    kill()
+//	  else
+//	    ignored()
+func (p *parser) parseMatch() ast.Stmt {
+	s := &ast.MatchStmt{Match: p.tok.Pos}
+	p.next()
+	s.X = p.parseExpr()
+	p.expectNewline()
+	if !p.openBody(source.Range{Start: s.Match, End: s.X.End()}, whatMatch) {
+		s.EndPos = p.prevEnd
+		return s
+	}
+	p.blockLoop(func() {
+		if p.at(token.ELSE) {
+			s.ElsePos = p.tok.Pos
+			p.next()
+			p.expectNewline()
+			s.Else = p.parseBlock(source.Range{Start: s.ElsePos, End: s.ElsePos + 4}, whatElse)
+			return
+		}
+		arm := &ast.MatchArm{}
+		start := p.tok.Pos
+		for {
+			arm.Values = append(arm.Values, p.parseIdent())
+			if !p.at(token.COMMA) {
+				break
+			}
+			p.next()
+		}
+		p.expectNewline()
+		arm.Body = p.parseBlock(source.Range{Start: start, End: p.prevEnd}, whatArm)
+		s.Arms = append(s.Arms, arm)
+	})
+	p.expectDedent()
+	s.EndPos = p.prevEnd
+	return s
 }

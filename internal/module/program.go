@@ -194,7 +194,8 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	p.mergeFakes(fakes)
 	p.mergeParts()
 	if ext == nil {
-		return p, nil, nil
+		p.expandMachines(&bag)
+		return p, bag.List(), nil
 	}
 	mg := newMerger(p)
 	for _, f := range ext.Files {
@@ -210,6 +211,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	}
 	mg.finish()
 	bag.Append(mg.bag.List()...)
+	p.expandMachines(&bag)
 	return p, bag.List(), nil
 }
 

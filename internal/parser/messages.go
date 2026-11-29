@@ -24,6 +24,8 @@ var (
 	wantTextKey     = "a text key: Type.member or Screen:binding"
 	wantScreen      = "a screen or back"
 	wantPrimitive   = "a primitive: name(Primitive, …)"
+	whatMatch       = "match"
+	whatArm         = "a match arm"
 	wantClause      = "a search method: .where, .sort, .page, .limit or .select"
 	wantTestItem    = "feature, let, given, when or then"
 	wantMatches     = "'matches'"

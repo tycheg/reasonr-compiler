@@ -106,6 +106,12 @@ func buildGraph(info *sema.Info) *Graph {
 			c := info.Calls[call]
 			switch {
 			case c.Kind == sema.CallCommand, c.Kind == sema.CallMethod && c.Method.Kind == types.Command:
+				if machineMoved(c.Method.Name) {
+					// The transition handler of a state machine (plan 0031)
+					// returns at once when the state did not change: its
+					// calls from the actions it triggers end.
+					continue
+				}
 				if to := g.byKey[c.Method]; to != nil {
 					from.Edges = append(from.Edges, to)
 				}
@@ -214,4 +220,9 @@ func cyclePath(scc []*Node) []*Node {
 		}
 	}
 	return []*Node{start}
+}
+
+// machineMoved reports the generated transition handler of a state machine: _fMoved.
+func machineMoved(name string) bool {
+	return strings.HasPrefix(name, "_") && strings.HasSuffix(name, "Moved")
 }

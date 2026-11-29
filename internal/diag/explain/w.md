@@ -558,3 +558,35 @@ screen Home
 texts en
   Shop "Shop"
 ```
+
+## W1270
+
+No transition of the machine leads to the state from the first state of the enumeration (the default): it can never be entered.
+
+```rr
+enum JobStatus
+  searching
+  lost
+  done
+
+aggregate Job
+  id uuid
+  status JobStatus
+  machine(status, [
+    searching: [done],
+  ])
+```
+
+```rr
+enum JobStatus
+  searching
+  lost
+  done
+
+aggregate Job
+  id uuid
+  status JobStatus
+  machine(status, [
+    searching: [lost, done],
+  ])
+```

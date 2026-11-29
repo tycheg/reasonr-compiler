@@ -23,103 +23,104 @@ consts
   k21 Dispatch.TripStage completed
   k22 Dispatch.TripStage noDrivers
   k23 Dispatch.TripStage cancelled
-  k24 string "limit exceeded"
-  k25 duration 5000000000
-  k26 string "tx-"
-  k27 Ordering.Order.Id none
-  k28 string none
-  k29 int 10
-  k30 Ordering.CarClass comfort
-  k31 decimal 45
-  k32 decimal 30
-  k33 decimal 100
-  k34 Ordering.Currency rub
-  k35 Ordering.OrderStatus completed
-  k36 Ordering.OrderStatus paid
-  k37 Ordering.OrderStatus searching
-  k38 Ordering.OrderStatus offered
-  k39 Ordering.OrderStatus assigned
-  k40 Ordering.OrderStatus noDrivers
-  k41 Ordering.OrderStatus unpaid
-  k42 Ordering.OrderStatus cancelled
-  k43 Ordering.AssignedDriver none
-  k44 string ""
-  k45 Ordering.Money none
-  k46 decimal 0
-  k47 bool false
-  k48 float -90
-  k49 float 90
-  k50 float -180
-  k51 float 180
-  k52 Ordering.CarClass economy
-  k53 Dispatch.CarClass economy
-  k54 Dispatch.CarClass comfort
-  k55 Dispatch.Currency rub
-  k56 float 55.75
-  k57 float 37.62
-  k58 float 55.8
-  k59 float 37.6
-  k60 float 10
-  k61 string "A001AA77"
-  k62 string "Kia Rio"
-  k63 float 3
-  k64 float 5
-  k65 string "B002BB77"
-  k66 string "E003EE77"
-  k67 string "Lada Vesta"
-  k68 string "K004KK77"
-  k69 float 2
-  k70 string "+79990000077"
-  k71 string "+79990000078"
-  k72 string "1 Main Street"
-  k73 string "Anna"
-  k74 string "+79990000010"
-  k75 string "+79990000011"
-  k76 string "John"
-  k77 string "+79990000012"
-  k78 string "+79990000013"
-  k79 string "at the customer's request"
-  k80 string "+79990000014"
-  k81 string "anna@taxi.example"
-  k82 duration -604800000000000
-  k83 int 7
-  k84 int 12
-  k85 float 1
-  k86 float 30
-  k87 decimal 0.75
-  k88 string "?###??77"
-  k89 string "Hyundai Solaris"
-  k90 decimal 0.8
-  k91 string "tx-########"
-  k92 decimal 0.5
-  k93 string "changed my mind"
-  k94 string "the wait is too long"
-  k95 string "plans changed"
-  k96 duration 2400000000000
-  k97 duration 57600000000000
-  k98 string "+79990000000"
-  k99 string "+79990000001"
-  k100 string "+79990000002"
-  k101 string "Peter"
-  k102 int 50
-  k103 string "||p95"
-  k104 duration 100000000
-  k105 string "|Ordering.Customer.OrderTaxi|p99"
-  k106 duration 300000000
-  k107 string "||errors"
-  k108 string "baseline||p95"
-  k109 int 11
-  k110 decimal 1000
-  k111 decimal 50
-  k112 string "+79990000015"
-  k113 duration 240000000000
-  k114 string "+79990000016"
-  k115 string "+79990000020"
-  k116 string "+79990000021"
-  k117 string "+79990000022"
-  k118 PageRequest none
-  k119 string "+79990000023"
-  k120 string "+79990000024"
+  k24 string "stage"
+  k25 string "limit exceeded"
+  k26 duration 5000000000
+  k27 string "tx-"
+  k28 Ordering.Order.Id none
+  k29 string none
+  k30 int 10
+  k31 Ordering.CarClass comfort
+  k32 decimal 45
+  k33 decimal 30
+  k34 decimal 100
+  k35 Ordering.Currency rub
+  k36 Ordering.OrderStatus completed
+  k37 Ordering.OrderStatus paid
+  k38 Ordering.OrderStatus searching
+  k39 Ordering.OrderStatus offered
+  k40 Ordering.OrderStatus assigned
+  k41 Ordering.OrderStatus noDrivers
+  k42 Ordering.OrderStatus unpaid
+  k43 Ordering.OrderStatus cancelled
+  k44 Ordering.AssignedDriver none
+  k45 string ""
+  k46 Ordering.Money none
+  k47 decimal 0
+  k48 bool false
+  k49 float -90
+  k50 float 90
+  k51 float -180
+  k52 float 180
+  k53 Ordering.CarClass economy
+  k54 Dispatch.CarClass economy
+  k55 Dispatch.CarClass comfort
+  k56 Dispatch.Currency rub
+  k57 float 55.75
+  k58 float 37.62
+  k59 float 55.8
+  k60 float 37.6
+  k61 float 10
+  k62 string "A001AA77"
+  k63 string "Kia Rio"
+  k64 float 3
+  k65 float 5
+  k66 string "B002BB77"
+  k67 string "E003EE77"
+  k68 string "Lada Vesta"
+  k69 string "K004KK77"
+  k70 float 2
+  k71 string "+79990000077"
+  k72 string "+79990000078"
+  k73 string "1 Main Street"
+  k74 string "Anna"
+  k75 string "+79990000010"
+  k76 string "+79990000011"
+  k77 string "John"
+  k78 string "+79990000012"
+  k79 string "+79990000013"
+  k80 string "at the customer's request"
+  k81 string "+79990000014"
+  k82 string "anna@taxi.example"
+  k83 duration -604800000000000
+  k84 int 7
+  k85 int 12
+  k86 float 1
+  k87 float 30
+  k88 decimal 0.75
+  k89 string "?###??77"
+  k90 string "Hyundai Solaris"
+  k91 decimal 0.8
+  k92 string "tx-########"
+  k93 decimal 0.5
+  k94 string "changed my mind"
+  k95 string "the wait is too long"
+  k96 string "plans changed"
+  k97 duration 2400000000000
+  k98 duration 57600000000000
+  k99 string "+79990000000"
+  k100 string "+79990000001"
+  k101 string "+79990000002"
+  k102 string "Peter"
+  k103 int 50
+  k104 string "||p95"
+  k105 duration 100000000
+  k106 string "|Ordering.Customer.OrderTaxi|p99"
+  k107 duration 300000000
+  k108 string "||errors"
+  k109 string "baseline||p95"
+  k110 int 11
+  k111 decimal 1000
+  k112 decimal 50
+  k113 string "+79990000015"
+  k114 duration 240000000000
+  k115 string "+79990000016"
+  k116 string "+79990000020"
+  k117 string "+79990000021"
+  k118 string "+79990000022"
+  k119 PageRequest none
+  k120 string "+79990000023"
+  k121 string "+79990000024"
 
 func command Dispatch.Driver.Register(driverName string, driverCar Dispatch.Car)
   regs: r0 driverName string, r1 driverCar Dispatch.Car, r2 id Dispatch.Driver.Id, r3 bool
@@ -501,59 +502,64 @@ func apply Dispatch.Trip.Offer.closed(result Dispatch.OfferOutcome)
 func command Dispatch.Trip.open(pickupPoint Dispatch.GeoPoint, requestedClass Dispatch.CarClass, price Dispatch.Money)
   regs: r0 pickupPoint Dispatch.GeoPoint, r1 requestedClass Dispatch.CarClass, r2 price Dispatch.Money, r3 id Dispatch.Trip.Id
      0  id             r3
-        # contexts/Dispatch/trip.rr:29
+        # contexts/Dispatch/trip.rr:37
      1  event          Dispatch.Trip.searchOpened(pickupPoint: r0, requestedClass: r1, tripFare: r2) → Dispatch.Trip.searchOpened
-        # contexts/Dispatch/trip.rr:30
+        # contexts/Dispatch/trip.rr:38
      2  cmd            [r3].Dispatch.Trip.findDriver() → Dispatch.Trip.findDriver
-     3  ret
+     3  cmd            [r3].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     4  ret
 
 func command Dispatch.Trip.update(pickupPoint Dispatch.GeoPoint, requestedClass Dispatch.CarClass, price Dispatch.Money)
-  regs: r0 pickupPoint Dispatch.GeoPoint, r1 requestedClass Dispatch.CarClass, r2 price Dispatch.Money
-        # contexts/Dispatch/trip.rr:33
-     0  event          Dispatch.Trip.searchUpdated(pickupPoint: r0, requestedClass: r1, tripFare: r2) → Dispatch.Trip.searchUpdated
-     1  ret
+  regs: r0 pickupPoint Dispatch.GeoPoint, r1 requestedClass Dispatch.CarClass, r2 price Dispatch.Money, r3 id Dispatch.Trip.Id
+     0  id             r3
+        # contexts/Dispatch/trip.rr:41
+     1  event          Dispatch.Trip.searchUpdated(pickupPoint: r0, requestedClass: r1, tripFare: r2) → Dispatch.Trip.searchUpdated
+     2  cmd            [r3].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     3  ret
 
 func command Dispatch.Trip.close()
   regs: r0 id Dispatch.Trip.Id, r1 Timer.Id?, r2 Dispatch.Driver.Id?
   consts: r3 = k9
      0  id             r0
-        # contexts/Dispatch/trip.rr:36
+        # contexts/Dispatch/trip.rr:44
      1  field          r1, searchTimer
      2  timer.delete   r1
-        # contexts/Dispatch/trip.rr:37
+        # contexts/Dispatch/trip.rr:45
      3  field          r1, offerTimer
      4  timer.delete   r1
-        # contexts/Dispatch/trip.rr:38
+        # contexts/Dispatch/trip.rr:46
      5  cmd            [r0].Dispatch.Trip.closeOffer(result: r3) → Dispatch.Trip.closeOffer
-        # contexts/Dispatch/trip.rr:39
+        # contexts/Dispatch/trip.rr:47
      6  field          r2, candidate
      7  cmd?           [r2].Dispatch.Driver.withdrawOffer(tripId: r0) → Dispatch.Driver.withdrawOffer
-        # contexts/Dispatch/trip.rr:40
+        # contexts/Dispatch/trip.rr:48
      8  field          r2, driver
      9  cmd?           [r2].Dispatch.Driver.releaseTrip(tripId: r0) → Dispatch.Driver.releaseTrip
-        # contexts/Dispatch/trip.rr:41
+        # contexts/Dispatch/trip.rr:49
     10  field          r2, driver
     11  notify         Dispatch.Trip.rideCancelled(tripId: r0) to r2
-        # contexts/Dispatch/trip.rr:42
+        # contexts/Dispatch/trip.rr:50
     12  event          Dispatch.Trip.dispatchClosed() → Dispatch.Trip.dispatchClosed
-    13  ret
+    13  cmd            [r0].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    14  ret
 
 func command Dispatch.Trip.tip(amount Dispatch.Money)
   regs: r0 amount Dispatch.Money, r1 id Dispatch.Trip.Id, r2 Dispatch.Driver.Id?
      0  id             r1
-        # contexts/Dispatch/trip.rr:45
+        # contexts/Dispatch/trip.rr:53
      1  field          r2, driver
      2  notify         Dispatch.Trip.tipReceived(tripId: r1, amount: r0) to r2
-     3  ret
+     3  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     4  ret
 
 func command Dispatch.Trip.findDriver()
   regs: r0 id Dispatch.Trip.Id, r1 now timestamp, r2 offered set<Dispatch.Driver.Id>, r3 list<Dispatch.Trip.Offer>, r4 int, r5 int, r6 bool, r7 o Dispatch.Trip.Offer, r8 Dispatch.Driver.Id?, r9 bool, r10 Dispatch.Driver.Id, r11 timestamp, r12 timer Timer.Id, r13 Dispatch.GeoPoint, r14 Dispatch.CarClass
   consts: r15 = k5, r16 = k6, r17 = k10
      0  id             r0
      1  now            r1
-        # contexts/Dispatch/trip.rr:51
+        # contexts/Dispatch/trip.rr:59
      2  coll.set       r2, []
-        # contexts/Dispatch/trip.rr:52
+        # contexts/Dispatch/trip.rr:60
      3  inner.all      r3, Dispatch.Trip.Offer
      4  coll.len       r4, r3
      5  move           r5, r15
@@ -561,264 +567,286 @@ func command Dispatch.Trip.findDriver()
      7  lt.i32         r6, r5, r4
      8  br.false       r6, 17
      9  coll.get       r7, r3, r5
-        # contexts/Dispatch/trip.rr:53
+        # contexts/Dispatch/trip.rr:61
     10  rec.get        r8, r7, driver
     11  opt.isnone     r9, r8
     12  br.true        r9, 15
-        # contexts/Dispatch/trip.rr:54
+        # contexts/Dispatch/trip.rr:62
     13  rec.get        r10, r7, driver
     14  intrinsic      r2, set.with(r2, r10)
     15  add.i32        r5, r5, r16
     16  jmp            6
-        # contexts/Dispatch/trip.rr:55
+        # contexts/Dispatch/trip.rr:63
     17  add.ts         r11, r1, r17
     18  schedule       r12, at r11, Dispatch.Trip.searchTimedOut() → Dispatch.Trip.searchTimedOut
-        # contexts/Dispatch/trip.rr:56
+        # contexts/Dispatch/trip.rr:64
     19  field          r13, pickup
     20  field          r14, carClass
     21  request        Dispatch.Matching.findDriver(tripId: r0, pickup: r13, requestedClass: r14, exclude: r2, timeout: r12)
-        # contexts/Dispatch/trip.rr:57
+        # contexts/Dispatch/trip.rr:65
     22  event          Dispatch.Trip.searchStarted(timer: r12) → Dispatch.Trip.searchStarted
-    23  ret
+    23  cmd            [r0].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    24  ret
 
 func command Dispatch.Trip.DriverFound(driverId Dispatch.Driver.Id)
   regs: r0 driverId Dispatch.Driver.Id, r1 id Dispatch.Trip.Id, r2 now timestamp, r3 bool, r4 Dispatch.TripStage, r5 bool, r6 Timer.Id?, r7 timestamp, r8 timer Timer.Id, r9 Dispatch.Trip.Offer.Id, r10 Dispatch.GeoPoint, r11 Dispatch.Money
   consts: r12 = k11, r13 = k12
      0  id             r1
      1  now            r2
-        # contexts/Dispatch/trip.rr:63
+        # contexts/Dispatch/trip.rr:71
      2  ref.exists     r3, r1, Dispatch.Trip
-     3  br.false       r3, 19
+     3  br.false       r3, 20
      4  field          r4, stage
      5  ne.enum        r5, r4, r12
-     6  br.true        r5, 19
-        # contexts/Dispatch/trip.rr:65
+     6  br.true        r5, 20
+        # contexts/Dispatch/trip.rr:73
      7  field          r6, searchTimer
      8  timer.delete   r6
-        # contexts/Dispatch/trip.rr:66
+        # contexts/Dispatch/trip.rr:74
      9  add.ts         r7, r2, r13
     10  schedule       r8, at r7, Dispatch.Trip.expireOffer(driverId: r0) → Dispatch.Trip.expireOffer
-        # contexts/Dispatch/trip.rr:67
+        # contexts/Dispatch/trip.rr:75
     11  newid          r9, Dispatch.Trip.Offer
     12  cmd            [r9].Dispatch.Trip.Offer.open(offeredTo: r0) → Dispatch.Trip.Offer.open
-        # contexts/Dispatch/trip.rr:68
+        # contexts/Dispatch/trip.rr:76
     13  event          Dispatch.Trip.offerSent(driverId: r0, timer: r8) → Dispatch.Trip.offerSent
-        # contexts/Dispatch/trip.rr:69
+        # contexts/Dispatch/trip.rr:77
     14  field          r10, pickup
     15  field          r11, fare
     16  cmd            [r0].Dispatch.Driver.offerTrip(tripId: r1, pickup: r10, fare: r11) → Dispatch.Driver.offerTrip
-    17  react
-    18  ret
-        # contexts/Dispatch/trip.rr:64
-    19  react
-    20  ret
+    17  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    18  react
+    19  ret
+        # contexts/Dispatch/trip.rr:72
+    20  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    21  react
+    22  ret
 
 func command Dispatch.Trip.NoDriverFound()
   regs: r0 id Dispatch.Trip.Id, r1 bool, r2 Dispatch.TripStage, r3 bool, r4 Timer.Id?
   consts: r5 = k11
      0  id             r0
-        # contexts/Dispatch/trip.rr:73
+        # contexts/Dispatch/trip.rr:81
      1  ref.exists     r1, r0, Dispatch.Trip
-     2  br.false       r1, 10
+     2  br.false       r1, 11
      3  field          r2, stage
      4  ne.enum        r3, r2, r5
-     5  br.true        r3, 10
-        # contexts/Dispatch/trip.rr:75
+     5  br.true        r3, 11
+        # contexts/Dispatch/trip.rr:83
      6  field          r4, searchTimer
      7  timer.delete   r4
-        # contexts/Dispatch/trip.rr:76
+        # contexts/Dispatch/trip.rr:84
      8  cmd            [r0].Dispatch.Trip.giveUp() → Dispatch.Trip.giveUp
-     9  ret
-        # contexts/Dispatch/trip.rr:74
+     9  cmd            [r0].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
     10  ret
+        # contexts/Dispatch/trip.rr:82
+    11  cmd            [r0].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    12  ret
 
 func command Dispatch.Trip.searchTimedOut()
   regs: r0 id Dispatch.Trip.Id, r1 Dispatch.TripStage, r2 bool, r3 int
   consts: r4 = k11, r5 = k13
      0  id             r0
-        # contexts/Dispatch/trip.rr:80
+        # contexts/Dispatch/trip.rr:88
      1  field          r1, stage
      2  ne.enum        r2, r1, r4
-     3  br.false       r2, 5
-        # contexts/Dispatch/trip.rr:81
-     4  ret
-        # contexts/Dispatch/trip.rr:82
-     5  field          r3, searchRetries
-     6  ge.i32         r2, r3, r5
-     7  br.false       r2, 10
-        # contexts/Dispatch/trip.rr:83
-     8  cmd            [r0].Dispatch.Trip.giveUp() → Dispatch.Trip.giveUp
-        # contexts/Dispatch/trip.rr:84
-     9  ret
-        # contexts/Dispatch/trip.rr:85
-    10  event          Dispatch.Trip.searchRetried() → Dispatch.Trip.searchRetried
-        # contexts/Dispatch/trip.rr:86
-    11  cmd            [r0].Dispatch.Trip.findDriver() → Dispatch.Trip.findDriver
-    12  ret
+     3  br.false       r2, 6
+        # contexts/Dispatch/trip.rr:89
+     4  cmd            [r0].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     5  ret
+        # contexts/Dispatch/trip.rr:90
+     6  field          r3, searchRetries
+     7  ge.i32         r2, r3, r5
+     8  br.false       r2, 12
+        # contexts/Dispatch/trip.rr:91
+     9  cmd            [r0].Dispatch.Trip.giveUp() → Dispatch.Trip.giveUp
+        # contexts/Dispatch/trip.rr:92
+    10  cmd            [r0].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    11  ret
+        # contexts/Dispatch/trip.rr:93
+    12  event          Dispatch.Trip.searchRetried() → Dispatch.Trip.searchRetried
+        # contexts/Dispatch/trip.rr:94
+    13  cmd            [r0].Dispatch.Trip.findDriver() → Dispatch.Trip.findDriver
+    14  cmd            [r0].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    15  ret
 
 func command Dispatch.Trip.giveUp()
-  regs: r0 now timestamp
-     0  now            r0
-        # contexts/Dispatch/trip.rr:89
-     1  event          Dispatch.Trip.searchFailed(at: r0) → Dispatch.Trip.searchFailed
-     2  react
-     3  ret
+  regs: r0 id Dispatch.Trip.Id, r1 now timestamp
+     0  id             r0
+     1  now            r1
+        # contexts/Dispatch/trip.rr:97
+     2  event          Dispatch.Trip.searchFailed(at: r1) → Dispatch.Trip.searchFailed
+     3  cmd            [r0].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     4  react
+     5  ret
 
 func command Dispatch.Trip.searchAgain(skipped Dispatch.Driver.Id)
   regs: r0 skipped Dispatch.Driver.Id, r1 id Dispatch.Trip.Id
      0  id             r1
-        # contexts/Dispatch/trip.rr:92
+        # contexts/Dispatch/trip.rr:100
      1  event          Dispatch.Trip.driverSkipped(driverId: r0) → Dispatch.Trip.driverSkipped
-        # contexts/Dispatch/trip.rr:93
+        # contexts/Dispatch/trip.rr:101
      2  cmd            [r1].Dispatch.Trip.findDriver() → Dispatch.Trip.findDriver
-     3  react
-     4  ret
+     3  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     4  react
+     5  ret
 
 func command Dispatch.Trip.expireOffer(driverId Dispatch.Driver.Id)
   regs: r0 driverId Dispatch.Driver.Id, r1 id Dispatch.Trip.Id, r2 Dispatch.TripStage, r3 bool, r4 Dispatch.Driver.Id?, r5 bool
   consts: r6 = k14, r7 = k15
      0  id             r1
-        # contexts/Dispatch/trip.rr:96
+        # contexts/Dispatch/trip.rr:104
      1  field          r2, stage
      2  ne.enum        r3, r2, r6
      3  br.true        r3, 7
      4  field          r4, candidate
      5  ne.id          r5, r4, r0
-     6  br.false       r5, 8
-        # contexts/Dispatch/trip.rr:97
-     7  ret
-        # contexts/Dispatch/trip.rr:98
-     8  cmd            [r1].Dispatch.Trip.closeOffer(result: r7) → Dispatch.Trip.closeOffer
-        # contexts/Dispatch/trip.rr:99
-     9  cmd            [r0].Dispatch.Driver.withdrawOffer(tripId: r1) → Dispatch.Driver.withdrawOffer
-        # contexts/Dispatch/trip.rr:100
-    10  cmd            [r1].Dispatch.Trip.searchAgain(skipped: r0) → Dispatch.Trip.searchAgain
-    11  ret
+     6  br.false       r5, 9
+        # contexts/Dispatch/trip.rr:105
+     7  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     8  ret
+        # contexts/Dispatch/trip.rr:106
+     9  cmd            [r1].Dispatch.Trip.closeOffer(result: r7) → Dispatch.Trip.closeOffer
+        # contexts/Dispatch/trip.rr:107
+    10  cmd            [r0].Dispatch.Driver.withdrawOffer(tripId: r1) → Dispatch.Driver.withdrawOffer
+        # contexts/Dispatch/trip.rr:108
+    11  cmd            [r1].Dispatch.Trip.searchAgain(skipped: r0) → Dispatch.Trip.searchAgain
+    12  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    13  ret
 
 func command Dispatch.Trip.driverDeclined(driverId Dispatch.Driver.Id)
   regs: r0 driverId Dispatch.Driver.Id, r1 id Dispatch.Trip.Id, r2 Dispatch.TripStage, r3 bool, r4 Dispatch.Driver.Id?, r5 bool, r6 Timer.Id?
   consts: r7 = k14, r8 = k16
      0  id             r1
-        # contexts/Dispatch/trip.rr:104
+        # contexts/Dispatch/trip.rr:112
      1  field          r2, stage
      2  ne.enum        r3, r2, r7
      3  br.true        r3, 7
      4  field          r4, candidate
      5  ne.id          r5, r4, r0
-     6  br.false       r5, 8
-        # contexts/Dispatch/trip.rr:105
-     7  ret
-        # contexts/Dispatch/trip.rr:106
-     8  field          r6, offerTimer
-     9  timer.delete   r6
-        # contexts/Dispatch/trip.rr:107
-    10  cmd            [r1].Dispatch.Trip.closeOffer(result: r8) → Dispatch.Trip.closeOffer
-        # contexts/Dispatch/trip.rr:108
-    11  cmd            [r1].Dispatch.Trip.searchAgain(skipped: r0) → Dispatch.Trip.searchAgain
-    12  ret
+     6  br.false       r5, 9
+        # contexts/Dispatch/trip.rr:113
+     7  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     8  ret
+        # contexts/Dispatch/trip.rr:114
+     9  field          r6, offerTimer
+    10  timer.delete   r6
+        # contexts/Dispatch/trip.rr:115
+    11  cmd            [r1].Dispatch.Trip.closeOffer(result: r8) → Dispatch.Trip.closeOffer
+        # contexts/Dispatch/trip.rr:116
+    12  cmd            [r1].Dispatch.Trip.searchAgain(skipped: r0) → Dispatch.Trip.searchAgain
+    13  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    14  ret
 
 func command Dispatch.Trip.closeOffer(result Dispatch.OfferOutcome)
-  regs: r0 result Dispatch.OfferOutcome, r1 list<Dispatch.Trip.Offer>, r2 int, r3 int, r4 bool, r5 o Dispatch.Trip.Offer, r6 Dispatch.OfferOutcome, r7 bool, r8 Dispatch.Trip.Offer.Id
-  consts: r9 = k5, r10 = k8, r11 = k6
-        # contexts/Dispatch/trip.rr:112
-     0  inner.all      r1, Dispatch.Trip.Offer
-     1  coll.len       r2, r1
-     2  move           r3, r9
-     3  loop.guard
-     4  lt.i32         r4, r3, r2
-     5  br.false       r4, 14
-     6  coll.get       r5, r1, r3
-        # contexts/Dispatch/trip.rr:113
-     7  rec.get        r6, r5, outcome
-     8  eq.enum        r7, r6, r10
-     9  br.false       r7, 12
-        # contexts/Dispatch/trip.rr:114
-    10  rec.id         r8, r5
-    11  cmd            [r8].Dispatch.Trip.Offer.close(result: r0) → Dispatch.Trip.Offer.close
-    12  add.i32        r3, r3, r11
-    13  jmp            3
-    14  ret
+  regs: r0 result Dispatch.OfferOutcome, r1 id Dispatch.Trip.Id, r2 list<Dispatch.Trip.Offer>, r3 int, r4 int, r5 bool, r6 o Dispatch.Trip.Offer, r7 Dispatch.OfferOutcome, r8 bool, r9 Dispatch.Trip.Offer.Id
+  consts: r10 = k5, r11 = k8, r12 = k6
+     0  id             r1
+        # contexts/Dispatch/trip.rr:120
+     1  inner.all      r2, Dispatch.Trip.Offer
+     2  coll.len       r3, r2
+     3  move           r4, r10
+     4  loop.guard
+     5  lt.i32         r5, r4, r3
+     6  br.false       r5, 15
+     7  coll.get       r6, r2, r4
+        # contexts/Dispatch/trip.rr:121
+     8  rec.get        r7, r6, outcome
+     9  eq.enum        r8, r7, r11
+    10  br.false       r8, 13
+        # contexts/Dispatch/trip.rr:122
+    11  rec.id         r9, r6
+    12  cmd            [r9].Dispatch.Trip.Offer.close(result: r0) → Dispatch.Trip.Offer.close
+    13  add.i32        r4, r4, r12
+    14  jmp            4
+    15  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    16  ret
 
 func command Dispatch.Trip.assignDriver(driverId Dispatch.Driver.Id, assignedName string, assignedPlate string)
   regs: r0 driverId Dispatch.Driver.Id, r1 assignedName string, r2 assignedPlate string, r3 id Dispatch.Trip.Id, r4 Dispatch.TripStage, r5 bool, r6 Dispatch.Driver.Id?, r7 bool, r8 Timer.Id?
   consts: r9 = k14, r10 = k17
      0  id             r3
-        # contexts/Dispatch/trip.rr:119
+        # contexts/Dispatch/trip.rr:127
      1  field          r4, stage
      2  ne.enum        r5, r4, r9
      3  br.true        r5, 7
      4  field          r6, candidate
      5  ne.id          r7, r6, r0
-     6  br.false       r7, 10
-        # contexts/Dispatch/trip.rr:120
+     6  br.false       r7, 11
+        # contexts/Dispatch/trip.rr:128
      7  error          Dispatch.Trip.offerNoLongerValid()
-        # contexts/Dispatch/trip.rr:121
-     8  react
-     9  ret
-        # contexts/Dispatch/trip.rr:122
-    10  field          r8, offerTimer
-    11  timer.delete   r8
-        # contexts/Dispatch/trip.rr:123
-    12  cmd            [r3].Dispatch.Trip.closeOffer(result: r10) → Dispatch.Trip.closeOffer
-        # contexts/Dispatch/trip.rr:124
-    13  event          Dispatch.Trip.driverAssigned(driverId: r0, assignedName: r1, assignedPlate: r2) → Dispatch.Trip.driverAssigned
-    14  react
-    15  ret
+        # contexts/Dispatch/trip.rr:129
+     8  cmd            [r3].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+     9  react
+    10  ret
+        # contexts/Dispatch/trip.rr:130
+    11  field          r8, offerTimer
+    12  timer.delete   r8
+        # contexts/Dispatch/trip.rr:131
+    13  cmd            [r3].Dispatch.Trip.closeOffer(result: r10) → Dispatch.Trip.closeOffer
+        # contexts/Dispatch/trip.rr:132
+    14  event          Dispatch.Trip.driverAssigned(driverId: r0, assignedName: r1, assignedPlate: r2) → Dispatch.Trip.driverAssigned
+    15  cmd            [r3].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    16  react
+    17  ret
 
 func command Dispatch.Trip.finishRide(driverId Dispatch.Driver.Id)
-  regs: r0 driverId Dispatch.Driver.Id, r1 now timestamp, r2 Dispatch.TripStage, r3 bool, r4 Dispatch.Driver.Id?, r5 bool
-  consts: r6 = k18
-     0  now            r1
-        # contexts/Dispatch/trip.rr:127
-     1  field          r2, stage
-     2  ne.enum        r3, r2, r6
-     3  br.true        r3, 7
-     4  field          r4, driver
-     5  ne.id          r5, r4, r0
-     6  br.false       r5, 10
-        # contexts/Dispatch/trip.rr:128
-     7  error          Dispatch.Trip.rideNotActive()
-        # contexts/Dispatch/trip.rr:129
-     8  react
-     9  ret
-        # contexts/Dispatch/trip.rr:130
-    10  event          Dispatch.Trip.rideCompleted(at: r1) → Dispatch.Trip.rideCompleted
-    11  react
-    12  ret
+  regs: r0 driverId Dispatch.Driver.Id, r1 id Dispatch.Trip.Id, r2 now timestamp, r3 Dispatch.TripStage, r4 bool, r5 Dispatch.Driver.Id?, r6 bool
+  consts: r7 = k18
+     0  id             r1
+     1  now            r2
+        # contexts/Dispatch/trip.rr:135
+     2  field          r3, stage
+     3  ne.enum        r4, r3, r7
+     4  br.true        r4, 8
+     5  field          r5, driver
+     6  ne.id          r6, r5, r0
+     7  br.false       r6, 12
+        # contexts/Dispatch/trip.rr:136
+     8  error          Dispatch.Trip.rideNotActive()
+        # contexts/Dispatch/trip.rr:137
+     9  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    10  react
+    11  ret
+        # contexts/Dispatch/trip.rr:138
+    12  event          Dispatch.Trip.rideCompleted(at: r2) → Dispatch.Trip.rideCompleted
+    13  cmd            [r1].Dispatch.Trip._stageMoved() → Dispatch.Trip._stageMoved
+    14  react
+    15  ret
 
 func apply Dispatch.Trip.searchOpened(pickupPoint Dispatch.GeoPoint, requestedClass Dispatch.CarClass, tripFare Dispatch.Money)
   regs: r0 pickupPoint Dispatch.GeoPoint, r1 requestedClass Dispatch.CarClass, r2 tripFare Dispatch.Money
   consts: r3 = k11
-        # contexts/Dispatch/trip.rr:135
+        # contexts/Dispatch/trip.rr:143
      0  set            pickup, r0
-        # contexts/Dispatch/trip.rr:136
+        # contexts/Dispatch/trip.rr:144
      1  set            carClass, r1
-        # contexts/Dispatch/trip.rr:137
+        # contexts/Dispatch/trip.rr:145
      2  set            fare, r2
-        # contexts/Dispatch/trip.rr:138
+        # contexts/Dispatch/trip.rr:146
      3  set            stage, r3
      4  ret
 
 func apply Dispatch.Trip.searchUpdated(pickupPoint Dispatch.GeoPoint, requestedClass Dispatch.CarClass, tripFare Dispatch.Money)
   regs: r0 pickupPoint Dispatch.GeoPoint, r1 requestedClass Dispatch.CarClass, r2 tripFare Dispatch.Money
-        # contexts/Dispatch/trip.rr:141
+        # contexts/Dispatch/trip.rr:149
      0  set            pickup, r0
-        # contexts/Dispatch/trip.rr:142
+        # contexts/Dispatch/trip.rr:150
      1  set            carClass, r1
-        # contexts/Dispatch/trip.rr:143
+        # contexts/Dispatch/trip.rr:151
      2  set            fare, r2
      3  ret
 
 func apply Dispatch.Trip.searchStarted(timer Timer.Id)
   regs: r0 timer Timer.Id
-        # contexts/Dispatch/trip.rr:146
+        # contexts/Dispatch/trip.rr:154
      0  set            searchTimer, r0
      1  ret
 
 func apply Dispatch.Trip.searchRetried()
   regs: r0 int, r1 int
   consts: r2 = k6
-        # contexts/Dispatch/trip.rr:149
+        # contexts/Dispatch/trip.rr:157
      0  field          r0, searchRetries
      1  add.i32        r1, r0, r2
      2  set            searchRetries, r1
@@ -827,65 +855,140 @@ func apply Dispatch.Trip.searchRetried()
 func apply Dispatch.Trip.offerSent(driverId Dispatch.Driver.Id, timer Timer.Id)
   regs: r0 driverId Dispatch.Driver.Id, r1 timer Timer.Id
   consts: r2 = k19, r3 = k14
-        # contexts/Dispatch/trip.rr:152
+        # contexts/Dispatch/trip.rr:160
      0  set            candidate, r0
-        # contexts/Dispatch/trip.rr:153
+        # contexts/Dispatch/trip.rr:161
      1  set            offerTimer, r1
-        # contexts/Dispatch/trip.rr:154
+        # contexts/Dispatch/trip.rr:162
      2  set            searchTimer, r2
-        # contexts/Dispatch/trip.rr:155
+        # contexts/Dispatch/trip.rr:163
      3  set            stage, r3
      4  ret
 
 func apply Dispatch.Trip.driverSkipped(driverId Dispatch.Driver.Id)
   regs: r0 driverId Dispatch.Driver.Id
   consts: r1 = k20, r2 = k19, r3 = k11
-        # contexts/Dispatch/trip.rr:158
+        # contexts/Dispatch/trip.rr:166
      0  set            candidate, r1
-        # contexts/Dispatch/trip.rr:159
+        # contexts/Dispatch/trip.rr:167
      1  set            offerTimer, r2
-        # contexts/Dispatch/trip.rr:160
+        # contexts/Dispatch/trip.rr:168
      2  set            stage, r3
      3  ret
 
 func apply Dispatch.Trip.driverAssigned(driverId Dispatch.Driver.Id, assignedName string, assignedPlate string)
   regs: r0 driverId Dispatch.Driver.Id, r1 assignedName string, r2 assignedPlate string
   consts: r3 = k20, r4 = k19, r5 = k18
-        # contexts/Dispatch/trip.rr:163
+        # contexts/Dispatch/trip.rr:171
      0  set            driver, r0
-        # contexts/Dispatch/trip.rr:164
+        # contexts/Dispatch/trip.rr:172
      1  set            candidate, r3
-        # contexts/Dispatch/trip.rr:165
+        # contexts/Dispatch/trip.rr:173
      2  set            offerTimer, r4
-        # contexts/Dispatch/trip.rr:166
+        # contexts/Dispatch/trip.rr:174
      3  set            stage, r5
      4  ret
 
 func apply Dispatch.Trip.rideCompleted(at timestamp)
   regs: r0 at timestamp
   consts: r1 = k21
-        # contexts/Dispatch/trip.rr:169
+        # contexts/Dispatch/trip.rr:177
      0  set            stage, r1
      1  ret
 
 func apply Dispatch.Trip.searchFailed(at timestamp)
   regs: r0 at timestamp
   consts: r1 = k22, r2 = k19
-        # contexts/Dispatch/trip.rr:172
+        # contexts/Dispatch/trip.rr:180
      0  set            stage, r1
-        # contexts/Dispatch/trip.rr:173
+        # contexts/Dispatch/trip.rr:181
      1  set            searchTimer, r2
      2  ret
 
 func apply Dispatch.Trip.dispatchClosed()
   consts: r0 = k23, r1 = k19
-        # contexts/Dispatch/trip.rr:176
+        # contexts/Dispatch/trip.rr:184
      0  set            stage, r0
-        # contexts/Dispatch/trip.rr:177
+        # contexts/Dispatch/trip.rr:185
      1  set            searchTimer, r1
-        # contexts/Dispatch/trip.rr:178
+        # contexts/Dispatch/trip.rr:186
      2  set            offerTimer, r1
      3  ret
+
+func apply Dispatch.Trip._stageEntered(from Dispatch.TripStage?, next Dispatch.TripStage)
+  regs: r0 from Dispatch.TripStage?, r1 next Dispatch.TripStage
+        # contexts/Dispatch/trip.rr#machines.rr:6
+     0  set            _stageLast, r1
+     1  ret
+
+func command Dispatch.Trip._stageMoved()
+  regs: r0 bool, r1 Dispatch.TripStage?, r2 Dispatch.TripStage, r3 bool, r4 Dispatch.TripStage, r5 list<Dispatch.TripStage>, r6 bool, r7 bool, r8 Dispatch.TripStage, r9 bool, r10 Dispatch.TripStage, r11 list<Dispatch.TripStage>, r12 bool, r13 bool, r14 Dispatch.TripStage, r15 bool, r16 Dispatch.TripStage, r17 list<Dispatch.TripStage>, r18 bool, r19 bool, r20 Dispatch.TripStage, r21 bool, r22 Dispatch.TripStage, r23 bool, r24 Dispatch.TripStage, r25 list<Dispatch.TripStage>, r26 bool, r27 bool, r28 Dispatch.TripStage, r29 bool, r30 Dispatch.TripStage, r31 string, r32 Dispatch.TripStage, r33 string
+  consts: r34 = k11, r35 = k23, r36 = k22, r37 = k14, r38 = k18, r39 = k21, r40 = k24
+        # contexts/Dispatch/trip.rr#machines.rr:8
+     0  haserrors      r0
+     1  br.true        r0, 6
+     2  field          r1, _stageLast
+     3  field          r2, stage
+     4  eq.enum        r3, r1, r2
+     5  br.false       r3, 7
+        # contexts/Dispatch/trip.rr#machines.rr:9
+     6  ret
+        # contexts/Dispatch/trip.rr#machines.rr:10
+     7  field          r1, _stageLast
+     8  opt.isnone     r3, r1
+     9  br.true        r3, 54
+        # contexts/Dispatch/trip.rr#machines.rr:11
+    10  field          r2, _stageLast
+    11  eq.enum        r0, r2, r34
+    12  br.false       r0, 18
+    13  field          r4, stage
+    14  coll.list      r5, [r35, r36, r37]
+    15  in.list        r6, r4, r5
+    16  not            r7, r6
+    17  br.true        r7, 48
+    18  field          r8, _stageLast
+    19  eq.enum        r9, r8, r37
+    20  br.false       r9, 26
+    21  field          r10, stage
+    22  coll.list      r11, [r38, r35, r34]
+    23  in.list        r12, r10, r11
+    24  not            r13, r12
+    25  br.true        r13, 48
+    26  field          r14, _stageLast
+    27  eq.enum        r15, r14, r38
+    28  br.false       r15, 34
+    29  field          r16, stage
+    30  coll.list      r17, [r35, r39]
+    31  in.list        r18, r16, r17
+    32  not            r19, r18
+    33  br.true        r19, 48
+    34  field          r20, _stageLast
+    35  eq.enum        r21, r20, r39
+    36  br.true        r21, 48
+    37  field          r22, _stageLast
+    38  eq.enum        r23, r22, r36
+    39  br.false       r23, 45
+    40  field          r24, stage
+    41  coll.list      r25, [r35]
+    42  in.list        r26, r24, r25
+    43  not            r27, r26
+    44  br.true        r27, 48
+    45  field          r28, _stageLast
+    46  eq.enum        r29, r28, r35
+    47  br.false       r29, 54
+        # contexts/Dispatch/trip.rr#machines.rr:12
+    48  field          r30, _stageLast
+    49  intrinsic      r31, string(r30)
+    50  field          r32, stage
+    51  intrinsic      r33, string(r32)
+    52  error          Dispatch.Trip.wrongTransition(machine: r40, from: r31, next: r33)
+        # contexts/Dispatch/trip.rr#machines.rr:13
+    53  ret
+        # contexts/Dispatch/trip.rr#machines.rr:14
+    54  field          r1, _stageLast
+    55  field          r28, stage
+    56  event          Dispatch.Trip._stageEntered(from: r1, next: r28) → Dispatch.Trip._stageEntered
+    57  ret
 
 func query Ordering.OrderMart.Board(wanted Ordering.OrderStatus, pageReq PageRequest) page<Ordering.BoardRow>
   regs: r0 wanted Ordering.OrderStatus, r1 pageReq PageRequest, r2 page<Ordering.OrderMart>, r3 list<Ordering.OrderMart>, r4 list<Ordering.BoardRow>, r5 int, r6 int, r7 bool, r8 Ordering.OrderMart, r9 Ordering.OrderMart.Id, r10 Ordering.Order.Id, r11 Ordering.OrderStatus, r12 string?, r13 string?, r14 Ordering.BoardRow, r15 page<Ordering.BoardRow>
@@ -926,7 +1029,7 @@ func apply Ordering.Payments.configured(limitAmount decimal)
 
 func command Ordering.Payments.charge(paymentId Ordering.Order.Id, amount Ordering.Money)
   regs: r0 paymentId Ordering.Order.Id, r1 amount Ordering.Money, r2 id Ordering.Payments.Id, r3 now timestamp, r4 decimal, r5 decimal, r6 bool, r7 timestamp, r8 Timer.Id
-  consts: r9 = k24, r10 = k25
+  consts: r9 = k25, r10 = k26
      0  id             r2
      1  now            r3
         # contexts/Ordering/payments.fake.rr:14
@@ -945,7 +1048,7 @@ func command Ordering.Payments.charge(paymentId Ordering.Order.Id, amount Orderi
 
 func command Ordering.Payments.capture(paymentId Ordering.Order.Id)
   regs: r0 paymentId Ordering.Order.Id, r1 string, r2 string
-  consts: r3 = k26
+  consts: r3 = k27
         # contexts/Ordering/payments.fake.rr:20
      0  intrinsic      r1, string(r0)
      1  add.str        r2, r3, r1
@@ -1075,14 +1178,14 @@ func apply Ordering.Customer.orderStarted(orderId Ordering.Order.Id)
      1  ret
 
 func apply Ordering.Customer.orderClosed()
-  consts: r0 = k27
+  consts: r0 = k28
         # contexts/Ordering/customer.rr:74
      0  set            activeOrder, r0
      1  ret
 
 func apply Ordering.Customer.blockedForDebt(orderId Ordering.Order.Id)
   regs: r0 orderId Ordering.Order.Id
-  consts: r1 = k7, r2 = k27
+  consts: r1 = k7, r2 = k28
         # contexts/Ordering/customer.rr:77
      0  set            blocked, r1
         # contexts/Ordering/customer.rr:78
@@ -1109,7 +1212,7 @@ func query Ordering.Customer.Profile() Ordering.CustomerProfile
 
 func query Ordering.Customer.Home() Ordering.HomeAddress
   regs: r0 me Ordering.Customer.Id, r1 c Ordering.Customer?, r2 bool, r3 Ordering.HomeAddress, r4 string?
-  consts: r5 = k28
+  consts: r5 = k29
      0  me             r0
         # contexts/Ordering/customer.rr:97
      1  rec.load       r1, r0, Ordering.Customer
@@ -1126,7 +1229,7 @@ func query Ordering.Customer.Home() Ordering.HomeAddress
 
 func query Ordering.Customer.FindByPhone(phoneNumber string) list<Ordering.CustomerRow>
   regs: r0 phoneNumber string, r1 list<Ordering.Customer>, r2 list<Ordering.CustomerRow>, r3 int, r4 int, r5 bool, r6 Ordering.Customer, r7 Ordering.Customer.Id, r8 string?, r9 Ordering.CustomerRow
-  consts: r10 = k29, r11 = k5, r12 = k6
+  consts: r10 = k30, r11 = k5, r12 = k6
         # contexts/Ordering/customer.rr:104
      0  find           r1, Ordering.Customer by byPhone where phone == r0 limit r10
      1  coll.list      r2, []
@@ -1146,7 +1249,7 @@ func query Ordering.Customer.FindByPhone(phoneNumber string) list<Ordering.Custo
 
 func rule Ordering.Order.perKmRate(requestedClass Ordering.CarClass) decimal
   regs: r0 requestedClass Ordering.CarClass, r1 bool
-  consts: r2 = k30, r3 = k31, r4 = k32
+  consts: r2 = k31, r3 = k32, r4 = k33
         # contexts/Ordering/order.rr:26
      0  eq.enum        r1, r0, r2
      1  br.false       r1, 3
@@ -1157,7 +1260,7 @@ func rule Ordering.Order.perKmRate(requestedClass Ordering.CarClass) decimal
 
 func command Ordering.Order.place(customerId Ordering.Customer.Id, orderRoute Ordering.Route, requestedClass Ordering.CarClass)
   regs: r0 customerId Ordering.Customer.Id, r1 orderRoute Ordering.Route, r2 requestedClass Ordering.CarClass, r3 id Ordering.Order.Id, r4 now timestamp, r5 bool, r6 perKm decimal, r7 float, r8 decimal, r9 decimal, r10 decimal, r11 orderPrice Ordering.Money
-  consts: r12 = k33, r13 = k34
+  consts: r12 = k34, r13 = k35
      0  id             r3
      1  now            r4
         # contexts/Ordering/order.rr:35
@@ -1187,7 +1290,7 @@ func command Ordering.Order.place(customerId Ordering.Customer.Id, orderRoute Or
 
 func command Ordering.Order.PaymentCaptured(transactionId string)
   regs: r0 transactionId string, r1 id Ordering.Order.Id, r2 Ordering.OrderStatus, r3 bool, r4 Ordering.Customer.Id?, r5 Ordering.Money
-  consts: r6 = k35
+  consts: r6 = k36
      0  id             r1
         # contexts/Ordering/order.rr:52
      1  field          r2, status
@@ -1210,7 +1313,7 @@ func command Ordering.Order.PaymentCaptured(transactionId string)
 
 func command Ordering.Order.PaymentDeclined(reason string)
   regs: r0 reason string, r1 id Ordering.Order.Id, r2 Ordering.OrderStatus, r3 bool, r4 Ordering.Customer.Id?
-  consts: r5 = k35
+  consts: r5 = k36
      0  id             r1
         # contexts/Ordering/order.rr:61
      1  field          r2, status
@@ -1232,7 +1335,7 @@ func command Ordering.Order.PaymentDeclined(reason string)
 
 func command Ordering.Order.LeaveTip(amount Ordering.Money)
   regs: r0 amount Ordering.Money, r1 bool, r2 Ordering.OrderStatus, r3 bool, r4 Ordering.OrderStatus
-  consts: r5 = k36
+  consts: r5 = k37
         # contexts/Ordering/order.rr:70
      0  feature        r1, Ordering.tips
      1  br.false       r1, 11
@@ -1256,7 +1359,7 @@ func command Ordering.Order.LeaveTip(amount Ordering.Money)
 
 func command Ordering.Order.Edit(orderRoute Ordering.Route, requestedClass Ordering.CarClass)
   regs: r0 orderRoute Ordering.Route, r1 requestedClass Ordering.CarClass, r2 id Ordering.Order.Id, r3 Ordering.OrderStatus, r4 bool, r5 Ordering.OrderStatus, r6 perKm decimal, r7 float, r8 decimal, r9 decimal, r10 decimal, r11 Ordering.Money
-  consts: r12 = k37, r13 = k33, r14 = k34
+  consts: r12 = k38, r13 = k34, r14 = k35
      0  id             r2
         # contexts/Ordering/order.rr:80
      1  field          r3, status
@@ -1284,7 +1387,7 @@ func command Ordering.Order.Edit(orderRoute Ordering.Route, requestedClass Order
 
 func command Ordering.Order.Cancel(reason string)
   regs: r0 reason string, r1 id Ordering.Order.Id, r2 now timestamp, r3 Ordering.OrderStatus, r4 list<Ordering.OrderStatus>, r5 bool, r6 bool, r7 Ordering.OrderStatus, r8 Ordering.Customer.Id?
-  consts: r9 = k37, r10 = k38, r11 = k39
+  consts: r9 = k38, r10 = k39, r11 = k40
      0  id             r1
      1  now            r2
         # contexts/Ordering/order.rr:94
@@ -1380,7 +1483,7 @@ func command Ordering.Order.finishRide()
 
 func apply Ordering.Order.placed(customerId Ordering.Customer.Id, orderRoute Ordering.Route, requestedClass Ordering.CarClass, orderPrice Ordering.Money, at timestamp)
   regs: r0 customerId Ordering.Customer.Id, r1 orderRoute Ordering.Route, r2 requestedClass Ordering.CarClass, r3 orderPrice Ordering.Money, r4 at timestamp
-  consts: r5 = k37
+  consts: r5 = k38
         # contexts/Ordering/order.rr:137
      0  set            customer, r0
         # contexts/Ordering/order.rr:138
@@ -1396,20 +1499,20 @@ func apply Ordering.Order.placed(customerId Ordering.Customer.Id, orderRoute Ord
      6  ret
 
 func apply Ordering.Order.offerPending()
-  consts: r0 = k38
+  consts: r0 = k39
         # contexts/Ordering/order.rr:145
      0  set            status, r0
      1  ret
 
 func apply Ordering.Order.searchResumed()
-  consts: r0 = k37
+  consts: r0 = k38
         # contexts/Ordering/order.rr:148
      0  set            status, r0
      1  ret
 
 func apply Ordering.Order.driverConfirmed(assignedName string, assignedPlate string)
   regs: r0 assignedName string, r1 assignedPlate string
-  consts: r2 = k39
+  consts: r2 = k40
         # contexts/Ordering/order.rr:151
      0  set            driverName, r0
         # contexts/Ordering/order.rr:152
@@ -1419,27 +1522,27 @@ func apply Ordering.Order.driverConfirmed(assignedName string, assignedPlate str
      3  ret
 
 func apply Ordering.Order.searchExhausted()
-  consts: r0 = k40
+  consts: r0 = k41
         # contexts/Ordering/order.rr:156
      0  set            status, r0
      1  ret
 
 func apply Ordering.Order.rideFinished()
-  consts: r0 = k35
+  consts: r0 = k36
         # contexts/Ordering/order.rr:159
      0  set            status, r0
      1  ret
 
 func apply Ordering.Order.paymentReceived(transactionId string)
   regs: r0 transactionId string
-  consts: r1 = k36
+  consts: r1 = k37
         # contexts/Ordering/order.rr:162
      0  set            status, r1
      1  ret
 
 func apply Ordering.Order.paymentFailed(reason string)
   regs: r0 reason string
-  consts: r1 = k41
+  consts: r1 = k42
         # contexts/Ordering/order.rr:165
      0  set            status, r1
      1  ret
@@ -1462,7 +1565,7 @@ func apply Ordering.Order.edited(orderRoute Ordering.Route, requestedClass Order
 
 func apply Ordering.Order.orderCancelled(reason string, at timestamp)
   regs: r0 reason string, r1 at timestamp
-  consts: r2 = k42
+  consts: r2 = k43
         # contexts/Ordering/order.rr:176
      0  set            status, r2
      1  ret
@@ -1494,7 +1597,7 @@ func query Ordering.Order.MyOrders(pageReq PageRequest) page<Ordering.OrderRow>
 
 func query Ordering.Order.Card(orderId Ordering.Order.Id) Ordering.OrderCard
   regs: r0 orderId Ordering.Order.Id, r1 me Ordering.Customer.Id, r2 o Ordering.Order?, r3 bool, r4 Ordering.Customer.Id?, r5 bool, r6 driverInfo Ordering.AssignedDriver?, r7 string?, r8 string, r9 string?, r10 string, r11 tipAmount Ordering.Money?, r12 Ordering.OrderStatus, r13 Ordering.Money, r14 Ordering.OrderCard
-  consts: r15 = k43, r16 = k44, r17 = k45
+  consts: r15 = k44, r16 = k45, r17 = k46
      0  me             r1
         # contexts/Ordering/order.rr:205
      1  rec.load       r2, r0, Ordering.Order
@@ -1633,7 +1736,7 @@ func query Ordering.Staff.Profile() Ordering.StaffProfile
 
 func check Ordering.Money.check bool
   regs: r0 decimal, r1 bool
-  consts: r2 = k46, r3 = k7, r4 = k47
+  consts: r2 = k47, r3 = k7, r4 = k48
         # contexts/Ordering/types.rr:32
      0  field          r0, amount
      1  ge.dec         r1, r0, r2
@@ -1643,7 +1746,7 @@ func check Ordering.Money.check bool
 
 func check Ordering.GeoPoint.check bool
   regs: r0 float, r1 bool, r2 float, r3 bool, r4 float, r5 bool, r6 float, r7 bool
-  consts: r8 = k48, r9 = k49, r10 = k50, r11 = k51, r12 = k7, r13 = k47
+  consts: r8 = k49, r9 = k50, r10 = k51, r11 = k52, r12 = k7, r13 = k48
         # contexts/Ordering/types.rr:37
      0  field          r0, lat
      1  ge.f64         r1, r0, r8
@@ -1692,7 +1795,7 @@ func query Auth.User.Me() Auth.Account
 
 func acl Ordering.Order.on.placed@Dispatch(customerId Ordering.Customer.Id, orderRoute Ordering.Route, requestedClass Ordering.CarClass, orderPrice Ordering.Money, at timestamp)
   regs: r0 customerId Ordering.Customer.Id, r1 orderRoute Ordering.Route, r2 requestedClass Ordering.CarClass, r3 orderPrice Ordering.Money, r4 at timestamp, r5 id Ordering.Order.Id, r6 Dispatch.Trip.Id, r7 Ordering.GeoPoint, r8 float, r9 Ordering.GeoPoint, r10 float, r11 Dispatch.GeoPoint, r12 bool, r13 Dispatch.CarClass, r14 decimal, r15 Ordering.Currency, r16 Dispatch.Currency, r17 Dispatch.Money
-  consts: r18 = k52, r19 = k53, r20 = k54, r21 = k55
+  consts: r18 = k53, r19 = k54, r20 = k55, r21 = k56
      0  id             r5
         # contexts/Dispatch/ordering.acl.rr:8
      1  id.conv        r6, r5, Dispatch.Trip
@@ -1715,7 +1818,7 @@ func acl Ordering.Order.on.placed@Dispatch(customerId Ordering.Customer.Id, orde
 
 func acl Ordering.Order.on.edited@Dispatch(orderRoute Ordering.Route, requestedClass Ordering.CarClass, orderPrice Ordering.Money)
   regs: r0 orderRoute Ordering.Route, r1 requestedClass Ordering.CarClass, r2 orderPrice Ordering.Money, r3 id Ordering.Order.Id, r4 Dispatch.Trip.Id, r5 Ordering.GeoPoint, r6 float, r7 Ordering.GeoPoint, r8 float, r9 Dispatch.GeoPoint, r10 bool, r11 Dispatch.CarClass, r12 decimal, r13 Ordering.Currency, r14 Dispatch.Currency, r15 Dispatch.Money
-  consts: r16 = k52, r17 = k53, r18 = k54, r19 = k55
+  consts: r16 = k53, r17 = k54, r18 = k55, r19 = k56
      0  id             r3
         # contexts/Dispatch/ordering.acl.rr:16
      1  id.conv        r4, r3, Dispatch.Trip
@@ -1746,7 +1849,7 @@ func acl Ordering.Order.on.orderCancelled@Dispatch(reason string, at timestamp)
 
 func acl Ordering.Order.on.tipped@Dispatch(amount Ordering.Money)
   regs: r0 amount Ordering.Money, r1 id Ordering.Order.Id, r2 Dispatch.Trip.Id, r3 decimal, r4 Ordering.Currency, r5 Dispatch.Currency, r6 Dispatch.Money
-  consts: r7 = k55
+  consts: r7 = k56
      0  id             r1
         # contexts/Dispatch/ordering.acl.rr:28
      1  id.conv        r2, r1, Dispatch.Trip
@@ -1799,7 +1902,7 @@ func acl Dispatch.Trip.on.rideCompleted@Ordering(at timestamp)
 
 func test A Keycloak user becomes a customer
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 u1 Auth.User.Id, r17 Ordering.Customer.Id, r18 Ordering.CustomerProfile
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k47
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k71, r35 = k48
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -1844,7 +1947,7 @@ func test A Keycloak user becomes a customer
 
 func test The customer's home address from the account
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 u1 Auth.User.Id, r17 Ordering.Customer.Id, r18 Ordering.Customer.Id, r19 Ordering.HomeAddress
-  consts: r20 = k56, r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k53, r28 = k63, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k71, r36 = k72
+  consts: r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k63, r27 = k54, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k72, r36 = k73
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r22, lon: r23) → Ordering.GeoPoint.check
@@ -1892,7 +1995,7 @@ func test The customer's home address from the account
 
 func test A user updates their name in the account
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 u1 Auth.User.Id, r17 Auth.Account
-  consts: r18 = k56, r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k53, r26 = k63, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k73
+  consts: r18 = k57, r19 = k58, r20 = k59, r21 = k60, r22 = k61, r23 = k62, r24 = k63, r25 = k54, r26 = k64, r27 = k65, r28 = k66, r29 = k67, r30 = k68, r31 = k69, r32 = k70, r33 = k74
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r18, lon: r19) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
@@ -1936,7 +2039,7 @@ func test A user updates their name in the account
 
 func test Staff change the route and class of an order being matched
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 Ordering.OrderDetails
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k74, r35 = k52, r36 = k30, r37 = k37
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k75, r35 = k53, r36 = k31, r37 = k38
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -1986,7 +2089,7 @@ func test Staff change the route and class of an order being matched
 
 func test An order with an assigned driver does not change
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 d1 Dispatch.Driver.Id, r18 o1 Ordering.Order.Id, r19 Dispatch.Car, r20 Dispatch.Trip.Id
-  consts: r21 = k56, r22 = k57, r23 = k58, r24 = k59, r25 = k60, r26 = k61, r27 = k62, r28 = k53, r29 = k63, r30 = k64, r31 = k65, r32 = k66, r33 = k67, r34 = k68, r35 = k69, r36 = k75, r37 = k76, r38 = k52, r39 = k30, r40 = k39
+  consts: r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k63, r28 = k54, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k70, r36 = k76, r37 = k77, r38 = k53, r39 = k31, r40 = k40
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r23, lon: r24) → Ordering.GeoPoint.check
@@ -2047,7 +2150,7 @@ func test An order with an assigned driver does not change
 
 func test Staff place an order for a customer
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 Ordering.OrderDetails
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k77, r35 = k52, r36 = k37
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k78, r35 = k53, r36 = k38
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -2095,7 +2198,7 @@ func test Staff place an order for a customer
 
 func test An administrator cancels an order
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 Ordering.OrderDetails
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k78, r35 = k52, r36 = k79, r37 = k42
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k79, r35 = k53, r36 = k80, r37 = k43
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -2145,7 +2248,7 @@ func test An administrator cancels an order
 
 func test A customer cannot look up other customers by phone
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 list<Ordering.CustomerRow>
-  consts: r18 = k56, r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k53, r26 = k63, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k80
+  consts: r18 = k57, r19 = k58, r20 = k59, r21 = k60, r22 = k61, r23 = k62, r24 = k63, r25 = k54, r26 = k64, r27 = k65, r28 = k66, r29 = k67, r30 = k68, r31 = k69, r32 = k70, r33 = k81
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r18, lon: r19) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
@@ -2190,7 +2293,7 @@ func test A customer cannot look up other customers by phone
 
 func test A staff member changes their email
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 s1 Ordering.Staff.Id, r17 Ordering.StaffProfile
-  consts: r18 = k56, r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k53, r26 = k63, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k73, r34 = k81
+  consts: r18 = k57, r19 = k58, r20 = k59, r21 = k60, r22 = k61, r23 = k62, r24 = k63, r25 = k54, r26 = k64, r27 = k65, r28 = k66, r29 = k67, r30 = k68, r31 = k69, r32 = k70, r33 = k74, r34 = k82
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r18, lon: r19) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
@@ -2236,7 +2339,7 @@ func test A staff member changes their email
 
 func test A week of rides in Moscow
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 list<int>, r17 int, r18 int, r19 bool, r20 day int, r21 list<int>, r22 int, r23 int, r24 bool, r25 k int, r26 c Ordering.Customer.Id, r27 o Ordering.Order.Id, r28 string, r29 float, r30 Ordering.Route, r31 bool, r32 d Dispatch.Driver.Id, r33 string, r34 list<string>, r35 string, r36 Dispatch.Car, r37 Dispatch.Trip.Id, r38 bool
-  consts: r39 = k56, r40 = k57, r41 = k58, r42 = k59, r43 = k60, r44 = k61, r45 = k62, r46 = k53, r47 = k63, r48 = k64, r49 = k65, r50 = k66, r51 = k67, r52 = k68, r53 = k69, r54 = k82, r55 = k83, r56 = k5, r57 = k84, r58 = k85, r59 = k86, r60 = k52, r61 = k87, r62 = k88, r63 = k89, r64 = k90, r65 = k91, r66 = k92, r67 = k93, r68 = k94, r69 = k95, r70 = k96, r71 = k6, r72 = k97
+  consts: r39 = k57, r40 = k58, r41 = k59, r42 = k60, r43 = k61, r44 = k62, r45 = k63, r46 = k54, r47 = k64, r48 = k65, r49 = k66, r50 = k67, r51 = k68, r52 = k69, r53 = k70, r54 = k83, r55 = k84, r56 = k5, r57 = k85, r58 = k86, r59 = k87, r60 = k53, r61 = k88, r62 = k89, r63 = k90, r64 = k91, r65 = k92, r66 = k93, r67 = k94, r68 = k95, r69 = k96, r70 = k97, r71 = k6, r72 = k98
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r39, lon: r40) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r41, lon: r42) → Ordering.GeoPoint.check
@@ -2344,7 +2447,7 @@ func test A week of rides in Moscow
 
 func test The driver accepts the offer and the order is assigned
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 d1 Dispatch.Driver.Id, r18 o1 Ordering.Order.Id, r19 Dispatch.Trip.Id, r20 Ordering.OrderCard, r21 Dispatch.DriverState, r22 Dispatch.Trip.Id
-  consts: r23 = k56, r24 = k57, r25 = k58, r26 = k59, r27 = k60, r28 = k61, r29 = k62, r30 = k53, r31 = k63, r32 = k64, r33 = k65, r34 = k66, r35 = k67, r36 = k68, r37 = k69, r38 = k98, r39 = k76, r40 = k52, r41 = k39, r42 = k3
+  consts: r23 = k57, r24 = k58, r25 = k59, r26 = k60, r27 = k61, r28 = k62, r29 = k63, r30 = k54, r31 = k64, r32 = k65, r33 = k66, r34 = k67, r35 = k68, r36 = k69, r37 = k70, r38 = k99, r39 = k77, r40 = k53, r41 = k40, r42 = k3
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r23, lon: r24) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r25, lon: r26) → Ordering.GeoPoint.check
@@ -2409,7 +2512,7 @@ func test The driver accepts the offer and the order is assigned
 
 func test A busy driver: the order goes to the next driver
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 c2 Ordering.Customer.Id, r18 d1 Dispatch.Driver.Id, r19 o1 Ordering.Order.Id, r20 o2 Ordering.Order.Id, r21 Dispatch.Trip.Id, r22 Dispatch.Trip.Id, r23 Dispatch.Trip.Id, r24 set<Dispatch.Driver.Id>, r25 Ordering.OrderCard, r26 Dispatch.DriverState, r27 Dispatch.Trip.Id
-  consts: r28 = k56, r29 = k57, r30 = k58, r31 = k59, r32 = k60, r33 = k61, r34 = k62, r35 = k53, r36 = k63, r37 = k64, r38 = k65, r39 = k66, r40 = k67, r41 = k68, r42 = k69, r43 = k99, r44 = k100, r45 = k76, r46 = k52, r47 = k37, r48 = k3
+  consts: r28 = k57, r29 = k58, r30 = k59, r31 = k60, r32 = k61, r33 = k62, r34 = k63, r35 = k54, r36 = k64, r37 = k65, r38 = k66, r39 = k67, r40 = k68, r41 = k69, r42 = k70, r43 = k100, r44 = k101, r45 = k77, r46 = k53, r47 = k38, r48 = k3
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r28, lon: r29) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r30, lon: r31) → Ordering.GeoPoint.check
@@ -2487,7 +2590,7 @@ func test A busy driver: the order goes to the next driver
 
 func test A search without an answer restarts
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 Dispatch.Trip.Id, r19 Ordering.OrderCard
-  consts: r20 = k56, r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k53, r28 = k63, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k98, r36 = k52, r37 = k10, r38 = k37
+  consts: r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k63, r27 = k54, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k99, r36 = k53, r37 = k10, r38 = k38
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r22, lon: r23) → Ordering.GeoPoint.check
@@ -2540,7 +2643,7 @@ func test A search without an answer restarts
 
 func test The car plate is unique
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 d1 Dispatch.Driver.Id, r17 d2 Dispatch.Driver.Id
-  consts: r18 = k56, r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k53, r26 = k63, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k76, r34 = k101
+  consts: r18 = k57, r19 = k58, r20 = k59, r21 = k60, r22 = k61, r23 = k62, r24 = k63, r25 = k54, r26 = k64, r27 = k65, r28 = k66, r29 = k67, r30 = k68, r31 = k69, r32 = k70, r33 = k77, r34 = k102
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r18, lon: r19) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
@@ -2587,7 +2690,7 @@ func test The car plate is unique
 
 func test After forgetting personal data the phone is unreadable
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 Ordering.CustomerProfile
-  consts: r18 = k56, r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k53, r26 = k63, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k98, r34 = k28
+  consts: r18 = k57, r19 = k58, r20 = k59, r21 = k60, r22 = k61, r23 = k62, r24 = k63, r25 = k54, r26 = k64, r27 = k65, r28 = k66, r29 = k67, r30 = k68, r31 = k69, r32 = k70, r33 = k99, r34 = k29
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r18, lon: r19) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
@@ -2633,7 +2736,7 @@ func test After forgetting personal data the phone is unreadable
 
 func test Another customer may take a forgotten customer's number
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 c2 Ordering.Customer.Id, r18 Ordering.CustomerProfile, r19 Ordering.CustomerProfile
-  consts: r20 = k56, r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k53, r28 = k63, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k98, r36 = k28
+  consts: r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k63, r27 = k54, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k99, r36 = k29
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r22, lon: r23) → Ordering.GeoPoint.check
@@ -2686,7 +2789,7 @@ func test Another customer may take a forgotten customer's number
 
 func test Forgetting with an active order erases nothing
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 Ordering.CustomerProfile
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k98, r35 = k52
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k99, r35 = k53
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -2738,7 +2841,7 @@ func test Forgetting with an active order erases nothing
 
 func test Another customer's order is not visible
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 c2 Ordering.Customer.Id, r18 o1 Ordering.Order.Id, r19 Ordering.OrderCard
-  consts: r20 = k56, r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k53, r28 = k63, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k99, r36 = k100, r37 = k52
+  consts: r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k63, r27 = k54, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k100, r36 = k101, r37 = k53
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r22, lon: r23) → Ordering.GeoPoint.check
@@ -2791,7 +2894,7 @@ func test Another customer's order is not visible
 
 func test Peak hour
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 list<int>, r17 int, r18 int, r19 bool, r20 i int, r21 d Dispatch.Driver.Id, r22 string, r23 string, r24 Dispatch.Car, r25 c Ordering.Customer.Id, r26 o Ordering.Order.Id, r27 Ordering.OrderCard
-  consts: r28 = k56, r29 = k57, r30 = k58, r31 = k59, r32 = k60, r33 = k61, r34 = k62, r35 = k53, r36 = k63, r37 = k64, r38 = k65, r39 = k66, r40 = k67, r41 = k68, r42 = k69, r43 = k102, r44 = k5, r45 = k88, r46 = k6, r47 = k52
+  consts: r28 = k57, r29 = k58, r30 = k59, r31 = k60, r32 = k61, r33 = k62, r34 = k63, r35 = k54, r36 = k64, r37 = k65, r38 = k66, r39 = k67, r40 = k68, r41 = k69, r42 = k70, r43 = k103, r44 = k5, r45 = k89, r46 = k6, r47 = k53
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r28, lon: r29) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r30, lon: r31) → Ordering.GeoPoint.check
@@ -2858,7 +2961,7 @@ func test Peak hour
 
 func test Peak hour then0 bool
   regs: r0 duration, r1 bool
-  consts: r2 = k103, r3 = k104
+  consts: r2 = k104, r3 = k105
         # contexts/Ordering/peak.perf.rr:25
      0  intrinsic      r0, perf.stat(r2)
      1  lt.dur         r1, r0, r3
@@ -2866,7 +2969,7 @@ func test Peak hour then0 bool
 
 func test Peak hour then1 bool
   regs: r0 duration, r1 bool
-  consts: r2 = k105, r3 = k106
+  consts: r2 = k106, r3 = k107
         # contexts/Ordering/peak.perf.rr:26
      0  intrinsic      r0, perf.stat(r2)
      1  lt.dur         r1, r0, r3
@@ -2874,7 +2977,7 @@ func test Peak hour then1 bool
 
 func test Peak hour then2 bool
   regs: r0 int, r1 bool
-  consts: r2 = k107, r3 = k5
+  consts: r2 = k108, r3 = k5
         # contexts/Ordering/peak.perf.rr:27
      0  intrinsic      r0, perf.stat(r2)
      1  eq.i32         r1, r0, r3
@@ -2882,7 +2985,7 @@ func test Peak hour then2 bool
 
 func test Peak hour then3 baseline bool
   regs: r0 duration, r1 duration, r2 duration, r3 duration, r4 bool
-  consts: r5 = k103, r6 = k29, r7 = k108, r8 = k109
+  consts: r5 = k104, r6 = k30, r7 = k109, r8 = k110
         # contexts/Ordering/peak.perf.rr:28
      0  intrinsic      r0, perf.stat(r5)
      1  mul.dur        r1, r0, r6
@@ -2893,7 +2996,7 @@ func test Peak hour then3 baseline bool
 
 func test A ride on fakes: matching, the ride, payment
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 d1 Dispatch.Driver.Id, r18 o1 Ordering.Order.Id, r19 list<Dispatch.Driver.Id>, r20 Ordering.OrderCard
-  consts: r21 = k56, r22 = k57, r23 = k58, r24 = k59, r25 = k60, r26 = k61, r27 = k62, r28 = k53, r29 = k63, r30 = k64, r31 = k65, r32 = k66, r33 = k67, r34 = k68, r35 = k69, r36 = k110, r37 = k74, r38 = k76, r39 = k52, r40 = k25, r41 = k36
+  consts: r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k63, r28 = k54, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k70, r36 = k111, r37 = k75, r38 = k77, r39 = k53, r40 = k26, r41 = k37
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r23, lon: r24) → Ordering.GeoPoint.check
@@ -2960,7 +3063,7 @@ func test A ride on fakes: matching, the ride, payment
 
 func test A customer tips the driver
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 d1 Dispatch.Driver.Id, r18 o1 Ordering.Order.Id, r19 list<Dispatch.Driver.Id>, r20 Ordering.Money, r21 Dispatch.Trip.Id, r22 Ordering.OrderCard, r23 Ordering.Money
-  consts: r24 = k56, r25 = k57, r26 = k58, r27 = k59, r28 = k60, r29 = k61, r30 = k62, r31 = k53, r32 = k63, r33 = k64, r34 = k65, r35 = k66, r36 = k67, r37 = k68, r38 = k69, r39 = k110, r40 = k78, r41 = k76, r42 = k52, r43 = k25, r44 = k111, r45 = k34, r46 = k36
+  consts: r24 = k57, r25 = k58, r26 = k59, r27 = k60, r28 = k61, r29 = k62, r30 = k63, r31 = k54, r32 = k64, r33 = k65, r34 = k66, r35 = k67, r36 = k68, r37 = k69, r38 = k70, r39 = k111, r40 = k79, r41 = k77, r42 = k53, r43 = k26, r44 = k112, r45 = k35, r46 = k37
         # contexts/Ordering/ride.test.rr:30
      0  test.feature   Ordering.tips
         # contexts/Ordering/admin.test.rr:3
@@ -3034,7 +3137,7 @@ func test A customer tips the driver
 
 func test No tips before payment
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 d1 Dispatch.Driver.Id, r18 o1 Ordering.Order.Id, r19 list<Dispatch.Driver.Id>, r20 Ordering.Money
-  consts: r21 = k56, r22 = k57, r23 = k58, r24 = k59, r25 = k60, r26 = k61, r27 = k62, r28 = k53, r29 = k63, r30 = k64, r31 = k65, r32 = k66, r33 = k67, r34 = k68, r35 = k69, r36 = k80, r37 = k76, r38 = k52, r39 = k111, r40 = k34, r41 = k39
+  consts: r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k63, r28 = k54, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k70, r36 = k81, r37 = k77, r38 = k53, r39 = k112, r40 = k35, r41 = k40
         # contexts/Ordering/ride.test.rr:51
      0  test.feature   Ordering.tips
         # contexts/Ordering/admin.test.rr:3
@@ -3097,7 +3200,7 @@ func test No tips before payment
 
 func test A payment over the limit is declined
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 d1 Dispatch.Driver.Id, r18 o1 Ordering.Order.Id, r19 list<Dispatch.Driver.Id>, r20 Ordering.OrderCard
-  consts: r21 = k56, r22 = k57, r23 = k58, r24 = k59, r25 = k60, r26 = k61, r27 = k62, r28 = k53, r29 = k63, r30 = k64, r31 = k65, r32 = k66, r33 = k67, r34 = k68, r35 = k69, r36 = k33, r37 = k75, r38 = k76, r39 = k52, r40 = k24, r41 = k41
+  consts: r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k63, r28 = k54, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k70, r36 = k34, r37 = k76, r38 = k77, r39 = k53, r40 = k25, r41 = k42
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r23, lon: r24) → Ordering.GeoPoint.check
@@ -3162,7 +3265,7 @@ func test A payment over the limit is declined
 
 func test No free drivers
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 list<Dispatch.Driver.Id>, r19 Ordering.OrderCard
-  consts: r20 = k56, r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k53, r28 = k63, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k77, r36 = k52, r37 = k40
+  consts: r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k63, r27 = k54, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k78, r36 = k53, r37 = k41
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r22, lon: r23) → Ordering.GeoPoint.check
@@ -3215,7 +3318,7 @@ func test No free drivers
 
 func test The first driver is busy: the fake offers the next one
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 c2 Ordering.Customer.Id, r18 d1 Dispatch.Driver.Id, r19 d2 Dispatch.Driver.Id, r20 o1 Ordering.Order.Id, r21 o2 Ordering.Order.Id, r22 list<Dispatch.Driver.Id>, r23 Dispatch.Trip.Id, r24 set<Dispatch.Driver.Id>, r25 Ordering.OrderCard, r26 Dispatch.DriverState
-  consts: r27 = k56, r28 = k57, r29 = k58, r30 = k59, r31 = k60, r32 = k61, r33 = k62, r34 = k53, r35 = k63, r36 = k64, r37 = k65, r38 = k66, r39 = k67, r40 = k68, r41 = k69, r42 = k78, r43 = k80, r44 = k76, r45 = k101, r46 = k52, r47 = k38, r48 = k2
+  consts: r27 = k57, r28 = k58, r29 = k59, r30 = k60, r31 = k61, r32 = k62, r33 = k63, r34 = k54, r35 = k64, r36 = k65, r37 = k66, r38 = k67, r39 = k68, r40 = k69, r41 = k70, r42 = k79, r43 = k81, r44 = k77, r45 = k102, r46 = k53, r47 = k39, r48 = k2
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r27, lon: r28) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r29, lon: r30) → Ordering.GeoPoint.check
@@ -3295,7 +3398,7 @@ func test The first driver is busy: the fake offers the next one
 
 func test The matching service is silent: no drivers after three attempts
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 Ordering.OrderCard
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k112, r35 = k52, r36 = k113, r37 = k40
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k113, r35 = k53, r36 = k114, r37 = k41
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -3349,7 +3452,7 @@ func test The matching service is silent: no drivers after three attempts
 
 func test Cancelling an order while matching is silent
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 Ordering.OrderCard
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k114, r35 = k52, r36 = k93, r37 = k10, r38 = k42
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k115, r35 = k53, r36 = k94, r37 = k10, r38 = k43
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -3403,7 +3506,7 @@ func test Cancelling an order while matching is silent
 
 func test A driver goes online
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 d1 Dispatch.Driver.Id, r17 Dispatch.DriverState
-  consts: r18 = k56, r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k53, r26 = k63, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k76, r34 = k1
+  consts: r18 = k57, r19 = k58, r20 = k59, r21 = k60, r22 = k61, r23 = k62, r24 = k63, r25 = k54, r26 = k64, r27 = k65, r28 = k66, r29 = k67, r30 = k68, r31 = k69, r32 = k70, r33 = k77, r34 = k1
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r18, lon: r19) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
@@ -3449,7 +3552,7 @@ func test A driver goes online
 
 func test A driver goes offline
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 d1 Dispatch.Driver.Id, r17 Dispatch.DriverState
-  consts: r18 = k56, r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k53, r26 = k63, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k76, r34 = k0
+  consts: r18 = k57, r19 = k58, r20 = k59, r21 = k60, r22 = k61, r23 = k62, r24 = k63, r25 = k54, r26 = k64, r27 = k65, r28 = k66, r29 = k67, r30 = k68, r31 = k69, r32 = k70, r33 = k77, r34 = k0
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r18, lon: r19) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
@@ -3497,7 +3600,7 @@ func test A driver goes offline
 
 func test A driver declines an offer
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 d1 Dispatch.Driver.Id, r18 o1 Ordering.Order.Id, r19 Dispatch.Trip.Id, r20 Dispatch.Trip.Id, r21 set<Dispatch.Driver.Id>, r22 Dispatch.DriverState
-  consts: r23 = k56, r24 = k57, r25 = k58, r26 = k59, r27 = k60, r28 = k61, r29 = k62, r30 = k53, r31 = k63, r32 = k64, r33 = k65, r34 = k66, r35 = k67, r36 = k68, r37 = k69, r38 = k115, r39 = k76, r40 = k52, r41 = k1
+  consts: r23 = k57, r24 = k58, r25 = k59, r26 = k60, r27 = k61, r28 = k62, r29 = k63, r30 = k54, r31 = k64, r32 = k65, r33 = k66, r34 = k67, r35 = k68, r36 = k69, r37 = k70, r38 = k116, r39 = k77, r40 = k53, r41 = k1
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r23, lon: r24) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r25, lon: r26) → Ordering.GeoPoint.check
@@ -3560,7 +3663,7 @@ func test A driver declines an offer
 
 func test A passenger cancels their order
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 Ordering.OrderCard
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k116, r35 = k52, r36 = k93, r37 = k42
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k117, r35 = k53, r36 = k94, r37 = k43
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -3610,7 +3713,7 @@ func test A passenger cancels their order
 
 func test A passenger opens their orders
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 page<Ordering.OrderRow>, r19 Ordering.OrderCard
-  consts: r20 = k56, r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k53, r28 = k63, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k117, r36 = k52, r37 = k118, r38 = k37
+  consts: r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k63, r27 = k54, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k118, r36 = k53, r37 = k119, r38 = k38
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r22, lon: r23) → Ordering.GeoPoint.check
@@ -3660,7 +3763,7 @@ func test A passenger opens their orders
 
 func test Staff open the orders being matched
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 page<Ordering.OrderRow>, r19 Ordering.OrderDetails
-  consts: r20 = k56, r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k53, r28 = k63, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k119, r36 = k52, r37 = k37, r38 = k118
+  consts: r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k63, r27 = k54, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k120, r36 = k53, r37 = k38, r38 = k119
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r22, lon: r23) → Ordering.GeoPoint.check
@@ -3710,7 +3813,7 @@ func test Staff open the orders being matched
 
 func test The dispatcher opens the order board
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 c1 Ordering.Customer.Id, r17 o1 Ordering.Order.Id, r18 page<Ordering.BoardRow>, r19 Ordering.OrderDetails
-  consts: r20 = k56, r21 = k57, r22 = k58, r23 = k59, r24 = k60, r25 = k61, r26 = k62, r27 = k53, r28 = k63, r29 = k64, r30 = k65, r31 = k66, r32 = k67, r33 = k68, r34 = k69, r35 = k120, r36 = k52, r37 = k37, r38 = k118
+  consts: r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k63, r27 = k54, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k70, r35 = k121, r36 = k53, r37 = k38, r38 = k119
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r20, lon: r21) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r22, lon: r23) → Ordering.GeoPoint.check
@@ -3760,7 +3863,7 @@ func test The dispatcher opens the order board
 
 func test The dispatcher opens the free drivers
   regs: r0 Ordering.GeoPoint, r1 Ordering.GeoPoint, r2 adminRide Ordering.Route, r3 moscow Ordering.GeoPoint, r4 car1 Dispatch.Car, r5 center Ordering.GeoPoint, r6 ride Ordering.Route, r7 peakPoint Ordering.GeoPoint, r8 peakRide Ordering.Route, r9 kia Dispatch.Car, r10 lada Dispatch.Car, r11 point Ordering.GeoPoint, r12 trip Ordering.Route, r13 car Dispatch.Car, r14 here Ordering.GeoPoint, r15 hop Ordering.Route, r16 d1 Dispatch.Driver.Id, r17 page<Dispatch.DriverInfo>, r18 Dispatch.DriverState
-  consts: r19 = k56, r20 = k57, r21 = k58, r22 = k59, r23 = k60, r24 = k61, r25 = k62, r26 = k53, r27 = k63, r28 = k64, r29 = k65, r30 = k66, r31 = k67, r32 = k68, r33 = k69, r34 = k76, r35 = k118, r36 = k1
+  consts: r19 = k57, r20 = k58, r21 = k59, r22 = k60, r23 = k61, r24 = k62, r25 = k63, r26 = k54, r27 = k64, r28 = k65, r29 = k66, r30 = k67, r31 = k68, r32 = k69, r33 = k70, r34 = k77, r35 = k119, r36 = k1
         # contexts/Ordering/admin.test.rr:3
      0  val.new        r0, Ordering.GeoPoint(lat: r19, lon: r20) → Ordering.GeoPoint.check
      1  val.new        r1, Ordering.GeoPoint(lat: r21, lon: r22) → Ordering.GeoPoint.check
@@ -3838,34 +3941,34 @@ func ui ui.Dispatch.Shift:Driver.FinishRide.if(status Dispatch.DriverStatus) boo
 
 func ui ui.Ordering.AdminOrders:Order.Cancel.if(status Ordering.OrderStatus) bool
   regs: r0 status Ordering.OrderStatus, r1 list<Ordering.OrderStatus>, r2 bool
-  consts: r3 = k37, r4 = k38, r5 = k39
+  consts: r3 = k38, r4 = k39, r5 = k40
      0  coll.list      r1, [r3, r4, r5]
      1  in.list        r2, r0, r1
      2  ret.val        r2
 
 func ui ui.Ordering.AdminOrder:Order.Edit.if(status Ordering.OrderStatus) bool
   regs: r0 status Ordering.OrderStatus, r1 bool
-  consts: r2 = k37
+  consts: r2 = k38
      0  eq.enum        r1, r0, r2
      1  ret.val        r1
 
 func ui ui.Ordering.AdminOrder:Order.Cancel.if(status Ordering.OrderStatus) bool
   regs: r0 status Ordering.OrderStatus, r1 list<Ordering.OrderStatus>, r2 bool
-  consts: r3 = k37, r4 = k38, r5 = k39
+  consts: r3 = k38, r4 = k39, r5 = k40
      0  coll.list      r1, [r3, r4, r5]
      1  in.list        r2, r0, r1
      2  ret.val        r2
 
 func ui ui.Ordering.MyOrder:Order.Cancel.if(status Ordering.OrderStatus) bool
   regs: r0 status Ordering.OrderStatus, r1 list<Ordering.OrderStatus>, r2 bool
-  consts: r3 = k37, r4 = k38, r5 = k39
+  consts: r3 = k38, r4 = k39, r5 = k40
      0  coll.list      r1, [r3, r4, r5]
      1  in.list        r2, r0, r1
      2  ret.val        r2
 
 func ui ui.Ordering.MyOrder:Order.LeaveTip.if(status Ordering.OrderStatus) bool
   regs: r0 status Ordering.OrderStatus, r1 bool, r2 bool, r3 bool
-  consts: r4 = k36, r5 = k7, r6 = k47
+  consts: r4 = k37, r5 = k7, r6 = k48
      0  feature        r1, Ordering.tips
      1  br.false       r1, 6
      2  eq.enum        r2, r0, r4

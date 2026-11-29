@@ -27,6 +27,7 @@ const usage = `Usage:
   reasonr ui eject [--extension name] App [path]
   reasonr explain [--extension name] Type[.method] [path]
   reasonr graph [--extension name] [--entity Type | --app App | --contexts] [--format mermaid|dot] [path]
+  reasonr states [Type] [path]   the state machines as Mermaid diagrams
   reasonr pii [--extension name] [--format text|json] [path]
   reasonr extract Context [path]
   reasonr api publish|unpublish Method... [path]
@@ -143,6 +144,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return explainCmd(args[1:], stdout, stderr)
 	case "graph":
 		return graphCmd(args[1:], stdout, stderr)
+	case "states":
+		return statesCmd(args[1:], stdout, stderr)
 	case "extract":
 		return extractCmd(args[1:], stdout, stderr)
 	case "api":

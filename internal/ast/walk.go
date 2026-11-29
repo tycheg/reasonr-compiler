@@ -381,7 +381,26 @@ func walkChildren(v Visitor, node Node) {
 			walkIdent(v, id)
 		}
 		walkIdent(v, n.Event)
+		walkIdent(v, n.State)
 		walkBlock(v, n.Body)
+	case *MachineDecl:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.Field)
+		if n.Map != nil {
+			Walk(v, n.Map)
+		}
+	case *GroupDecl:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.Name)
+		if n.States != nil {
+			Walk(v, n.States)
+		}
+	case *TimeoutDecl:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.State)
+		for _, a := range n.Args {
+			Walk(v, a)
+		}
 	case *ActorAsDecl:
 		walkDoc(v, n.Doc)
 		toFirst := len(n.From) > 0 && n.To.Pos() < n.From[0].Pos() // actor Customer = Auth.User
@@ -489,6 +508,17 @@ func walkChildren(v Visitor, node Node) {
 	case *AssignStmt:
 		walkExpr(v, n.Target)
 		walkExpr(v, n.Value)
+	case *MatchStmt:
+		walkExpr(v, n.X)
+		for _, arm := range n.Arms {
+			for _, id := range arm.Values {
+				walkIdent(v, id)
+			}
+			walkBlock(v, arm.Body)
+		}
+		if n.Else != nil {
+			walkBlock(v, n.Else)
+		}
 	case *IfStmt:
 		walkExpr(v, n.Cond)
 		walkBlock(v, n.Body)

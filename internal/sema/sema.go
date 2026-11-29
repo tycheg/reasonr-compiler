@@ -43,6 +43,8 @@ type Info struct {
 	// On are the ACL reactions to events of the source bounded context (on
 	// Ordering.Order.placed): the entity and the event.
 	On map[*ast.OnDecl]*OnEvent
+	// Match is the if chain each match statement is checked and lowered as (plan 0031).
+	Match map[*ast.MatchStmt]*ast.IfStmt
 	// ACLs are the anti-corruption layers in declaration order.
 	ACLs []*ACL
 	// TypeExprs are the resolved type expressions.
@@ -132,6 +134,7 @@ func Check(p *module.Program) (*Info, []*diag.Diagnostic) {
 		FeatureNames: map[*ast.FeatureDecl]string{},
 		TestFeatures: map[*ast.TestDecl][]string{},
 		On:           map[*ast.OnDecl]*OnEvent{},
+		Match:        map[*ast.MatchStmt]*ast.IfStmt{},
 		PerfMethods:  map[*ast.CallExpr]string{},
 		TypeExprs:    map[ast.TypeExpr]types.Type{},
 		Types:        map[ast.Expr]types.Type{},

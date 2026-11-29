@@ -30,6 +30,8 @@ flowchart LR
   Dispatch_Trip_Offer_closed(["Dispatch.Trip.Offer.closed"]):::event
   Dispatch_Trip_Offer_open["Dispatch.Trip.Offer.open"]:::command
   Dispatch_Trip_Offer_opened(["Dispatch.Trip.Offer.opened"]):::event
+  Dispatch_Trip__stageEntered(["Dispatch.Trip._stageEntered"]):::event
+  Dispatch_Trip__stageMoved["Dispatch.Trip._stageMoved"]:::command
   Dispatch_Trip_assignDriver["Dispatch.Trip.assignDriver"]:::command
   Dispatch_Trip_close["Dispatch.Trip.close"]:::command
   Dispatch_Trip_closeOffer["Dispatch.Trip.closeOffer"]:::command
@@ -132,40 +134,56 @@ flowchart LR
   Dispatch_Matching_findDriver -. fake .-> Dispatch_Trip_NoDriverFound
   Dispatch_Trip_DriverFound --> Dispatch_Driver_offerTrip
   Dispatch_Trip_DriverFound --> Dispatch_Trip_Offer_open
+  Dispatch_Trip_DriverFound --> Dispatch_Trip__stageMoved
   Dispatch_Trip_DriverFound -. timer .-> Dispatch_Trip_expireOffer
   Dispatch_Trip_DriverFound --> Dispatch_Trip_offerSent
+  Dispatch_Trip_NoDriverFound --> Dispatch_Trip__stageMoved
   Dispatch_Trip_NoDriverFound --> Dispatch_Trip_giveUp
   Dispatch_Trip_Offer_close --> Dispatch_Trip_Offer_closed
   Dispatch_Trip_Offer_open --> Dispatch_Trip_Offer_opened
+  Dispatch_Trip__stageMoved --> Dispatch_Trip__stageEntered
+  Dispatch_Trip_assignDriver --> Dispatch_Trip__stageMoved
   Dispatch_Trip_assignDriver --> Dispatch_Trip_closeOffer
   Dispatch_Trip_assignDriver --> Dispatch_Trip_driverAssigned
   Dispatch_Trip_close --> Dispatch_Driver_releaseTrip
   Dispatch_Trip_close --> Dispatch_Driver_withdrawOffer
+  Dispatch_Trip_close --> Dispatch_Trip__stageMoved
   Dispatch_Trip_close --> Dispatch_Trip_closeOffer
   Dispatch_Trip_close --> Dispatch_Trip_dispatchClosed
   Dispatch_Trip_closeOffer --> Dispatch_Trip_Offer_close
+  Dispatch_Trip_closeOffer --> Dispatch_Trip__stageMoved
   Dispatch_Trip_driverAssigned -.-> Ordering_Dispatch_Trip_on_driverAssigned
+  Dispatch_Trip_driverDeclined --> Dispatch_Trip__stageMoved
   Dispatch_Trip_driverDeclined --> Dispatch_Trip_closeOffer
   Dispatch_Trip_driverDeclined --> Dispatch_Trip_searchAgain
   Dispatch_Trip_driverSkipped -.-> Ordering_Dispatch_Trip_on_driverSkipped
   Dispatch_Trip_expireOffer --> Dispatch_Driver_withdrawOffer
+  Dispatch_Trip_expireOffer --> Dispatch_Trip__stageMoved
   Dispatch_Trip_expireOffer --> Dispatch_Trip_closeOffer
   Dispatch_Trip_expireOffer --> Dispatch_Trip_searchAgain
   Dispatch_Trip_findDriver --> Dispatch_Matching_findDriver
+  Dispatch_Trip_findDriver --> Dispatch_Trip__stageMoved
   Dispatch_Trip_findDriver --> Dispatch_Trip_searchStarted
   Dispatch_Trip_findDriver -. timer .-> Dispatch_Trip_searchTimedOut
+  Dispatch_Trip_finishRide --> Dispatch_Trip__stageMoved
   Dispatch_Trip_finishRide --> Dispatch_Trip_rideCompleted
+  Dispatch_Trip_giveUp --> Dispatch_Trip__stageMoved
   Dispatch_Trip_giveUp --> Dispatch_Trip_searchFailed
   Dispatch_Trip_offerSent -.-> Ordering_Dispatch_Trip_on_offerSent
+  Dispatch_Trip_open --> Dispatch_Trip__stageMoved
   Dispatch_Trip_open --> Dispatch_Trip_findDriver
   Dispatch_Trip_open --> Dispatch_Trip_searchOpened
   Dispatch_Trip_rideCompleted -.-> Ordering_Dispatch_Trip_on_rideCompleted
+  Dispatch_Trip_searchAgain --> Dispatch_Trip__stageMoved
   Dispatch_Trip_searchAgain --> Dispatch_Trip_driverSkipped
   Dispatch_Trip_searchAgain --> Dispatch_Trip_findDriver
   Dispatch_Trip_searchFailed -.-> Ordering_Dispatch_Trip_on_searchFailed
+  Dispatch_Trip_searchTimedOut --> Dispatch_Trip__stageMoved
   Dispatch_Trip_searchTimedOut --> Dispatch_Trip_findDriver
   Dispatch_Trip_searchTimedOut --> Dispatch_Trip_giveUp
   Dispatch_Trip_searchTimedOut --> Dispatch_Trip_searchRetried
+  Dispatch_Trip_tip --> Dispatch_Trip__stageMoved
+  Dispatch_Trip_update --> Dispatch_Trip__stageMoved
   Dispatch_Trip_update --> Dispatch_Trip_searchUpdated
   Dispatch_Ordering_Order_on_edited --> Dispatch_Trip_update
   Dispatch_Ordering_Order_on_orderCancelled --> Dispatch_Trip_close
