@@ -90,17 +90,32 @@ func MigrateGo(src []byte) (out []byte, migrated int) {
 		if tok == gotoken.EOF {
 			break
 		}
-		if tok != gotoken.STRING || !strings.HasPrefix(lit, "`") || !looksLikeModel(lit) {
+		if tok != gotoken.STRING || !looksLikeModel(lit) {
 			continue
 		}
 		off := file.Offset(pos)
-		body := lit[1 : len(lit)-1]
-		res, ok := migrateBlock(body)
-		if !ok || res == body {
-			continue
+		var repl string
+		if strings.HasPrefix(lit, "`") {
+			body := lit[1 : len(lit)-1]
+			res, ok := migrateBlock(body)
+			if !ok || res == body {
+				continue
+			}
+			repl = "`" + res + "`"
+		} else {
+			// An interpreted string with \n: migrated whole and quoted again.
+			body, err := strconv.Unquote(lit)
+			if err != nil {
+				continue
+			}
+			res, ok := migrateBlock(body)
+			if !ok || res == body {
+				continue
+			}
+			repl = strconv.Quote(res)
 		}
 		b.Write(src[last:off])
-		b.WriteString("`" + res + "`")
+		b.WriteString(repl)
 		last = off + len(lit)
 		migrated++
 	}
@@ -110,7 +125,7 @@ func MigrateGo(src []byte) (out []byte, migrated int) {
 
 // looksLikeModel reports whether a literal is likely a model source.
 func looksLikeModel(lit string) bool {
-	if !strings.Contains(lit, "\n") {
+	if !strings.Contains(lit, "\n") && !strings.Contains(lit, `\n`) {
 		return false
 	}
 	for _, w := range []string{"aggregate ", "actor ", "value ", "enum ", "command", "query", "screen ", "app(", "test \"", "primitive ", "external", "fake ", "acl ", "extend ", "projection ", "role ", "migration ", "texts ", "feature "} {
