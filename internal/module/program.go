@@ -35,6 +35,10 @@ type Program struct {
 	// holders of ACL queries (plan 0026). The schema marks them, and stores
 	// keep no table for them.
 	Virtual map[ast.Decl]bool
+	// Prepares are the commands with a prepare block and the queries it
+	// lowers to (plan 0026): the engine runs the query before the command
+	// and passes its result as the parameter _prepared.
+	Prepares map[*ast.CommandDecl]string
 
 	origin map[ast.Node]bool
 	fakes  map[ast.Node]bool
@@ -202,6 +206,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	if ext == nil {
 		p.expandTraits(&bag)
 		p.expandACLQueries(&bag)
+		p.expandPrepares(&bag)
 		p.expandScopes(&bag)
 		p.expandMachines(&bag)
 		return p, bag.List(), nil
@@ -222,6 +227,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	bag.Append(mg.bag.List()...)
 	p.expandTraits(&bag)
 	p.expandACLQueries(&bag)
+	p.expandPrepares(&bag)
 	p.expandScopes(&bag)
 	p.expandMachines(&bag)
 	return p, bag.List(), nil

@@ -58,6 +58,17 @@ type BranchStmt struct {
 	Tok    token.Kind
 }
 
+// PrepareStmt is the prepare block a command begins with (plan 0026): it
+// runs in the admission phase, before the unit of work.
+type PrepareStmt struct {
+	Prepare source.Pos
+	Body    *Block
+}
+
+func (s *PrepareStmt) Pos() source.Pos { return s.Prepare }
+func (s *PrepareStmt) End() source.Pos { return s.Body.End() }
+func (*PrepareStmt) stmtNode()         {}
+
 // ReturnStmt is return [value].
 type ReturnStmt struct {
 	Return source.Pos

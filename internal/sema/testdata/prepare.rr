@@ -1,0 +1,37 @@
+role clerk
+
+value Price
+  amount int
+
+aggregate Tariff
+  id uuid
+  base int
+
+  query rateOf(tariffId Tariff.Id) Price
+    let t = [tariffId]
+    return Price(amount: t?.base ?? 0)
+
+aggregate Ride
+  id uuid
+  fare int
+
+  command(clerk) Book(tariff Tariff.Id)
+    prepare
+      let p Price = Tariff.rateOf(tariffId: tariff)
+    priced(amount: p.amount)
+
+  command(clerk) Untyped(tariff Tariff.Id)
+    prepare
+      let p = Tariff.rateOf(tariffId: tariff)  # want "E1231"
+    priced(amount: 0)
+
+  command(clerk) Late()
+    priced(amount: 1)
+    prepare  # want "E1231"
+      let x int = 1
+
+  command(clerk) Inner(tariff Tariff.Id)
+    [id].Book(tariff: tariff)  # want "E1231"
+
+  event priced(amount int)
+    fare = amount

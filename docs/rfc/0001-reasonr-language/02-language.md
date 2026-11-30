@@ -825,6 +825,43 @@ aggregate Color(Catalog<ColorRow>)
 
 Traits expand at compile time. The schema, the API contract and the bytecode see the expanded type, so the runtime never sees a trait. A name is declared once, by the type or by one trait (E1261). A rule is the exception: the type's rule overrides the trait's, as an extension does (§21.2).
 
+### 15.5. prepare
+
+A command reads nothing in its unit of work: it runs in microseconds. What it needs from other records, it reads in a **`prepare`** block, its first statement (plan 0026):
+
+```rr
+role clerk
+
+value Price
+  amount int
+
+aggregate Tariff
+  id uuid
+  base int
+
+  query rateOf(tariffId Tariff.Id) Price
+    let t = [tariffId]
+    return Price(amount: t?.base ?? 0)
+
+aggregate Ride
+  id uuid
+  fare int
+
+  command(clerk) Book(tariff Tariff.Id)
+    prepare
+      let p Price = Tariff.rateOf(tariffId: tariff)
+    priced(amount: p.amount)
+
+  event priced(amount int)
+    fare = amount
+```
+
+1. **When it runs.** The engine runs `prepare` in its admission phase: after authentication and the caller's scopes, before the unit of work. It runs for a call from the API, a test or a timer. Another command cannot call a command with `prepare` inside its unit of work (E1231).
+2. **What it may do.** Whatever a query does: read by identifier and call the queries of its own bounded context, and the ACL queries (§23.2) for other contexts. It sees the command's parameters and `me`.
+3. **The values.** Each top-level `let` of `prepare` declares its type (E1231). The command's body sees these values, read-only. The engine passes them to the command as the parameter `_prepared`, which clients do not pass. So a retry and a replay run the same unit of work.
+4. **Snapshots, not locks.** Prepared values are read before the unit of work. Invariants stay with the aggregate that owns the data.
+5. **Errors.** An error `prepare` raises is the command's error, and nothing runs.
+
 ## 16. Projections
 
 1. **An own identifier, like an entity's:** type `OrderMart.Id`. Row access is `[martId]`; the identifier type makes it unambiguous that this is the `OrderMart` projection.

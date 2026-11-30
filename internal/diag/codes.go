@@ -484,6 +484,9 @@ var (
 	E1276 = errorSpec("E1276",
 		"invalid history row",
 		"field %s of history row %s: a history row has only name string, at timestamp and args map<string, string>")
+	E1231 = errorSpec("E1231",
+		"invalid prepare",
+		"%s")
 	E1250 = errorSpec("E1250",
 		"search in a scope",
 		"a scope reads by identifier only: [x], queries and ACL queries; a search is not allowed")

@@ -114,6 +114,9 @@ func (g *oaGen) command(ti *model.TypeInfo, mi *model.MethodInfo) obj {
 	props, required := obj{}, []string{}
 	for k := range mi.Params {
 		p := &mi.Params[k]
+		if mi.Hidden(k) {
+			continue
+		}
 		props[p.Name] = g.schema(p.Type)
 		if !p.Type.Optional && p.Default == nil {
 			required = append(required, p.Name)

@@ -548,6 +548,8 @@ func walkChildren(v Visitor, node Node) {
 		if n.Else != nil {
 			Walk(v, n.Else)
 		}
+	case *PrepareStmt:
+		walkBlock(v, n.Body)
 	case *ForStmt:
 		walkIdent(v, n.Var)
 		walkExpr(v, n.X)

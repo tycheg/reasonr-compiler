@@ -50,6 +50,7 @@ var (
 	whatMigration  = "a migration header"
 	whatScope      = "a scope header"
 	whatTrait      = "a trait header"
+	whatPrepare    = "prepare"
 	whatTest       = "a test header"
 	whatExtend     = "an extend header"
 	whatCommand    = "a command header"

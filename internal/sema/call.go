@@ -6,6 +6,7 @@ import (
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/module"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
 
@@ -433,8 +434,8 @@ func (b *body) upsertArgs(x *ast.CallExpr, name string, params []*types.Var) {
 // required reports whether a parameter or field is required: there is no
 // default value and the type is not optional.
 func required(p *types.Var) bool {
-	if isOptional(p.Type) {
-		return false
+	if isOptional(p.Type) || p.Name == module.PreparedParam {
+		return false // the engine passes _prepared (plan 0026)
 	}
 	switch n := p.Node.(type) {
 	case *ast.Param:

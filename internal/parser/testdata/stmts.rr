@@ -51,3 +51,11 @@ aggregate Account
       .limit(10)
       .select(AccountRow(accountId: id, balance: balance))
     return rows
+
+aggregate Prepared
+  id uuid
+
+  command(admin) Book(tariff Tariff.Id)
+    prepare
+      let p Price = Tariff.rateOf(tariffId: tariff)
+    priced(amount: p.amount)

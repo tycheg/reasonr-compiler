@@ -82,6 +82,9 @@ func (b *body) stmt(s ast.Stmt) bool {
 		b.testStep(s)
 	case *ast.TimeOffset:
 		b.testStep(s)
+	case *ast.PrepareStmt:
+		b.c.bag.Add(diag.E1231, source.Range{Start: s.Prepare, End: s.Prepare + source.Pos(len("prepare"))}, "prepare is the first statement of a command of an aggregate or an actor")
+		b.block(s.Body)
 	case *ast.LetStmt:
 		b.let(s)
 	case *ast.AssignStmt:
@@ -330,6 +333,11 @@ func (b *body) exprStmt(s *ast.ExprStmt) {
 	b.recipient(s, call)
 	b.call(call, nil, true)
 	c := b.c.info.Calls[call]
+	if c != nil && c.Method != nil && c.Method.Kind == types.Command && b.kind != ctxTest {
+		if cd, ok := c.Method.Node.(*ast.CommandDecl); ok && b.c.prog.Prepares[cd] != "" {
+			b.c.bag.Add(diag.E1231, rangeOf(call), "a command with prepare runs from the API, a test or a timer: its prepare reads before the unit of work, and this call is inside one")
+		}
+	}
 	if c != nil && c.Kind == CallMethod && c.Method.Kind == types.Error {
 		b.errored = true
 	}

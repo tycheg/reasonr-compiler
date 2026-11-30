@@ -24,6 +24,8 @@ func (p *printer) stmt(s ast.Stmt) doc {
 		return cat(p.expr(s.Target), text(" = "), p.expr(s.Value))
 	case *ast.IfStmt:
 		return p.ifStmt(s)
+	case *ast.PrepareStmt:
+		return cat(text("prepare"), p.trailing(s.Prepare+source.Pos(len("prepare"))), p.stmts(s.Body))
 	case *ast.ForStmt:
 		return cat(text("for "), p.ident(s.Var), text(" in "), p.expr(s.X), p.trailing(s.X.End()), p.stmts(s.Body))
 	case *ast.WhileStmt:

@@ -477,6 +477,11 @@ type MethodInfo struct {
 	// Create: a creation command (command(…) create Issue, docs/plans/0011,
 	// §3.8), called without an identifier, which the engine issues by strategy.
 	Create bool `json:"create,omitempty"`
+	// Prepare, for a command with a prepare block (plan 0026), is the query
+	// of the same type the engine runs before the command with its
+	// arguments; the result goes to the last parameter, _prepared, which
+	// the schema marks optional and clients do not pass.
+	Prepare string `json:"prepare,omitempty"`
 	// ACL, for an event, lists by name the bounded contexts whose ACLs react
 	// to it (docs/plans/0011, B6).
 	ACL []string `json:"acl,omitempty"`
@@ -599,6 +604,10 @@ func (t *TypeInfo) Field(name string) *FieldInfo {
 	}
 	return nil
 }
+
+// Hidden reports whether parameter i of the method is the engine's, not a
+// client's: _prepared of a command with prepare (plan 0026).
+func (m *MethodInfo) Hidden(i int) bool { return m.Prepare != "" && i == len(m.Params)-1 }
 
 // Method returns a method by name, or nil.
 func (t *TypeInfo) Method(name string) *MethodInfo {

@@ -26,6 +26,9 @@ func Tool(sc *model.Schema, ti *model.TypeInfo, mi *model.MethodInfo) Obj {
 	}
 	for k := range mi.Params {
 		p := &mi.Params[k]
+		if mi.Hidden(k) {
+			continue
+		}
 		if p.Type.Kind == model.KindPageRequest {
 			props["size"] = obj{"type": "integer", "minimum": 1, "maximum": 100, "default": 20}
 			props["cursor"] = obj{"type": "string"}

@@ -414,6 +414,11 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 			if n.Was != nil {
 				mi.Was = n.Was.Name
 			}
+			if q, ok := g.p.Prepares[n]; ok {
+				// The engine fills _prepared: a client does not pass it (plan 0026).
+				mi.Prepare = q
+				mi.Params[len(mi.Params)-1].Type.Optional = true
+			}
 		case *ast.QueryDecl:
 			mi.Access = g.access(n.Access, mi.Public)
 			if mi.Public {

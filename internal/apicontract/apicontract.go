@@ -166,7 +166,10 @@ func Snapshot(s *model.Schema, api *model.API, date string) model.APIVersion {
 		if mi.Kind == model.MethodQuery {
 			m.Kind = "query"
 		}
-		for _, p := range mi.Params {
+		for k, p := range mi.Params {
+			if mi.Hidden(k) {
+				continue
+			}
 			m.Params = append(m.Params, model.APIField{Name: p.Name, Type: s.TypeText(p.Type), Default: p.Default != nil})
 			reach(p.Type)
 		}

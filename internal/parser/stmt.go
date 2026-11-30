@@ -16,6 +16,13 @@ func (p *parser) parseStmtList() []ast.Stmt {
 }
 
 func (p *parser) parseStmt() ast.Stmt {
+	if p.atWord("prepare") && p.peek(1).Kind == token.NEWLINE && p.peek(2).Kind == token.INDENT {
+		s := &ast.PrepareStmt{Prepare: p.tok.Pos}
+		p.next()
+		p.expectNewline()
+		s.Body = p.parseBlock(source.Range{Start: s.Prepare, End: s.Prepare + source.Pos(len("prepare"))}, whatPrepare)
+		return s
+	}
 	switch p.tok.Kind {
 	case token.LET:
 		return p.parseLet()

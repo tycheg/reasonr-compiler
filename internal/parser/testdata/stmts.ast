@@ -383,3 +383,46 @@ File
                                   Value: balance
                   - ReturnStmt
                       Result: rows
+    - EntityDecl
+        IsAggregate: true
+        Name: Prepared
+        Members:
+          - IDDecl
+              Type: NamedType uuid
+          - CommandDecl
+              Access: AccessList
+                Names:
+                  - admin
+              Name: Book
+              Params: ParamList
+                List:
+                  - Param
+                      Name: tariff
+                      Type: NamedType Tariff.Id
+              Body: Block
+                List:
+                  - PrepareStmt
+                      Body: Block
+                        List:
+                          - LetStmt
+                              Name: p
+                              Type: NamedType Price
+                              Value: CallExpr
+                                Fun: SelectorExpr
+                                  X: Tariff
+                                  Sel: rateOf
+                                Args: ArgList
+                                  Args:
+                                    - Arg
+                                        Name: tariffId
+                                        Value: tariff
+                  - ExprStmt
+                      X: CallExpr
+                        Fun: priced
+                        Args: ArgList
+                          Args:
+                            - Arg
+                                Name: amount
+                                Value: SelectorExpr
+                                  X: p
+                                  Sel: amount
