@@ -515,6 +515,11 @@ func (fg *fgen) find(spec *ir.FindSpec) (uint32, error) {
 		}
 		out.Where = append(out.Where, bytecode.Cond{Field: path, Op: op, Value: fg.reg(c.Value), Optional: c.Optional})
 	}
+	if len(spec.Totals) > 0 {
+		if out.Totals, err = g.path(t, spec.Totals); err != nil {
+			return 0, err
+		}
+	}
 	for _, k := range spec.Sort {
 		path, err := g.path(t, k.Path)
 		if err != nil {

@@ -611,6 +611,9 @@ func walkChildren(v Visitor, node Node) {
 			Walk(v, k)
 		}
 		walkExpr(v, n.Page)
+		if n.Totals != nil {
+			walkIdent(v, n.Totals)
+		}
 		walkExpr(v, n.Limit)
 		walkExpr(v, n.Select)
 	case *NewIDExpr:

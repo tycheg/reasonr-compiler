@@ -227,6 +227,7 @@ func TestIntrinsics(t *testing.T) {
 		{"map.contains", []model.Value{mp(s("a"), i32(1)), s("a")}, "true"},
 		{"page.items", []model.Value{page}, "[1]"},
 		{"page.next", []model.Value{page}, "next"},
+		{"page.totals", []model.Value{page}, "[:]"},
 		{"pagereq.size", []model.Value{pageReq(a, 20, "")}, "20"},
 		{"pagereq.cursor", []model.Value{pageReq(a, 20, "c")}, "c"},
 		{"caller.roles", []model.Value{r.callerValue()}, "[admin, support]"},

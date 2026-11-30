@@ -97,7 +97,7 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 			}
 			regs[in.A] = r.appendList(regs[in.B], regs[in.C])
 		case bytecode.OpPageWith:
-			if x := regs[in.B]; x.Kind != model.KindPage || x.Ref.Len != 2 || regs[in.C].Kind != model.KindList {
+			if x := regs[in.B]; x.Kind != model.KindPage || x.Ref.Len < 2 || regs[in.C].Kind != model.KindList {
 				err = kindError(in.Op, x)
 				break
 			}
@@ -105,6 +105,9 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 			m := a.Mark()
 			a.Push(regs[in.C])
 			a.Push(p[1])
+			if len(p) > 2 {
+				a.Push(p[2]) // the totals (plan 0026)
+			}
 			regs[in.A] = a.End(model.KindPage, 0, m)
 		case bytecode.OpInList, bytecode.OpInSet, bytecode.OpInMap:
 			if !isColl(regs[in.C]) {

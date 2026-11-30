@@ -266,7 +266,7 @@ func (p *parser) parseString() ast.Expr {
 
 // clauseOrder lists the methods of a search chain and their order; page
 // and limit are mutually exclusive, where may repeat.
-var clauseOrder = map[string]int{"where": 1, "filter": 2, "sort": 3, "page": 4, "limit": 4, "select": 5}
+var clauseOrder = map[string]int{"where": 1, "filter": 2, "sort": 3, "page": 4, "limit": 4, "totals": 5, "select": 6}
 
 // isSearchStart: [Type] followed by a chain of search methods, on the same
 // line (.where(…)) or on the next lines, each starting with a dot.
@@ -396,6 +396,8 @@ func (p *parser) parseSearch(lb source.Pos) ast.Expr {
 			s.SortPos, s.Sort = dot, p.parseSortKeys()
 		case "page":
 			s.PagePos, s.Page = dot, p.parseExpr()
+		case "totals":
+			s.TotalsPos, s.Totals = dot, p.parseIdent()
 		case "limit":
 			s.LimitPos, s.Limit = dot, p.parseExpr()
 		case "select":

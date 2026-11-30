@@ -229,6 +229,9 @@ func builtinProperty(recv types.Type, name string) types.Type {
 			return &types.List{Elem: r.Elem}
 		case "next":
 			return optional(tString)
+		case "totals":
+			// .totals(field): the count by each value of the field (plan 0026).
+			return &types.Map{Key: tString, Elem: tInt}
 		}
 	case *types.PageReq:
 		switch name {
@@ -318,7 +321,7 @@ func builtinMethodSig(recv types.Type, name string) *builtinSig {
 // builtinMemberNames are the names of all built-in properties and methods.
 var builtinMemberNames = []string{
 	"length", "date", "seconds", "count", "isEmpty", "first", "last", "sum", "keys", "values",
-	"items", "next", "size", "cursor", "roles",
+	"items", "next", "totals", "size", "cursor", "roles",
 	"trim", "lower", "upper", "startsWith", "contains", "matches", "addDays", "between",
 	"month", "weekday", "dateIn", "timeIn", "weekdayIn", "hourIn", "addMonths",
 	"with", "without", "at", "get", "put",

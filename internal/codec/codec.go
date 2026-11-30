@@ -247,10 +247,10 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 		e.w.End()
 	case model.KindPage:
 		s := e.a.Elems(v)
-		if len(s) != 2 || t.Elem == nil {
+		if len(s) < 2 || len(s) > 3 || t.Elem == nil {
 			return errorf("invalid page")
 		}
-		e.w.Object(2)
+		e.w.Object(len(s))
 		e.w.Field("items", 1)
 		if err := e.value(&model.Type{Kind: model.KindList, Elem: t.Elem}, s[0], depth+1); err != nil {
 			return at(err, "items")
@@ -258,6 +258,12 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 		e.w.Field("next", 2)
 		if err := e.value(&optString, s[1], depth+1); err != nil {
 			return at(err, "next")
+		}
+		if len(s) == 3 {
+			e.w.Field("totals", 3)
+			if err := e.value(&pageTotals, s[2], depth+1); err != nil {
+				return at(err, "totals")
+			}
 		}
 		e.w.End()
 	case model.KindPageRequest:
@@ -815,3 +821,7 @@ func typeName(s *model.Schema, t *model.Type) string {
 	}
 	return t.Kind.String()
 }
+
+// pageTotals is the type of a page's totals (plan 0026): a count by the
+// name of each value of the enumeration field.
+var pageTotals = model.Type{Kind: model.KindMap, Key: &model.Type{Kind: model.KindString}, Elem: &model.Type{Kind: model.KindInt}}

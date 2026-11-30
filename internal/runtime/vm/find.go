@@ -71,8 +71,54 @@ func (r *run) find(fd *bytecode.Find, regs []model.Value) (model.Value, error) {
 	if !s.Page {
 		return rows.Records, nil
 	}
+	var totals model.Value
+	if fd.Totals != nil {
+		if totals, err = r.totals(s, fd.Totals); err != nil {
+			return model.None, err
+		}
+	}
 	m := r.a.Mark()
 	r.a.Push(rows.Records)
 	r.a.Push(rows.Next)
+	if fd.Totals != nil {
+		r.a.Push(totals)
+	}
 	return r.a.End(model.KindPage, 0, m), nil
+}
+
+// TotalsLimit bounds each count of .totals (plan 0026): a larger count
+// reads as the limit, so a board never scans a table.
+const TotalsLimit = 1000
+
+// totals counts the records of search s by each value of the enumeration
+// field path, under the same conditions and without the page.
+func (r *run) totals(s *model.FindSpec, path model.FieldPath) (model.Value, error) {
+	ti := r.m.schema.Type(s.Type)
+	if ti == nil || len(path) != 1 || int(path[0]) >= len(ti.Fields) {
+		return model.None, fmt.Errorf("%w: totals by field %v", ErrInternal, path)
+	}
+	et := ti.Fields[path[0]].Type
+	en := r.m.schema.Type(et.Ref)
+	if et.Kind != model.KindEnum || en == nil {
+		return model.None, fmt.Errorf("%w: totals by a field that is not an enumeration", ErrInternal)
+	}
+	counts := make([]int, len(en.Enum))
+	for i := range en.Enum {
+		q := *s
+		q.Where = append(append([]model.Cond(nil), s.Where...), model.Cond{Field: path, Op: model.OpEq, Value: model.Enum(et.Ref, i)})
+		q.Page, q.Size, q.Cursor, q.Limit = false, 0, model.None, TotalsLimit
+		rows, err := r.env.Find(r.ctx, r.a, &q)
+		if err != nil {
+			return model.None, fmt.Errorf("Env.Find: %w", err)
+		}
+		if rows.Records.Kind == model.KindList {
+			counts[i] = len(r.a.Elems(rows.Records))
+		}
+	}
+	m := r.a.Mark()
+	for i, v := range en.Enum {
+		r.a.Push(r.a.String(v))
+		r.a.Push(model.Int(int64(counts[i])))
+	}
+	return r.a.End(model.KindMap, 0, m), nil
 }

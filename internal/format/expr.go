@@ -196,6 +196,9 @@ func (p *printer) search(s *ast.SearchExpr) doc {
 	if s.Limit != nil {
 		ms = append(ms, method{s.LimitPos, s.Limit.End(), call("limit", s.Limit)})
 	}
+	if s.Totals != nil {
+		ms = append(ms, method{s.TotalsPos, s.Totals.End() + 1, call("totals", s.Totals)})
+	}
 	if s.Select != nil {
 		ms = append(ms, method{s.SelectPos, s.Select.End(), call("select", s.Select)})
 	}

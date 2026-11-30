@@ -119,6 +119,8 @@ type SearchExpr struct {
 	Sort      []*SortKey
 	PagePos   source.Pos
 	Page      Expr // or nil
+	TotalsPos source.Pos
+	Totals    *Ident // .totals(field): counts by an enumeration field (plan 0026); or nil
 	LimitPos  source.Pos
 	Limit     Expr // or nil
 	SelectPos source.Pos

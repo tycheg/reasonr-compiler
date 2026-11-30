@@ -160,6 +160,8 @@ type Find struct {
 	Sort  []model.SortKey
 	Page  uint32 // the PageRequest register or NoReg
 	Limit uint32 // the limit register or NoReg
+	// Totals is the enumeration field the page counts by (plan 0026); nil when none.
+	Totals model.FieldPath
 }
 
 // Cond is a search condition.

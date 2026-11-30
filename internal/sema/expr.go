@@ -626,6 +626,16 @@ func (b *body) search(x *ast.SearchExpr) types.Type {
 	if x.Limit != nil {
 		b.check(x.Limit, tInt)
 	}
+	if x.Totals != nil {
+		f := recordField(d, x.Totals.Name)
+		_, isEnum := types.Unwrap(typeOfVar(f)).(*types.Enum)
+		switch {
+		case x.Page == nil:
+			b.c.bag.Add(diag.E0214, rangeOf(x.Totals), diag.Message{Format: "%s", Args: []any{".totals(field) follows .page(pageReq)"}})
+		case f == nil || !isEnum:
+			b.c.bag.Add(diag.E0214, rangeOf(x.Totals), diag.Message{Format: "%s", Args: []any{".totals counts by an enumeration field of " + d.Name}})
+		}
+	}
 	var elem types.Type = &types.Record{Owner: d}
 	if x.Select != nil {
 		elem = b.expr(x.Select, nil)
@@ -731,4 +741,11 @@ func (b *body) filter(d *types.Decl, l *ast.ArgList) {
 			b.mismatch(a.Value, ft, vt)
 		}
 	}
+}
+
+func typeOfVar(v *Object) types.Type {
+	if v == nil {
+		return nil
+	}
+	return v.Type
 }

@@ -145,6 +145,7 @@ func (e *encoder) instr(in Instr) {
 		}
 		e.int(int64(s.Page))
 		e.int(int64(s.Limit))
+		e.strs(s.Totals)
 	}
 	e.uint(uint64(in.File))
 	e.uint(uint64(in.Line))
@@ -359,6 +360,7 @@ func (d *decoder) instr() Instr {
 		}
 		s.Page = Operand(d.int32())
 		s.Limit = Operand(d.int32())
+		s.Totals = d.strs()
 		in.Find = s
 	}
 	file, line := d.uint(), d.uint()

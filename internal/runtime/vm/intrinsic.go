@@ -154,8 +154,14 @@ func init() {
 		"map.contains": func(r *run, x []model.Value) (model.Value, error) {
 			return model.Bool(indexIn(r.a, x[0], x[1], 2) >= 0), nil
 		},
-		"page.items":     elem(0),
-		"page.next":      elem(1),
+		"page.items": elem(0),
+		"page.next":  elem(1),
+		"page.totals": func(r *run, x []model.Value) (model.Value, error) {
+			if p := r.a.Elems(x[0]); len(p) > 2 {
+				return p[2], nil
+			}
+			return r.a.End(model.KindMap, 0, r.a.Mark()), nil
+		},
 		"pagereq.size":   elem(0),
 		"pagereq.cursor": elem(1),
 		"caller.roles": func(r *run, x []model.Value) (model.Value, error) {

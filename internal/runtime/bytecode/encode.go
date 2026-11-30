@@ -171,6 +171,7 @@ func (w *writer) fn(f *Func) {
 		}
 		w.uint(uint64(fd.Page))
 		w.uint(uint64(fd.Limit))
+		w.fields(fd.Totals)
 	}
 	w.uint(uint64(len(f.Lines)))
 	for _, l := range f.Lines {
@@ -425,6 +426,9 @@ func (r *reader) fn() Func {
 		}
 		fd.Page = r.u32()
 		fd.Limit = r.u32()
+		if t := r.fields(); len(t) > 0 {
+			fd.Totals = t
+		}
 		f.Finds = append(f.Finds, fd)
 	}
 	for range r.count(3) {

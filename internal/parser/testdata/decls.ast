@@ -434,3 +434,37 @@ File
                   - Param
                       Name: text
                       Type: NamedType string
+    - EntityDecl
+        IsAggregate: true
+        Name: Counted
+        Members:
+          - IDDecl
+              Type: NamedType uuid
+          - QueryDecl
+              Access: AccessList
+                Names:
+                  - admin
+              Name: Board
+              Params: ParamList
+                List:
+                  - Param
+                      Name: pageReq
+                      Type: NamedType PageRequest
+              Result: GenericType
+                Name: page
+                Args:
+                  - NamedType Row
+              Body: Block
+                List:
+                  - ReturnStmt
+                      Result: SearchExpr
+                        Type: Counted
+                        Page: pageReq
+                        Totals: state
+                        Select: CallExpr
+                          Fun: Row
+                          Args: ArgList
+                            Args:
+                              - Arg
+                                  Name: city
+                                  Value: BasicLit STRING ""

@@ -94,3 +94,12 @@ external(geocoder) Geocoder
   @cache(1h)
   query suggest(text string) list<Place>
   request locate(text string)
+
+aggregate Counted
+  id uuid
+
+  query(admin) Board(pageReq PageRequest) page<Row>
+    return [Counted]
+      .page(pageReq)
+      .totals(state)
+      .select(Row(city: ""))

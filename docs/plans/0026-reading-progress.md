@@ -12,6 +12,12 @@ External queries are done (§1), RFC §15.6:
 - Lowered as a query call without a function: the VM asks `model.ExternalEnv`, and the engine routes the call to the system's HTTP integration (`POST /queries/{System}/{query}`, a 2-second deadline, the answer decoded by the result type) with a per-tenant cache.
 - A failure is the built-in error `unavailable(system)`. A call from a command is E0303, as for any query; the plan's E1230 is not used.
 
-Not done: the app API proxy for layouts, `.totals`, `@sorts`, text search, annotation declarations, E1230–E1241 |
+`.totals(field)` is done:
+- a page carries a `totals` map by enumeration value name, encoded in the API as `"totals"`;
+- the VM counts each value with a search bounded by 1,000 records, through the same `Env.Find`, so adapters are unchanged.
+
+The bound is not reported as `more`, and the counts are not index-only on PostgreSQL. Engine test model: `testdata/totals`.
+
+Not done: the app API proxy for layouts, `@sorts`, text search, annotation declarations, E1230–E1241 |
 | R2 | Partly done. The VM drops a `.filter` condition whose value is `none` before the search (`bytecode.Cond.Optional`), so adapters see plain conditions. On PostgreSQL, a condition on a field without a column falls back to the store's scan. Engine test model: `testdata/filters` |
 | R3, R4 | Not started |

@@ -264,6 +264,9 @@ func (f *fn) search(x *ast.SearchExpr) ir.Operand {
 	if x.Limit != nil {
 		spec.Limit = f.expr(x.Limit)
 	}
+	if x.Totals != nil {
+		spec.Totals = []string{x.Totals.Name}
+	}
 	rec := &ir.Type{Kind: ir.TRecord, Name: d.Name}
 	found := &ir.Type{Kind: ir.TList, Elem: rec}
 	if x.Page != nil {

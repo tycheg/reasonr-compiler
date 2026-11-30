@@ -175,6 +175,8 @@ type FindSpec struct {
 	Sort  []SortKey
 	Page  Operand // NoOperand when absent
 	Limit Operand // NoOperand when absent
+	// Totals is the enumeration field a page counts by (plan 0026); nil when none.
+	Totals []string
 }
 
 // Cond is a search condition: path op value.
