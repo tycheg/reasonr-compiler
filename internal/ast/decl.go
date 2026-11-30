@@ -60,8 +60,33 @@ type EntityDecl struct {
 	IsAggregate bool
 	Owner       *Ident // the aggregate of an inner entity: Order in entity Order.Stop; nil when none
 	Name        *Ident
+	Traits      *TraitList // aggregate Color(Archivable, Named) (plan 0030); or nil
 	Members     []Member
 	EndPos      source.Pos
+}
+
+// TraitList is the traits a type includes, in order: (Archivable, Catalog<Row>).
+type TraitList struct {
+	Lparen source.Pos
+	List   []TypeExpr // *NamedType or *GenericType
+	Rparen source.Pos
+}
+
+func (l *TraitList) Pos() source.Pos { return l.Lparen }
+func (l *TraitList) End() source.Pos { return l.Rparen + 1 }
+
+// TraitDecl is a trait (plan 0030): a named part of an aggregate or an actor,
+// optionally generic, that types include.
+type TraitDecl struct {
+	Doc     *CommentGroup
+	Trait   source.Pos
+	Name    *Ident
+	Lt      source.Pos
+	Params  []*Ident // type parameters: trait Catalog<Row>; nil when none
+	Gt      source.Pos
+	Traits  *TraitList // the traits it includes; or nil
+	Members []Member
+	EndPos  source.Pos
 }
 
 // Inner reports that this is an inner entity of an aggregate.
@@ -235,6 +260,8 @@ func (d *FakeDecl) End() source.Pos       { return d.EndPos }
 func (d *ACLDecl) End() source.Pos        { return d.EndPos }
 func (d *MigrationDecl) End() source.Pos  { return d.Body.End() }
 func (d *ScopeDecl) End() source.Pos      { return d.Body.End() }
+func (d *TraitDecl) Pos() source.Pos      { return d.Trait }
+func (d *TraitDecl) End() source.Pos      { return d.EndPos }
 func (d *TestDecl) End() source.Pos       { return d.EndPos }
 func (d *ExtendDecl) End() source.Pos     { return d.EndPos }
 func (d *ExcludeDecl) End() source.Pos    { return d.Reason.End() }
@@ -252,6 +279,7 @@ func (*FakeDecl) declNode()       {}
 func (*ACLDecl) declNode()        {}
 func (*MigrationDecl) declNode()  {}
 func (*ScopeDecl) declNode()      {}
+func (*TraitDecl) declNode()      {}
 func (*TestDecl) declNode()       {}
 func (*ExtendDecl) declNode()     {}
 func (*ExcludeDecl) declNode()    {}

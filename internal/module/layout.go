@@ -270,6 +270,8 @@ func keyword(d ast.Decl) string {
 		return "migration"
 	case *ast.ScopeDecl:
 		return "scope"
+	case *ast.TraitDecl:
+		return "trait"
 	case *ast.TestDecl:
 		return "test"
 	case *ast.LetDecl:

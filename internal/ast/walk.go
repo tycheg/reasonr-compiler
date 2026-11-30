@@ -194,6 +194,23 @@ func walkChildren(v Visitor, node Node) {
 			walkIdent(v, n.Owner)
 		}
 		walkIdent(v, n.Name)
+		if n.Traits != nil {
+			Walk(v, n.Traits)
+		}
+		walkMembers(v, n.Members)
+	case *TraitList:
+		for _, t := range n.List {
+			Walk(v, t)
+		}
+	case *TraitDecl:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.Name)
+		for _, p := range n.Params {
+			walkIdent(v, p)
+		}
+		if n.Traits != nil {
+			Walk(v, n.Traits)
+		}
 		walkMembers(v, n.Members)
 	case *ProjectionDecl:
 		walkDoc(v, n.Doc)

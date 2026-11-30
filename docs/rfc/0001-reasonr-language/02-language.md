@@ -768,6 +768,61 @@ scope EmployeeDrivers(me Employee) Driver
    Timers, ACL reactions and migrations are not restricted.
 4. **`@default` scopes** apply to every caller of the actor type and join with `&&`. The engine runs a scope once per call and type.
 
+### 15.4. Traits
+
+A **trait** (plan 0030) is a named part of an aggregate or an actor:
+- fields, indexes, commands, events, notifications, errors, queries and rules;
+- machines (§15.1).
+
+A type includes traits in order after its name. A trait may be generic and may include other traits. Inside a trait, `Self` is the including type:
+
+```rr
+role admin
+
+value ColorRow
+  name string
+  archived bool
+
+trait Archivable
+  archived bool
+
+  command(admin) Archive()
+    archivedSet(flag: true)
+
+  event archivedSet(flag bool)
+    archived = flag
+
+trait Named
+  name string
+
+  command(admin) Rename(to string)
+    if !valid(text: to)
+      badName()
+      return
+    renamed(to: to)
+
+  event renamed(to string)
+    name = to
+
+  error badName
+
+  rule valid(text string) bool
+    return text != ""
+
+trait Catalog<Row>(Archivable, Named)
+  query(admin) Details(itemId Self.Id) Row
+    let x = [itemId]
+    return Row(name: x?.name ?? "", archived: x?.archived ?? false)
+
+aggregate Color(Catalog<ColorRow>)
+  id uuid
+
+  rule valid(text string) bool
+    return text.length >= 3
+```
+
+Traits expand at compile time. The schema, the API contract and the bytecode see the expanded type, so the runtime never sees a trait. A name is declared once, by the type or by one trait (E1261). A rule is the exception: the type's rule overrides the trait's, as an extension does (§21.2).
+
 ## 16. Projections
 
 1. **An own identifier, like an entity's:** type `OrderMart.Id`. Row access is `[martId]`; the identifier type makes it unambiguous that this is the `OrderMart` projection.

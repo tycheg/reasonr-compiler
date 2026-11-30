@@ -196,6 +196,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	p.mergeFakes(fakes)
 	p.mergeParts()
 	if ext == nil {
+		p.expandTraits(&bag)
 		p.expandScopes(&bag)
 		p.expandMachines(&bag)
 		return p, bag.List(), nil
@@ -214,6 +215,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	}
 	mg.finish()
 	bag.Append(mg.bag.List()...)
+	p.expandTraits(&bag)
 	p.expandScopes(&bag)
 	p.expandMachines(&bag)
 	return p, bag.List(), nil

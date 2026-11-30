@@ -25,9 +25,9 @@ func (p *printer) decl(d ast.Decl) doc {
 	case *ast.EntityDecl:
 		switch {
 		case d.IsActor:
-			return p.typeDecl("actor ", d.Name, d.Members)
+			return p.traitsDecl(text("actor "), d.Name, nil, d.Traits, d.Members)
 		case d.IsAggregate:
-			return p.typeDecl("aggregate ", d.Name, d.Members)
+			return p.traitsDecl(text("aggregate "), d.Name, nil, d.Traits, d.Members)
 		case d.Owner != nil:
 			return cat(text("entity "), p.ident(d.Owner), text("."), p.ident(d.Name), p.trailing(d.Name.End()), members(p, d.Members, p.member))
 		}
@@ -52,6 +52,8 @@ func (p *printer) decl(d ast.Decl) doc {
 		return p.texts(d)
 	case *ast.MigrationDecl:
 		return cat(text("migration "), p.ident(d.Name), p.trailing(d.Name.End()), p.stmts(d.Body))
+	case *ast.TraitDecl:
+		return p.traitsDecl(text("trait "), d.Name, d.Params, d.Traits, d.Members)
 	case *ast.ScopeDecl:
 		var anns doc
 		if d.Default {
@@ -80,6 +82,35 @@ func (p *printer) decl(d ast.Decl) doc {
 		return p.stmt(d.Let)
 	}
 	panic("format: unexpected declaration")
+}
+
+// traitsDecl prints a type or a trait with type parameters and traits (plan 0030).
+func (p *printer) traitsDecl(kw doc, name *ast.Ident, params []*ast.Ident, traits *ast.TraitList, ms []ast.Member) doc {
+	head := cat(kw, p.ident(name))
+	end := name.End()
+	if len(params) > 0 {
+		head = cat(head, text("<"))
+		for i, x := range params {
+			if i > 0 {
+				head = cat(head, text(", "))
+			}
+			head = cat(head, p.ident(x))
+		}
+		head = cat(head, text(">"))
+		end = params[len(params)-1].End() + 1
+	}
+	if traits != nil {
+		head = cat(head, text("("))
+		for i, t := range traits.List {
+			if i > 0 {
+				head = cat(head, text(", "))
+			}
+			head = cat(head, p.typ(t))
+		}
+		head = cat(head, text(")"))
+		end = traits.End()
+	}
+	return cat(head, p.trailing(end), members(p, ms, p.member))
 }
 
 func (p *printer) typeDecl(kw string, name *ast.Ident, ms []ast.Member) doc {

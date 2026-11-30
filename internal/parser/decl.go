@@ -46,6 +46,9 @@ func (p *parser) parseDecl() ast.Decl {
 		return p.parseScope(doc, anns)
 	}
 	anns.done()
+	if p.atWord("trait") && p.peek(1).Kind == token.IDENT {
+		return p.parseTrait(doc)
+	}
 	switch p.tok.Kind {
 	case token.ROLE:
 		d := &ast.RoleDecl{Doc: doc, Role: p.tok.Pos}
@@ -65,6 +68,9 @@ func (p *parser) parseDecl() ast.Decl {
 		if entity && p.at(token.DOT) {
 			p.next()
 			d.Owner, d.Name = d.Name, p.parseIdent()
+		}
+		if !entity && p.at(token.LPAREN) {
+			d.Traits = p.parseTraitList()
 		}
 		d.Members = p.parseMemberBlock(d.Pos(), d.Name, whatEntity, p.parseEntityMember)
 		d.EndPos = p.prevEnd
@@ -702,5 +708,46 @@ func (p *parser) parseScope(doc *ast.CommentGroup, anns *annotations) *ast.Scope
 	d.Target = p.parseIdent()
 	p.expectNewline()
 	d.Body = p.parseBlock(headerRange(d.Scope, d.Target), whatScope)
+	return d
+}
+
+// parseTraitList reads (Trait, Generic<T>, …) after a type name (plan 0030).
+func (p *parser) parseTraitList() *ast.TraitList {
+	l := &ast.TraitList{Lparen: p.tok.Pos}
+	p.next()
+	for !p.at(token.RPAREN) && !p.atLineEnd() {
+		l.List = append(l.List, p.parseType())
+		if !p.at(token.COMMA) {
+			break
+		}
+		p.next()
+	}
+	l.Rparen = p.expectClose(token.RPAREN)
+	return l
+}
+
+// parseTrait reads trait Name[<T, …>][(Traits)] and its members (plan 0030).
+func (p *parser) parseTrait(doc *ast.CommentGroup) *ast.TraitDecl {
+	d := &ast.TraitDecl{Doc: doc, Trait: p.tok.Pos}
+	p.next()
+	d.Name = p.parseIdent()
+	if p.at(token.LT) {
+		d.Lt = p.tok.Pos
+		p.next()
+		for p.at(token.IDENT) {
+			d.Params = append(d.Params, p.parseIdent())
+			if !p.at(token.COMMA) {
+				break
+			}
+			p.next()
+		}
+		d.Gt = p.tok.Pos
+		p.expect(token.GT)
+	}
+	if p.at(token.LPAREN) {
+		d.Traits = p.parseTraitList()
+	}
+	d.Members = p.parseMemberBlock(d.Pos(), d.Name, whatTrait, p.parseEntityMember)
+	d.EndPos = p.prevEnd
 	return d
 }

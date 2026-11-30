@@ -361,3 +361,46 @@ File
                               - Arg
                                   Name: city
                                   Value: city
+    - TraitDecl
+        Name: Catalog
+        Params:
+          - Row
+        Traits: TraitList
+          List:
+            - NamedType Archivable
+            - NamedType Named
+        Members:
+          - QueryDecl
+              Access: AccessList
+                Names:
+                  - admin
+              Name: Details
+              Params: ParamList
+                List:
+                  - Param
+                      Name: itemId
+                      Type: NamedType Self.Id
+              Result: NamedType Row
+              Body: Block
+                List:
+                  - ReturnStmt
+                      Result: CallExpr
+                        Fun: Row
+                        Args: ArgList
+                          Args:
+                            - Arg
+                                Name: name
+                                Value: BasicLit STRING ""
+    - EntityDecl
+        IsAggregate: true
+        Name: Color
+        Traits: TraitList
+          List:
+            - GenericType
+                Name: Catalog
+                Args:
+                  - NamedType ColorRow
+            - NamedType Archivable
+        Members:
+          - IDDecl
+              Type: NamedType uuid

@@ -496,6 +496,9 @@ var (
 	W1240 = warningSpec("W1240",
 		"no index covers the search",
 		"no index covers searching %s, so the database would scan: %s")
+	E1261 = errorSpec("E1261",
+		"invalid trait",
+		"%s")
 	W1270 = warningSpec("W1270",
 		"unreachable state",
 		"state %s of machine %s cannot be reached from %s: no transition leads to it")

@@ -254,7 +254,7 @@ func members[T ast.Node](p *printer, items []T, f func(T) doc) doc {
 func hasBody(n ast.Node) bool {
 	switch n := n.(type) {
 	case *ast.EnumDecl, *ast.ValueDecl, *ast.EntityDecl, *ast.ProjectionDecl, *ast.ExternalDecl, *ast.FakeDecl, *ast.ACLDecl,
-		*ast.AppDecl, *ast.ScreenDecl, *ast.PrimitiveDecl, *ast.TextsDecl, *ast.MigrationDecl, *ast.ScopeDecl, *ast.TestDecl, *ast.ExtendDecl,
+		*ast.AppDecl, *ast.ScreenDecl, *ast.PrimitiveDecl, *ast.TextsDecl, *ast.MigrationDecl, *ast.ScopeDecl, *ast.TraitDecl, *ast.TestDecl, *ast.ExtendDecl,
 		*ast.CommandDecl, *ast.QueryDecl, *ast.RuleDecl, *ast.OnDecl, *ast.MethodDecl:
 		return true
 	case *ast.EventDecl:

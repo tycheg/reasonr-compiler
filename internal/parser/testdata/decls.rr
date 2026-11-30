@@ -82,3 +82,10 @@ aggregate Board
       .filter(city: inCity)
       .page(pageReq)
       .select(Row(city: city))
+
+trait Catalog<Row>(Archivable, Named)
+  query(admin) Details(itemId Self.Id) Row
+    return Row(name: "")
+
+aggregate Color(Catalog<ColorRow>, Archivable)
+  id uuid

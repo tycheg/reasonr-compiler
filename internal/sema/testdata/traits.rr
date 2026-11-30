@@ -1,0 +1,41 @@
+role admin
+
+trait Named
+  name string
+
+  command(admin) Rename(to string)
+    renamed(to: to)
+
+  event renamed(to string)
+    name = to
+
+trait Labeled
+  name string
+
+trait Loop(Loop)  # want "E1261"
+  note string
+
+trait Box<T>
+  item T?
+
+aggregate Clash(Named)
+  id uuid
+  name string  # want "E1261"
+
+aggregate Twice(Named, Labeled)  # want "E1261"
+  id uuid
+
+aggregate Unknown(Nope)  # want "E1261"
+  id uuid
+
+aggregate Cycle(Loop)
+  id uuid
+
+aggregate NoArgs(Box)  # want "E1261"
+  id uuid
+
+aggregate Fine(Named, Box<string>)
+  id uuid
+
+  command(admin) Fill()
+    renamed(to: item ?? "")
