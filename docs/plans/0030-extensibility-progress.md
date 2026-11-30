@@ -2,9 +2,14 @@
 
 | Stage | State |
 |---|---|
-| X1 | Traits done 2026-11-30: `trait Name[<T>][(Traits)]`, inclusion `aggregate X(A, B<C>)` on aggregates and actors, generic traits, `Self`, nested traits, rules overridden by the type, E1261, RFC §15.4. `reasonr explain` shows the expanded type. Native declarations are not started |
-| X2 | Not started (natives) |
-| X3 | Not started: `reasonr-h3`, `reasonr-geo` and the standard traits |
+| X1 | Traits done 2026-11-30: `trait Name[<T>][(Traits)]`, inclusion `aggregate X(A, B<C>)` on aggregates and actors, generic traits, `Self`, nested traits, rules overridden by the type, E1261, RFC §15.4. `reasonr explain` shows the expanded type. Native modules are done 2026-11-30, RFC §15.7:
+- `native Name` with functions over the existing types, called by named arguments; E1260 in an event;
+- a native call lowers to an intrinsic site named by the function (`Func = NoFunc`), and the VM calls the body from `reasonr.RegisterNative`;
+- the schema lists the declared natives (`Schema.Natives`), and `reasonrd` refuses to start with one that is not linked.
+
+Not done: native types (an opaque cell type) |
+| X2 | Partly done: the registry and the start check. The standard module `Geo` (reasonr-engine `internal/natives/geo`) is linked into every engine through the kernel. Engine test model: `testdata/natives` (nearby drivers by cell). Not done: linking a module's own native package through manifests and plugins; the memory hash plan |
+| X3 | Partly done: `Geo` with `distanceKm`, `cell` and `ring` over geohashes, not H3. H3 itself needs cgo or a port and is not done; nor are the standard traits |
 
 ## How traits expand
 

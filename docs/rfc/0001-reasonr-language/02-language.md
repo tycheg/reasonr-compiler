@@ -909,6 +909,25 @@ aggregate Booking
 3. **`@cache(duration)`** keeps the answer per tenant and arguments in the engine process.
 4. **Fakes.** A fake implements a query with a body, like a query's. Tests run the fake.
 
+### 15.7. Native modules
+
+A **native module** (plan 0030) declares functions in ReasonR whose bodies are Go code the engine links:
+
+```rr
+native Geo
+  ## The distance between two points in kilometers
+  distanceKm(lat1 float, lon1 float, lat2 float, lon2 float) float
+  ## The cell of a point: a geohash of precision characters
+  cell(lat float, lon float, precision int) string
+  ## A cell and its eight neighbors
+  ring(cell string) set<string>
+```
+
+- A call is `Geo.cell(lat: …, lon: …, precision: 5)`, checked by the declaration. It is allowed wherever the standard library is, except in an event, which replays (E1260).
+- The functions are pure and deterministic. A Go package registers their bodies with `reasonr.RegisterNative("Geo.cell", fn)`.
+- The engine checks at start that every declared function is linked.
+- The engine links the standard module `Geo` (`reasonr-engine/internal/natives/geo`). Nearby search is an ordinary `in` over an index: `.where(cell in Geo.ring(cell: here))`.
+
 ## 16. Projections
 
 1. **An own identifier, like an entity's:** type `OrderMart.Id`. Row access is `[martId]`; the identifier type makes it unambiguous that this is the `OrderMart` projection.

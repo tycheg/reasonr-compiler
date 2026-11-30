@@ -400,6 +400,10 @@ func (fg *fgen) instr(in ir.Instr) error {
 		}
 		return fg.emit(bytecode.OpFind, dst, i, 0)
 	case ir.OpIntrinsic:
+		if native, ok := strings.CutPrefix(in.Sym, "native:"); ok {
+			// A native function (plan 0030): the engine links it by name.
+			return withSite(bytecode.OpIntrinsic, bytecode.Site{Method: bytecode.NoMethod, Func: bytecode.NoFunc, Name: native, Args: fg.regs(in.Args)}, nil)
+		}
 		name := fg.intrinsicName(in)
 		id := bytecode.IntrinsicIndex(name)
 		if id == bytecode.NoFunc {

@@ -55,6 +55,14 @@ func (p *parser) parseDecl() ast.Decl {
 	if p.atWord("trait") && p.peek(1).Kind == token.IDENT {
 		return p.parseTrait(doc)
 	}
+	if p.atWord("native") && p.peek(1).Kind == token.IDENT {
+		d := &ast.NativeDecl{Doc: doc, Native: p.tok.Pos}
+		p.next()
+		d.Name = p.parseIdent()
+		d.Members = p.parseMemberBlock(d.Pos(), d.Name, whatNative, p.parseNativeFunc)
+		d.EndPos = p.prevEnd
+		return d
+	}
 	switch p.tok.Kind {
 	case token.ROLE:
 		d := &ast.RoleDecl{Doc: doc, Role: p.tok.Pos}
@@ -778,4 +786,17 @@ func (p *parser) parseTrait(doc *ast.CommentGroup) *ast.TraitDecl {
 	d.Members = p.parseMemberBlock(d.Pos(), d.Name, whatTrait, p.parseEntityMember)
 	d.EndPos = p.prevEnd
 	return d
+}
+
+// parseNativeFunc reads a function of a native module: name(params) Result.
+func (p *parser) parseNativeFunc() ast.Member {
+	doc := p.doc(p.tok.Pos)
+	if !p.at(token.IDENT) {
+		return p.badMember(p.tok.Pos, wantNativeFunc)
+	}
+	f := &ast.NativeFunc{Doc: doc, Name: p.parseIdent()}
+	f.Params = p.parseParams()
+	f.Result = p.parseType()
+	p.expectNewline()
+	return f
 }

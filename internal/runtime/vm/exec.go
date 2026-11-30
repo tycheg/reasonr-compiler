@@ -196,6 +196,8 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 			s := &f.Sites[in.B]
 			if s.Func == historyFunc {
 				regs[in.A], err = r.history(f.Owner, s, regs)
+			} else if s.Func == bytecode.NoFunc {
+				regs[in.A], err = r.native(s, regs)
 			} else {
 				regs[in.A], err = r.intrinsic(s.Func, s.Args, regs)
 			}

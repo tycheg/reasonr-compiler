@@ -482,3 +482,21 @@ File
               Keys:
                 - SortKey
                     Path: Path label
+    - NativeDecl
+        Name: Geo
+        Members:
+          - NativeFunc
+              Doc: "The cell of a point"
+              Name: cell
+              Params: ParamList
+                List:
+                  - Param
+                      Name: lat
+                      Type: NamedType float
+                  - Param
+                      Name: lon
+                      Type: NamedType float
+                  - Param
+                      Name: precision
+                      Type: NamedType int
+              Result: NamedType string

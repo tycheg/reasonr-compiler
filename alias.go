@@ -681,3 +681,13 @@ func FileValue(id, media string, size int64, name string) string {
 
 // ParseFile reads the string of a file value.
 func ParseFile(s string) (File, bool) { return model.ParseFile(s) }
+
+// NativeFunc is the Go body of a native function (plan 0030).
+type NativeFunc = vm.NativeFunc
+
+// RegisterNative links the body of native function name ("Geo.cell"); a
+// native module's Go package calls it in init.
+func RegisterNative(name string, fn NativeFunc) { vm.RegisterNative(name, fn) }
+
+// LinkedNatives lists the linked native functions.
+func LinkedNatives() []string { return vm.Natives() }

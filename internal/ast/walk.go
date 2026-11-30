@@ -198,6 +198,15 @@ func walkChildren(v Visitor, node Node) {
 			Walk(v, n.Traits)
 		}
 		walkMembers(v, n.Members)
+	case *NativeDecl:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.Name)
+		walkMembers(v, n.Members)
+	case *NativeFunc:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.Name)
+		walkParams(v, n.Params)
+		walkType(v, n.Result)
 	case *TraitList:
 		for _, t := range n.List {
 			Walk(v, t)

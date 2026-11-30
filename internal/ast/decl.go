@@ -78,6 +78,31 @@ type TraitList struct {
 func (l *TraitList) Pos() source.Pos { return l.Lparen }
 func (l *TraitList) End() source.Pos { return l.Rparen + 1 }
 
+// NativeDecl is a native module (plan 0030): functions declared here whose
+// bodies are Go code the engine links, pure and deterministic.
+type NativeDecl struct {
+	Doc     *CommentGroup
+	Native  source.Pos
+	Name    *Ident
+	Members []Member // *NativeFunc or *BadMember
+	EndPos  source.Pos
+}
+
+// NativeFunc is a function of a native module: name(params) Result.
+type NativeFunc struct {
+	Doc    *CommentGroup
+	Name   *Ident
+	Params *ParamList
+	Result TypeExpr
+}
+
+func (f *NativeFunc) Pos() source.Pos { return f.Name.Pos() }
+func (f *NativeFunc) End() source.Pos { return f.Result.End() }
+func (*NativeFunc) memberNode()       {}
+func (d *NativeDecl) Pos() source.Pos { return d.Native }
+func (d *NativeDecl) End() source.Pos { return d.EndPos }
+func (*NativeDecl) declNode()         {}
+
 // TraitDecl is a trait (plan 0030): a named part of an aggregate or an actor,
 // optionally generic, that types include.
 type TraitDecl struct {

@@ -73,6 +73,11 @@ func (b *body) call0(x *ast.CallExpr, want types.Type, stmt bool) types.Type {
 		if b.isFaker(fun) {
 			return b.fakerCall(x, fun)
 		}
+		if id, ok := fun.X.(*ast.Ident); ok && b.lookupQuiet(id.Name) == nil {
+			if nf := b.c.native(id.Name, fun.Sel.Name); nf != nil {
+				return b.nativeCall(x, id.Name, nf)
+			}
+		}
 		if id, ok := fun.X.(*ast.Ident); ok && b.perf && fun.Sel.Name == "of" && (id.Name == "stats" || id.Name == "baseline") && b.lookupQuiet(id.Name) == nil {
 			b.expr(fun.X, nil)
 			return b.perfOf(x)
@@ -503,4 +508,33 @@ func (b *body) namedArgs(n ast.Node, l *ast.ArgList, what string, params []*type
 		b.c.bag.Add(missingCode, rangeOf(n), what, strings.Join(missing, ", "))
 	}
 	return seen
+}
+
+// native returns function name of native module mod, or nil (plan 0030).
+func (c *checker) native(mod, name string) *ast.NativeFunc {
+	for _, d := range c.prog.Decls {
+		if n, ok := d.(*ast.NativeDecl); ok && n.Name.Name == mod {
+			for _, m := range n.Members {
+				if f, ok := m.(*ast.NativeFunc); ok && f.Name.Name == name {
+					return f
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// nativeCall checks a call of a native function: named arguments by its
+// declaration; not in an event, which replays (E1260).
+func (b *body) nativeCall(x *ast.CallExpr, mod string, f *ast.NativeFunc) types.Type {
+	if b.kind == ctxEvent {
+		b.c.bag.Add(diag.E1260, rangeOf(x), mod+"."+f.Name.Name)
+	}
+	var params []*types.Var
+	for _, p := range f.Params.List {
+		params = append(params, &types.Var{Name: p.Name.Name, Type: b.c.resolveType(p.Type), Node: p})
+	}
+	b.c.info.Calls[x] = &Call{Kind: CallNative, Builtin: mod + "." + f.Name.Name, Params: params}
+	b.args(x, quoteName(mod+"."+f.Name.Name), params)
+	return b.c.resolveType(f.Result)
 }

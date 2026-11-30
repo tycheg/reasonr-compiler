@@ -1,0 +1,14 @@
+role admin
+
+native Geo
+  cell(lat float, lon float, precision int) string
+
+aggregate Driver
+  id uuid
+  cell string
+
+  command(admin) Move(lat float, lon float)
+    moved(at: Geo.cell(lat: lat, lon: lon, precision: 5), lat: lat, lon: lon)
+
+  event moved(at string, lat float, lon float)
+    cell = Geo.cell(lat: lat, lon: lon, precision: 6)  # want "E1260"

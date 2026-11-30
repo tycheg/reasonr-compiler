@@ -272,6 +272,8 @@ func keyword(d ast.Decl) string {
 		return "scope"
 	case *ast.TraitDecl:
 		return "trait"
+	case *ast.NativeDecl:
+		return "native"
 	case *ast.TestDecl:
 		return "test"
 	case *ast.LetDecl:

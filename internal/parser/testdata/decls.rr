@@ -110,3 +110,7 @@ aggregate Searched
 
   @text
   index byLabel(label)
+
+native Geo
+  ## The cell of a point
+  cell(lat float, lon float, precision int) string

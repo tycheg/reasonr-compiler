@@ -502,6 +502,9 @@ var (
 	W1240 = warningSpec("W1240",
 		"no index covers the search",
 		"no index covers searching %s, so the database would scan: %s")
+	E1260 = errorSpec("E1260",
+		"native function in an event",
+		"an event replays on every load, so it calls no native function: %s; call it in the command and pass the result")
 	E1261 = errorSpec("E1261",
 		"invalid trait",
 		"%s")

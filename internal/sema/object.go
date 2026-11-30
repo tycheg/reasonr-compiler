@@ -44,6 +44,7 @@ const (
 	CallConvert                       // Type.Id(x): an identifier conversion
 	CallBuiltin                       // a built-in function: int(), round(), schedule()…
 	CallBuiltinMethod                 // a built-in method: s.trim(), xs.with(x)…
+	CallNative                        // a native function: Geo.cell(…) (plan 0030); Builtin is Module.func
 	CallExternal                      // [x].Command(...) from a fake: a model API call from the system role
 	CallFake                          // System.Command(...) in a test: a fake command
 	CallEnumConvert                   // Enum(x): an enum value of another bounded context by name (ACL)
@@ -54,7 +55,9 @@ type Call struct {
 	Kind    CallKind
 	Decl    *types.Decl   // the type that owns the method, or the constructed type
 	Method  *types.Method // CallMethod, CallCommand, CallQuery, CallRequest, CallExternal
-	Builtin string        // CallBuiltin, CallBuiltinMethod
+	Builtin string        // CallBuiltin, CallBuiltinMethod, CallNative
+	// Params are a native function's parameters (CallNative).
+	Params []*types.Var
 }
 
 var (

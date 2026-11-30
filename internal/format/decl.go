@@ -56,6 +56,8 @@ func (p *printer) decl(d ast.Decl) doc {
 		return p.texts(d)
 	case *ast.MigrationDecl:
 		return cat(text("migration "), p.ident(d.Name), p.trailing(d.Name.End()), p.stmts(d.Body))
+	case *ast.NativeDecl:
+		return p.typeDecl("native ", d.Name, d.Members)
 	case *ast.TraitDecl:
 		return p.traitsDecl(text("trait "), d.Name, d.Params, d.Traits, d.Members)
 	case *ast.ScopeDecl:
@@ -154,6 +156,8 @@ func (p *printer) member(m ast.Member) doc {
 		}
 		head := cat(anns, text("command"), p.access(m.Access), text(" "), p.ident(m.Name), p.params(m.Params))
 		return cat(head, p.trailing(m.Params.End()), p.stmts(m.Body))
+	case *ast.NativeFunc:
+		return cat(p.ident(m.Name), p.params(m.Params), text(" "), p.typ(m.Result))
 	case *ast.EventDecl:
 		d := cat(text("event "), p.ident(m.Name), p.params(m.Params))
 		if m.Body != nil {

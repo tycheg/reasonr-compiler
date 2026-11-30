@@ -262,6 +262,8 @@ func (d *disasm) site(op Op, i uint32) string {
 		name := "?"
 		if s.Func >= 0 && int(s.Func) < len(Intrinsics) {
 			name = Intrinsics[s.Func]
+		} else if s.Name != "" {
+			name = "native " + s.Name
 		}
 		items := make([]string, len(args))
 		for j, a := range args {

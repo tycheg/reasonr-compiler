@@ -60,6 +60,16 @@ func Generate(p *module.Program, info *sema.Info) *model.Schema {
 	}
 	sort.Strings(s.Migrations)
 	s.Scopes = g.scopes(s)
+	for _, d := range p.Decls {
+		if n, ok := d.(*ast.NativeDecl); ok {
+			for _, m := range n.Members {
+				if f, ok := m.(*ast.NativeFunc); ok {
+					s.Natives = append(s.Natives, n.Name.Name+"."+f.Name.Name)
+				}
+			}
+		}
+	}
+	sort.Strings(s.Natives)
 	// The external API contract (RFC §31.3.1): methods published by the
 	// api/contract.json patterns, deprecations, version snapshots.
 	// compat.API checks patterns without methods.

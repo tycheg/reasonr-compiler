@@ -77,6 +77,9 @@ type Schema struct {
 	Migrations []string `json:"migrations,omitempty"`
 	// Scopes restrict what an actor's calls see and change (plan 0029).
 	Scopes []ScopeInfo `json:"scopes,omitempty"`
+	// Natives are the native functions the model declares ("Geo.cell",
+	// plan 0030): the engine checks at start that each is linked.
+	Natives []string `json:"natives,omitempty"`
 }
 
 // ScopeInfo is a scope: for a caller of actor type Actor, the engine runs

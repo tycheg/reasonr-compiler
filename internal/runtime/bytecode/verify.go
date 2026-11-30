@@ -379,6 +379,9 @@ func (v *verifier) site(op Op, s *Site) error {
 			return fmt.Errorf("an odd number of keys and values")
 		}
 	case OpIntrinsic:
+		if s.Func == NoFunc && s.Name != "" {
+			return nil // a native function, linked by name (plan 0030)
+		}
 		if s.Func < 0 || int(s.Func) >= len(Intrinsics) {
 			return fmt.Errorf("no built-in function %d", s.Func)
 		}

@@ -115,6 +115,17 @@ func (f *fn) call(x *ast.CallExpr) ir.Operand {
 			args = append(args, f.expr(a.Value))
 		}
 		return f.value(irType(f.typeOf(x)), ir.Instr{Op: ir.OpIntrinsic, Sym: c.Builtin, Args: args})
+	case sema.CallNative:
+		// A native function (plan 0030): the arguments in the parameters' order.
+		var args []ir.Operand
+		for _, p := range c.Params {
+			for _, a := range x.Args.Args {
+				if a.Name != nil && a.Name.Name == p.Name {
+					args = append(args, f.expr(a.Value))
+				}
+			}
+		}
+		return f.value(irType(f.typeOf(x)), ir.Instr{Op: ir.OpIntrinsic, Sym: "native:" + c.Builtin, Args: args})
 	case sema.CallBuiltinMethod:
 		fun := x.Fun.(*ast.SelectorExpr)
 		recv := types.Unwrap(f.typeOf(fun.X))
