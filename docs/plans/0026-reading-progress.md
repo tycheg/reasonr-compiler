@@ -21,7 +21,8 @@ The bound is not reported as `more`, and the counts are not index-only on Postgr
 Text search is done for an `@text` index with one key, `index.matches(term)`:
 - word prefixes, case and the common Latin accents ignored, a `none` term not restricting;
 - `model.OpMatches` is matched by `storekit.Matches` on memory;
-- on PostgreSQL and MongoDB the store falls back to matching the rows it reads, because the tsvector index is not built yet.
+- on PostgreSQL, the engine keeps a words column `w_<field>` for each `@text` index: the field's words as `Words` splits them, lowercase without accents, joined by spaces (`port.ColWords`). PostgreSQL indexes it with GIN over `to_tsvector('simple', …)` and answers `port.OpMatches` with a prefix `tsquery`, so its result is the same as in memory. It declares the operator in `Capabilities.Conds` (`port.TextConds`);
+- on MongoDB, the store falls back to matching the rows it reads.
 
 A personal field in a text index fails at run time; the plan's E1241 is not done. Engine test model: `testdata/textsearch`.
 
@@ -32,6 +33,7 @@ A personal field in a text index fails at run time; the plan's E1241 is not done
 
 Engine test model: `testdata/sorts`.
 
-Not done: the app API proxy for layouts, annotation declarations, multi-key text indexes, PostgreSQL tsvector, E1230 and E1241 |
+Not done: the app API proxy for layouts, annotation declarations, multi-key text indexes, plans from `engine.yaml`, MongoDB text indexes, E1230 and E1241 |
 | R2 | Partly done. The VM drops a `.filter` condition whose value is `none` before the search (`bytecode.Cond.Optional`), so adapters see plain conditions. On PostgreSQL, a condition on a field without a column falls back to the store's scan. Engine test model: `testdata/filters` |
-| R3, R4 | Not started |
+| R3 | Partly done: the PostgreSQL text index over a words column (above), checked by the engine conformance test `Text` on memory, PostgreSQL and MongoDB. Not done: plans from `engine.yaml`, `reasonrd check --plans`, MongoDB text indexes |
+| R4 | Not started |
