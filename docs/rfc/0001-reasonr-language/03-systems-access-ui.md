@@ -610,7 +610,9 @@ Showing errors and notifications, rereading data and pagination are not events: 
 
 1. **The app:** `app(Staff, admin, support)` — who signs in.
 2. **A node bound to a query or command** is visible only if the caller has access to the method. Access comes from the model and is not repeated in the layout: the `NewDriver` screen with `Driver.Register` (`command(admin)`) is seen only by a staff member with role `admin`. A screen on which the caller sees nothing disappears from the menu and transitions.
+   For a configurable actor (plan 0029) access includes the permission: a node whose method its roles do not grant is hidden, and so is a menu entry to a screen with no permitted query.
 3. **`if`** is a display condition over the scope data. It is a display hint: the command checks the state itself anyway.
+   A command with `@when` (§15.1) needs no condition: a node of the command is hidden when the record it shows, a card or a table row, has the machine's field in a state the guard does not list. A record without that field shows the node, and the command checks the state.
 4. **An app's API** consists only of the operations of its screens (§31.4): the admin app cannot call a method that is not on its screens.
 5. The compiler warns about a node that no one admitted to the app can access and about a screen that cannot be reached.
 

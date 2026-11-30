@@ -171,6 +171,10 @@ func walkChildren(v Visitor, node Node) {
 		walkDoc(v, n.Doc)
 		walkIdent(v, n.Name)
 		walkExpr(v, n.Date)
+	case *PermissionsDecl:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.Name)
+		walkExpr(v, n.List)
 	case *TestFeatures:
 		for _, x := range n.Names {
 			walkIdent(v, x)

@@ -18,7 +18,7 @@ The plan's built-in enumerations became these types, because a permission's path
 - engine test model: `testdata/rolescopes`.
 
 A fix too: several scopes on one type all reach the schema, which is now built by full type name. Not done: the admission cache across calls, the conformance on PostgreSQL and MongoDB |
-| A3 | Not started |
+| A3 | Done 2026-11-30 on the engine side: the app API reads a configurable caller's grants once per request and hides the nodes whose method it holds no permission for, and the menu entries to screens with no permitted query (engine `appapi/grants.go`, test `visibility_test.go`). The runtime already honors hidden nodes, so it needed no change. Not done: `.as(e1, role: dispatcher)` in tests |
 
 ## Deviations
 

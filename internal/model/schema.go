@@ -324,6 +324,15 @@ var idStrategyNames = []string{"none", "uuid", "sequence", "given", "derived"}
 type MachineInfo struct {
 	Field string `json:"field"`
 	Moves []Move `json:"moves,omitempty"`
+	// Guards are the commands a @when admits only in some states of the
+	// machine: the UI hides them in the others.
+	Guards []Guard `json:"guards,omitempty"`
+}
+
+// Guard is the states of a machine a command runs in (@when).
+type Guard struct {
+	Command string   `json:"command"`
+	States  []string `json:"states"`
 }
 
 // Move is a transition a machine allows.

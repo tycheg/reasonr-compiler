@@ -297,7 +297,7 @@ func (p *Program) expandEntity(e *ast.EntityDecl, enums map[string]*ast.EnumDecl
 		p.Machines = map[ast.Decl][]model.MachineInfo{}
 	}
 	for _, mc := range machines {
-		info := model.MachineInfo{Field: mc.field}
+		info := model.MachineInfo{Field: mc.field, Guards: gen.whenOf[mc.field]}
 		for _, from := range mc.states {
 			for _, to := range mc.targets[from] {
 				info.Moves = append(info.Moves, model.Move{From: from, To: to})
@@ -471,6 +471,9 @@ type genText struct {
 	bag     *diag.Bag
 	b       strings.Builder
 	guards  []string // the rules and commands of @when guards
+	// when are the @when guards by machine field: the UI hides a command
+	// in the other states.
+	whenOf map[string][]model.Guard
 }
 
 func (g *genText) src(n ast.Node) string {
@@ -725,7 +728,11 @@ func (g *genText) guardStmts(c *ast.CommandDecl, k int) []ast.Stmt {
 		return nil
 	}
 	var params, args, tests []string
+	if g.whenOf == nil {
+		g.whenOf = map[string][]model.Guard{}
+	}
 	for i, cd := range conds {
+		g.whenOf[cd.mc.field] = append(g.whenOf[cd.mc.field], model.Guard{Command: c.Name.Name, States: cd.states})
 		params = append(params, fmt.Sprintf("v%d %s", i, cd.mc.enum))
 		args = append(args, fmt.Sprintf("v%d: %s", i, cd.mc.field))
 		tests = append(tests, fmt.Sprintf("v%d in [%s]", i, strings.Join(cd.states, ", ")))
