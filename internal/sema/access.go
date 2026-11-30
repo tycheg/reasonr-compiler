@@ -195,3 +195,41 @@ func hasRequests(d *types.Decl) bool {
 	}
 	return false
 }
+
+// GrantsQuery is the query of a configurable actor that gives its effective
+// permissions (plan 0029).
+const GrantsQuery = "grants"
+
+// configurables checks @configurable actors (plan 0029): each declares the
+// private query grants(actorId Actor.Id) whose value has permissions
+// set<string>, the names of the methods its roles admit.
+func (c *checker) configurables() {
+	for _, d := range c.info.DeclList {
+		e, ok := d.Node.(*ast.EntityDecl)
+		if !ok || !e.Configurable.IsValid() || d.Kind != types.ActorDecl {
+			continue
+		}
+		why := ""
+		m := d.Method(GrantsQuery)
+		switch {
+		case m == nil || m.Kind != types.Query:
+			why = "there is no such query"
+		case m.Public():
+			why = "the query is public"
+		case len(m.Params) != 1 || !identical(m.Params[0].Type, d.ID):
+			why = "the query takes the actor's identifier"
+		default:
+			v, ok := m.Result.(*types.Value)
+			var f *types.Var
+			if ok {
+				f = v.Decl.Field("permissions")
+			}
+			if f == nil || !identical(f.Type, &types.Set{Elem: tString}) {
+				why = "the result has no field permissions set<string>"
+			}
+		}
+		if why != "" {
+			c.bag.Add(diag.E1253, rangeOf(e.Name), d.Name, d.Name, why)
+		}
+	}
+}

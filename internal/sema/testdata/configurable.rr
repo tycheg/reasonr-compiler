@@ -1,0 +1,25 @@
+role admin
+
+value Grants
+  permissions set<string>
+
+value Wrong
+  names list<string>
+
+@configurable
+actor Clerk  # want "E1253"
+  id uuid
+
+@configurable
+actor Agent  # want "E1253"
+  id uuid
+
+  query grants(agentId Agent.Id) Wrong
+    return Wrong(names: [])
+
+@configurable
+actor Staff
+  id uuid
+
+  query grants(staffId Staff.Id) Grants
+    return Grants(permissions: [])

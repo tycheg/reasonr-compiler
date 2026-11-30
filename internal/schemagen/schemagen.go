@@ -105,6 +105,9 @@ func (g *gen) extension(n ast.Node) string {
 func (g *gen) typeInfo(d *types.Decl) model.TypeInfo {
 	g.ext = g.p.FromExtension(d.Node)
 	t := model.TypeInfo{Ref: g.refs[d], Name: d.Name, Kind: typeKind(d.Kind), Role: d.Role, Virtual: g.p.Virtual[d.Node]}
+	if e, ok := d.Node.(*ast.EntityDecl); ok && e.Configurable.IsValid() {
+		t.Grants = sema.GrantsQuery
+	}
 	if d.ID != nil {
 		t.ID, t.IDType = g.idStrategy(d.ID)
 	}

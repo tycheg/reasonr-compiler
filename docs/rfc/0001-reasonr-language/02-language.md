@@ -770,6 +770,8 @@ scope EmployeeDrivers(me Employee) Driver
    Timers, ACL reactions and migrations are not restricted.
 4. **`@default` scopes** apply to every caller of the actor type and join with `&&`. The engine runs a scope once per call and type.
 
+**Configurable roles.** An actor marked `@configurable` (plan 0029) gets its permissions from data. It declares the private query `grants(actorId Actor.Id)`, whose value has `permissions set<string>`: the names of the public commands and queries it may call, `Context.Type.Method` (E1253). The model keeps the roles as records, for example a `Role` aggregate with its permissions and a set of roles on the actor. The engine admits a configurable actor's call when the access in parentheses passes and the method's name is among its grants. Otherwise the call is `forbidden`.
+
 ### 15.4. Traits
 
 A **trait** (plan 0030) is a named part of an aggregate or an actor:

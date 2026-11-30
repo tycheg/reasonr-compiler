@@ -177,6 +177,7 @@ func Check(p *module.Program) (*Info, []*diag.Diagnostic) {
 	}
 	c.checkACLs()
 	c.systemAnswers()
+	c.configurables()
 	c.checkBodies(p.Decls)
 	c.checkUI()
 	c.checkFeatureTests()

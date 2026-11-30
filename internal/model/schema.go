@@ -307,7 +307,12 @@ type TypeInfo struct {
 	Kind TypeKind `json:"kind"`
 	// Virtual: a generated type that holds code and no records, such as the
 	// holder of an ACL's queries (plan 0026); no store keeps it.
-	Virtual bool         `json:"virtual,omitempty"`
+	Virtual bool `json:"virtual,omitempty"`
+	// Grants, for a configurable actor (plan 0029), is its private query
+	// that gives the effective permissions (a value with permissions
+	// set<string>); the engine admits its calls of public methods named
+	// there ("Context.Type.Method").
+	Grants  string       `json:"grants,omitempty"`
 	ID      IDStrategy   `json:"id,omitempty"`
 	IDType  TypeRef      `json:"idType,omitempty"` // a composite identifier or the base type for IDDerived
 	Fields  []FieldInfo  `json:"fields,omitempty"` // in declaration order; extension fields last

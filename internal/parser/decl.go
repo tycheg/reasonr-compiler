@@ -45,6 +45,12 @@ func (p *parser) parseDecl() ast.Decl {
 	if p.atWord("scope") && p.peek(1).Kind == token.IDENT {
 		return p.parseScope(doc, anns)
 	}
+	var configurable source.Pos
+	if p.at(token.ACTOR) {
+		if a := anns.take("configurable"); a != nil {
+			configurable = a.Pos() // roles as data (plan 0029)
+		}
+	}
 	anns.done()
 	if p.atWord("trait") && p.peek(1).Kind == token.IDENT {
 		return p.parseTrait(doc)
@@ -61,7 +67,7 @@ func (p *parser) parseDecl() ast.Decl {
 	case token.VALUE:
 		return p.parseValue(doc)
 	case token.AGGREGATE, token.ENTITY, token.ACTOR:
-		d := &ast.EntityDecl{Doc: doc, Keyword: p.tok.Pos, IsActor: p.at(token.ACTOR), IsAggregate: p.at(token.AGGREGATE)}
+		d := &ast.EntityDecl{Doc: doc, Keyword: p.tok.Pos, IsActor: p.at(token.ACTOR), IsAggregate: p.at(token.AGGREGATE), Configurable: configurable}
 		entity := p.at(token.ENTITY)
 		p.next()
 		d.Name = p.parseIdent()

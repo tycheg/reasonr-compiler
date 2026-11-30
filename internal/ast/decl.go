@@ -61,8 +61,11 @@ type EntityDecl struct {
 	Owner       *Ident // the aggregate of an inner entity: Order in entity Order.Stop; nil when none
 	Name        *Ident
 	Traits      *TraitList // aggregate Color(Archivable, Named) (plan 0030); or nil
-	Members     []Member
-	EndPos      source.Pos
+	// Configurable is the position of @configurable on an actor (plan
+	// 0029): its roles and permissions are data; NoPos for other types.
+	Configurable source.Pos
+	Members      []Member
+	EndPos       source.Pos
 }
 
 // TraitList is the traits a type includes, in order: (Archivable, Catalog<Row>).

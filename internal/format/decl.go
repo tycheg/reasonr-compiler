@@ -25,7 +25,11 @@ func (p *printer) decl(d ast.Decl) doc {
 	case *ast.EntityDecl:
 		switch {
 		case d.IsActor:
-			return p.traitsDecl(text("actor "), d.Name, nil, d.Traits, d.Members)
+			kw := doc(text("actor "))
+			if d.Configurable.IsValid() {
+				kw = cat(text("@configurable"), hardline, text("actor "))
+			}
+			return p.traitsDecl(kw, d.Name, nil, d.Traits, d.Members)
 		case d.IsAggregate:
 			return p.traitsDecl(text("aggregate "), d.Name, nil, d.Traits, d.Members)
 		case d.Owner != nil:
