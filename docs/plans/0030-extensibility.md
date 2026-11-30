@@ -95,6 +95,7 @@ aggregate VehicleColor(Archivable, Named)
 | 2 | Searching by native values is an ordinary `in` over an index; the hash plan is the configuration's |
 | 3 | Traits expand at compile time; the runtime never sees them |
 | 4 | The standard traits are a module, not language |
+| 5 | `reasonr-h3` wraps `github.com/uber/h3-go` with cgo (the author, 2026-11-30); `reasonrd` is already built with cgo for plugins |
 
 ## 4. Stages
 
@@ -102,7 +103,7 @@ aggregate VehicleColor(Archivable, Named)
 |---|---|---|
 | X1 | Compiler: `native` declarations, native types in the type system, codegen calls to natives, E1260; `trait`, inclusion, generics, `Self`, overriding rules, E1261, `explain` | Sema golden files; a test module with a native function |
 | X2 | Runtime and engine: `RegisterNative`, native type codecs in the record codec and the indexes, the start check, linking through manifests and plugins; the memory adapter's hash plan | Engine tests with a native module; a binary plugin with a native module |
-| X3 | Modules: `reasonr-h3` (over `github.com/uber/h3-go`, with cgo, or a pure Go port), `reasonr-geo`, `reasonr-std` | Their own tests; the taxi example uses `Catalog` |
+| X3 | Modules: `reasonr-h3` (over `github.com/uber/h3-go`, with cgo), `reasonr-geo`, `reasonr-std` | Their own tests; the taxi example uses `Catalog` |
 
 ## 5. Tests
 
