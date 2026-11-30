@@ -258,6 +258,9 @@ func (c *checker) entityMethod(d *types.Decl, name string, at ast.Node) (owner *
 	if m.Public() || ctx == "" || d.Context == ctx {
 		return d, m, nil
 	}
+	if m.Kind == types.Query && c.aclAt(at) == d.Context {
+		return d, m, nil // an ACL query reads the source's private queries too (plan 0026)
+	}
 	return d, nil, d
 }
 

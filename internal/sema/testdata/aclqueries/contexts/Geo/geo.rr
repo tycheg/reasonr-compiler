@@ -1,0 +1,23 @@
+role admin
+
+value ZoneInfo
+  name string
+
+aggregate Zone
+  id uuid
+  code string
+  name string
+
+  index byCode(code)
+
+  command(admin) Define(zoneCode string, title string)
+    defined(zoneCode: zoneCode, title: title)
+
+  event defined(zoneCode string, title string)
+    code = zoneCode
+    name = title
+
+  query byCodeOf(zone string) ZoneInfo
+    let found = [Zone].where(code == zone).limit(1)
+    let z = found.first
+    return ZoneInfo(name: z?.name ?? "")

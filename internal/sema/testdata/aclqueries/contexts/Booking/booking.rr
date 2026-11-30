@@ -1,0 +1,20 @@
+role clerk
+
+value ZoneRef
+  name string
+
+aggregate Ride
+  id uuid
+  zone string
+
+  command(clerk) Book(at string)
+    let n = zoneName(zone: at)  # want "E0303"
+    booked(at: at)
+
+  event booked(at string)
+    zone = at
+
+  query(clerk) Where(rideId Ride.Id) ZoneRef
+    let r = [rideId]
+    let direct = Geo.Zone.byCodeOf(zone: r?.zone ?? "")  # want "E1407" "E1407"
+    return zoneName(zone: r?.zone ?? "")

@@ -301,9 +301,12 @@ var idStrategyNames = []string{"none", "uuid", "sequence", "given", "derived"}
 
 // TypeInfo is a declaring type.
 type TypeInfo struct {
-	Ref     TypeRef      `json:"ref"`
-	Name    string       `json:"name"`
-	Kind    TypeKind     `json:"kind"`
+	Ref  TypeRef  `json:"ref"`
+	Name string   `json:"name"`
+	Kind TypeKind `json:"kind"`
+	// Virtual: a generated type that holds code and no records, such as the
+	// holder of an ACL's queries (plan 0026); no store keeps it.
+	Virtual bool         `json:"virtual,omitempty"`
 	ID      IDStrategy   `json:"id,omitempty"`
 	IDType  TypeRef      `json:"idType,omitempty"` // a composite identifier or the base type for IDDerived
 	Fields  []FieldInfo  `json:"fields,omitempty"` // in declaration order; extension fields last
@@ -575,7 +578,7 @@ func shortName(name string) string {
 // actors, projections and external systems with a fake (the test program:
 // a fake has the identifier of its single instance).
 func (t *TypeInfo) Stored() bool {
-	if t.Owner != 0 {
+	if t.Owner != 0 || t.Virtual {
 		return false // in the aggregate document
 	}
 	switch t.Kind {

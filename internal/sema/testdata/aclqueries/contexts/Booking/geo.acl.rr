@@ -1,0 +1,8 @@
+acl Geo
+  query zoneName(zone string) ZoneRef
+    let z = Geo.Zone.byCodeOf(zone: zone)
+    return ZoneRef(name: z.name)
+
+  on Geo.Zone.defined
+    let z = Geo.Zone.byCodeOf(zone: zoneCode)  # want "E1407"
+    return

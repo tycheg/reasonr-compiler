@@ -128,7 +128,7 @@ type ACLDecl struct {
 	Doc     *CommentGroup
 	ACL     source.Pos
 	Source  *Ident   // the source bounded context
-	Members []Member // *OnDecl, *ActorAsDecl or *BadMember
+	Members []Member // *OnDecl, *ActorAsDecl, *QueryDecl (an ACL query, plan 0026) or *BadMember
 	EndPos  source.Pos
 }
 

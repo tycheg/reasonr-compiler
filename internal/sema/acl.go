@@ -3,6 +3,7 @@ package sema
 import (
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/module"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
@@ -157,4 +158,31 @@ func (b *body) enumConvert(x *ast.CallExpr, fun ast.Node, d *types.Decl) types.T
 	}
 	c.info.Calls[x] = &Call{Kind: CallEnumConvert, Decl: d}
 	return &types.Enum{Decl: d}
+}
+
+// aclQuery finds the ACL query name of the bounded context of at: a query of
+// the holder its ACL's queries move to (plan 0026), or nil.
+func (c *checker) aclQuery(at ast.Node, name string) (*types.Decl, *types.Method) {
+	ctx := c.ctxOf(at)
+	if ctx == "" {
+		return nil, nil
+	}
+	var found *types.Decl
+	var fm *types.Method
+	for _, a := range c.info.ACLs {
+		if a.Context != ctx {
+			continue
+		}
+		d := c.info.Decls[qualify(ctx, module.ACLHolder(a.Source))]
+		if d == nil {
+			continue
+		}
+		if m := d.Method(name); m != nil && m.Kind == types.Query {
+			if found != nil {
+				return nil, nil // two ACLs declare it: the call is ambiguous
+			}
+			found, fm = d, m
+		}
+	}
+	return found, fm
 }

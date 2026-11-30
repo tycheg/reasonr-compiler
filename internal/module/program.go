@@ -31,6 +31,10 @@ type Program struct {
 	Std []ast.Decl
 	// Scopes are the scopes lowered to queries of their types (plan 0029).
 	Scopes []*Scope
+	// Virtual are the generated types that hold code and no records: the
+	// holders of ACL queries (plan 0026). The schema marks them, and stores
+	// keep no table for them.
+	Virtual map[ast.Decl]bool
 
 	origin map[ast.Node]bool
 	fakes  map[ast.Node]bool
@@ -197,6 +201,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	p.mergeParts()
 	if ext == nil {
 		p.expandTraits(&bag)
+		p.expandACLQueries(&bag)
 		p.expandScopes(&bag)
 		p.expandMachines(&bag)
 		return p, bag.List(), nil
@@ -216,6 +221,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	mg.finish()
 	bag.Append(mg.bag.List()...)
 	p.expandTraits(&bag)
+	p.expandACLQueries(&bag)
 	p.expandScopes(&bag)
 	p.expandMachines(&bag)
 	return p, bag.List(), nil

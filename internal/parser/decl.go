@@ -285,6 +285,9 @@ func (p *parser) parseOnDecl(doc *ast.CommentGroup) *ast.OnDecl {
 func (p *parser) parseACLMember() ast.Member {
 	doc := p.doc(p.tok.Pos)
 	switch {
+	case p.at(token.QUERY):
+		// An ACL query (plan 0026): a private query of this context over the source's.
+		return p.parseQuery(doc, nil)
 	case p.atWord("on") && p.onHeader():
 		return p.parseOnDecl(doc)
 	case p.at(token.ACTOR):

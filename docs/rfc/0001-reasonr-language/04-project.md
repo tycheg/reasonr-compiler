@@ -38,12 +38,23 @@ The integration knows external systems by their short name (`Matching`): it is u
 
 ### 23.2. Anti-corruption layer
 
-**An ACL translates another bounded context's model into this one's.** It lives in the directory of the receiving bounded context, in a `*.acl.rr` file (E1412, E1413), and names the source bounded context: `acl Ordering` (E1414). It is the only place where the names of two bounded contexts meet. Of the source, the ACL sees entities and actors — their identifiers, events and public commands — value objects and enumerations; the source's fields, projections, queries and external systems are closed (E1407): the receiver keeps the data it needs from events. Of its own bounded context — everything. When a bounded context is extracted into a service, its ACL goes with it.
+**An ACL translates another bounded context's model into this one's.** It lives in the directory of the receiving bounded context, in a `*.acl.rr` file (E1412, E1413), and names the source bounded context: `acl Ordering` (E1414). It is the only place where the names of two bounded contexts meet. Of the source, the ACL sees entities and actors — their identifiers, events and public commands — value objects and enumerations; the source's fields, projections and external systems are closed (E1407): the receiver keeps the data it needs from events, or reads it through an ACL query. Of its own bounded context — everything. When a bounded context is extracted into a service, its ACL goes with it.
 
 ACL members:
 
 - **`on Source.Entity.event`** — a reaction to a source event (E1415, E1416). The body sees the event arguments and `id` — the identifier of the source entity. The reaction runs in the same unit of work after the root command, in event order; reactions it triggers come next. An error in a reaction cancels the source command too.
 - **`actor Actor = Source.Actor`** — a calling actor of the source acts as an actor of this bounded context with the same identifier (E1417): it passes `self` and `(Actor)` access, and `me` is the actor of this bounded context. It is not admitted to `app(Actor)`: its apps are `app(Source.Actor)`, and it sees their nodes with actor access.
+- **`query name(params) Result`**: an ACL query (plan 0026). It is a private query of this bounded context, written like any query. Its body may call the source's public and private queries and translate their answers into this context's types. This context's queries and scopes call it by its name, `zoneName(zone: code)`. A command body may not call it, and no other place in this context reads the source's queries (E1407).
+
+  ```rr
+  acl Geo
+    ## The name of a zone, as Booking knows it
+    query zoneName(zone string) ZoneRef
+      let z = Geo.Zone.byCodeOf(zone: zone)
+      return ZoneRef(name: z.name)
+  ```
+
+  An ACL's queries compile into a type of the receiving context, `Acl<Source>`. The schema marks it virtual, and no store keeps records of it.
 
 Translation in an ACL:
 

@@ -125,6 +125,13 @@ func (b *body) callName(x *ast.CallExpr, fun *ast.Ident, stmt bool) types.Type {
 		b.c.info.Calls[x] = &Call{Kind: CallBuiltin, Builtin: name}
 		return bf(b, x)
 	}
+	if d, m := b.c.aclQuery(fun, name); m != nil {
+		// An ACL query of this bounded context (plan 0026).
+		b.c.info.Calls[x] = &Call{Kind: CallQuery, Decl: d, Method: m}
+		b.allow(x, actQuery, ctxQuery, ctxTest)
+		b.args(x, quoteName(name), m.Params)
+		return m.Result
+	}
 	if name == "range" {
 		return b.rangeCall(x)
 	}
