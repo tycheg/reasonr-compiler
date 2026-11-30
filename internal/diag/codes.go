@@ -456,6 +456,9 @@ var (
 	E1106 = errorSpec("E1106",
 		"type in an API version changed",
 		"API version %s: %s had type %s and now has %s, which clients of this version cannot read")
+	E1108 = errorSpec("E1108",
+		"permission of an API version removed",
+		"API version %s: permission %s is gone, so roles that hold it lose it; mark a renamed command or query with its old name (was), or deprecate it with reasonr api deprecate")
 	E1107 = errorSpec("E1107",
 		"API contract names an unknown method",
 		"api/contract.json publishes %s, but the model has no such public command or query")
@@ -501,7 +504,13 @@ var (
 		"@%s takes no arguments")
 	E1253 = errorSpec("E1253",
 		"configurable actor without grants",
-		"configurable actor %s declares the private query grants(actorId %s.Id) with a value result that has permissions set<string>: %s")
+		"configurable actor %s declares the private query grants(actorId %s.Id) with a value result that has permissions set<Permission>: %s")
+	E1254 = errorSpec("E1254",
+		"unknown permission",
+		"%s is not a permission: %s")
+	E1255 = errorSpec("E1255",
+		"unknown scope",
+		"%s is not a scope: a Scope is the name of a scope declaration (North, Drivers.North)")
 	E1250 = errorSpec("E1250",
 		"search in a scope",
 		"a scope reads by identifier only: [x], queries and ACL queries; a search is not allowed")

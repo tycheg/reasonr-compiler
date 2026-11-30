@@ -202,7 +202,7 @@ const GrantsQuery = "grants"
 
 // configurables checks @configurable actors (plan 0029): each declares the
 // private query grants(actorId Actor.Id) whose value has permissions
-// set<string>, the names of the methods its roles admit.
+// set<Permission>, what its roles admit.
 func (c *checker) configurables() {
 	for _, d := range c.info.DeclList {
 		e, ok := d.Node.(*ast.EntityDecl)
@@ -224,10 +224,10 @@ func (c *checker) configurables() {
 			if ok {
 				f = v.Decl.Field("permissions")
 			}
-			if f == nil || !identical(f.Type, &types.Set{Elem: tString}) {
-				why = "the result has no field permissions set<string>"
-			} else if sf := v.Decl.Field("scopes"); sf != nil && !identical(sf.Type, &types.Set{Elem: tString}) {
-				why = "the field scopes, the granted scopes it holds, is set<string>"
+			if f == nil || !identical(f.Type, &types.Set{Elem: tPermission}) {
+				why = "the result has no field permissions set<Permission>"
+			} else if sf := v.Decl.Field("scopes"); sf != nil && !identical(sf.Type, &types.Set{Elem: tScope}) {
+				why = "the field scopes, the granted scopes it holds, is set<Scope>"
 			}
 		}
 		if why != "" {

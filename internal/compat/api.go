@@ -29,6 +29,15 @@ func API(src *apicontract.Source, s *model.Schema, info *sema.Info, today string
 	a := &apiChecker{s: s, info: info, bag: &bag}
 	for i := range src.Versions {
 		v := &src.Versions[i]
+		for _, p := range v.Permissions {
+			if !permissionKept(s, p) && !(s.API.Deprecation(p) != nil && s.API.Deprecation(p).Sunset <= today) {
+				at := source.Range{}
+				if i := strings.LastIndexByte(p, '.'); i > 0 && info.Decls[p[:i]] != nil {
+					at = rangeOf(declName(info.Decls[p[:i]]))
+				}
+				bag.Add(diag.E1108, at, v.Date, p)
+			}
+		}
 		for j := range v.Methods {
 			m := &v.Methods[j]
 			if dep := s.API.Deprecation(m.FullName()); dep != nil && dep.Sunset <= today {
@@ -185,4 +194,27 @@ func (a *apiChecker) paramAt(m *types.Method, name string, def source.Range) sou
 		}
 	}
 	return def
+}
+
+// permissionKept reports whether permission p of a released version is
+// still one (plan 0029): by its name, or as the old name (was) of a
+// method that is a permission now, which the engine still admits.
+func permissionKept(s *model.Schema, p string) bool {
+	if s.ValidPermission(p) {
+		return true
+	}
+	i := strings.LastIndexByte(p, '.')
+	if i < 0 {
+		return false
+	}
+	ti := s.Lookup(p[:i])
+	if ti == nil || ti.Name != p[:i] {
+		return false
+	}
+	for _, m := range ti.Methods {
+		if m.Was == p[i+1:] && s.ValidPermission(ti.Name+"."+m.Name) {
+			return true
+		}
+	}
+	return false
 }

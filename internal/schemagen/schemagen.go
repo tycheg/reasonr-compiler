@@ -70,6 +70,13 @@ func Generate(p *module.Program, info *sema.Info) *model.Schema {
 		}
 	}
 	sort.Strings(s.Natives)
+	s.Permissions = info.Permissions
+	if len(s.Permissions) == 0 {
+		s.Permissions = nil
+	}
+	for _, pg := range info.PermissionGroups {
+		s.PermissionGroups = append(s.PermissionGroups, model.PermissionGroup{Name: pg.Name, Permissions: pg.Permissions})
+	}
 	// The external API contract (RFC §31.3.1): methods published by the
 	// api/contract.json patterns, deprecations, version snapshots.
 	// compat.API checks patterns without methods.
@@ -291,11 +298,13 @@ var basicKinds = map[types.BasicKind]model.Kind{
 	types.UUID: model.KindUUID, types.Date: model.KindDate, types.Time: model.KindTime,
 	types.Timestamp: model.KindTimestamp, types.Duration: model.KindDuration, types.Bytes: model.KindBytes,
 	types.Zone: model.KindString, types.File: model.KindString,
+	types.Permission: model.KindString, types.Scope: model.KindString,
 }
 
 // basicFormats are the formats of basic types kept as another kind (a zone
 // is a string checked on input).
-var basicFormats = map[types.BasicKind]string{types.Zone: model.FormatZone, types.File: model.FormatFile}
+var basicFormats = map[types.BasicKind]string{types.Zone: model.FormatZone, types.File: model.FormatFile,
+	types.Permission: model.FormatPermission, types.Scope: model.FormatScope}
 
 func (g *gen) field(d *types.Decl, i int, f *types.Var) model.FieldInfo {
 	fd := f.Node.(*ast.FieldDecl)

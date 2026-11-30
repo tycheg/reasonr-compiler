@@ -778,15 +778,31 @@ scope EmployeeDrivers(me Employee) Driver
 
    Timers, ACL reactions and migrations are not restricted.
 4. **`@default` scopes** apply to every caller of the actor type and join with `&&`. The other scopes are **granted**:
-   - a configurable actor holds them by name (`Context.Name`) in the field `scopes set<string>` of its `grants` query;
+   - a configurable actor holds them in the field `scopes set<Scope>` of its `grants` query;
    - the granted scopes a caller holds join with `||`, then with the defaults by `&&`;
    - when a type has granted scopes for the actor type and the caller holds none of them, it sees nothing.
 
    The engine runs a scope once per call and type.
 
-**Configurable roles.** An actor marked `@configurable` (plan 0029) gets its permissions from data. It declares the private query `grants(actorId Actor.Id)`, whose value has `permissions set<string>`: the names of the public commands and queries it may call, `Context.Type.Method` (E1253). The model keeps the roles as records, for example a `Role` aggregate with its permissions and a set of roles on the actor. The engine admits a configurable actor's call when the access in parentheses passes and the method's name is among its grants. Otherwise the call is `forbidden`.
+**Configurable roles.** An actor marked `@configurable` (plan 0029) gets its permissions from data. It declares the private query `grants(actorId Actor.Id)`, whose value has `permissions set<Permission>` and, optionally, `scopes set<Scope>` (E1253). The model keeps the roles as records, for example a `Role` aggregate with its permissions and a set of roles on the actor. The engine admits a configurable actor's call when the access in parentheses passes and the method's permission, or a group that holds it, is among its grants. Otherwise the call is `forbidden`.
 
-The standard traits give this shape ready-made (plan 0029). `aggregate Role(std.Role<admin>)` gives a role `name`, `permissions set<string>` and `scopes set<string>` (the names of granted scopes), with the commands `Define`, `Grant`, `Revoke`, `GrantScope` and `RevokeScope` for the role or actor in angle brackets. `actor Employee(std.HasRoles<Role, admin>)` gives the actor `roles`, its own `ownScopes`, the commands `AssignRoles`, `GrantOwnScope` and `RevokeOwnScope`, and the `grants` query that joins its roles' permissions and scopes with its own. A context that uses them gets the value `RoleGrants`.
+**`Permission` and `Scope`** are built-in types, strings at run time:
+
+- a `Permission` is written as the path of a public command or query that a configurable actor may call: `Driver.Suspend`, or `Drivers.Driver.Suspend` from another context. The compiler checks it (E1254);
+- `permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate])` names a group, and `DriverAdmin` is a `Permission` that holds each of them. A group lists permissions, not other groups;
+- a `Scope` is written as the name of a scope: `North`, or `Drivers.North` (E1255);
+- on input, the API accepts only the model's permissions, groups and scopes;
+- the schema lists the permissions and the groups. A released API version keeps them, so `reasonr check` reports a removed one (E1108). A renamed command keeps its old permission through `@was`.
+
+```rr
+permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate])
+
+test "A dispatcher suspends drivers"
+  given
+    [dispatcher].Define(roleName: "Dispatcher", rolePermissions: [DriverAdmin], roleScopes: [North]).as(admin)
+```
+
+The standard traits give this shape ready-made (plan 0029). `aggregate Role(std.Role<admin>)` gives a role `name`, `permissions set<Permission>` and `scopes set<Scope>`, with the commands `Define`, `Grant`, `Revoke`, `GrantScope` and `RevokeScope` for the role or actor in angle brackets. `actor Employee(std.HasRoles<Role, admin>)` gives the actor `roles`, its own `ownScopes`, the commands `AssignRoles`, `GrantOwnScope` and `RevokeOwnScope`, and the `grants` query that joins its roles' permissions and scopes with its own. A context that uses them gets the value `RoleGrants`.
 
 ### 15.4. Traits
 

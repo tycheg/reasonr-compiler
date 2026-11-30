@@ -190,6 +190,11 @@ func Snapshot(s *model.Schema, api *model.API, date string) model.APIVersion {
 		}
 		v.Types = append(v.Types, t)
 	}
+	v.Permissions = append(v.Permissions, s.Permissions...)
+	for _, g := range s.PermissionGroups {
+		v.Permissions = append(v.Permissions, g.Name)
+	}
+	sort.Strings(v.Permissions)
 	return v
 }
 

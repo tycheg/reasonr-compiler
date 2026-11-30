@@ -77,6 +77,13 @@ type Info struct {
 	Defaults map[*types.Var]constant.Value
 	// TypeRefs are the declaring types of searches [Type] and all Type.
 	TypeRefs map[ast.Expr]*types.Decl
+	// Names are the Permission and Scope literals (plan 0029): the
+	// expression → the full name it stands for, a string at run time.
+	Names map[ast.Expr]string
+	// Permissions are the model's permissions by full path, sorted; groups
+	// are the permissions(…) declarations.
+	Permissions      []string
+	PermissionGroups []*PermissionGroup
 
 	scope *checker // name lookup by namespace (Resolve, Namespace)
 	// Impls are request implementations in fakes: the declared system request.
@@ -154,6 +161,7 @@ func Check(p *module.Program) (*Info, []*diag.Diagnostic) {
 		Defaults:     map[*types.Var]constant.Value{},
 		Impls:        map[*ast.RequestDecl]*types.Method{},
 		TypeRefs:     map[ast.Expr]*types.Decl{},
+		Names:        map[ast.Expr]string{},
 	}}
 	c.prog = p
 	c.orphans = map[ast.Member]*types.Method{}
@@ -182,6 +190,8 @@ func Check(p *module.Program) (*Info, []*diag.Diagnostic) {
 	c.checkACLs()
 	c.systemAnswers()
 	c.configurables()
+	c.permissions()
+	c.checkGroups()
 	c.checkBodies(p.Decls)
 	c.checkUI()
 	c.checkFeatureTests()
@@ -227,6 +237,10 @@ func (c *checker) collectGlobals(decls []ast.Decl) {
 		}
 		if f, ok := d.(*ast.FeatureDecl); ok {
 			c.collectFeature(f)
+			continue
+		}
+		if g, ok := d.(*ast.PermissionsDecl); ok {
+			c.collectGroup(g)
 			continue
 		}
 		if r, ok := d.(*ast.RoleDecl); ok {

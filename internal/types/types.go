@@ -37,12 +37,17 @@ const (
 	// File is an uploaded file (plan 0028): an identifier, a name, a media
 	// type and a size; a string id|media|size|name at run time.
 	File
+	// Permission is a permission of configurable actors (plan 0029): a
+	// public command or query by path, or a group; a string at run time.
+	Permission
+	// Scope is a granted scope by name (plan 0029); a string at run time.
+	Scope
 )
 
 var basicNames = [...]string{
 	Int: "int", Bigint: "bigint", Float: "float", Decimal: "decimal", String: "string", Bool: "bool",
 	UUID: "uuid", Date: "date", Time: "time", Timestamp: "timestamp", Duration: "duration", Bytes: "bytes",
-	Zone: "zone", File: "file",
+	Zone: "zone", File: "file", Permission: "Permission", Scope: "Scope",
 }
 
 // Basics are the primitive types by name.

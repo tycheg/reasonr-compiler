@@ -1,51 +1,51 @@
 # The standard traits of configurable roles (compiler plan 0029). A type
 # includes one as std.Role<Admin> or std.HasRoles<Role, Admin>; Admin is the
-# role or actor that changes the grants. A permission is the path of a
-# public command or query ("Driver.Suspend"), and a granted scope is the
-# scope's name.
+# role or actor that changes the grants. A Permission is the path of a
+# public command or query (Driver.Suspend) or a group, and a Scope is the
+# name of a scope (North).
 
 ## The permissions and the granted scopes of a configurable actor: the result
 ## of its grants query.
 value RoleGrants
-  permissions set<string>
-  scopes set<string>
+  permissions set<Permission>
+  scopes set<Scope>
 
 ## A role as data: its name, its permissions and the scopes it grants.
 trait Role<Admin>
   name string
-  permissions set<string>
-  scopes set<string>
+  permissions set<Permission>
+  scopes set<Scope>
 
-  command(Admin) Define(roleName string, rolePermissions set<string>, roleScopes set<string>)
+  command(Admin) Define(roleName string, rolePermissions set<Permission>, roleScopes set<Scope>)
     roleDefined(roleName: roleName, rolePermissions: rolePermissions, roleScopes: roleScopes)
 
-  command(Admin) Grant(permission string)
+  command(Admin) Grant(permission Permission)
     permissionGranted(permission: permission)
 
-  command(Admin) Revoke(permission string)
+  command(Admin) Revoke(permission Permission)
     permissionRevoked(permission: permission)
 
-  command(Admin) GrantScope(scope string)
+  command(Admin) GrantScope(scope Scope)
     scopeGranted(scope: scope)
 
-  command(Admin) RevokeScope(scope string)
+  command(Admin) RevokeScope(scope Scope)
     scopeRevoked(scope: scope)
 
-  event roleDefined(roleName string, rolePermissions set<string>, roleScopes set<string>)
+  event roleDefined(roleName string, rolePermissions set<Permission>, roleScopes set<Scope>)
     name = roleName
     permissions = rolePermissions
     scopes = roleScopes
 
-  event permissionGranted(permission string)
+  event permissionGranted(permission Permission)
     permissions = permissions.with(permission)
 
-  event permissionRevoked(permission string)
+  event permissionRevoked(permission Permission)
     permissions = permissions.without(permission)
 
-  event scopeGranted(scope string)
+  event scopeGranted(scope Scope)
     scopes = scopes.with(scope)
 
-  event scopeRevoked(scope string)
+  event scopeRevoked(scope Scope)
     scopes = scopes.without(scope)
 
   query roleGrants(roleId Self.Id) RoleGrants
@@ -56,30 +56,30 @@ trait Role<Admin>
 ## granted scopes are its roles' and its own.
 trait HasRoles<R, Admin>
   roles set<R.Id>
-  ownScopes set<string>
+  ownScopes set<Scope>
 
   command(Admin) AssignRoles(assigned set<R.Id>)
     rolesAssigned(assigned: assigned)
 
-  command(Admin) GrantOwnScope(scope string)
+  command(Admin) GrantOwnScope(scope Scope)
     ownScopeGranted(scope: scope)
 
-  command(Admin) RevokeOwnScope(scope string)
+  command(Admin) RevokeOwnScope(scope Scope)
     ownScopeRevoked(scope: scope)
 
   event rolesAssigned(assigned set<R.Id>)
     roles = assigned
 
-  event ownScopeGranted(scope string)
+  event ownScopeGranted(scope Scope)
     ownScopes = ownScopes.with(scope)
 
-  event ownScopeRevoked(scope string)
+  event ownScopeRevoked(scope Scope)
     ownScopes = ownScopes.without(scope)
 
   query grants(actorId Self.Id) RoleGrants
     let a = [actorId]
-    let permissions set<string> = []
-    let scopes set<string> = a?.ownScopes ?? []
+    let permissions set<Permission> = []
+    let scopes set<Scope> = a?.ownScopes ?? []
     for r in a?.roles ?? []
       let g = R.roleGrants(roleId: r)
       for p in g.permissions

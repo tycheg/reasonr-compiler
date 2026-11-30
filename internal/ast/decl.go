@@ -184,6 +184,16 @@ type ScopeDecl struct {
 	Body    *Block
 }
 
+// PermissionsDecl names a group of permissions (plan 0029):
+// permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate]).
+type PermissionsDecl struct {
+	Doc         *CommentGroup
+	Permissions source.Pos
+	Name        *Ident
+	List        Expr // the permissions: a list literal
+	Rparen      source.Pos
+}
+
 // TestDecl is an acceptance test.
 type TestDecl struct {
 	AnnPos   source.Pos // the first annotation above it, or NoPos
@@ -274,11 +284,14 @@ func (d *ScopeDecl) Pos() source.Pos {
 	}
 	return d.Scope
 }
-func (d *TestDecl) Pos() source.Pos    { return annStart(d.AnnPos, d.Test) }
-func (d *ExtendDecl) Pos() source.Pos  { return d.Extend }
-func (d *ExcludeDecl) Pos() source.Pos { return d.Exclude }
-func (d *LetDecl) Pos() source.Pos     { return d.Let.Pos() }
-func (d *BadDecl) Pos() source.Pos     { return d.From }
+func (d *PermissionsDecl) Pos() source.Pos { return d.Permissions }
+func (d *PermissionsDecl) End() source.Pos { return d.Rparen + 1 }
+func (*PermissionsDecl) declNode()         {}
+func (d *TestDecl) Pos() source.Pos        { return annStart(d.AnnPos, d.Test) }
+func (d *ExtendDecl) Pos() source.Pos      { return d.Extend }
+func (d *ExcludeDecl) Pos() source.Pos     { return d.Exclude }
+func (d *LetDecl) Pos() source.Pos         { return d.Let.Pos() }
+func (d *BadDecl) Pos() source.Pos         { return d.From }
 
 func (d *RoleDecl) End() source.Pos       { return d.Name.End() }
 func (d *FeatureDecl) End() source.Pos    { return d.Date.End() }

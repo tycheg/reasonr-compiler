@@ -138,6 +138,18 @@ func (p *parser) parseDecl() ast.Decl {
 		d.EndPos = p.prevEnd
 		return d
 	}
+	if p.atWord("permissions") && p.peek(1).Kind == token.LPAREN {
+		d := &ast.PermissionsDecl{Doc: doc, Permissions: p.tok.Pos}
+		p.next()
+		p.next() // (
+		d.Name = p.parseIdent()
+		p.expect(token.COMMA)
+		d.List = p.parseExpr()
+		d.Rparen = p.tok.Pos
+		p.expectClose(token.RPAREN)
+		p.expectNewline()
+		return d
+	}
 	if p.atWord("exclude") && (p.peek(1).Kind == token.LPAREN || p.peek(1).Kind == token.TEST) {
 		return p.parseExclude()
 	}

@@ -246,6 +246,8 @@ func keyword(d ast.Decl) string {
 		return "role"
 	case *ast.FeatureDecl:
 		return "feature"
+	case *ast.PermissionsDecl:
+		return "permissions"
 	case *ast.EnumDecl:
 		return "enum"
 	case *ast.ValueDecl:

@@ -80,6 +80,19 @@ type Schema struct {
 	// Natives are the native functions the model declares ("Geo.cell",
 	// plan 0030): the engine checks at start that each is linked.
 	Natives []string `json:"natives,omitempty"`
+	// Permissions are the permissions of configurable actors (plan 0029):
+	// the public commands and queries such an actor may call, by path
+	// ("Drivers.Driver.Suspend"), sorted.
+	Permissions []string `json:"permissions,omitempty"`
+	// PermissionGroups are the named groups of permissions (permissions(…)).
+	PermissionGroups []PermissionGroup `json:"permissionGroups,omitempty"`
+}
+
+// PermissionGroup is a named group of permissions: holding the group
+// holds each of them (plan 0029).
+type PermissionGroup struct {
+	Name        string   `json:"name"` // "Drivers.DriverAdmin"
+	Permissions []string `json:"permissions"`
 }
 
 // ScopeInfo is a scope: for a caller of actor type Actor, the engine runs
@@ -161,6 +174,9 @@ type APIVersion struct {
 	Date    string      `json:"date"`
 	Methods []APIMethod `json:"methods"`
 	Types   []APIType   `json:"types,omitempty"`
+	// Permissions are the permissions and groups of the version (plan
+	// 0029): roles saved as data hold them, so they stay.
+	Permissions []string `json:"permissions,omitempty"`
 }
 
 // APIMethod is a published method of a version.
@@ -393,6 +409,13 @@ type Type struct {
 
 // FormatZone is the format of the zone type (plan 0028): an IANA time zone name.
 const FormatZone = "zone"
+
+// FormatPermission is the format of the Permission type (plan 0029): a
+// permission or a group of the schema.
+const FormatPermission = "permission"
+
+// FormatScope is the format of the Scope type (plan 0029): a scope of the schema.
+const FormatScope = "scope"
 
 // FormatFile is the format of the file type (plan 0028): a string
 // id|media|size|name; the API gives it as an object.

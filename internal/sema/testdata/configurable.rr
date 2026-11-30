@@ -1,7 +1,8 @@
 role admin
 
 value Grants
-  permissions set<string>
+  permissions set<Permission>
+  scopes set<Scope>
 
 value Wrong
   names list<string>
@@ -22,4 +23,26 @@ actor Staff
   id uuid
 
   query grants(staffId Staff.Id) Grants
-    return Grants(permissions: [])
+    return Grants(permissions: [], scopes: [])
+
+aggregate Desk
+  id uuid
+
+  command(Staff) Open()
+    opened()
+
+  command(admin) Close()
+    closed()
+
+  query(admin) Granted() Grants
+    return Grants(permissions: [Desk.Open, DeskAdmin, Desk.Close], scopes: [Nowhere])  # want "E1254" "E1255"
+
+  event opened()
+
+  event closed()
+
+permissions(DeskAdmin, [Desk.Open])
+
+permissions(Closers, [Desk.Close])  # want "E1254"
+
+permissions(Nested, [DeskAdmin])  # want "E1254"

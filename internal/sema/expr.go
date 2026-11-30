@@ -67,6 +67,9 @@ func (b *body) mismatch(x ast.Expr, want, got types.Type) {
 }
 
 func (b *body) expr0(x ast.Expr, want types.Type) types.Type {
+	if t, ok := b.nameValue(x, want); ok {
+		return t
+	}
 	switch x := x.(type) {
 	case *ast.Ident:
 		return b.ident(x, want)

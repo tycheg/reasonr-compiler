@@ -7,4 +7,5 @@
 ], "types": [
   {"name": "Card", "fields": [{"name": "status", "type": "Status"}, {"name": "total", "type": "decimal"}]},
   {"name": "Status", "values": ["open", "closed", "archived"]}
-]}
+],
+"permissions": ["Desk.Close", "Desk.Open", "Desk.Sweep"]}

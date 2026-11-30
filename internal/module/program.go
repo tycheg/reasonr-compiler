@@ -639,6 +639,8 @@ func declName(d ast.Decl) *ast.Ident {
 		return d.Name
 	case *ast.FeatureDecl:
 		return d.Name
+	case *ast.PermissionsDecl:
+		return d.Name
 	case *ast.EnumDecl:
 		return d.Name
 	case *ast.ValueDecl:

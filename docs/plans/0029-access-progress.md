@@ -4,7 +4,13 @@
 |---|---|
 | A1 | Partly done 2026-11-30. Done: `scope Name(me Actor) Type`, `@default`, E1250–E1252 and RFC §15.3. A scope lowers (`internal/module/scopes.go`) into a private query of its type and a value `ScopeOf<Name>` (the mode, then the filter's constants). The schema lists scopes with their conditions (`Schema.Scopes`). `@configurable` is done in a simpler form. The actor declares the private query `grants(actorId)` returning `permissions set<string>`, and the model keeps the roles as records (E1253). The standard traits are done (`internal/std/roles.rr`): `std.Role<Admin>` and `std.HasRoles<R, Admin>`, with the value `RoleGrants` declared in each context that uses them. The trait expansion parses them on demand, and a trait list accepts `std.Name<…>`. Engine test model: `testdata/stdroles`.
 
-They keep permissions and scopes as strings, not the plan's built-in enumerations `Permission` and `Scope`: the paths are not identifiers, so an enumeration would need its own value syntax. That is left for the author to decide. Not done: those enumerations, `permissions(…)` groups, the contract |
+Permissions and scopes are typed, as the author chose on 2026-11-30 (variant C). The built-in types `Permission` and `Scope` are strings at run time:
+- the compiler checks a `Permission` literal, the path of a public command or query a configurable actor may call (`Driver.Suspend`), or a group (E1254), and a `Scope` literal, a scope's name (E1255);
+- `permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate])` names a group, and the kernel admits a method held through a group (`Schema.Permits`);
+- the schema lists the permissions and the groups. The API input accepts only those (the formats `permission` and `scope`);
+- a released API version keeps the permissions, so `reasonr check` reports a removed one (E1108). A method renamed with `@was` keeps its old permission, which the kernel still admits.
+
+The plan's built-in enumerations became these types, because a permission's path is not an identifier. A screen part is not a permission of its own: the UI hides a part by the permissions of its queries and actions (A3) |
 | A2 | Partly done 2026-11-30. The kernel runs a caller's default scopes once per call and type with the unrestricted env (`internal/kernel/scopes.go`). Searches get the filter's conditions, `[id]` outside the filter is `none`, history is empty outside it, and a command on an existing record outside it is `forbidden` before the unit of work. Engine test model: `testdata/scopes`. The kernel admits a configurable actor's call of a public method only when its name is in the actor's grants (`Kernel.permitted`, also in `Admit`). Engine test model: `testdata/roles`. Granted scopes are done:
 - a configurable actor holds them by name in the field `scopes` of its grants;
 - the ones it holds join with `||` and then with the defaults by `&&`, and holding none shows nothing;

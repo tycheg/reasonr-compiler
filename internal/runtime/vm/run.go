@@ -185,6 +185,12 @@ func (r *run) validate(v model.Value, t *model.Type) (path, rule string, err err
 		if t.Format == model.FormatZone && !model.ValidZone(r.a.Text(v)) {
 			return "", "zone", nil
 		}
+		if t.Format == model.FormatPermission && !s.ValidPermission(r.a.Text(v)) {
+			return "", "permission", nil
+		}
+		if t.Format == model.FormatScope && !s.ValidScope(r.a.Text(v)) {
+			return "", "scope", nil
+		}
 		if t.Format == model.FormatFile {
 			if _, ok := model.ParseFile(r.a.Text(v)); !ok {
 				return "", "file", nil

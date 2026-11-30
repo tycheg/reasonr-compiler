@@ -48,3 +48,28 @@ func TestZone(t *testing.T) {
 		t.Errorf("a plain string: %v", err)
 	}
 }
+
+// TestPermissionScope: a Permission is a permission or a group of the
+// schema, and a Scope one of its scopes (plan 0029).
+func TestPermissionScope(t *testing.T) {
+	s := &model.Schema{
+		Permissions:      []string{"Driver.Count", "Driver.Suspend"},
+		PermissionGroups: []model.PermissionGroup{{Name: "DriverAdmin", Permissions: []string{"Driver.Suspend"}}},
+		Scopes:           []model.ScopeInfo{{Name: "North"}},
+	}
+	perm := model.Type{Kind: model.KindString, Format: model.FormatPermission}
+	scope := model.Type{Kind: model.KindString, Format: model.FormatScope}
+	for _, c := range []struct {
+		t  model.Type
+		in string
+		ok bool
+	}{
+		{perm, "Driver.Suspend", true}, {perm, "DriverAdmin", true}, {perm, "Driver.Nope", false}, {perm, "North", false},
+		{scope, "North", true}, {scope, "South", false}, {scope, "Driver.Count", false},
+	} {
+		_, err := Decode(s, c.t, stringReader{c.in}, model.NewArena(), Options{})
+		if (err == nil) != c.ok {
+			t.Errorf("%s %q: error %v, want ok %v", c.t.Format, c.in, err, c.ok)
+		}
+	}
+}

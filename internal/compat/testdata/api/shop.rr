@@ -29,3 +29,29 @@ aggregate Order  # want "E1104"
 
   query(admin) Info(orderId Order.Id) Card
     return Card(state: open, sum: 0)
+
+value Grants
+  permissions set<Permission>
+
+## A configurable actor: its permissions of version 2026-01-01 stay.
+@configurable
+actor Clerk
+  id uuid
+
+  query grants(clerkId Clerk.Id) Grants
+    return Grants(permissions: [])
+
+aggregate Desk  # want "E1108"
+  id uuid
+
+  command(Clerk) Open()
+    opened()
+
+  ## Renamed with was: the old permission Desk.Close still admits it.
+  @was(Close)
+  command(Clerk) Shut()
+    shut()
+
+  event opened()
+
+  event shut()

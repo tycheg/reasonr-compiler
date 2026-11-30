@@ -512,6 +512,12 @@ func (d *decoder) value(t *model.Type, depth int) (model.Value, error) {
 		if err == nil && t.Format == model.FormatZone && !model.ValidZone(s) {
 			err = errorf("%q is not a time zone", s)
 		}
+		if err == nil && t.Format == model.FormatPermission && !d.s.ValidPermission(s) {
+			err = errorf("%q is not a permission", s)
+		}
+		if err == nil && t.Format == model.FormatScope && !d.s.ValidScope(s) {
+			err = errorf("%q is not a scope", s)
+		}
 		if err == nil && t.Format == model.FormatFile {
 			if _, ok := model.ParseFile(s); !ok {
 				err = errorf("%q is not a file token", s)

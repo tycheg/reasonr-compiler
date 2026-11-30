@@ -69,7 +69,7 @@ publish and unpublish change the contract's methods (Ordering.Order.Cancel or
 Ordering.Order.*), release writes a version snapshot api/versions/<date>.json,
 deprecate deprecates with a removal date, retire retires a version, openapi prints
 OpenAPI 3.1 of the published API (--version as clients of a version see it), list
-shows what is published. check compares the model with released versions (E1104–E1107).
+shows what is published. check compares the model with released versions (E1104–E1108).
 impact lists the acceptance tests a change may affect
 relative to a version in git (--base, origin/main by default): a test is affected
 if the IR functions and types reachable from it include changed ones; it is an error

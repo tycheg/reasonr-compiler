@@ -23,6 +23,9 @@ func (f *fn) typeOf(x ast.Expr) types.Type {
 
 // expr lowers an expression and returns an operand with its value.
 func (f *fn) expr(x ast.Expr) ir.Operand {
+	if name, ok := f.l.info.Names[x]; ok { // a Permission or a Scope (plan 0029)
+		return f.konst(ir.Const{Type: ir.Basic(ir.TString), Text: name})
+	}
 	switch x := x.(type) {
 	case *ast.Ident:
 		return f.ident(x)
