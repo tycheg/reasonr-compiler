@@ -538,3 +538,29 @@ func (b *body) nativeCall(x *ast.CallExpr, mod string, f *ast.NativeFunc) types.
 	b.args(x, quoteName(mod+"."+f.Name.Name), params)
 	return b.c.resolveType(f.Result)
 }
+
+// nativeType resolves a type of a native module (plan 0030): Module.Name,
+// or Name inside the module's declaration; "" when t names none.
+func (c *checker) nativeType(t *ast.NamedType) string {
+	has := func(n *ast.NativeDecl, name string) bool {
+		for _, m := range n.Members {
+			if nt, ok := m.(*ast.NativeType); ok && nt.Name.Name == name {
+				return true
+			}
+		}
+		return false
+	}
+	for _, d := range c.prog.Decls {
+		n, ok := d.(*ast.NativeDecl)
+		if !ok {
+			continue
+		}
+		switch {
+		case len(t.Path) == 2 && t.Path[0].Name == n.Name.Name && has(n, t.Path[1].Name):
+			return n.Name.Name + "." + t.Path[1].Name
+		case len(t.Path) == 1 && n.Pos() <= t.Pos() && t.Pos() < n.End() && has(n, t.Path[0].Name):
+			return n.Name.Name + "." + t.Path[0].Name
+		}
+	}
+	return ""
+}

@@ -829,6 +829,13 @@ func (p *parser) parseNativeFunc() ast.Member {
 	if !p.at(token.IDENT) {
 		return p.badMember(p.tok.Pos, wantNativeFunc)
 	}
+	if p.atWord("type") && p.peek(1).Kind == token.IDENT {
+		t := &ast.NativeType{Doc: doc, Type: p.tok.Pos}
+		p.next()
+		t.Name = p.parseIdent()
+		p.expectNewline()
+		return t
+	}
 	f := &ast.NativeFunc{Doc: doc, Name: p.parseIdent()}
 	f.Params = p.parseParams()
 	f.Result = p.parseType()

@@ -41,6 +41,9 @@ func identical(a, b types.Type) bool {
 	case *types.TimerID:
 		_, ok := b.(*types.TimerID)
 		return ok
+	case *types.Native:
+		b, ok := b.(*types.Native)
+		return ok && a.Name == b.Name
 	case *types.Caller:
 		_, ok := b.(*types.Caller)
 		return ok

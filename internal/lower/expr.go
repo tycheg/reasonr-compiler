@@ -369,6 +369,8 @@ func eqSuffix(tx, ty types.Type) string {
 		return "id"
 	case *types.TimerID:
 		return "timer"
+	case *types.Native:
+		return "str"
 	case *types.Value, *types.Record:
 		return "rec"
 	case *types.List:

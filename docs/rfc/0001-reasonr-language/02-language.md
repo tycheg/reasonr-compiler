@@ -932,22 +932,25 @@ aggregate Booking
 
 ### 15.7. Native modules
 
-A **native module** (plan 0030) declares functions in ReasonR whose bodies are Go code the engine links:
+A **native module** (plan 0030) declares types and functions in ReasonR whose bodies are Go code the engine links:
 
 ```rr
-native Geo
-  ## The distance between two points in kilometers
-  distanceKm(lat1 float, lon1 float, lat2 float, lon2 float) float
-  ## The cell of a point: a geohash of precision characters
-  cell(lat float, lon float, precision int) string
-  ## A cell and its eight neighbors
-  ring(cell string) set<string>
+native H3
+  ## An H3 cell: its index in hexadecimal, such as 8928308280fffff
+  type Cell
+  ## The cell of a point at a resolution, 0 (largest) to 15
+  cell(lat float, lon float, res int) Cell
+  ## The cells within k steps of a cell, the cell included
+  ring(origin Cell, k int) set<Cell>
 ```
 
-- A call is `Geo.cell(lat: …, lon: …, precision: 5)`, checked by the declaration. It is allowed wherever the standard library is, except in an event, which replays (E1260).
-- The functions are pure and deterministic. A Go package registers their bodies with `reasonr.RegisterNative("Geo.cell", fn)`.
-- The engine checks at start that every declared function is linked.
-- The engine links the standard module `Geo` (`reasonr-engine/internal/natives/geo`). Nearby search is an ordinary `in` over an index: `.where(cell in Geo.ring(cell: here))`.
+- A call is `H3.cell(lat: …, lon: …, res: 9)`, checked by the declaration. It is allowed wherever the standard library is, except in an event, which replays (E1260).
+- **A native type** is opaque: `H3.Cell` outside the declaration, `Cell` inside it. A value compares with `==` and `in`, may be a field, an index key, a parameter, or a set or map element, and is its canonical string at run time. It does not mix with `string`.
+- The functions are pure and deterministic. A Go package registers their bodies with `reasonr.RegisterNative("H3.cell", fn)`, and each type's check of its canonical string with `reasonr.RegisterNativeType("H3.Cell", valid)`. The API accepts only valid values of a native type.
+- The engine checks at start that every declared function is linked. A binary links a module's package as one of its plugins (plan 0022) or as a binary plugin (plan 0024).
+- Nearby search is an ordinary `in` over an index: `.where(cell in H3.ring(origin: here, k: 2))`.
+
+The first modules are `github.com/tycheg/reasonr-h3`, over Uber's H3 with cgo, and `github.com/tycheg/reasonr-geo`, with distances, bearings and polygons. Each is a ReasonR module with its declarations and a Go package `native` to link.
 
 ### 15.8. Fan-out
 

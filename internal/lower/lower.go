@@ -357,6 +357,8 @@ func irType(t types.Type) *ir.Type {
 		return &ir.Type{Kind: ir.TID, Name: t.Owner.Name}
 	case *types.TimerID:
 		return ir.Basic(ir.TTimer)
+	case *types.Native:
+		return ir.Basic(ir.TString)
 	case *types.Ref:
 		return &ir.Type{Kind: ir.TRef, Name: t.Owner.Name}
 	case *types.Record:

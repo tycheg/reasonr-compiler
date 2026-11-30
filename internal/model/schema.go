@@ -80,6 +80,8 @@ type Schema struct {
 	// Natives are the native functions the model declares ("Geo.cell",
 	// plan 0030): the engine checks at start that each is linked.
 	Natives []string `json:"natives,omitempty"`
+	// NativeTypes are the native types the model declares ("H3.Cell").
+	NativeTypes []string `json:"nativeTypes,omitempty"`
 	// Permissions are the permissions of configurable actors (plan 0029):
 	// the public commands and queries such an actor may call, by path
 	// ("Drivers.Driver.Suspend"), sorted.
@@ -425,6 +427,10 @@ const FormatPermission = "permission"
 
 // FormatScope is the format of the Scope type (plan 0029): a scope of the schema.
 const FormatScope = "scope"
+
+// FormatNative prefixes the format of a native module's type (plan 0030):
+// "native:H3.Cell", a string the module's codec checks.
+const FormatNative = "native:"
 
 // FormatFile is the format of the file type (plan 0028): a string
 // id|media|size|name; the API gives it as an object.

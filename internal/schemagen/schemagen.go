@@ -66,10 +66,14 @@ func Generate(p *module.Program, info *sema.Info) *model.Schema {
 				if f, ok := m.(*ast.NativeFunc); ok {
 					s.Natives = append(s.Natives, n.Name.Name+"."+f.Name.Name)
 				}
+				if t, ok := m.(*ast.NativeType); ok {
+					s.NativeTypes = append(s.NativeTypes, n.Name.Name+"."+t.Name.Name)
+				}
 			}
 		}
 	}
 	sort.Strings(s.Natives)
+	sort.Strings(s.NativeTypes)
 	s.Permissions = info.Permissions
 	if len(s.Permissions) == 0 {
 		s.Permissions = nil
@@ -270,6 +274,8 @@ func (g *gen) typ(t types.Type) model.Type {
 		return model.Type{Kind: model.KindID, Ref: g.refs[t.Owner]}
 	case *types.TimerID:
 		return model.Type{Kind: model.KindTimerID}
+	case *types.Native:
+		return model.Type{Kind: model.KindString, Format: model.FormatNative + t.Name}
 	case *types.PageReq:
 		return model.Type{Kind: model.KindPageRequest}
 	case *types.List:

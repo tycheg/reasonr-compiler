@@ -46,3 +46,12 @@ func (r *run) native(s *bytecode.Site, regs []model.Value) (model.Value, error) 
 	}
 	return fn.(NativeFunc)(r.a, args)
 }
+
+// CallNative calls a linked native function by name.
+func CallNative(name string, a *model.Arena, args []model.Value) (model.Value, error) {
+	fn, ok := natives.Load(name)
+	if !ok {
+		return model.None, fmt.Errorf("%w: %s", ErrNoNative, name)
+	}
+	return fn.(NativeFunc)(a, args)
+}

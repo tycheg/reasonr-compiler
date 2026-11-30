@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/tycheg/reasonr-compiler/internal/model"
@@ -514,6 +515,9 @@ func (d *decoder) value(t *model.Type, depth int) (model.Value, error) {
 		}
 		if err == nil && t.Format == model.FormatPermission && !d.s.ValidPermission(s) {
 			err = errorf("%q is not a permission", s)
+		}
+		if err == nil && strings.HasPrefix(t.Format, model.FormatNative) && !model.ValidNative(t.Format, s) {
+			err = errorf("%q is not a %s", s, strings.TrimPrefix(t.Format, model.FormatNative))
 		}
 		if err == nil && t.Format == model.FormatScope && !d.s.ValidScope(s) {
 			err = errorf("%q is not a scope", s)

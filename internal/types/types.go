@@ -85,6 +85,9 @@ type (
 	}
 	// TimerID — Timer.Id.
 	TimerID struct{}
+	// Native is an opaque type of a native module (plan 0030): H3.Cell. A
+	// value is its canonical string at run time.
+	Native struct{ Name string }
 	// Ref is [x] in commands: a reference to an entity without field access.
 	Ref struct{ Owner *Decl }
 	// Record is a record with fields: [x] in queries of its own type, after.
@@ -119,6 +122,7 @@ func (*Enum) typ()     {}
 func (*Value) typ()    {}
 func (*ID) typ()       {}
 func (*TimerID) typ()  {}
+func (*Native) typ()   {}
 func (*Ref) typ()      {}
 func (*Record) typ()   {}
 func (*Caller) typ()   {}
@@ -139,6 +143,7 @@ func (t *Enum) String() string     { return t.Decl.Name }
 func (t *Value) String() string    { return t.Decl.Name }
 func (t *ID) String() string       { return t.Owner.Name + ".Id" }
 func (*TimerID) String() string    { return "Timer.Id" }
+func (n *Native) String() string   { return n.Name }
 func (t *Ref) String() string      { return "[" + t.Owner.Name + "]" }
 func (t *Record) String() string   { return t.Owner.Name }
 func (*Caller) String() string     { return "Caller" }

@@ -87,7 +87,7 @@ type NativeDecl struct {
 	Doc     *CommentGroup
 	Native  source.Pos
 	Name    *Ident
-	Members []Member // *NativeFunc or *BadMember
+	Members []Member // *NativeFunc, *NativeType or *BadMember
 	EndPos  source.Pos
 }
 
@@ -98,6 +98,17 @@ type NativeFunc struct {
 	Params *ParamList
 	Result TypeExpr
 }
+
+// NativeType is an opaque type of a native module: type Cell.
+type NativeType struct {
+	Doc  *CommentGroup
+	Type source.Pos
+	Name *Ident
+}
+
+func (t *NativeType) Pos() source.Pos { return t.Type }
+func (t *NativeType) End() source.Pos { return t.Name.End() }
+func (*NativeType) memberNode()       {}
 
 func (f *NativeFunc) Pos() source.Pos { return f.Name.Pos() }
 func (f *NativeFunc) End() source.Pos { return f.Result.End() }

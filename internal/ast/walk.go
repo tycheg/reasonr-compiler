@@ -206,6 +206,9 @@ func walkChildren(v Visitor, node Node) {
 		walkDoc(v, n.Doc)
 		walkIdent(v, n.Name)
 		walkMembers(v, n.Members)
+	case *NativeType:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.Name)
 	case *NativeFunc:
 		walkDoc(v, n.Doc)
 		walkIdent(v, n.Name)

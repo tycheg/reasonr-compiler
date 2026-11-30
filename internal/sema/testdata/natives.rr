@@ -12,3 +12,34 @@ aggregate Driver
 
   event moved(at string, lat float, lon float)
     cell = Geo.cell(lat: lat, lon: lon, precision: 6)  # want "E1260"
+
+## A native type: opaque, compared, indexed and searched by in.
+native H3
+  type Cell
+  cell(lat float, lon float, res int) Cell
+  ring(origin Cell, k int) set<Cell>
+
+aggregate Unit
+  id uuid
+  at H3.Cell?
+
+  index byCell(at)
+
+  command(admin) Move(lat float, lon float)
+    moved(to: H3.cell(lat: lat, lon: lon, res: 9))
+
+  event moved(to H3.Cell)
+    at = to
+
+  query(admin) Near(lat float, lon float) list<Unit.Id>
+    let here = H3.cell(lat: lat, lon: lon, res: 9)
+    return [Unit]
+      .where(at in H3.ring(origin: here, k: 1))
+      .limit(100)
+      .select(id)
+
+  query(admin) Same(a H3.Cell, b H3.Cell) bool
+    return a == b
+
+  query(admin) Wrong(a H3.Cell) bool
+    return a == "8928308280fffff"  # want "E0220"

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -187,6 +188,9 @@ func (r *run) validate(v model.Value, t *model.Type) (path, rule string, err err
 		}
 		if t.Format == model.FormatPermission && !s.ValidPermission(r.a.Text(v)) {
 			return "", "permission", nil
+		}
+		if strings.HasPrefix(t.Format, model.FormatNative) && !model.ValidNative(t.Format, r.a.Text(v)) {
+			return "", "format", nil
 		}
 		if t.Format == model.FormatScope && !s.ValidScope(r.a.Text(v)) {
 			return "", "scope", nil

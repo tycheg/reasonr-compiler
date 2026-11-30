@@ -7,9 +7,9 @@
 - a native call lowers to an intrinsic site named by the function (`Func = NoFunc`), and the VM calls the body from `reasonr.RegisterNative`;
 - the schema lists the declared natives (`Schema.Natives`), and `reasonrd` refuses to start with one that is not linked.
 
-Not done: native types (an opaque cell type) |
-| X2 | Partly done: the registry and the start check. The standard module `Geo` (reasonr-engine `internal/natives/geo`) is linked into every engine through the kernel. Engine test model: `testdata/natives` (nearby drivers by cell). Not done: linking a module's own native package through manifests and plugins; the memory hash plan |
-| X3 | Partly done: `Geo` with `distanceKm`, `cell` and `ring` over geohashes, not H3. H3 itself needs cgo or a port and is not done; nor are the standard traits |
+Native types are done 2026-11-30: `type Cell` in a native declaration is the opaque type `H3.Cell`, a string at run time with the format `native:H3.Cell`. It compares, indexes and searches by `in` like any value, does not mix with `string`, and the API checks its canonical string by the module's registered check. The schema lists the native types (`Schema.NativeTypes`) |
+| X2 | Done 2026-11-30 except the memory hash plan: the registry, the start check, and linking a module's package as a manifest plugin or a binary plugin, since a native package registers itself in `init`. The engine no longer links a `Geo` of its own: `internal/natives/geo` and its geohashes are removed. Engine test model: `testdata/natives`, whose native module `Grid` the test registers. Not done: the memory hash plan, which the configuration of plan 0026 names |
+| X3 | Done 2026-11-30 as local repositories, not yet on GitHub: `reasonr-h3` wraps `github.com/uber/h3-go/v4` v4.6.0 with cgo (cells, rings, parents, children, polygon to cells, centers, resolution, grid distance), and `reasonr-geo` gives distances, bearings, containment and areas in Go. Each has a test project that runs on `reasonrd` with its package linked. The standard traits `std.Role` and `std.HasRoles` are in the compiler's `std` (plan 0029) |
 
 ## How traits expand
 

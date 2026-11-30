@@ -98,6 +98,9 @@ func (c *checker) named(t *ast.NamedType) types.Type {
 	if len(t.Path) == 2 && t.Path[0].Name == "Timer" && t.Path[1].Name == "Id" {
 		return &types.TimerID{}
 	}
+	if name := c.nativeType(t); name != "" {
+		return &types.Native{Name: name}
+	}
 	if len(t.Path) == 1 {
 		name := t.Path[0].Name
 		if b := types.Basics[name]; b != nil {

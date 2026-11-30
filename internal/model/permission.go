@@ -3,6 +3,8 @@ package model
 import (
 	"slices"
 	"sort"
+	"strings"
+	"sync"
 )
 
 // ValidPermission reports whether name is a permission or a group of
@@ -52,4 +54,28 @@ func (s *Schema) Permits(held map[string]bool, t *TypeInfo, m *MethodInfo) bool 
 		}
 	}
 	return false
+}
+
+// nativeTypes are the codecs of native modules' types (plan 0030): "H3.Cell" → a check of the canonical string.
+var nativeTypes sync.Map
+
+// RegisterNativeType links the check of native type name's canonical
+// string ("H3.Cell"); a native module's package calls it in init.
+func RegisterNativeType(name string, valid func(string) bool) { nativeTypes.Store(name, valid) }
+
+// NativeTypes lists the linked native types.
+func NativeTypes() []string {
+	var out []string
+	nativeTypes.Range(func(k, _ any) bool {
+		out = append(out, k.(string))
+		return true
+	})
+	sort.Strings(out)
+	return out
+}
+
+// ValidNative reports whether s is a value of native type format ("native:H3.Cell").
+func ValidNative(format, s string) bool {
+	v, ok := nativeTypes.Load(strings.TrimPrefix(format, FormatNative))
+	return !ok || v.(func(string) bool)(s)
 }

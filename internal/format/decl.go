@@ -162,6 +162,8 @@ func (p *printer) member(m ast.Member) doc {
 		return cat(head, p.trailing(m.Params.End()), p.stmts(m.Body))
 	case *ast.NativeFunc:
 		return cat(p.ident(m.Name), p.params(m.Params), text(" "), p.typ(m.Result))
+	case *ast.NativeType:
+		return cat(text("type "), p.ident(m.Name))
 	case *ast.EventDecl:
 		d := cat(text("event "), p.ident(m.Name), p.params(m.Params))
 		if m.Body != nil {

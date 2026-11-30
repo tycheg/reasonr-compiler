@@ -52,7 +52,7 @@ var (
 	whatTrait      = "a trait header"
 	whatPrepare    = "prepare"
 	whatNative     = "a native module header"
-	wantNativeFunc = "a native function: name(params) Result"
+	wantNativeFunc = "a native function, name(params) Result, or a type, type Name"
 	whatTest       = "a test header"
 	whatExtend     = "an extend header"
 	whatCommand    = "a command header"

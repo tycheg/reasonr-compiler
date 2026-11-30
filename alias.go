@@ -697,3 +697,16 @@ func RegisterNative(name string, fn NativeFunc) { vm.RegisterNative(name, fn) }
 
 // LinkedNatives lists the linked native functions.
 func LinkedNatives() []string { return vm.Natives() }
+
+// CallNative calls a linked native function by name, as the interpreter
+// does; a native module's tests use it.
+func CallNative(name string, a *Arena, args []Value) (Value, error) {
+	return vm.CallNative(name, a, args)
+}
+
+// RegisterNativeType links the check of a native type's canonical string
+// ("H3.Cell"); a native module's Go package calls it in init.
+func RegisterNativeType(name string, valid func(string) bool) { model.RegisterNativeType(name, valid) }
+
+// LinkedNativeTypes lists the linked native types.
+func LinkedNativeTypes() []string { return model.NativeTypes() }
