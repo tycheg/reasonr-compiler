@@ -54,7 +54,7 @@ reasonr feature list examples/taxi/src                         # feature flags a
 reasonr build --dump-ui examples/taxi/src                      # the interface program: screens, places, types
 reasonr build --ui-types examples/taxi/src                     # TypeScript props for primitive implementations
 reasonr ui eject <App> <module>                                 # an `app … auto`: the layout it builds, as source
-reasonr diag explain E0504                                     # an explanation of a code with an example
+reasonr diag explain E0503                                     # an explanation of a code with an example
 reasonr diag list                                              # every diagnostic code
 reasonr lsp                                                    # the language server (stdin/stdout)
 ```

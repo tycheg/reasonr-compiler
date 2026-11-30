@@ -585,6 +585,9 @@ func walkChildren(v Visitor, node Node) {
 	case *SearchExpr:
 		walkIdent(v, n.Type)
 		walkExpr(v, n.Where)
+		if n.Filter != nil {
+			Walk(v, n.Filter)
+		}
 		for _, k := range n.Sort {
 			Walk(v, k)
 		}

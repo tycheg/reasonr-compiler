@@ -48,7 +48,7 @@ aggregate Order
 
   query(admin) NoIndex(pageReq PageRequest) page<Row>
     return [Order]
-      .where(total == 1)  # want "E0504"
+      .where(total == 1)  # want "W1240"
       .page(pageReq)
       .select(Row(orderId: id))
 

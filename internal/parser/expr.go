@@ -259,7 +259,7 @@ func (p *parser) parseString() ast.Expr {
 
 // clauseOrder lists the methods of a search chain and their order; page
 // and limit are mutually exclusive, where may repeat.
-var clauseOrder = map[string]int{"where": 1, "sort": 2, "page": 3, "limit": 3, "select": 4}
+var clauseOrder = map[string]int{"where": 1, "filter": 2, "sort": 3, "page": 4, "limit": 4, "select": 5}
 
 // isSearchStart: [Type] followed by a chain of search methods, on the same
 // line (.where(…)) or on the next lines, each starting with a dot.
@@ -364,7 +364,6 @@ func (p *parser) parseSearch(lb source.Pos) ast.Expr {
 		stage = order
 		p.next()
 		lp := p.expect(token.LPAREN)
-		_ = lp
 		switch word {
 		case "where":
 			x := p.parseExpr()
@@ -373,6 +372,19 @@ func (p *parser) parseSearch(lb source.Pos) ast.Expr {
 			} else {
 				s.Where = &ast.BinaryExpr{X: s.Where, OpPos: dot, Op: token.AND, Y: x}
 			}
+		case "filter":
+			s.FilterPos, s.Filter = dot, &ast.ArgList{Lparen: lp}
+			for p.at(token.IDENT) {
+				a := &ast.Arg{Name: p.parseIdent()}
+				a.Colon = p.expect(token.COLON)
+				a.Value = p.parseExpr()
+				s.Filter.Args = append(s.Filter.Args, a)
+				if !p.at(token.COMMA) {
+					break
+				}
+				p.next()
+			}
+			s.Filter.Rparen = p.tok.Pos
 		case "sort":
 			s.SortPos, s.Sort = dot, p.parseSortKeys()
 		case "page":

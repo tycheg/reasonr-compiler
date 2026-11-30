@@ -282,8 +282,8 @@ func TestDiagExplain(t *testing.T) {
 		code int
 		want string
 	}{
-		{[]string{"diag", "explain", "E0504"}, 0, "Fix:"},
-		{[]string{"diag", "explain", "e0504", "W1001"}, 0, "W1001 — warning"},
+		{[]string{"diag", "explain", "E0503"}, 0, "Fix:"},
+		{[]string{"diag", "explain", "e0503", "W1001"}, 0, "W1001 — warning"},
 		{[]string{"diag", "explain", "E9999"}, 2, ""},
 		{[]string{"diag", "explain"}, 2, ""},
 		{[]string{"diag", "list"}, 0, "E0001"},

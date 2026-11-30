@@ -39,7 +39,7 @@ var severityText = [...]string{
 
 func (s Severity) String() string { return severityText[s] }
 
-// Code is a diagnostic code, such as E0504 or W1002.
+// Code is a diagnostic code, such as E0503 or W1002.
 type Code string
 
 // Diagnostic is one diagnostic.

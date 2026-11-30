@@ -19,7 +19,7 @@ import (
 var Queries = &Analyzer{
 	Name:  "queries",
 	Doc:   "search only by indexes, page or limit, the result is a value object, reading records of own type only",
-	Codes: []diag.Code{"E0501", "E0502", "E0503", "E0504", "E0505", "E0506", "E0509", "E0510", "E0905"},
+	Codes: []diag.Code{"E0501", "E0502", "E0503", "W1240", "E0505", "E0506", "E0509", "E0510", "E0905"},
 	Run:   runQueries,
 }
 
@@ -44,6 +44,8 @@ type Cond struct {
 	Path  []string
 	Op    token.Kind // EQ, IN, LT, LE, GT, GE
 	Value ast.Expr   // nil means "is none"
+	// Optional: the condition applies only when the value is not none.
+	Optional bool
 }
 
 // cond is a search condition "path op value".
@@ -53,6 +55,9 @@ type cond struct {
 	op    token.Kind // EQ, IN, LT, LE, GT, GE
 	node  ast.Expr
 	value ast.Expr
+	// optional: from .filter, the condition applies only when the value is
+	// not none (plan 0026).
+	optional bool
 }
 
 func runQueries(pass *Pass) any {
@@ -151,6 +156,21 @@ func search(pass *Pass, owner *types.Decl, s *ast.SearchExpr) *Search {
 	if s.Where != nil {
 		ok = decompose(pass, s.Where, &conds)
 	}
+	if s.Filter != nil {
+		for _, a := range s.Filter.Args {
+			f := d.Field(a.Name.Name)
+			if f == nil {
+				ok = false
+				continue
+			}
+			op := token.EQ
+			switch types.Unwrap(pass.Info.Types[a.Value]).(type) {
+			case *types.List, *types.Set:
+				op = token.IN
+			}
+			conds = append(conds, cond{path: a.Name.Name, root: f, op: op, node: a.Value, value: a.Value, optional: true})
+		}
+	}
 	for _, k := range s.Sort {
 		if v := d.Field(k.Path.Elems[0].Name); v != nil && v.Personal {
 			pass.Report(diag.E0905, rangeOf(k), k.Path.String())
@@ -161,14 +181,14 @@ func search(pass *Pass, owner *types.Decl, s *ast.SearchExpr) *Search {
 	}
 	sr := &Search{}
 	for _, c := range conds {
-		sr.Conds = append(sr.Conds, Cond{Path: strings.Split(c.path, "."), Op: c.op, Value: c.value})
+		sr.Conds = append(sr.Conds, Cond{Path: strings.Split(c.path, "."), Op: c.op, Value: c.value, Optional: c.optional})
 	}
 	if len(conds) == 0 && len(s.Sort) == 0 {
 		return sr
 	}
-	if sr.Index = matchIndex(pass, d, s, conds); sr.Index == nil {
-		return nil
-	}
+	// Without a covering index the engine still searches: the database's
+	// planner chooses (plan 0026), and W1240 says it would scan.
+	sr.Index = matchIndex(pass, d, s, conds)
 	return sr
 }
 
@@ -315,7 +335,7 @@ func matchIndex(pass *Pass, d *types.Decl, s *ast.SearchExpr, conds []cond) *typ
 			}
 		default:
 			if rng != "" && rng != c.path {
-				pass.Report(diag.E0504, rangeOf(s.Where), d.Name, textRanges)
+				pass.Report(diag.W1240, rangeOf(s.Where), d.Name, textRanges)
 				return nil
 			}
 			rng = c.path
@@ -378,7 +398,7 @@ func matchIndex(pass *Pass, d *types.Decl, s *ast.SearchExpr, conds []cond) *typ
 	if s.Where != nil {
 		r = rangeOf(s.Where)
 	}
-	dg := pass.Report(diag.E0504, r, d.Name, diag.Message{Format: textAddIndexMsg, Args: []any{decl}})
+	dg := pass.Report(diag.W1240, r, d.Name, diag.Message{Format: textAddIndexMsg, Args: []any{decl}})
 	if edit, ok := indexEdit(pass, d, decl); ok {
 		dg.Fix(diag.Message{Format: textAddIndex, Args: []any{decl}}, edit)
 	}

@@ -148,7 +148,7 @@ expr          = (* precedence — see §8.1: || < && < comparisons, in, !in, == 
 | E02xx | Types: incompatibility, implicit conversions, `T?` without a check, named arguments, default values, identifier fields optional only, `[x].cmd()` only with a non-optional `x` |
 | E03xx | Effects: fields change only in events; events contain only assignments; queries, rules and value methods have no effects; no `now`, `new`, `schedule` or rules in events |
 | E04xx | Call graph: no recursion of one command; a timer's `run` is a command of the current entity |
-| E05xx | Queries: `.where` and `.sort` are covered by one index; the result is a value object; lists only by pages or with `limit` ≤ 100; `[T]` and `[x]` with field reads only in queries of their own type |
+| E05xx | Queries: `.where` is a conjunction of field comparisons (W1240 when no index covers a search); the result is a value object; lists only by pages or with `limit` ≤ 100; `[T]` and `[x]` with field reads only in queries of their own type |
 | E06xx | Access: parentheses only on public methods; names resolve to `self`, a field, an actor or a role; `me` only with `(<Actor>)` access |
 | E07xx | Interface: primitive declarations; bindings are public methods and screens; the binding kind matches the primitive declaration; part names resolve by `binds`; arguments and the target are unambiguous, the types of same-named values match; an identifier input needs a `default`; screen parameters are filled; text keys and substitutions |
 | E08xx | Tests: only public commands and `clock(…)` in `given`; one action in `when` |

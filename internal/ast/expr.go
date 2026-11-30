@@ -113,6 +113,8 @@ type SearchExpr struct {
 	Rbrack    source.Pos
 	WherePos  source.Pos
 	Where     Expr // or nil
+	FilterPos source.Pos
+	Filter    *ArgList // .filter(field: value, …): optional equalities (plan 0026); or nil
 	SortPos   source.Pos
 	Sort      []*SortKey
 	PagePos   source.Pos

@@ -511,7 +511,7 @@ func (fg *fgen) find(spec *ir.FindSpec) (uint32, error) {
 		if !ok {
 			return 0, fmt.Errorf("unknown condition %s", c.Op)
 		}
-		out.Where = append(out.Where, bytecode.Cond{Field: path, Op: op, Value: fg.reg(c.Value)})
+		out.Where = append(out.Where, bytecode.Cond{Field: path, Op: op, Value: fg.reg(c.Value), Optional: c.Optional})
 	}
 	for _, k := range spec.Sort {
 		path, err := g.path(t, k.Path)

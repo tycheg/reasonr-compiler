@@ -71,3 +71,14 @@ scope EmployeeDrivers(me Employee) Driver
   if a.all
     return true
   return base in a.bases && active
+
+aggregate Board
+  id uuid
+  city string
+
+  query(admin) Find(inCity string?, pageReq PageRequest) page<Row>
+    return [Board]
+      .where(city != "")
+      .filter(city: inCity)
+      .page(pageReq)
+      .select(Row(city: city))

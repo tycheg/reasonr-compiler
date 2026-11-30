@@ -590,3 +590,43 @@ aggregate Job
     searching: [lost, done],
   ])
 ```
+
+## W1240
+
+No declared index covers the search, so the database would scan; the search still runs. An index fits when equalities cover a prefix of its keys, a range (<, <=, >, >=) is on the next key, and sorting continues the keys in the same or fully reversed order. The compiler suggests an index and can insert it.
+
+```rr
+value Row
+  title string
+
+aggregate Item
+  id uuid
+  owner string
+  title string
+
+  query Mine(who string) list<Row>
+    return [Item]
+      .where(owner == who)
+      .sort(title)
+      .limit(10)
+      .select(Row(title: title))
+```
+
+```rr
+value Row
+  title string
+
+aggregate Item
+  id uuid
+  owner string
+  title string
+
+  index byOwnerTitle(owner, title)
+
+  query Mine(who string) list<Row>
+    return [Item]
+      .where(owner == who)
+      .sort(title)
+      .limit(10)
+      .select(Row(title: title))
+```

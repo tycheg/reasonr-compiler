@@ -221,9 +221,6 @@ var (
 	E0503 = errorSpec("E0503",
 		"!= is not supported by indexes",
 		"indexes cannot search by 'not equal': list the wanted values with in")
-	E0504 = errorSpec("E0504",
-		"no suitable index",
-		"no index for searching %s: %s")
 	E0505 = errorSpec("E0505",
 		"search without page or limit",
 		"a search returns a page (page) or a bounded list (limit ≤ 100)")
@@ -496,6 +493,9 @@ var (
 	E1252 = errorSpec("E1252",
 		"invalid scope header",
 		"scope %s: %s")
+	W1240 = warningSpec("W1240",
+		"no index covers the search",
+		"no index covers searching %s, so the database would scan: %s")
 	W1270 = warningSpec("W1270",
 		"unreachable state",
 		"state %s of machine %s cannot be reached from %s: no transition leads to it")

@@ -167,6 +167,8 @@ type Cond struct {
 	Field model.FieldPath
 	Op    model.CondOp
 	Value uint32 // a register
+	// Optional: the condition applies only when the value is not none (.filter).
+	Optional bool
 }
 
 // Reaction is the on reactions to an event.

@@ -614,6 +614,9 @@ func (b *body) search(x *ast.SearchExpr) types.Type {
 	if x.Where != nil {
 		b.cond(x.Where)
 	}
+	if x.Filter != nil {
+		b.filter(d, x.Filter)
+	}
 	for _, k := range x.Sort {
 		b.sortKey(d, k)
 	}
@@ -701,4 +704,31 @@ func (b *body) all(x *ast.AllExpr) types.Type {
 	}
 	b.c.info.TypeRefs[x] = d
 	return &types.List{Elem: d.ID}
+}
+
+// filter checks .filter(field: value, …): each value is optional; a value of
+// the field's type is an equality, a list or a set of it is in (plan 0026).
+func (b *body) filter(d *types.Decl, l *ast.ArgList) {
+	for _, a := range l.Args {
+		f := recordField(d, a.Name.Name)
+		if f == nil {
+			b.expr(a.Value, nil)
+			b.c.bag.Add(diag.E0221, rangeOf(a.Name), d.Name, diag.Message{Format: textNoField, Args: []any{a.Name.Name}})
+			continue
+		}
+		ft := types.Unwrap(f.Type)
+		vt := types.Unwrap(b.expr(a.Value, nil))
+		if types.IsInvalid(vt) {
+			continue
+		}
+		switch c := vt.(type) {
+		case *types.List:
+			vt = types.Unwrap(c.Elem)
+		case *types.Set:
+			vt = types.Unwrap(c.Elem)
+		}
+		if !identical(ft, vt) {
+			b.mismatch(a.Value, ft, vt)
+		}
+	}
 }

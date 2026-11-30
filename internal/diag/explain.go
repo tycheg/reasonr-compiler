@@ -13,7 +13,7 @@ import (
 // Detailed explanations of codes for `reasonr diag explain` live in
 // explain/*.md. A section looks like this:
 //
-//	## E0504
+//	## E0503
 //
 //	The explanation (a paragraph up to a blank line).
 //

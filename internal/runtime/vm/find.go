@@ -37,6 +37,9 @@ func (r *run) load(t model.TypeRef, id model.Value) (model.Value, error) {
 func (r *run) find(fd *bytecode.Find, regs []model.Value) (model.Value, error) {
 	conds := r.conds[:0]
 	for _, c := range fd.Where {
+		if c.Optional && regs[c.Value].Kind == model.KindNone {
+			continue // .filter: an absent value does not restrict
+		}
 		conds = append(conds, model.Cond{Field: c.Field, Op: c.Op, Value: regs[c.Value]})
 	}
 	r.conds = conds

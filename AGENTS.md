@@ -41,8 +41,8 @@ Warnings (`severity: "warning"`) do not block the build, but almost always point
   "version": 1,
   "diagnostics": [
     {
-      "code": "E0504",
-      "severity": "error",
+      "code": "W1240",
+      "severity": "warning",
       "file": "taxi/contexts/Ordering/order.rr",
       "range": { "start": { "line": 412, "column": 7 }, "end": { "line": 415, "column": 60 } },
       "message": "no index to search Order by: add index byCustomer(customer, placedAt desc)",

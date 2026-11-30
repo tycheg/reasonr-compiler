@@ -131,7 +131,11 @@ func (e *encoder) instr(in Instr) {
 		e.uint(uint64(len(s.Where)))
 		for _, c := range s.Where {
 			e.strs(c.Path)
-			e.byte(byte(c.Op))
+			op := byte(c.Op)
+			if c.Optional {
+				op |= optionalCond
+			}
+			e.byte(op)
 			e.int(int64(c.Value))
 		}
 		e.uint(uint64(len(s.Sort)))
@@ -346,7 +350,8 @@ func (d *decoder) instr() Instr {
 		s := &FindSpec{Type: d.str(), Index: d.str()}
 		n = d.count()
 		for i := 0; i < n; i++ {
-			s.Where = append(s.Where, Cond{Path: d.strs(), Op: CondOp(d.byte()), Value: Operand(d.int32())})
+			path, op := d.strs(), d.byte()
+			s.Where = append(s.Where, Cond{Path: path, Op: CondOp(op &^ optionalCond), Optional: op&optionalCond != 0, Value: Operand(d.int32())})
 		}
 		n = d.count()
 		for i := 0; i < n; i++ {
@@ -363,3 +368,6 @@ func (d *decoder) instr() Instr {
 	in.File, in.Line = int(file), int(line)
 	return in
 }
+
+// optionalCond marks an optional condition in the encoded operator.
+const optionalCond = 0x80

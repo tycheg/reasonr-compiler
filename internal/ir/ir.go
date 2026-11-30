@@ -182,6 +182,8 @@ type Cond struct {
 	Path  []string
 	Op    CondOp
 	Value Operand
+	// Optional: the condition applies only when the value is not none (.filter).
+	Optional bool
 }
 
 // CondOp is a search condition operator.

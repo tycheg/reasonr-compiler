@@ -27,7 +27,7 @@ func diagCmd(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if fl.NArg() == 0 {
-		fmt.Fprintln(stderr, "reasonr: name a code: reasonr diag explain E0504")
+		fmt.Fprintln(stderr, "reasonr: name a code: reasonr diag explain E0503")
 		return 2
 	}
 	for i, arg := range fl.Args() {

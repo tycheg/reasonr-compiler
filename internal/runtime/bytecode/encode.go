@@ -157,7 +157,11 @@ func (w *writer) fn(f *Func) {
 		w.uint(uint64(len(fd.Where)))
 		for _, c := range fd.Where {
 			w.fields(c.Field)
-			w.uint(uint64(c.Op))
+			op := uint64(c.Op)
+			if c.Optional {
+				op |= optionalCond
+			}
+			w.uint(op)
 			w.uint(uint64(c.Value))
 		}
 		w.uint(uint64(len(fd.Sort)))
@@ -413,7 +417,8 @@ func (r *reader) fn() Func {
 	for range r.count(6) {
 		fd := Find{Type: model.TypeRef(r.u32()), Index: r.i32()}
 		for range r.count(4) {
-			fd.Where = append(fd.Where, Cond{Field: r.fields(), Op: model.CondOp(r.u8()), Value: r.u32()})
+			field, op := r.fields(), r.u8()
+			fd.Where = append(fd.Where, Cond{Field: field, Op: model.CondOp(op &^ optionalCond), Optional: op&optionalCond != 0, Value: r.u32()})
 		}
 		for range r.count(3) {
 			fd.Sort = append(fd.Sort, model.SortKey{Field: r.fields(), Desc: r.bool()})
@@ -427,3 +432,6 @@ func (r *reader) fn() Func {
 	}
 	return f
 }
+
+// optionalCond marks an optional condition in the encoded operator.
+const optionalCond = 0x80

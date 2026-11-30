@@ -312,3 +312,52 @@ File
                       Sel: bases
                   Op: &&
                   Y: active
+    - EntityDecl
+        IsAggregate: true
+        Name: Board
+        Members:
+          - IDDecl
+              Type: NamedType uuid
+          - FieldDecl
+              Name: city
+              Type: NamedType string
+          - QueryDecl
+              Access: AccessList
+                Names:
+                  - admin
+              Name: Find
+              Params: ParamList
+                List:
+                  - Param
+                      Name: inCity
+                      Type: OptionalType
+                        Elem: NamedType string
+                  - Param
+                      Name: pageReq
+                      Type: NamedType PageRequest
+              Result: GenericType
+                Name: page
+                Args:
+                  - NamedType Row
+              Body: Block
+                List:
+                  - ReturnStmt
+                      Result: SearchExpr
+                        Type: Board
+                        Where: BinaryExpr
+                          X: city
+                          Op: !=
+                          Y: BasicLit STRING ""
+                        Filter: ArgList
+                          Args:
+                            - Arg
+                                Name: city
+                                Value: inCity
+                        Page: pageReq
+                        Select: CallExpr
+                          Fun: Row
+                          Args: ArgList
+                            Args:
+                              - Arg
+                                  Name: city
+                                  Value: city

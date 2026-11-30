@@ -383,7 +383,7 @@ Mistakes a product engineer or an agent **cannot** make at the model level:
 | Duplicates (two accounts for one phone) | Uniqueness is declared in the model and enforced by the engine |
 | Personal data in the clear or in logs | `personal` + leak control at compile time + encryption in the engine |
 | Being unable to "forget" a user | `forget` is crypto-shredding everywhere, events and backups included |
-| A full table scan | `.where` and `.sort` only by declared indexes |
+| A full table scan | W1240 when no declared index covers a search |
 | Dumping a million rows | Only by pages or `limit` ≤ 100 |
 | Leaking internal state | Only value objects from queries go out |
 | A customization for one client broke the others | Extensions are isolated from each other, base tests run for each extension |

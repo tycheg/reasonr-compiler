@@ -249,7 +249,7 @@ func (f *fn) search(x *ast.SearchExpr) ir.Operand {
 		} else {
 			v = f.expr(c.Value)
 		}
-		spec.Where = append(spec.Where, ir.Cond{Path: c.Path, Op: condOps[c.Op], Value: v})
+		spec.Where = append(spec.Where, ir.Cond{Path: c.Path, Op: condOps[c.Op], Value: v, Optional: c.Optional})
 	}
 	for _, k := range x.Sort {
 		var path []string

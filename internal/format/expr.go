@@ -175,6 +175,9 @@ func (p *printer) search(s *ast.SearchExpr) doc {
 	if s.Where != nil {
 		ms = append(ms, method{s.WherePos, s.Where.End(), call("where", s.Where)})
 	}
+	if s.Filter != nil {
+		ms = append(ms, method{s.FilterPos, s.Filter.Rparen, func() doc { return cat(text(".filter"), p.args(s.Filter)) }})
+	}
 	if len(s.Sort) > 0 {
 		ms = append(ms, method{s.SortPos, s.Sort[len(s.Sort)-1].End(), func() doc {
 			var parts concat
