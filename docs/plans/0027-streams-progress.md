@@ -2,7 +2,14 @@
 
 | Stage | State |
 |---|---|
-| L1 | Partly done 2026-11-30. Done: `to: role(r)` on a notification and in a test's `notification(…, to: role(r))`, RFC §13 item 5; and `live: true` on `Table`, `List` and `Card` (`std/ui.rr`). The taxi dispatch board is live. Not done: `fanout`, `Fanout.Id`, `cancel(fanout)`, `fanoutProgress` |
+| L1 | Partly done 2026-11-30. Done: `to: role(r)` on a notification and in a test's `notification(…, to: role(r))`, RFC §13 item 5; and `live: true` on `Table`, `List` and `Card` (`std/ui.rr`). The taxi dispatch board is live. `fanout(over:, run:)` is done as a lowering (`internal/module/fanout.go`, RFC §15.8, E1280), with no engine change:
+- the statement sets a timer of a generated step command of the calling type;
+- the step reads a page of 100 rows in its `prepare` and calls a generated arm command on each row's record, then sets a timer of itself for the next page;
+- the arm sets a timer of the run command, so each row runs in its own unit of work, in parallel, and a crash resumes from the stored timers.
+
+Engine test model: `testdata/fanout`, 150 records over two pages. Two additions came with it: the built-in `pageRequest(size:, cursor:)`, and W1004 no longer warns about a loop over a page's items, which its size bounds.
+
+Not done: `Fanout.Id`, `cancel(fanout)`, `fanoutProgress`, the rate per tenant, the dead letter of failed rows (a failed row's timer fails as any timer does) |
 | L2 | Partly done. Role notifications are addressed to the role's name. The app API's WebSocket and long polling subscribe a caller to its actor and to each of its roles; a caller with roles and no actor may subscribe too. The hubs deliver by the recipient's value, so no hub change was needed. Engine test model: `testdata/rolenotes`. Live screens, in a simpler form than §1:
 - after a unit of work that changes records, the kernel sends the tenant a change signal with the position through the notification hub;
 - a client that asks for it (`/api/ws?changes=1`, long polling with `changes=1`) gets `{"change": position}`;

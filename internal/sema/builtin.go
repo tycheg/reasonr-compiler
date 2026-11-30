@@ -40,6 +40,8 @@ func init() {
 		"schedule": schedule,
 		"history":  history,
 		"file":     fileValue,
+		// pageRequest(size:, cursor:) asks for a page of a page query (plan 0027).
+		"pageRequest": pageRequest,
 	}
 }
 
@@ -455,5 +457,14 @@ func fileValue(b *body, x *ast.CallExpr) types.Type {
 	b.namedArgs(x, x.Args, "file", fileParams, required, diag.E0203)
 	return types.Basics["file"]
 }
+
+// pageRequest is pageRequest(size: n, cursor: c): a page request built in
+// code, such as a fan-out's next page (plan 0027); cursor may be left out.
+func pageRequest(b *body, x *ast.CallExpr) types.Type {
+	b.namedArgs(x, x.Args, "pageRequest", pageRequestParams, func(v *types.Var) bool { return v.Name == "size" }, diag.E0203)
+	return &types.PageReq{}
+}
+
+var pageRequestParams = []*types.Var{{Name: "size", Type: tInt}, {Name: "cursor", Type: optional(tString)}}
 
 var fileParams = []*types.Var{{Name: "name", Type: tString}, {Name: "media", Type: tString}, {Name: "size", Type: tBigint}}

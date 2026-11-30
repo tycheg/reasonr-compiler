@@ -210,6 +210,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	if ext == nil {
 		p.expandTraits(&bag)
 		p.expandSorts(&bag)
+		p.expandFanouts(&bag)
 		p.expandACLQueries(&bag)
 		p.expandPrepares(&bag)
 		p.expandScopes(&bag)
@@ -232,6 +233,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	bag.Append(mg.bag.List()...)
 	p.expandTraits(&bag)
 	p.expandSorts(&bag)
+	p.expandFanouts(&bag)
 	p.expandACLQueries(&bag)
 	p.expandPrepares(&bag)
 	p.expandScopes(&bag)

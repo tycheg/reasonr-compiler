@@ -100,6 +100,22 @@ func (f *fn) call(x *ast.CallExpr) ir.Operand {
 			return f.schedule(x)
 		}
 		var args []ir.Operand
+		if c.Builtin == "pageRequest" {
+			// pageRequest(size:, cursor:): the cursor is none when left out (plan 0027).
+			args = []ir.Operand{ir.NoOperand, ir.NoOperand}
+			for _, a := range x.Args.Args {
+				switch a.Name.Name {
+				case "size":
+					args[0] = f.expr(a.Value)
+				case "cursor":
+					args[1] = f.expr(a.Value)
+				}
+			}
+			if args[1] == ir.NoOperand {
+				args[1] = f.konst(ir.Const{Type: ir.Optional(ir.Basic(ir.TString)), None: true})
+			}
+			return f.value(irType(f.typeOf(x)), ir.Instr{Op: ir.OpIntrinsic, Sym: "pageRequest", Args: args})
+		}
 		if c.Builtin == "file" {
 			// file(name:, media:, size:) in the parameters' order (plan 0028).
 			for _, name := range []string{"name", "media", "size"} {

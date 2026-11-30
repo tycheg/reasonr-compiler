@@ -228,6 +228,7 @@ func TestIntrinsics(t *testing.T) {
 		{"page.items", []model.Value{page}, "[1]"},
 		{"page.next", []model.Value{page}, "next"},
 		{"page.totals", []model.Value{page}, "[:]"},
+		{"pageRequest", []model.Value{i32(2), s("c1")}, "[2, c1]"},
 		{"file", []model.Value{s("a.jpg"), s("image/jpeg"), model.Bigint(5)}, "test-a.jpg|image/jpeg|5|a.jpg"},
 		{"file.id", []model.Value{s("f1|image/png|7|b.png")}, "f1"},
 		{"file.name", []model.Value{s("f1|image/png|7|b.png")}, "b.png"},

@@ -58,6 +58,8 @@ func buildIntrinsics() []string {
 	out = append(out, "page.totals")
 	// Files (plan 0028).
 	out = append(out, "file", "file.id", "file.name", "file.media", "file.size")
+	// A page request built in code (plan 0027).
+	out = append(out, "pageRequest")
 	for i, name := range out {
 		intrinsicIndex[name] = int32(i)
 	}
@@ -106,6 +108,7 @@ func buildSigs() []Sig {
 		"history":     {Args: []model.Kind{model.KindID, any}}, // a page request or a limit
 		"page.totals": {Args: []model.Kind{model.KindPage}},
 		"file":        {Args: []model.Kind{model.KindString, model.KindString, model.KindBigint}},
+		"pageRequest": {Args: []model.Kind{model.KindInt, any}}, // the size and the cursor or none
 		"file.id":     {Args: []model.Kind{model.KindString}}, "file.name": {Args: []model.Kind{model.KindString}},
 		"file.media": {Args: []model.Kind{model.KindString}}, "file.size": {Args: []model.Kind{model.KindString}},
 		"list.at":      {Args: []model.Kind{model.KindList, any}},

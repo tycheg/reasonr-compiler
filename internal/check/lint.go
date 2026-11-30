@@ -143,6 +143,11 @@ func loops(pass *Pass, m member) {
 			if _, literal := s.X.(*ast.BracketExpr); literal {
 				return true
 			}
+			if sel, ok := s.X.(*ast.SelectorExpr); ok && sel.Sel.Name == "items" {
+				if _, page := types.Unwrap(info.Types[sel.X]).(*types.Page); page {
+					return true // a page is bounded by its size, such as a fan-out's step
+				}
+			}
 			for _, call := range calls(info, s.Body) {
 				if c := info.Calls[call]; c.Kind == sema.CallCommand {
 					pass.Report(diag.W1004, rangeOf(call), exprText(pass, s.X))

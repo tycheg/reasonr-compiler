@@ -930,3 +930,14 @@ native Geo
 - The functions are pure and deterministic. A Go package registers their bodies with `reasonr.RegisterNative("Geo.cell", fn)`.
 - The engine checks at start that every declared function is linked.
 - The engine links the standard module `Geo` (`reasonr-engine/internal/natives/geo`). Nearby search is an ordinary `in` over an index: `.where(cell in Geo.ring(cell: here))`.
+
+### 15.8. Fan-out
+
+`fanout(over: Unit.offline(atBase: base), run: deliver(text: body))` in a command runs a command on each row of a query (plan 0027, E1280), such as an announcement to every offline driver:
+
+1. `over` is a query of a type of the same bounded context that returns `page<Row>` and takes a `PageRequest`; `Row` has a field of the type's identifier.
+2. `run` is a command of that type, usually private, with every argument passed. The arguments of both are evaluated when the command runs.
+3. After the command commits, the engine reads the query page by page (100 rows), as the system, and runs `run` on each row's record in its own unit of work, through a timer. So rows run in parallel, a failed row does not stop the others, and a crash resumes from the timers.
+4. In tests, the fan-out runs when the clock moves: `when clock(+1s)`.
+
+`pageRequest(size: n, cursor: c)` builds a page request in code; the cursor may be left out.

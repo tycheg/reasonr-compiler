@@ -1,0 +1,41 @@
+role admin
+
+value UnitRow
+  unitId Unit.Id
+
+value NameRow
+  name string
+
+aggregate Unit
+  id uuid
+  base string
+  notices int
+
+  command deliver(text string)
+    delivered()
+
+  event delivered()
+    notices = notices + 1
+
+  query offline(atBase string, pageReq PageRequest) page<UnitRow>
+    return [Unit]
+      .where(base == atBase)
+      .page(pageReq)
+      .select(UnitRow(unitId: id))
+
+  query names(pageReq PageRequest) page<NameRow>
+    return [Unit]
+      .page(pageReq)
+      .select(NameRow(name: base))
+
+aggregate Announcement
+  id uuid
+
+  command(admin) Publish(body string, atBase string)
+    fanout(over: Unit.offline(atBase: atBase), run: deliver(text: body))
+
+  command(admin) Names(body string)
+    fanout(over: Unit.names(), run: deliver(text: body))  # want "E1280"
+
+  command(admin) Missing(body string)
+    fanout(over: Unit.offline(atBase: body), run: notify(text: body))  # want "E1280"

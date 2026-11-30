@@ -170,6 +170,15 @@ func init() {
 			}
 			return r.a.End(model.KindMap, 0, r.a.Mark()), nil
 		},
+		"pageRequest": func(r *run, x []model.Value) (model.Value, error) {
+			if n := x[0].Int(); n < 1 || n > maxPage {
+				return model.None, fmt.Errorf("%w: page size %d", ErrLimit, n)
+			}
+			m := r.a.Mark()
+			r.a.Push(x[0])
+			r.a.Push(x[1])
+			return r.a.End(model.KindPageRequest, 0, m), nil
+		},
 		"pagereq.size":   elem(0),
 		"pagereq.cursor": elem(1),
 		"caller.roles": func(r *run, x []model.Value) (model.Value, error) {
