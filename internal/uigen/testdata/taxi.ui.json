@@ -554,6 +554,14 @@
           "types": {
             "V": "Dispatch.DriverState"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Dispatch.Driver",
             "method": "MyState",
@@ -755,6 +763,12 @@
               "name": "size",
               "value": {
                 "value": 20
+              }
+            },
+            {
+              "name": "live",
+              "value": {
+                "value": false
               }
             }
           ],
@@ -989,6 +1003,12 @@
               "value": {
                 "value": 20
               }
+            },
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
             }
           ],
           "bind": {
@@ -1204,6 +1224,14 @@
           "types": {
             "V": "Ordering.OrderDetails"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Ordering.Order",
             "method": "Details",
@@ -1874,6 +1902,14 @@
           "types": {
             "V": "Ordering.StaffProfile"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Ordering.Staff",
             "method": "Profile",
@@ -2148,6 +2184,14 @@
           "types": {
             "Row": "Ordering.OrderRow"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Ordering.Order",
             "method": "MyOrders",
@@ -2261,6 +2305,14 @@
           "types": {
             "V": "Ordering.OrderCard"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Ordering.Order",
             "method": "Card",
@@ -2604,6 +2656,14 @@
           "types": {
             "V": "Ordering.CustomerProfile"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Ordering.Customer",
             "method": "Profile",
@@ -2719,6 +2779,14 @@
           "types": {
             "V": "Ordering.CustomerProfile"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Ordering.Customer",
             "method": "Profile",
@@ -2767,6 +2835,14 @@
           "types": {
             "V": "Ordering.HomeAddress"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Ordering.Customer",
             "method": "Home",
@@ -2855,6 +2931,12 @@
               "name": "size",
               "value": {
                 "value": 20
+              }
+            },
+            {
+              "name": "live",
+              "value": {
+                "value": true
               }
             }
           ],
@@ -2978,6 +3060,14 @@
           "types": {
             "V": "Auth.Account"
           },
+          "params": [
+            {
+              "name": "live",
+              "value": {
+                "value": false
+              }
+            }
+          ],
           "bind": {
             "type": "Auth.User",
             "method": "Me",
@@ -3100,6 +3190,12 @@
           "kind": "value",
           "type": "int",
           "optional": true
+        },
+        {
+          "name": "live",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
         }
       ],
       "parts": [
@@ -3140,6 +3236,14 @@
       ],
       "binds": "query",
       "bindType": "page\u003cRow\u003e | list\u003cRow\u003e",
+      "params": [
+        {
+          "name": "live",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
+        }
+      ],
       "children": {
         "binds": "type",
         "type": "Row"
@@ -3178,6 +3282,14 @@
       ],
       "binds": "query",
       "bindType": "V",
+      "params": [
+        {
+          "name": "live",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
+        }
+      ],
       "children": {
         "binds": "type",
         "type": "V"

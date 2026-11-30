@@ -29,8 +29,9 @@ primitive Section
 
 # Data
 
-## A table: a page of a query result with filters and pagination
-primitive Table<Row>(size int = 20)
+## A table: a page of a query result with filters and pagination; live:
+## rereads it when records change (plan 0027)
+primitive Table<Row>(size int = 20, live bool = false)
   binds(page<Row>)
   part Filters(params)
   part Columns(Row)
@@ -38,7 +39,7 @@ primitive Table<Row>(size int = 20)
   event open(row Row)
 
 ## A list: a page or a list of a query result; the children are row fields
-primitive List<Row>
+primitive List<Row>(live bool = false)
   binds(page<Row> | list<Row>)
   part Filters(params)
   children(Row)
@@ -46,7 +47,7 @@ primitive List<Row>
   event open(row Row)
 
 ## A card: a query result as "field — value"
-primitive Card<V value>
+primitive Card<V value>(live bool = false)
   binds(V)
   children(V)
   part Actions

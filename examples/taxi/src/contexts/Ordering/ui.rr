@@ -42,4 +42,4 @@ screen Home
 
 @title("Order board")
 screen Board
-  Table(OrderMart.Board)                         # wanted is a filter, pageReq is pagination
+  Table(OrderMart.Board, live: true)             # wanted is a filter, pageReq is pagination; live: rereads on changes

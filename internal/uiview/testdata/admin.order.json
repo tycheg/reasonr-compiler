@@ -481,6 +481,14 @@
       "key": "Order.Details",
       "kind": "primitive",
       "label": "Details",
+      "params": [
+        {
+          "name": "live",
+          "value": {
+            "value": false
+          }
+        }
+      ],
       "place": "Admin.AdminOrder:Order.Details",
       "primitive": "Card",
       "types": {

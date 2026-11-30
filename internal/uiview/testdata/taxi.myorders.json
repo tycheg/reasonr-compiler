@@ -108,6 +108,14 @@
       "key": "Order.MyOrders",
       "kind": "primitive",
       "label": "My orders",
+      "params": [
+        {
+          "name": "live",
+          "value": {
+            "value": false
+          }
+        }
+      ],
       "place": "Taxi.MyOrders:Order.MyOrders",
       "primitive": "List",
       "rows": true,

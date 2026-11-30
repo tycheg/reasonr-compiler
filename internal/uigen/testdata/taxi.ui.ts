@@ -167,6 +167,7 @@ export interface TableProps<Row> {
   loading: boolean;
   caption?: string;
   size: number;
+  live: boolean;
   filters: Item[];
   columns: RowItem<Row>[];
   rowActions: RowItem<Row>[];
@@ -180,6 +181,7 @@ export interface ListProps<Row> {
   hasMore: boolean;
   loading: boolean;
   caption?: string;
+  live: boolean;
   children: RowItem<Row>[];
   filters: Item[];
   rowActions: RowItem<Row>[];
@@ -191,6 +193,7 @@ export interface CardProps<V> {
   data: V;
   loading: boolean;
   caption?: string;
+  live: boolean;
   children: Item[];
   actions: Item[];
   rr: RR;

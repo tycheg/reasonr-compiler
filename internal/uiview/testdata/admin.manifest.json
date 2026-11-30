@@ -47,9 +47,9 @@
   "screens": {
     "Dispatch.NewDriver": "fbd489663e25201f",
     "Ordering.AdminNewOrder": "b0d6f0959d16ba27",
-    "Ordering.AdminOrder": "cddee9450772891b",
-    "Ordering.AdminOrders": "4ff07787bcdc65e3",
-    "Ordering.AdminProfile": "6582918ce908712c"
+    "Ordering.AdminOrder": "45b290510d00a949",
+    "Ordering.AdminOrders": "6838e129fc63b38a",
+    "Ordering.AdminProfile": "0b5c2b2f63f03b3e"
   },
   "places": [
     {
