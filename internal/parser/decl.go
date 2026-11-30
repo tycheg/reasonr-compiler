@@ -459,6 +459,9 @@ func (p *parser) parseIndex(doc *ast.CommentGroup, anns *annotations) *ast.Index
 		m.UniquePos = u.Name.Pos()
 		m.Error = p.annIdent(u, 0)
 	}
+	if t := anns.take("text"); t != nil {
+		m.Text = t.Name.Pos()
+	}
 	if p.atWord("unique") {
 		p.oldSyntax("unique after the index", "@unique(error) above it")
 	}

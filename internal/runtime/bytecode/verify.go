@@ -413,7 +413,7 @@ func (v *verifier) find(fd *Find) error {
 		return fmt.Errorf("no index %d", fd.Index)
 	}
 	for _, c := range fd.Where {
-		if c.Op > model.OpIn {
+		if c.Op > model.OpMatches {
 			return fmt.Errorf("unknown condition %d", c.Op)
 		}
 		if err := v.path(fd.Type, c.Field); err != nil {

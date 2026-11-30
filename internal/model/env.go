@@ -129,6 +129,9 @@ const (
 	OpGt
 	OpGe
 	OpIn // Value is a list or a set
+	// OpMatches: every word of Value (a string) begins a word of the field,
+	// ignoring case and accents (text search, plan 0026).
+	OpMatches
 )
 
 // Cond is a search condition on a field.

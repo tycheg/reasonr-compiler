@@ -364,7 +364,7 @@ func fieldIndex(d *types.Decl, name string) int {
 func (g *gen) index(d *types.Decl, i int, ix *types.Index) model.IndexInfo {
 	n := ix.Node
 	g.extension(n)
-	out := model.IndexInfo{Ref: model.IndexRef(i), Name: ix.Name, Unique: n.IsUnique()}
+	out := model.IndexInfo{Ref: model.IndexRef(i), Name: ix.Name, Unique: n.IsUnique(), Text: n.Text.IsValid()}
 	for _, k := range n.Keys {
 		path, _ := g.path(d, k.Path.Elems)
 		out.Keys = append(out.Keys, model.SortKey{Field: path, Desc: k.Desc()})

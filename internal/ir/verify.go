@@ -125,7 +125,7 @@ func (f *Func) verifyInstr(in Instr) error {
 	}
 	if s := in.Find; s != nil {
 		for _, c := range s.Where {
-			if c.Op > CondIn || len(c.Path) == 0 {
+			if c.Op > CondMatches || len(c.Path) == 0 {
 				return fmt.Errorf("find: invalid condition")
 			}
 			if err := f.verifyOperand(c.Value); err != nil {

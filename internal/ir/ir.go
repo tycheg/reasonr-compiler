@@ -198,9 +198,10 @@ const (
 	CondGt
 	CondGe
 	CondIn
+	CondMatches // text search: field.matches(term) over an @text index (plan 0026)
 )
 
-var condOpNames = [...]string{CondEq: "==", CondLt: "<", CondLe: "<=", CondGt: ">", CondGe: ">=", CondIn: "in"}
+var condOpNames = [...]string{CondEq: "==", CondLt: "<", CondLe: "<=", CondGt: ">", CondGe: ">=", CondIn: "in", CondMatches: "matches"}
 
 func (o CondOp) String() string {
 	if int(o) < len(condOpNames) {

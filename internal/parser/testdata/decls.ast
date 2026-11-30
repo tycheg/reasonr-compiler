@@ -468,3 +468,17 @@ File
                               - Arg
                                   Name: city
                                   Value: BasicLit STRING ""
+    - EntityDecl
+        IsAggregate: true
+        Name: Searched
+        Members:
+          - IDDecl
+              Type: NamedType uuid
+          - FieldDecl
+              Name: label
+              Type: NamedType string
+          - IndexDecl
+              Name: byLabel
+              Keys:
+                - SortKey
+                    Path: Path label

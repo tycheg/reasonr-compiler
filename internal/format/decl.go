@@ -137,6 +137,9 @@ func (p *printer) member(m ast.Member) doc {
 		if m.Error != nil {
 			d = cat(text("@unique("), p.ident(m.Error), text(")"), hardline, d)
 		}
+		if m.Text.IsValid() {
+			d = cat(text("@text"), hardline, d)
+		}
 		return d
 	case *ast.CommandDecl:
 		var anns doc

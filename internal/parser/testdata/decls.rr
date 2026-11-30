@@ -103,3 +103,10 @@ aggregate Counted
       .page(pageReq)
       .totals(state)
       .select(Row(city: ""))
+
+aggregate Searched
+  id uuid
+  label string
+
+  @text
+  index byLabel(label)

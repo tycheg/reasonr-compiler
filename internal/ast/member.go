@@ -32,6 +32,9 @@ type IndexDecl struct {
 	Rparen    source.Pos
 	UniquePos source.Pos
 	Error     *Ident // the error on a uniqueness violation, or nil
+	// Text is the position of @text: the index is searched by words
+	// (plan 0026); NoPos for other indexes.
+	Text source.Pos
 }
 
 // IsUnique reports whether the index is unique.

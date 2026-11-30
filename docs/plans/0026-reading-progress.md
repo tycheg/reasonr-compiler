@@ -18,6 +18,13 @@ External queries are done (§1), RFC §15.6:
 
 The bound is not reported as `more`, and the counts are not index-only on PostgreSQL. Engine test model: `testdata/totals`.
 
-Not done: the app API proxy for layouts, `@sorts`, text search, annotation declarations, E1230–E1241 |
+Text search is done for an `@text` index with one key, `index.matches(term)`:
+- word prefixes, case and the common Latin accents ignored, a `none` term not restricting;
+- `model.OpMatches` is matched by `storekit.Matches` on memory;
+- on PostgreSQL and MongoDB the store falls back to matching the rows it reads, because the tsvector index is not built yet.
+
+A personal field in a text index fails at run time; the plan's E1241 is not done. Engine test model: `testdata/textsearch`.
+
+Not done: the app API proxy for layouts, `@sorts`, annotation declarations, multi-key text indexes, PostgreSQL tsvector, `@sorts`, text search, annotation declarations, E1230–E1241 |
 | R2 | Partly done. The VM drops a `.filter` condition whose value is `none` before the search (`bytecode.Cond.Optional`), so adapters see plain conditions. On PostgreSQL, a condition on a field without a column falls back to the store's scan. Engine test model: `testdata/filters` |
 | R3, R4 | Not started |

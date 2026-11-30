@@ -2,6 +2,7 @@ package sema
 
 import (
 	"fmt"
+	"github.com/tycheg/reasonr-compiler/internal/diag"
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/token"
@@ -121,6 +122,11 @@ func (b *body) cond(x ast.Expr) (whenTrue, whenFalse facts) {
 			b.setType(x, tBool)
 			return intersect(ta, tb), union(fa, fb)
 		}
+	case *ast.CallExpr:
+		if b.textMatch(e) {
+			b.setType(x, tBool)
+			return nil, nil
+		}
 	case *ast.IsNoneExpr:
 		b.expr(x, nil)
 		t := b.typeOf(e.X)
@@ -159,4 +165,44 @@ func isRefLike(t types.Type) bool {
 		return isOptional(t)
 	}
 	return false
+}
+
+// textMatch checks index.matches(term) in a search condition (plan 0026):
+// index is an @text index of the searched type with one key, term a string
+// or none (no restriction). It reports whether x is such a call.
+func (b *body) textMatch(x *ast.CallExpr) bool {
+	sel, ok := x.Fun.(*ast.SelectorExpr)
+	if !ok || sel.Sel.Name != "matches" || b.record == nil {
+		return false
+	}
+	id, ok := sel.X.(*ast.Ident)
+	if !ok {
+		return false
+	}
+	var ix *types.Index
+	for _, i := range b.record.Indexes {
+		if i.Name == id.Name {
+			ix = i
+		}
+	}
+	if ix == nil {
+		return false
+	}
+	switch {
+	case !ix.Node.Text.IsValid():
+		b.c.bag.Add(diag.E0214, rangeOf(sel), diag.Message{Format: "%s", Args: []any{"index " + ix.Name + " is not @text: only a text index is searched by words"}})
+	case len(ix.Node.Keys) != 1:
+		b.c.bag.Add(diag.E0214, rangeOf(sel), diag.Message{Format: "%s", Args: []any{"a text index has one key"}})
+	}
+	if len(x.Args.Args) != 1 || x.Args.Args[0].Name != nil {
+		b.skipArgs(x.Args)
+		b.c.bag.Add(diag.E0214, rangeOf(x), diag.Message{Format: textBuiltinArgs, Args: []any{"matches", "the search term: " + ix.Name + ".matches(term)"}})
+		return true
+	}
+	b.check(x.Args.Args[0].Value, optional(tString))
+	if b.c.info.TextMatches == nil {
+		b.c.info.TextMatches = map[*ast.CallExpr]*types.Index{}
+	}
+	b.c.info.TextMatches[x] = ix
+	return true
 }

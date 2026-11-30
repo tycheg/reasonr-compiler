@@ -46,6 +46,8 @@ type Cond struct {
 	Value ast.Expr   // nil means "is none"
 	// Optional: the condition applies only when the value is not none.
 	Optional bool
+	// Match: a text search over the field (index.matches(term), plan 0026).
+	Match bool
 }
 
 // cond is a search condition "path op value".
@@ -58,6 +60,8 @@ type cond struct {
 	// optional: from .filter, the condition applies only when the value is
 	// not none (plan 0026).
 	optional bool
+	// match: index.matches(term), a text search over the field (plan 0026).
+	match bool
 }
 
 func runQueries(pass *Pass) any {
@@ -181,9 +185,15 @@ func search(pass *Pass, owner *types.Decl, s *ast.SearchExpr) *Search {
 	}
 	sr := &Search{}
 	for _, c := range conds {
-		sr.Conds = append(sr.Conds, Cond{Path: strings.Split(c.path, "."), Op: c.op, Value: c.value, Optional: c.optional})
+		sr.Conds = append(sr.Conds, Cond{Path: strings.Split(c.path, "."), Op: c.op, Value: c.value, Optional: c.optional, Match: c.match})
 	}
-	if len(conds) == 0 && len(s.Sort) == 0 {
+	plain := 0
+	for _, c := range conds {
+		if !c.match {
+			plain++
+		}
+	}
+	if plain == 0 && len(s.Sort) == 0 {
 		return sr
 	}
 	// Without a covering index the engine still searches: the database's
@@ -221,6 +231,12 @@ func decompose(pass *Pass, x ast.Expr, out *[]cond) bool {
 			op = token.NE
 		}
 		return addCond(pass, e, e.X, op, nil, out)
+	case *ast.CallExpr:
+		if ix := pass.Info.TextMatches[e]; ix != nil && len(ix.Node.Keys) == 1 {
+			key := ix.Node.Keys[0].Path
+			*out = append(*out, cond{path: key.String(), op: token.EQ, node: e, value: e.Args.Args[0].Value, optional: true, match: true})
+			return true
+		}
 	case *ast.UnaryExpr:
 		if e.Op == token.NOT {
 			pass.Report(diag.E0501, rangeOf(e), textNot)
@@ -327,6 +343,9 @@ func matchIndex(pass *Pass, d *types.Decl, s *ast.SearchExpr, conds []cond) *typ
 	var eqOrder []string
 	rng := ""
 	for _, c := range conds {
+		if c.match {
+			continue // a text search uses its @text index, not a key prefix
+		}
 		switch c.op {
 		case token.EQ, token.IN:
 			if !eq[c.path] {

@@ -399,6 +399,9 @@ const OpGt = model.OpGt
 
 const OpIn = model.OpIn
 
+// OpMatches is a text search condition (plan 0026).
+const OpMatches = model.OpMatches
+
 const OpLe = model.OpLe
 
 const OpLt = model.OpLt

@@ -32,6 +32,8 @@ type Info struct {
 	// RoleTo are the recipients to: role(r) of notifications (plan 0027):
 	// the expression → the role.
 	RoleTo map[ast.Expr]string
+	// TextMatches are the conditions index.matches(term) of searches (plan 0026).
+	TextMatches map[*ast.CallExpr]*types.Index
 	// RoleNames are the role names.
 	RoleNames map[*ast.RoleDecl]string
 	// Features are the feature flags by full name ("Ordering.tips"; "tips"

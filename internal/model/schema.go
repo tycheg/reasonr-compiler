@@ -416,6 +416,8 @@ type IndexInfo struct {
 	Keys   []SortKey `json:"keys"`
 	Unique bool      `json:"unique,omitempty"`
 	Error  string    `json:"error,omitempty"` // the error name on a uniqueness violation
+	// Text: the index is searched by words (@text, plan 0026).
+	Text bool `json:"text,omitempty"`
 }
 
 // MethodKind is the kind of a method.

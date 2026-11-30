@@ -486,7 +486,7 @@ func (fg *fgen) intrinsicName(in ir.Instr) string {
 
 var condOps = map[ir.CondOp]model.CondOp{
 	ir.CondEq: model.OpEq, ir.CondLt: model.OpLt, ir.CondLe: model.OpLe,
-	ir.CondGt: model.OpGt, ir.CondGe: model.OpGe, ir.CondIn: model.OpIn,
+	ir.CondGt: model.OpGt, ir.CondGe: model.OpGe, ir.CondIn: model.OpIn, ir.CondMatches: model.OpMatches,
 }
 
 // find adds a search template and returns its number.
