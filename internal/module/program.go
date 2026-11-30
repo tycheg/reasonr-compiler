@@ -29,6 +29,8 @@ type Program struct {
 	// Std holds the declarations of the standard UI catalog: primitives and
 	// default (RFC §22.8). They are not in Decls.
 	Std []ast.Decl
+	// Scopes are the scopes lowered to queries of their types (plan 0029).
+	Scopes []*Scope
 
 	origin map[ast.Node]bool
 	fakes  map[ast.Node]bool
@@ -194,6 +196,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	p.mergeFakes(fakes)
 	p.mergeParts()
 	if ext == nil {
+		p.expandScopes(&bag)
 		p.expandMachines(&bag)
 		return p, bag.List(), nil
 	}
@@ -211,6 +214,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	}
 	mg.finish()
 	bag.Append(mg.bag.List()...)
+	p.expandScopes(&bag)
 	p.expandMachines(&bag)
 	return p, bag.List(), nil
 }

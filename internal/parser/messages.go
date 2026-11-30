@@ -48,6 +48,7 @@ var (
 	whatScreen     = "a screen header"
 	whatTexts      = "a texts header"
 	whatMigration  = "a migration header"
+	whatScope      = "a scope header"
 	whatTest       = "a test header"
 	whatExtend     = "an extend header"
 	whatCommand    = "a command header"

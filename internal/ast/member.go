@@ -93,6 +93,9 @@ type QueryDecl struct {
 	Result TypeExpr
 	Was    *Ident // the old name for clients of earlier API versions; nil when none
 	Body   *Block
+	// ScopeActor is set on the query a scope lowers to (plan 0029): me is
+	// an identifier of this actor type; nil for other queries.
+	ScopeActor *Ident
 }
 
 // RuleDecl is a rule (an extension point).

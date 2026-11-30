@@ -276,6 +276,12 @@ func walkChildren(v Visitor, node Node) {
 		walkDoc(v, n.Doc)
 		walkIdent(v, n.Name)
 		walkBlock(v, n.Body)
+	case *ScopeDecl:
+		walkDoc(v, n.Doc)
+		walkIdent(v, n.Name)
+		Walk(v, n.Params)
+		walkIdent(v, n.Target)
+		walkBlock(v, n.Body)
 	case *TestDecl:
 		walkDoc(v, n.Doc)
 		if n.Features != nil && n.Features.Pos() < n.Test {

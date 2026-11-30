@@ -52,6 +52,13 @@ func (p *printer) decl(d ast.Decl) doc {
 		return p.texts(d)
 	case *ast.MigrationDecl:
 		return cat(text("migration "), p.ident(d.Name), p.trailing(d.Name.End()), p.stmts(d.Body))
+	case *ast.ScopeDecl:
+		var anns doc
+		if d.Default {
+			anns = cat(text("@default"), hardline)
+		}
+		head := cat(anns, text("scope "), p.ident(d.Name), p.params(d.Params), text(" "), p.ident(d.Target))
+		return cat(head, p.trailing(d.Target.End()), p.stmts(d.Body))
 	case *ast.TestDecl:
 		return p.test(d)
 	case *ast.ExtendDecl:

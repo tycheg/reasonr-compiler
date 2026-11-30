@@ -115,6 +115,19 @@ type MigrationDecl struct {
 	Body      *Block
 }
 
+// ScopeDecl is a scope (plan 0029): scope Name(me Actor) Type with a body
+// that returns a filter over the fields of Type.
+type ScopeDecl struct {
+	AnnPos  source.Pos // @default above it, or NoPos
+	Doc     *CommentGroup
+	Scope   source.Pos
+	Default bool // @default: it applies to every caller of the actor type
+	Name    *Ident
+	Params  *ParamList // one parameter: the actor
+	Target  *Ident     // the restricted type
+	Body    *Block
+}
+
 // TestDecl is an acceptance test.
 type TestDecl struct {
 	AnnPos   source.Pos // the first annotation above it, or NoPos
@@ -199,11 +212,17 @@ func (d *ExternalDecl) Pos() source.Pos   { return d.External }
 func (d *FakeDecl) Pos() source.Pos       { return d.Fake }
 func (d *ACLDecl) Pos() source.Pos        { return d.ACL }
 func (d *MigrationDecl) Pos() source.Pos  { return d.Migration }
-func (d *TestDecl) Pos() source.Pos       { return annStart(d.AnnPos, d.Test) }
-func (d *ExtendDecl) Pos() source.Pos     { return d.Extend }
-func (d *ExcludeDecl) Pos() source.Pos    { return d.Exclude }
-func (d *LetDecl) Pos() source.Pos        { return d.Let.Pos() }
-func (d *BadDecl) Pos() source.Pos        { return d.From }
+func (d *ScopeDecl) Pos() source.Pos {
+	if d.AnnPos.IsValid() {
+		return d.AnnPos
+	}
+	return d.Scope
+}
+func (d *TestDecl) Pos() source.Pos    { return annStart(d.AnnPos, d.Test) }
+func (d *ExtendDecl) Pos() source.Pos  { return d.Extend }
+func (d *ExcludeDecl) Pos() source.Pos { return d.Exclude }
+func (d *LetDecl) Pos() source.Pos     { return d.Let.Pos() }
+func (d *BadDecl) Pos() source.Pos     { return d.From }
 
 func (d *RoleDecl) End() source.Pos       { return d.Name.End() }
 func (d *FeatureDecl) End() source.Pos    { return d.Date.End() }
@@ -215,6 +234,7 @@ func (d *ExternalDecl) End() source.Pos   { return d.EndPos }
 func (d *FakeDecl) End() source.Pos       { return d.EndPos }
 func (d *ACLDecl) End() source.Pos        { return d.EndPos }
 func (d *MigrationDecl) End() source.Pos  { return d.Body.End() }
+func (d *ScopeDecl) End() source.Pos      { return d.Body.End() }
 func (d *TestDecl) End() source.Pos       { return d.EndPos }
 func (d *ExtendDecl) End() source.Pos     { return d.EndPos }
 func (d *ExcludeDecl) End() source.Pos    { return d.Reason.End() }
@@ -231,6 +251,7 @@ func (*ExternalDecl) declNode()   {}
 func (*FakeDecl) declNode()       {}
 func (*ACLDecl) declNode()        {}
 func (*MigrationDecl) declNode()  {}
+func (*ScopeDecl) declNode()      {}
 func (*TestDecl) declNode()       {}
 func (*ExtendDecl) declNode()     {}
 func (*ExcludeDecl) declNode()    {}

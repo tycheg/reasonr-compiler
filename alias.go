@@ -107,6 +107,19 @@ type FakeCall = model.FakeCall
 // it was introduced YYYY-MM-DD and the description from "##".
 type FeatureInfo = model.FeatureInfo
 
+// ScopeInfo is a scope: what an actor's calls of a type see (plan 0029).
+type ScopeInfo = model.ScopeInfo
+
+// ScopeCond is a condition of a scope filter.
+type ScopeCond = model.ScopeCond
+
+// The modes of a scope's result.
+const (
+	ScopeNothing = model.ScopeNothing
+	ScopeAll     = model.ScopeAll
+	ScopeFilter  = model.ScopeFilter
+)
+
 // Features is a set of feature flags: bit i is flag Schema.Features[i]. It
 // is a fixed-size value passed in a call without allocation.
 type Features = model.Features

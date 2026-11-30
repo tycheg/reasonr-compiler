@@ -303,6 +303,9 @@ func (c *checker) memberBodies(td *types.Decl) {
 		case *ast.QueryDecl:
 			b := c.newBody(ctxQuery, td, c.methodOf(td, m))
 			b.me = c.meType(m.Access)
+			if m.ScopeActor != nil {
+				b.me = c.scopeMe(td, m.ScopeActor)
+			}
 			b.fnBody(m.Body, m.Name)
 		case *ast.RuleDecl:
 			b := c.newBody(ctxRule, td, c.methodOf(td, m))
@@ -361,4 +364,13 @@ func (b *body) fnBody(blk *ast.Block, name *ast.Ident) {
 	case ctxMethod:
 		b.c.bag.Add(diag.E0508, rangeOf(name), "a method")
 	}
+}
+
+// scopeMe is the type of me in the query a scope lowers to: the identifier
+// of its actor (plan 0029).
+func (c *checker) scopeMe(td *types.Decl, actor *ast.Ident) types.Type {
+	if d := c.lookup(actor, actor.Name); d != nil && d.Kind == types.ActorDecl && d.ID != nil {
+		return d.ID
+	}
+	return nil
 }

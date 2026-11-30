@@ -63,3 +63,11 @@ migration fillOrderMart
     [orderId].rebuildMart()
 
 let car1 = Car(plate: "A001AA77", model: "Kia Rio", carClass: economy)
+
+## Employees see the drivers of their bases
+@default
+scope EmployeeDrivers(me Employee) Driver
+  let a = Employee.access(employeeId: me)
+  if a.all
+    return true
+  return base in a.bases && active

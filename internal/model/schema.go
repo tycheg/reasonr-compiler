@@ -74,6 +74,47 @@ type Schema struct {
 	// Migrations are the names of the module's manual migrations: the
 	// version compatibility check considers whether there is a new migration.
 	Migrations []string `json:"migrations,omitempty"`
+	// Scopes restrict what an actor's calls see and change (plan 0029).
+	Scopes []ScopeInfo `json:"scopes,omitempty"`
+}
+
+// ScopeInfo is a scope: for a caller of actor type Actor, the engine runs
+// query Query of Type; its result is a value whose field 0 is the mode
+// (ScopeNothing, ScopeAll, ScopeFilter) and whose next fields are the
+// constants of Conds. Default scopes join with &&; the others are granted.
+type ScopeInfo struct {
+	Name    string      `json:"name"`
+	Type    TypeRef     `json:"type"`
+	Actor   TypeRef     `json:"actor"`
+	Default bool        `json:"default,omitempty"`
+	Query   MethodRef   `json:"query"`
+	Conds   []ScopeCond `json:"conds,omitempty"`
+}
+
+// ScopeCond is a filter condition: field Field Op constant Const (the
+// value's field Const+1).
+type ScopeCond struct {
+	Field FieldPath `json:"field"`
+	Op    CondOp    `json:"op"`
+	Const int       `json:"const"`
+}
+
+// The modes of a scope's result.
+const (
+	ScopeNothing = 0
+	ScopeAll     = 1
+	ScopeFilter  = 2
+)
+
+// ScopesFor returns the scopes of actor type actor on type t.
+func (s *Schema) ScopesFor(actor, t TypeRef) []*ScopeInfo {
+	var out []*ScopeInfo
+	for i := range s.Scopes {
+		if sc := &s.Scopes[i]; sc.Actor == actor && sc.Type == t {
+			out = append(out, sc)
+		}
+	}
+	return out
 }
 
 // FeatureInfo is a feature flag: the full name ("Ordering.tips"), the date

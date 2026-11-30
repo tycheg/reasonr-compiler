@@ -1,0 +1,46 @@
+role admin
+
+value Access
+  bases set<string>
+
+actor Employee
+  id uuid
+  bases set<string>
+
+  query access(employeeId Employee.Id) Access
+    let e = [employeeId]
+    return Access(bases: e?.bases ?? [])
+
+aggregate Driver
+  id uuid
+  base string
+  rank int
+  active bool
+
+@default
+scope Good(me Employee) Driver
+  let a = Employee.access(employeeId: me)
+  if a.bases.isEmpty
+    return false
+  return base in a.bases && active && rank >= 1
+
+scope NotMe(who Employee) Driver  # want "E1252"
+  return true
+
+scope NoActor(me Driver) Driver  # want "E1252"
+  return true
+
+scope Or(me Employee) Driver
+  return active || rank > 2  # want "E1251"
+
+scope Shapes(me Employee) Driver
+  if rank > 0
+    return active
+  return rank > 1  # want "E1251"
+
+scope ReadsField(me Employee) Driver
+  return rank > rank  # want "E1251"
+
+scope Searches(me Employee) Driver
+  let n = [Driver].limit(5)  # want "E1250"
+  return true

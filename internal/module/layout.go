@@ -268,6 +268,8 @@ func keyword(d ast.Decl) string {
 		return "acl"
 	case *ast.MigrationDecl:
 		return "migration"
+	case *ast.ScopeDecl:
+		return "scope"
 	case *ast.TestDecl:
 		return "test"
 	case *ast.LetDecl:

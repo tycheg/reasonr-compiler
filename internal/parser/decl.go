@@ -42,6 +42,9 @@ func (p *parser) parseDecl() ast.Decl {
 	case token.TEST:
 		return p.parseTest(doc, anns)
 	}
+	if p.atWord("scope") && p.peek(1).Kind == token.IDENT {
+		return p.parseScope(doc, anns)
+	}
 	anns.done()
 	switch p.tok.Kind {
 	case token.ROLE:
@@ -687,4 +690,17 @@ func (p *parser) parseTimeout(doc *ast.CommentGroup) *ast.TimeoutDecl {
 	}
 	p.expectNewline()
 	return m
+}
+
+// parseScope reads scope Name(me Actor) Type and its body (plan 0029).
+func (p *parser) parseScope(doc *ast.CommentGroup, anns *annotations) *ast.ScopeDecl {
+	d := &ast.ScopeDecl{Doc: doc, AnnPos: anns.pos(), Default: anns.take("default") != nil, Scope: p.tok.Pos}
+	anns.done()
+	p.next()
+	d.Name = p.parseIdent()
+	d.Params = p.parseParams()
+	d.Target = p.parseIdent()
+	p.expectNewline()
+	d.Body = p.parseBlock(headerRange(d.Scope, d.Target), whatScope)
+	return d
 }

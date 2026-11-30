@@ -726,6 +726,48 @@ aggregate Ride
 - Personal arguments read as empty.
 - The engine reads the history it keeps: the event log of the store (`port.EventHistory`) or the events the memory store keeps per entity.
 
+### 15.3. Scopes
+
+A **scope** (plan 0029) restricts what the calls of an actor see and change. It is a top-level declaration of a bounded context naming the actor and the type it restricts:
+
+```rr
+value EmployeeAccess
+  all bool
+  bases set<string>
+
+actor Employee
+  id uuid
+  bases set<string>
+  everything bool
+
+  query access(employeeId Employee.Id) EmployeeAccess
+    let e = [employeeId]
+    return EmployeeAccess(all: e?.everything ?? false, bases: e?.bases ?? [])
+
+aggregate Driver
+  id uuid
+  base string
+  active bool
+
+## Employees see the active drivers of their bases
+@default
+scope EmployeeDrivers(me Employee) Driver
+  let a = Employee.access(employeeId: me)
+  if a.all
+    return true
+  return base in a.bases && active
+```
+
+1. **The body** is pure, like a query. It reads by identifier only, through `[x]`, queries and ACL queries; a search is E1250. `me` is the caller's identifier. A private query such as `Employee.access` is how a record answers a scope without exposing its fields.
+2. **The result** is `true` (everything), `false` (nothing) or a **filter**: conditions joined by `&&`, each comparing a field of the type with a constant the body computed (`==`, `!=`, `<`, `<=`, `>`, `>=`, `field in values`, a bool field, `!field`). Every filter return has the same conditions (E1251).
+3. **Where it applies.** For a caller of the actor type:
+   - every search on the type gets the filter's conditions;
+   - `[id]` of a record outside the filter is `none`;
+   - a command on an existing record outside the filter gives `forbidden`.
+
+   Timers, ACL reactions and migrations are not restricted.
+4. **`@default` scopes** apply to every caller of the actor type and join with `&&`. The engine runs a scope once per call and type.
+
 ## 16. Projections
 
 1. **An own identifier, like an entity's:** type `OrderMart.Id`. Row access is `[martId]`; the identifier type makes it unambiguous that this is the `OrderMart` projection.

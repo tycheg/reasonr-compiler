@@ -13,6 +13,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/model"
 	"github.com/tycheg/reasonr-compiler/internal/module"
 	"github.com/tycheg/reasonr-compiler/internal/sema"
+	"github.com/tycheg/reasonr-compiler/internal/token"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
 
@@ -56,6 +57,7 @@ func Generate(p *module.Program, info *sema.Info) *model.Schema {
 		}
 	}
 	sort.Strings(s.Migrations)
+	s.Scopes = g.scopes(s)
 	// The external API contract (RFC §31.3.1): methods published by the
 	// api/contract.json patterns, deprecations, version snapshots.
 	// compat.API checks patterns without methods.
@@ -463,6 +465,44 @@ func (g *gen) access(list *ast.AccessList, public bool) []model.Access {
 		case sema.AccessRole:
 			out = append(out, model.Access{Kind: model.AccessRole, Role: g.info.RoleNames[a.Role]})
 		}
+	}
+	return out
+}
+
+var scopeOps = map[token.Kind]model.CondOp{
+	token.EQ: model.OpEq, token.NE: model.OpNe, token.LT: model.OpLt, token.LE: model.OpLe,
+	token.GT: model.OpGt, token.GE: model.OpGe, token.IN: model.OpIn,
+}
+
+// scopes are the program's scopes by the schema's types (plan 0029).
+func (g *gen) scopes(s *model.Schema) []model.ScopeInfo {
+	byNode := map[ast.Decl]model.TypeRef{}
+	for d, ref := range g.refs {
+		byNode[d.Node] = ref
+	}
+	var out []model.ScopeInfo
+	for _, sc := range g.p.Scopes {
+		t, actor := byNode[sc.Target], byNode[sc.Actor]
+		ti := s.Type(t)
+		if ti == nil || actor == 0 {
+			continue
+		}
+		q := ti.Method(sc.Query)
+		if q == nil {
+			continue
+		}
+		info := model.ScopeInfo{Name: g.p.Context(sc.Decl) + "." + sc.Decl.Name.Name, Type: t, Actor: actor, Default: sc.Default, Query: q.Ref}
+		if g.p.Context(sc.Decl) == "" {
+			info.Name = sc.Decl.Name.Name
+		}
+		for _, c := range sc.Conds {
+			f := ti.Field(c.Path[0])
+			if f == nil {
+				continue
+			}
+			info.Conds = append(info.Conds, model.ScopeCond{Field: model.FieldPath{f.Ref}, Op: scopeOps[c.Op], Const: c.Const})
+		}
+		out = append(out, info)
 	}
 	return out
 }

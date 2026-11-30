@@ -272,3 +272,43 @@ File
                 - Arg
                     Name: carClass
                     Value: economy
+    - ScopeDecl
+        Doc: "Employees see the drivers of their bases"
+        Default: true
+        Name: EmployeeDrivers
+        Params: ParamList
+          List:
+            - Param
+                Name: me
+                Type: NamedType Employee
+        Target: Driver
+        Body: Block
+          List:
+            - LetStmt
+                Name: a
+                Value: CallExpr
+                  Fun: SelectorExpr
+                    X: Employee
+                    Sel: access
+                  Args: ArgList
+                    Args:
+                      - Arg
+                          Name: employeeId
+                          Value: me
+            - IfStmt
+                Cond: SelectorExpr
+                  X: a
+                  Sel: all
+                Body: Block
+                  List:
+                    - ReturnStmt
+                        Result: BasicLit true true
+            - ReturnStmt
+                Result: BinaryExpr
+                  X: InExpr
+                    X: base
+                    Y: SelectorExpr
+                      X: a
+                      Sel: bases
+                  Op: &&
+                  Y: active

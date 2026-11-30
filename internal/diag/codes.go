@@ -487,6 +487,15 @@ var (
 	E1276 = errorSpec("E1276",
 		"invalid history row",
 		"field %s of history row %s: a history row has only name string, at timestamp and args map<string, string>")
+	E1250 = errorSpec("E1250",
+		"search in a scope",
+		"a scope reads by identifier only: [x], queries and ACL queries; a search is not allowed")
+	E1251 = errorSpec("E1251",
+		"invalid scope filter",
+		"scope %s: %s")
+	E1252 = errorSpec("E1252",
+		"invalid scope header",
+		"scope %s: %s")
 	W1270 = warningSpec("W1270",
 		"unreachable state",
 		"state %s of machine %s cannot be reached from %s: no transition leads to it")
