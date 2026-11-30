@@ -70,11 +70,12 @@ func hasFanout(e *ast.EntityDecl) bool {
 
 func isFanout(n ast.Node) bool {
 	c, ok := n.(*ast.CallExpr)
-	if !ok {
-		return false
-	}
+	return ok && isCall(c, "fanout")
+}
+
+func isCall(c *ast.CallExpr, name string) bool {
 	id, ok := c.Fun.(*ast.Ident)
-	return ok && id.Name == "fanout"
+	return ok && id.Name == name
 }
 
 // fanouts lowers the fan-outs of one type.
@@ -93,7 +94,7 @@ type fanouts struct {
 func (f *fanouts) expand() *ast.EntityDecl {
 	out := *f.e
 	out.Members = nil
-	var stmts []*ast.ExprStmt
+	var stmts []ast.Stmt
 	for _, m := range f.e.Members {
 		c, ok := m.(*ast.CommandDecl)
 		if !ok || c.Body == nil {
@@ -107,6 +108,12 @@ func (f *fanouts) expand() *ast.EntityDecl {
 	if f.n == 0 {
 		return &out // every fan-out was reported and dropped
 	}
+	// cancelFanout(id) ends the run whose id it is, so its next page stops.
+	f.members.WriteString("  command _fanoutCancel(fanoutId string)\n")
+	for i := 1; i <= f.n; i++ {
+		fmt.Fprintf(&f.members, "    if _fanout%dRun == fanoutId\n      _fanout%dEnded()\n", i, i)
+	}
+	f.members.WriteString("\n")
 	// The start statements are parsed in a holder command and put in place.
 	var b strings.Builder
 	b.WriteString(typeHead(f.e) + "\n" + f.members.String())
@@ -130,14 +137,19 @@ func (f *fanouts) expand() *ast.EntityDecl {
 		return nil
 	}
 	for i, s := range stmts {
-		*s = *holder.Body.List[i].(*ast.ExprStmt)
+		switch s := s.(type) {
+		case *ast.ExprStmt:
+			*s = *holder.Body.List[i].(*ast.ExprStmt)
+		case *ast.LetStmt:
+			*s = *holder.Body.List[i].(*ast.LetStmt)
+		}
 	}
 	return &out
 }
 
 // walk copies a block, lowering its fan-out statements; stmts collects the
 // copies the start statements replace.
-func (f *fanouts) walk(b *ast.Block, stmts *[]*ast.ExprStmt) *ast.Block {
+func (f *fanouts) walk(b *ast.Block, stmts *[]ast.Stmt) *ast.Block {
 	if b == nil {
 		return nil
 	}
@@ -148,10 +160,30 @@ func (f *fanouts) walk(b *ast.Block, stmts *[]*ast.ExprStmt) *ast.Block {
 		case *ast.ExprStmt:
 			if isFanout(s.X) {
 				// A reported fan-out is dropped, so the checker does not repeat it.
-				if f.lower(s.X.(*ast.CallExpr)) {
+				if f.lower(s.X.(*ast.CallExpr), "") {
 					x := *s
 					*stmts = append(*stmts, &x)
 					cp.List = append(cp.List, &x)
+				}
+				continue
+			}
+			if c, ok := s.X.(*ast.CallExpr); ok && isCall(c, "cancelFanout") && len(c.Args.Args) == 1 {
+				// cancelFanout(id) calls the type's generated _fanoutCancel.
+				x := *s
+				at := c.Pos()
+				x.X = &ast.CallExpr{Fun: &ast.Ident{NamePos: at, Name: "_fanoutCancel"}, Args: &ast.ArgList{Lparen: c.Args.Lparen, Rparen: c.Args.Rparen,
+					Args: []*ast.Arg{{Name: &ast.Ident{NamePos: at, Name: "fanoutId"}, Colon: at, Value: c.Args.Args[0].Value}}}}
+				cp.List = append(cp.List, &x)
+				continue
+			}
+		case *ast.LetStmt:
+			if isFanout(s.Value) {
+				// let id = fanout(…): the run's id, then the start.
+				if f.lower(s.Value.(*ast.CallExpr), s.Name.Name) {
+					l := *s
+					x := &ast.ExprStmt{X: s.Value}
+					*stmts = append(*stmts, &l, x)
+					cp.List = append(cp.List, &l, x)
 				}
 				continue
 			}
@@ -171,7 +203,7 @@ func (f *fanouts) walk(b *ast.Block, stmts *[]*ast.ExprStmt) *ast.Block {
 		}
 		ast.Inspect(s, func(n ast.Node) bool {
 			if isFanout(n) {
-				f.bag.Add(diag.E1280, rangeOf(n), "fanout(over:, run:) is a statement of a command; Fanout.Id is not available")
+				f.bag.Add(diag.E1280, rangeOf(n), "fanout(over:, run:) is a statement of a command, or the value of a let: let id = fanout(…)")
 			}
 			return true
 		})
@@ -180,7 +212,7 @@ func (f *fanouts) walk(b *ast.Block, stmts *[]*ast.ExprStmt) *ast.Block {
 	return &cp
 }
 
-func (f *fanouts) ifCopy(s *ast.IfStmt, stmts *[]*ast.ExprStmt) *ast.IfStmt {
+func (f *fanouts) ifCopy(s *ast.IfStmt, stmts *[]ast.Stmt) *ast.IfStmt {
 	x := *s
 	x.Body = f.walk(s.Body, stmts)
 	switch e := s.Else.(type) {
@@ -194,7 +226,7 @@ func (f *fanouts) ifCopy(s *ast.IfStmt, stmts *[]*ast.ExprStmt) *ast.IfStmt {
 
 // lower generates the step of one fan-out and its start statement, and
 // the arm of its target type; false when it is reported.
-func (f *fanouts) lower(call *ast.CallExpr) bool {
+func (f *fanouts) lower(call *ast.CallExpr, let string) bool {
 	fail := func(n ast.Node, msg string) bool {
 		f.bag.Add(diag.E1280, rangeOf(n), msg)
 		return false
@@ -299,14 +331,37 @@ func (f *fanouts) lower(call *ast.CallExpr) bool {
 		runPass = append(runPass, prm.Name.Name+": "+prm.Name.Name)
 	}
 	step := fmt.Sprintf("_fanout%dStep", n)
+	start := fmt.Sprintf("_fanout%dStart", n)
 	arm := fmt.Sprintf("_fanout%s%dArm", f.e.Name.Name, n)
 	w := &f.members
-	fmt.Fprintf(w, "  command %s(%s)\n", step, strings.Join(append([]string{"_cursor string?"}, params...), ", "))
+	// The run: its id is in a field while it runs; ending or cancelling
+	// clears it, and a step of another run stops.
+	fmt.Fprintf(w, "  _fanout%dRun string\n\n", n)
+	fmt.Fprintf(w, "  event _fanout%dStarted(_r string)\n    _fanout%dRun = _r\n\n", n, n)
+	fmt.Fprintf(w, "  event _fanout%dEnded()\n    _fanout%dRun = \"\"\n\n", n, n)
+	stepParams := append([]string{"_run string", "_done int", "_cursor string?"}, params...)
+	fmt.Fprintf(w, "  command %s(%s)\n", start, strings.Join(append([]string{"_run string"}, params...), ", "))
+	fmt.Fprintf(w, "    _fanout%dStarted(_r: _run)\n", n)
+	fmt.Fprintf(w, "    schedule(at: now, run: %s(%s))\n\n", step, strings.Join(append([]string{"_run: _run", "_done: 0", "_cursor: none"}, again...), ", "))
+	fmt.Fprintf(w, "  command %s(%s)\n", step, strings.Join(stepParams, ", "))
 	fmt.Fprintf(w, "    prepare\n      let _rows page<%s> = %s.%s(%s)\n", text(tfile, row), typ.Name, q.Name.Name, strings.Join(call1, ", "))
+	fmt.Fprintf(w, "    if _fanout%dRun != _run\n      return\n", n)
 	fmt.Fprintf(w, "    for _row in _rows.items\n      [_row.%s].%s(%s)\n", idField, arm, strings.Join(armPass, ", "))
-	fmt.Fprintf(w, "    if _rows.next != none\n      schedule(at: now, run: %s(%s))\n\n",
-		step, strings.Join(append([]string{"_cursor: _rows.next"}, again...), ", "))
-	f.starts = append(f.starts, fmt.Sprintf("schedule(at: now, run: %s(%s))", step, strings.Join(append([]string{"_cursor: none"}, passed...), ", ")))
+	fmt.Fprintf(w, "    let _n = _done + _rows.items.count\n")
+	fmt.Fprintf(w, "    if _rows.next != none\n      schedule(at: now, run: %s(%s))\n",
+		step, strings.Join(append([]string{"_run: _run", "_done: _n", "_cursor: _rows.next"}, again...), ", "))
+	fmt.Fprintf(w, "    else\n      _fanout%dEnded()\n", n)
+	if commandOf(f.e, "fanoutProgress") != nil {
+		// The calling type hears of each page (plan 0027): the rows started so far.
+		fmt.Fprintf(w, "    fanoutProgress(fanoutId: _run, done: _n, failed: 0)\n")
+	}
+	w.WriteString("\n")
+	runID := fmt.Sprintf(`"%d@" + string(now)`, n)
+	if let != "" {
+		f.starts = append(f.starts, "let "+let+" = "+runID)
+		runID = let
+	}
+	f.starts = append(f.starts, fmt.Sprintf("%s(%s)", start, strings.Join(append([]string{"_run: " + runID}, passed...), ", ")))
 	f.arms[ti] = append(f.arms[ti], fmt.Sprintf("  command %s(%s)\n    schedule(at: now, run: %s(%s))\n\n",
 		arm, strings.Join(armParams, ", "), runName.Name, strings.Join(runPass, ", ")))
 	return true

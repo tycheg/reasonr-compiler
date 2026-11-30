@@ -971,5 +971,7 @@ The first modules are `github.com/tycheg/reasonr-h3`, over Uber's H3 with cgo, a
 2. `run` is a command of that type, usually private, with every argument passed. The arguments of both are evaluated when the command runs.
 3. After the command commits, the engine reads the query page by page (100 rows), as the system, and runs `run` on each row's record in its own unit of work, through a timer. So rows run in parallel, a failed row does not stop the others, and a crash resumes from the timers.
 4. In tests, the fan-out runs when the clock moves: `when clock(+1s)`.
+5. **A run.** `let r = fanout(…)` gives the run's `Fanout.Id`, a string the command may keep in a field. `cancelFanout(r)` in a command of the same type stops the run before its next page; a new run of the same `fanout` statement replaces the old one, which stops the same way.
+6. **Progress.** When the type declares `command fanoutProgress(fanoutId Fanout.Id, done int, failed int)`, each page calls it with the rows started so far. A row whose command fails is a failed timer, which the timers' dead letter keeps.
 
 `pageRequest(size: n, cursor: c)` builds a page request in code; the cursor may be left out.

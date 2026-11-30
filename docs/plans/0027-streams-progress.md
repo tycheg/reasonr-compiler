@@ -9,7 +9,7 @@
 
 Engine test model: `testdata/fanout`, 150 records over two pages. Two additions came with it: the built-in `pageRequest(size:, cursor:)`, and W1004 no longer warns about a loop over a page's items, which its size bounds.
 
-Not done: `Fanout.Id`, `cancel(fanout)`, `fanoutProgress`, the rate per tenant, the dead letter of failed rows (a failed row's timer fails as any timer does) |
+Runs are done 2026-12-01: `let r = fanout(…)` gives the run's `Fanout.Id` (a string), `cancelFanout(r)` stops it before its next page, and a type's `fanoutProgress(fanoutId, done, failed)` hears of each page. The type keeps the running run's id in a generated field, and a step of another run returns. Not done: the rate per tenant; a failed row is a failed timer, which the timers' dead letter keeps |
 | L2 | Partly done. Role notifications are addressed to the role's name. The app API's WebSocket and long polling subscribe a caller to its actor and to each of its roles; a caller with roles and no actor may subscribe too. The hubs deliver by the recipient's value, so no hub change was needed. Engine test model: `testdata/rolenotes`. Live screens, in a simpler form than §1:
 - after a unit of work that changes records, the kernel sends the tenant a change signal with the position through the notification hub;
 - a client that asks for it (`/api/ws?changes=1`, long polling with `changes=1`) gets `{"change": position}`;
@@ -23,3 +23,8 @@ Read sets are done by type:
 A change of any record of a type rereads every screen that reads the type: the keys are types, not records. `port.ChangeFeed` is done 2026-11-30 over the notification hub: `Changes(ctx)` delivers each committed unit's changed types, those of other instances through the hub's link. The kernel's admission cache follows it (plan 0029). Not done: gateways |
 | L3 | Not started |
 | L4 | Partly done: live screens reread on change signals (runtime test "rereads a live screen after a change signal"); role notifications reach the shell as messages. Row diffs are not done |
+
+## Deviations
+
+- **`cancelFanout`, not `cancel`.** `cancel(timer)` cancels a timer, and the lowering runs before types are known, so cancelling a fan-out has its own name. `Fanout.Id` is a string.
+- **`done` counts the rows started**, not the rows whose command finished: each row runs in its own unit of work later.
