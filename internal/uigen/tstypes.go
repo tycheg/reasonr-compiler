@@ -119,7 +119,7 @@ func (g *tsGen) primitive(b *strings.Builder, p model.UIPrimitive) {
 		if pp.Optional && !pp.Auto && pp.Kind != "value" {
 			opt = "?"
 		}
-		fmt.Fprintf(b, "  %s%s: %s;\n", pp.Name, opt, g.param(pp))
+		fmt.Fprintf(b, "  %s%s: %s;\n", PropName(pp.Name), opt, g.param(pp))
 	}
 	if p.Children != nil {
 		fmt.Fprintf(b, "  children: %s;\n", g.part(p, *p.Children))
@@ -257,4 +257,13 @@ func upperFirst(s string) string {
 	r := []rune(s)
 	r[0] = unicode.ToUpper(r[0])
 	return string(r)
+}
+
+// PropName is the implementation prop of a primitive parameter: React keeps
+// key and ref for itself, so the runtime passes them as keyOf and refOf.
+func PropName(param string) string {
+	if param == "key" || param == "ref" {
+		return param + "Of"
+	}
+	return param
 }

@@ -413,13 +413,24 @@ export interface PhoneInputProps {
   rr: RR;
 }
 
+export interface SuggestInputProps<R, K> {
+  value: K;
+  onChange(value: K): void;
+  error?: string;
+  caption?: string;
+  suggest: (text: string) => Promise<Array<R>>;
+  keyOf: (row: R) => K;
+  label: (row: R) => string;
+  rr: RR;
+}
+
 export interface EntityPickerProps<R, K> {
   value: K | Array<K>;
   onChange(value: K | Array<K>): void;
   error?: string;
   caption?: string;
   search: (text: string) => Promise<Array<R>>;
-  key: (row: R) => K;
+  keyOf: (row: R) => K;
   label: (row: R) => string;
   rr: RR;
 }

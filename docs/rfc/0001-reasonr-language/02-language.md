@@ -910,6 +910,7 @@ aggregate Booking
 2. **The call.** The engine sends `POST {url}/queries/{System}/{query}` to the system's integration, with the arguments in JSON and the engine's JWT. The deadline is 2 seconds. A timeout, a non-2xx status or an answer that does not fit the declared type is the built-in error `unavailable(system)`, which the calling query raises.
 3. **`@cache(duration)`** keeps the answer per tenant and arguments in the engine process.
 4. **Fakes.** A fake implements a query with a body, like a query's. Tests run the fake.
+5. **In layouts.** A primitive's query parameter may bind an external query: `address(SuggestInput(suggest: Geocoder.suggest(text: text), key: label))`. The app API answers it through the integration, and only for a binding of the caller's screen; the model API never does.
 
 ### 15.7. Native modules
 

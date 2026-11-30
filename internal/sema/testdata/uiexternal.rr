@@ -1,0 +1,34 @@
+role clerk
+role geocoder
+
+value Place
+  label string
+
+external(geocoder) Geocoder
+  query suggest(text string) list<Place>
+
+aggregate Booking
+  id uuid
+  pickup string
+
+  command(clerk) Book(address string)
+    booked(at: address)
+
+  event booked(at string)
+    pickup = at
+
+@title("Book")
+screen BookRide
+  Form([new Booking.Id].Book)
+    address(SuggestInput(suggest: Geocoder.suggest(text: text), key: label))
+
+@title("Book again")
+screen BookAgain
+  Form([new Booking.Id].Book)
+    address(SuggestInput(suggest: Geocoder.lookup(text: text), key: label))  # want "E0703"
+
+@title("Desk")
+app(clerk) Desk
+  Menu
+    BookRide
+    BookAgain

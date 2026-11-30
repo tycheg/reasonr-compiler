@@ -705,6 +705,8 @@ An omitted part that binds data fills automatically: all arguments not passed, a
 | `key = auto` | the only field of `CustomerRow` of type `Customer.Id` | `customerId` |
 | `label = auto` | the first string field of `CustomerRow` | `phone` |
 
+A primitive's implementation gets each parameter as a prop of the same name, except `key` and `ref`, which React keeps for itself: they come as `keyOf` and `refOf`.
+
 Errors: the result row has no field of type `K` ("set `key` or use another query"); `EntityPicker` is put on an input that is not an identifier; a query argument is neither passed nor bound to `text`.
 
 **Implementation.** An interface for each platform is generated from the declaration; there is no model in it — the runtime has substituted everything:
@@ -735,7 +737,7 @@ The catalog is declared in the compiler (file `std/ui.rr`, implicitly part of ev
 | Data over time | `Timeline<Row>` (`binds(page<Row> \| list<Row>)`; children per row, in time order, such as an aggregate's history), `Chart<Row>(label, amount)` (`binds(list<Row>)`; a bar per row) |
 | Field display | `Text<T>`, `Tag<E enum>`, `DateTime` (`timestamp`), `Fields<V value>` (nested fields), `Items<T>` (`list<T> \| set<T>`), `StateBadge<E enum>` (a machine's state with a tone by its place), `Stepper<E enum>` (every state, the current one marked), `Countdown` (`timestamp`, ticking), `KpiTile<T>` (a large number), `FileLink` (`file`), `Gallery` (`list<file>`) — `binds(field …)` |
 | Commands | `Form` (on the screen), `Edit` (a button and a form in a dialog), `Confirm` (a button and a confirmation; parameters not passed go to the dialog), `Button` (all parameters set) — `binds(command)`, children `inputs`, event `done` |
-| Input | `TextInput` (`string`), `NumberInput` (`int \| bigint \| decimal \| float`), `Checkbox` (`bool`), `Select<E enum>`, `MultiSelect<E enum>` (`set<E>`), `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `EntityPicker<R, K id>`, `Group<V value>` (children are fields), `ListInput<T>` (`list<T> \| set<T>`), `FileInput` (`file`: uploads and passes the token), `PhoneInput` (`string`) — `binds(input …)` |
+| Input | `TextInput` (`string`), `NumberInput` (`int \| bigint \| decimal \| float`), `Checkbox` (`bool`), `Select<E enum>`, `MultiSelect<E enum>` (`set<E>`), `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `EntityPicker<R, K id>`, `Group<V value>` (children are fields), `ListInput<T>` (`list<T> \| set<T>`), `FileInput` (`file`: uploads and passes the token), `PhoneInput` (`string`), `SuggestInput<R, K>(suggest, key, label)` (typed text with suggestions from a query or an external system's query) — `binds(input …)` |
 
 Default primitives for types — `default(type, Primitive(parameters))`; instead of a type, a constraint (`enum`, `value`, `id`) or `set<enum>` may be written:
 

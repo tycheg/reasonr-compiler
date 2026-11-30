@@ -3583,6 +3583,48 @@
       "bindType": "string"
     },
     {
+      "name": "SuggestInput",
+      "std": true,
+      "vars": [
+        {
+          "name": "R"
+        },
+        {
+          "name": "K"
+        }
+      ],
+      "binds": "input",
+      "bindType": "K",
+      "params": [
+        {
+          "name": "suggest",
+          "kind": "search",
+          "type": "list\u003cR\u003e",
+          "provided": [
+            {
+              "name": "text",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "key",
+          "kind": "field",
+          "record": "R",
+          "fieldType": "K",
+          "optional": true,
+          "auto": true
+        },
+        {
+          "name": "label",
+          "kind": "field",
+          "record": "R",
+          "optional": true,
+          "auto": true
+        }
+      ]
+    },
+    {
       "name": "EntityPicker",
       "std": true,
       "vars": [

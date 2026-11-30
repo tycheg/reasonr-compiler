@@ -182,6 +182,11 @@ primitive FileInput
 primitive PhoneInput
   binds(input string)
 
+## An input with suggestions from a query or an external system's query
+## (plan 0026): the value is the chosen row's key, or the text typed
+primitive SuggestInput<R, K>(suggest(text string) list<R>, key field<R, K> = auto, label field<R> = auto)
+  binds(input K)
+
 ## Choosing entities with autocompletion
 primitive EntityPicker<R, K id>(search(text string) list<R>, key field<R, K> = auto, label field<R> = auto)
   binds(input K | set<K>)

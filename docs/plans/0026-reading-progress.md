@@ -33,7 +33,9 @@ A personal field in a text index fails at run time; the plan's E1241 is not done
 
 Engine test model: `testdata/sorts`.
 
-Not done: the app API proxy for layouts, annotation declarations, multi-key text indexes, plans from `engine.yaml`, MongoDB text indexes, E1230 and E1241 |
+The app API proxy is done: a primitive's query parameter may bind an external system's query (`SuggestInput(suggest: Geocoder.suggest(text: text))`); the app API passes it to the kernel only for a binding of the caller's screen, the kernel answers a query of an external type through the integration (`unavailable(system)` on a failure), and the model API refuses external types. Engine test: `appapi.TestSuggest`.
+
+Not done: annotation declarations, multi-key text indexes, plans from `engine.yaml`, MongoDB text indexes, E1230 and E1241 |
 | R2 | Partly done. The VM drops a `.filter` condition whose value is `none` before the search (`bytecode.Cond.Optional`), so adapters see plain conditions. On PostgreSQL, a condition on a field without a column falls back to the store's scan. Engine test model: `testdata/filters` |
 | R3 | Partly done: the PostgreSQL text index over a words column (above), checked by the engine conformance test `Text` on memory, PostgreSQL and MongoDB. Not done: plans from `engine.yaml`, `reasonrd check --plans`, MongoDB text indexes |
-| R4 | Not started |
+| R4 | Partly done: `SuggestInput` bound to a query or an external query (reasonr-web plan 0033 W2). Not done: `Table` totals as tabs, filters from optional parameters |

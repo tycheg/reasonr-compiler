@@ -555,7 +555,7 @@ func (l *layout) queryValue(x *uiCtx, pp *PrimParam, e ast.Expr, s subst) *PrimV
 		l.c.bag.Add(diag.E0716, rangeOf(e), diag.Message{Format: textUIPrimQuery, Args: []any{pp.Name}})
 		return nil
 	}
-	owner, m := l.method(typ, sel.Sel)
+	owner, m := l.queryMethod(typ, sel.Sel)
 	if m == nil {
 		return nil
 	}
@@ -587,6 +587,23 @@ func (l *layout) queryValue(x *uiCtx, pp *PrimParam, e ast.Expr, s subst) *PrimV
 		}
 	}
 	return v
+}
+
+// queryMethod resolves the query of a primitive's query parameter: a
+// public query of an entity, an actor or a projection, or a query of an
+// external system (plan 0026), which the app API answers through the
+// integration.
+func (l *layout) queryMethod(typ, name *ast.Ident) (*types.Decl, *types.Method) {
+	d := l.c.lookup(typ, typ.Name)
+	if d == nil || d.Kind != types.ExternalDecl {
+		return l.method(typ, name)
+	}
+	m := d.Method(name.Name)
+	if m == nil || m.Kind != types.Query {
+		l.c.bag.Add(diag.E0703, rangeOf(name), diag.Message{Format: textUINoMethod, Args: []any{d.Name, name.Name}})
+		return d, nil
+	}
+	return d, m
 }
 
 func exprIdent(sel *ast.SelectorExpr) (*ast.Ident, bool) {
