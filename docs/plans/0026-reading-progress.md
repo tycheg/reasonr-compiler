@@ -38,4 +38,4 @@ The app API proxy is done: a primitive's query parameter may bind an external sy
 Not done: annotation declarations, multi-key text indexes, plans from `engine.yaml`, MongoDB text indexes, E1230 and E1241 |
 | R2 | Partly done. The VM drops a `.filter` condition whose value is `none` before the search (`bytecode.Cond.Optional`), so adapters see plain conditions. On PostgreSQL, a condition on a field without a column falls back to the store's scan. Engine test model: `testdata/filters` |
 | R3 | Partly done: the PostgreSQL text index over a words column (above), checked by the engine conformance test `Text` on memory, PostgreSQL and MongoDB. Not done: plans from `engine.yaml`, `reasonrd check --plans`, MongoDB text indexes |
-| R4 | Partly done: `SuggestInput` bound to a query or an external query (reasonr-web plan 0033 W2). Not done: `Table` totals as tabs, filters from optional parameters |
+| R4 | Partly done: `SuggestInput` bound to a query or an external query (reasonr-web plan 0033 W2). A table shows a page's totals above its rows. Not done: the totals as tabs that set the filter, filters from optional parameters |
