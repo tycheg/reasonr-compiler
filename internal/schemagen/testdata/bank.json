@@ -412,7 +412,10 @@
           "result": {
             "kind": "record",
             "ref": 3
-          }
+          },
+          "reads": [
+            "Accounts.Account"
+          ]
         },
         {
           "ref": 19,
@@ -440,7 +443,10 @@
               "kind": "record",
               "ref": 3
             }
-          }
+          },
+          "reads": [
+            "Accounts.Account"
+          ]
         }
       ]
     },
@@ -595,7 +601,10 @@
           "result": {
             "kind": "record",
             "ref": 4
-          }
+          },
+          "reads": [
+            "Accounts.Client"
+          ]
         }
       ]
     },

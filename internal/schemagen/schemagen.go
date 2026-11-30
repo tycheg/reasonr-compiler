@@ -91,6 +91,8 @@ type gen struct {
 	info *sema.Info
 	refs map[*types.Decl]model.TypeRef
 	ext  bool // the current type is changed by an extension
+	// readSets are the read sets of queries (reads.go).
+	readSets map[*ast.QueryDecl]map[string]bool
 	// reactors are the ACL reactions by source aggregate (aclReactors).
 	reactors map[*types.Decl][]aclOn
 }
@@ -446,6 +448,7 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 			}
 			if mi.Public {
 				mi.Doc = n.Doc.Text()
+				mi.Reads = g.reads(n, d)
 			}
 			if n.Was != nil {
 				mi.Was = n.Was.Name

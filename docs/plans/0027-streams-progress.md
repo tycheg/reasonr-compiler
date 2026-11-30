@@ -15,6 +15,11 @@ Not done: `Fanout.Id`, `cancel(fanout)`, `fanoutProgress`, the rate per tenant, 
 - a client that asks for it (`/api/ws?changes=1`, long polling with `changes=1`) gets `{"change": position}`;
 - the web runtime rereads a live screen at most once a second, with `after` set to the latest position.
 
-Not done: read sets and change keys, so every change rereads every live screen of the tenant; also `port.ChangeFeed`, gateways, the fan-out runner |
+Read sets are done by type:
+- the compiler gives each public query its read set in the schema (`MethodInfo.Reads`): the stored types it searches, loads or reads the history of, through the queries it calls;
+- a change signal names the changed types (`{"change": N, "types": […]}`);
+- the screen data carries the union of its live nodes' read sets (`reads`), and the runtime rereads a screen only when a changed type is among them.
+
+A change of any record of a type rereads every screen that reads the type: the keys are types, not records. Not done: `port.ChangeFeed`, gateways |
 | L3 | Not started |
 | L4 | Partly done: live screens reread on change signals (runtime test "rereads a live screen after a change signal"); role notifications reach the shell as messages. Row diffs are not done |

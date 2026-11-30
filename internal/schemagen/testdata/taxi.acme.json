@@ -1741,7 +1741,10 @@
             "kind": "record",
             "ref": 22
           },
-          "doc": "Order card"
+          "doc": "Order card",
+          "reads": [
+            "Ordering.Order"
+          ]
         },
         {
           "ref": 39,
@@ -1772,7 +1775,10 @@
             "kind": "record",
             "ref": 23
           },
-          "doc": "The whole order"
+          "doc": "The whole order",
+          "reads": [
+            "Ordering.Order"
+          ]
         },
         {
           "ref": 40,
@@ -1817,7 +1823,10 @@
               "ref": 24
             }
           },
-          "doc": "Orders by status, newest first"
+          "doc": "Orders by status, newest first",
+          "reads": [
+            "Ordering.Order"
+          ]
         },
         {
           "ref": 41,
@@ -1846,7 +1855,10 @@
               "ref": 24
             }
           },
-          "doc": "My orders, newest first"
+          "doc": "My orders, newest first",
+          "reads": [
+            "Ordering.Order"
+          ]
         },
         {
           "ref": 42,
@@ -1944,7 +1956,10 @@
             "kind": "record",
             "ref": 9
           },
-          "doc": "My account"
+          "doc": "My account",
+          "reads": [
+            "Auth.User"
+          ]
         }
       ]
     },
@@ -2407,7 +2422,10 @@
               "ref": 11
             }
           },
-          "doc": "Free drivers for the dispatcher"
+          "doc": "Free drivers for the dispatcher",
+          "reads": [
+            "Dispatch.Driver"
+          ]
         },
         {
           "ref": 29,
@@ -2424,7 +2442,10 @@
             "kind": "record",
             "ref": 12
           },
-          "doc": "The current driver's state"
+          "doc": "The current driver's state",
+          "reads": [
+            "Dispatch.Driver"
+          ]
         },
         {
           "ref": 30,
@@ -2844,7 +2865,10 @@
               "ref": 18
             }
           },
-          "doc": "Find a customer by phone"
+          "doc": "Find a customer by phone",
+          "reads": [
+            "Ordering.Customer"
+          ]
         },
         {
           "ref": 21,
@@ -2860,7 +2884,10 @@
           "result": {
             "kind": "record",
             "ref": 20
-          }
+          },
+          "reads": [
+            "Ordering.Customer"
+          ]
         },
         {
           "ref": 22,
@@ -2876,7 +2903,10 @@
           "result": {
             "kind": "record",
             "ref": 17
-          }
+          },
+          "reads": [
+            "Ordering.Customer"
+          ]
         }
       ],
       "callers": [
@@ -3018,7 +3048,10 @@
             "kind": "record",
             "ref": 26
           },
-          "doc": "My profile"
+          "doc": "My profile",
+          "reads": [
+            "Ordering.Staff"
+          ]
         }
       ]
     },
@@ -3128,7 +3161,10 @@
               "kind": "record",
               "ref": 16
             }
-          }
+          },
+          "reads": [
+            "Ordering.OrderMart"
+          ]
         }
       ]
     },

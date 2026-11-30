@@ -580,7 +580,10 @@
               "kind": "record",
               "ref": 4
             }
-          }
+          },
+          "reads": [
+            "BoxView"
+          ]
         },
         {
           "ref": 1,
@@ -608,7 +611,10 @@
               "kind": "record",
               "ref": 4
             }
-          }
+          },
+          "reads": [
+            "BoxView"
+          ]
         },
         {
           "ref": 2,
@@ -634,7 +640,10 @@
           "result": {
             "kind": "record",
             "ref": 5
-          }
+          },
+          "reads": [
+            "BoxView"
+          ]
         }
       ]
     },

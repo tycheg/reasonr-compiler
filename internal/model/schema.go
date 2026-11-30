@@ -516,6 +516,9 @@ type MethodInfo struct {
 	// Cache, for an external query (plan 0026), is how long the engine
 	// keeps an answer per tenant and arguments (@cache); 0 — not cached.
 	Cache time.Duration `json:"cache,omitempty"`
+	// Reads is the read set of a public query (plan 0027): the stored types
+	// it reads, by full name, so a live screen rereads only on their changes.
+	Reads []string `json:"reads,omitempty"`
 	// ACL, for an event, lists by name the bounded contexts whose ACLs react
 	// to it (docs/plans/0011, B6).
 	ACL []string `json:"acl,omitempty"`
