@@ -121,6 +121,9 @@ func (g *gen) typeInfo(d *types.Decl) model.TypeInfo {
 	if e, ok := d.Node.(*ast.EntityDecl); ok && e.Configurable.IsValid() {
 		t.Grants = sema.GrantsQuery
 	}
+	if e, ok := d.Node.(*ast.EntityDecl); ok {
+		t.Marks = markNames(e.Marks, module.TypeMarks)
+	}
 	if d.ID != nil {
 		t.ID, t.IDType = g.idStrategy(d.ID)
 	}
@@ -377,7 +380,7 @@ func fieldIndex(d *types.Decl, name string) int {
 func (g *gen) index(d *types.Decl, i int, ix *types.Index) model.IndexInfo {
 	n := ix.Node
 	g.extension(n)
-	out := model.IndexInfo{Ref: model.IndexRef(i), Name: ix.Name, Unique: n.IsUnique(), Text: n.Text.IsValid()}
+	out := model.IndexInfo{Ref: model.IndexRef(i), Name: ix.Name, Unique: n.IsUnique(), Text: n.Text.IsValid(), Marks: markNames(n.Marks, module.IndexMarks)}
 	for _, k := range n.Keys {
 		path, _ := g.path(d, k.Path.Elems)
 		out.Keys = append(out.Keys, model.SortKey{Field: path, Desc: k.Desc()})
@@ -530,6 +533,18 @@ func (g *gen) scopes(s *model.Schema) []model.ScopeInfo {
 			info.Conds = append(info.Conds, model.ScopeCond{Field: model.FieldPath{f.Ref}, Op: scopeOps[c.Op], Const: c.Const})
 		}
 		out = append(out, info)
+	}
+	return out
+}
+
+// markNames are the names of the known semantic annotations in list (plan
+// 0026); unknown ones change no behavior and stay out of the schema.
+func markNames(list []*ast.Annotation, known map[string]bool) []string {
+	var out []string
+	for _, a := range list {
+		if known[a.Name.Name] {
+			out = append(out, a.Name.Name)
+		}
 	}
 	return out
 }

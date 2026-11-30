@@ -630,3 +630,29 @@ aggregate Item
       .limit(10)
       .select(Row(title: title))
 ```
+
+## W1290
+
+A semantic annotation says what a type or an index is for, and the engine's configuration chooses how it is built. The standard ones are @recent, @append and @large on aggregates and actors, and @recent on indexes. An annotation no engine knows changes no behavior, so the model stays valid; the warning catches a typo.
+
+```rr
+role admin
+
+aggregate Ride
+  id uuid
+  city string
+
+  @recnt
+  index byCity(city)
+```
+
+```rr
+role admin
+
+aggregate Ride
+  id uuid
+  city string
+
+  @recent
+  index byCity(city)
+```

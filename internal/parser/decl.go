@@ -51,6 +51,10 @@ func (p *parser) parseDecl() ast.Decl {
 			configurable = a.Pos() // roles as data (plan 0029)
 		}
 	}
+	var marks []*ast.Annotation
+	if p.at(token.AGGREGATE) || p.at(token.ACTOR) {
+		marks = anns.rest() // @recent, @append, @large (plan 0026)
+	}
 	anns.done()
 	if p.atWord("trait") && p.peek(1).Kind == token.IDENT {
 		return p.parseTrait(doc)
@@ -75,7 +79,7 @@ func (p *parser) parseDecl() ast.Decl {
 	case token.VALUE:
 		return p.parseValue(doc)
 	case token.AGGREGATE, token.ENTITY, token.ACTOR:
-		d := &ast.EntityDecl{Doc: doc, Keyword: p.tok.Pos, IsActor: p.at(token.ACTOR), IsAggregate: p.at(token.AGGREGATE), Configurable: configurable}
+		d := &ast.EntityDecl{Doc: doc, Keyword: p.tok.Pos, IsActor: p.at(token.ACTOR), IsAggregate: p.at(token.AGGREGATE), Configurable: configurable, Marks: marks}
 		entity := p.at(token.ENTITY)
 		p.next()
 		d.Name = p.parseIdent()
@@ -470,6 +474,7 @@ func (p *parser) parseIndex(doc *ast.CommentGroup, anns *annotations) *ast.Index
 	if t := anns.take("text"); t != nil {
 		m.Text = t.Name.Pos()
 	}
+	m.Marks = anns.rest() // @recent (plan 0026)
 	if p.atWord("unique") {
 		p.oldSyntax("unique after the index", "@unique(error) above it")
 	}

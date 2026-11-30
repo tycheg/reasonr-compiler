@@ -1,0 +1,17 @@
+role admin
+
+@recent
+@append
+aggregate Ride
+  id uuid
+  city string
+
+  @recent
+  index byCity(city)
+
+  @geo.near  # want "W1290"
+  index byWhere(city)
+
+@large(rows: 5)  # want "E1290"
+aggregate Log
+  id uuid

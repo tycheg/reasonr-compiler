@@ -86,6 +86,32 @@ func (a *annotations) take(name string) *ast.Annotation {
 	return nil
 }
 
+// language are the annotations of the language: misplaced, they are
+// E0023, never the semantic marks of a type or an index.
+var language = map[string]bool{
+	"auto": true, "cache": true, "configurable": true, "create": true, "default": true, "feature": true, "language": true,
+	"personal": true, "platforms": true, "sorts": true, "text": true, "title": true, "unique": true, "was": true, "when": true,
+}
+
+// rest removes and returns the annotations no rule took that are not the
+// language's: the marks of a type or an index (plan 0026), which the
+// checker reviews. A misplaced language annotation stays for done.
+func (a *annotations) rest() []*ast.Annotation {
+	if a == nil {
+		return nil
+	}
+	var out, keep []*ast.Annotation
+	for _, ann := range a.list {
+		if language[ann.Name.Name] {
+			keep = append(keep, ann)
+		} else {
+			out = append(out, ann)
+		}
+	}
+	a.list = keep
+	return out
+}
+
 // done reports every annotation that no rule took: it is not allowed where it stands.
 func (a *annotations) done() {
 	if a == nil {

@@ -35,6 +35,9 @@ type IndexDecl struct {
 	// Text is the position of @text: the index is searched by words
 	// (plan 0026); NoPos for other indexes.
 	Text source.Pos
+	// Marks are the index's other annotations, such as @recent (plan 0026):
+	// what it is for; the engine's configuration chooses how it is built.
+	Marks []*Annotation
 }
 
 // IsUnique reports whether the index is unique.

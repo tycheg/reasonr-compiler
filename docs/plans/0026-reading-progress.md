@@ -35,7 +35,9 @@ Engine test model: `testdata/sorts`.
 
 The app API proxy is done: a primitive's query parameter may bind an external system's query (`SuggestInput(suggest: Geocoder.suggest(text: text))`); the app API passes it to the kernel only for a binding of the caller's screen, the kernel answers a query of an external type through the integration (`unavailable(system)` on a failure), and the model API refuses external types. Engine test: `appapi.TestSuggest`.
 
-Not done: annotation declarations, multi-key text indexes, plans from `engine.yaml`, MongoDB text indexes, E1230 and E1241 |
+Semantic annotations are done in part (§5.1, RFC §10.5): `@recent`, `@append` and `@large` on aggregates and actors, and `@recent` on indexes, are kept in the schema (`TypeInfo.Marks`, `IndexInfo.Marks`); one no engine knows is a warning (W1290), and arguments of a standard one are E1290. A misplaced language annotation stays E0023.
+
+Not done: a module's own annotation declarations (`annotation near(…)`, `@geo.near`), the adapters' plans for the marks, multi-key text indexes, plans from `engine.yaml`, MongoDB text indexes, E1230 and E1241 |
 | R2 | Partly done. The VM drops a `.filter` condition whose value is `none` before the search (`bytecode.Cond.Optional`), so adapters see plain conditions. On PostgreSQL, a condition on a field without a column falls back to the store's scan. Engine test model: `testdata/filters` |
 | R3 | Partly done: the PostgreSQL text index over a words column (above), checked by the engine conformance test `Text` on memory, PostgreSQL and MongoDB. Not done: plans from `engine.yaml`, `reasonrd check --plans`, MongoDB text indexes |
 | R4 | Partly done: `SuggestInput` bound to a query or an external query (reasonr-web plan 0033 W2). A table shows a page's totals above its rows. Not done: the totals as tabs that set the filter, filters from optional parameters |

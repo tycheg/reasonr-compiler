@@ -493,6 +493,12 @@ var (
 	E1280 = errorSpec("E1280",
 		"invalid fanout",
 		"%s")
+	W1290 = warningSpec("W1290",
+		"unknown annotation",
+		"no engine knows the annotation @%s of %s: it changes no behavior")
+	E1290 = errorSpec("E1290",
+		"arguments of a standard annotation",
+		"@%s takes no arguments")
 	E1253 = errorSpec("E1253",
 		"configurable actor without grants",
 		"configurable actor %s declares the private query grants(actorId %s.Id) with a value result that has permissions set<string>: %s")

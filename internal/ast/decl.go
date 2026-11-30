@@ -64,8 +64,11 @@ type EntityDecl struct {
 	// Configurable is the position of @configurable on an actor (plan
 	// 0029): its roles and permissions are data; NoPos for other types.
 	Configurable source.Pos
-	Members      []Member
-	EndPos       source.Pos
+	// Marks are the type's semantic annotations, such as @recent, @append
+	// and @large (plan 0026): what it is for, never how it is built.
+	Marks   []*Annotation
+	Members []Member
+	EndPos  source.Pos
 }
 
 // TraitList is the traits a type includes, in order: (Archivable, Catalog<Row>).

@@ -329,6 +329,9 @@ type TypeInfo struct {
 	// set<string>); the engine admits its calls of public methods named
 	// there ("Context.Type.Method").
 	Grants string `json:"grants,omitempty"`
+	// Marks are the type's semantic annotations (plan 0026): recent, append,
+	// large; an adapter's plan for the type may follow them.
+	Marks []string `json:"marks,omitempty"`
 	// Machines are the state machines of the type (plan 0031): a field and
 	// the transitions it allows, which the test runner's coverage lists.
 	Machines []MachineInfo `json:"machines,omitempty"`
@@ -441,6 +444,8 @@ type IndexInfo struct {
 	Error  string    `json:"error,omitempty"` // the error name on a uniqueness violation
 	// Text: the index is searched by words (@text, plan 0026).
 	Text bool `json:"text,omitempty"`
+	// Marks are the index's semantic annotations (plan 0026): recent.
+	Marks []string `json:"marks,omitempty"`
 }
 
 // MethodKind is the kind of a method.

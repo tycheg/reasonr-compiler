@@ -392,6 +392,8 @@ index byStatus(status, car.carClass)
 index byPlate(car.plate)
 ```
 
+**Semantic annotations** (plan 0026) say what a type or an index is for, never how it is built: `@recent` (queried mostly by the newest records), `@append` (written once, rarely changed) and `@large` (grows without bound) on an aggregate or an actor, and `@recent` on an index. The schema keeps them, and the engine's configuration chooses the physical plan. They take no arguments (E1290); an annotation no engine knows is a warning (W1290), not a change of behavior.
+
 ### 10.6. Methods
 
 | Method | Who calls it | Purpose |

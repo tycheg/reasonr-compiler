@@ -27,13 +27,13 @@ func (p *printer) decl(d ast.Decl) doc {
 	case *ast.EntityDecl:
 		switch {
 		case d.IsActor:
-			kw := doc(text("actor "))
+			kw := cat(p.typeMarks(d.Marks), text("actor "))
 			if d.Configurable.IsValid() {
-				kw = cat(text("@configurable"), hardline, text("actor "))
+				kw = cat(p.typeMarks(d.Marks), text("@configurable"), hardline, text("actor "))
 			}
 			return p.traitsDecl(kw, d.Name, nil, d.Traits, d.Members)
 		case d.IsAggregate:
-			return p.traitsDecl(text("aggregate "), d.Name, nil, d.Traits, d.Members)
+			return p.traitsDecl(cat(p.typeMarks(d.Marks), text("aggregate ")), d.Name, nil, d.Traits, d.Members)
 		case d.Owner != nil:
 			return cat(text("entity "), p.ident(d.Owner), text("."), p.ident(d.Name), p.trailing(d.Name.End()), members(p, d.Members, p.member))
 		}
@@ -144,7 +144,7 @@ func (p *printer) member(m ast.Member) doc {
 		if m.Text.IsValid() {
 			d = cat(text("@text"), hardline, d)
 		}
-		return d
+		return cat(p.typeMarks(m.Marks), d)
 	case *ast.CommandDecl:
 		var anns doc
 		if m.Create.IsValid() {
@@ -286,6 +286,19 @@ func (p *printer) date(x *ast.BasicLit) doc {
 		return p.lit(x)
 	}
 	return text(`date"` + x.Value + `"`)
+}
+
+// typeMarks prints semantic annotations, each on its own line (plan 0026).
+func (p *printer) typeMarks(list []*ast.Annotation) doc {
+	var d doc
+	for _, a := range list {
+		d = cat(d, text("@"+a.Name.Name))
+		if a.Args != nil {
+			d = cat(d, p.args(a.Args))
+		}
+		d = cat(d, hardline)
+	}
+	return d
 }
 
 // sorts prints @sorts(name: [keys], …) on one line.
