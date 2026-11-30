@@ -2464,7 +2464,10 @@
           "result": {
             "kind": "record",
             "ref": 11
-          }
+          },
+          "reads": [
+            "Dispatch.Driver"
+          ]
         }
       ]
     },

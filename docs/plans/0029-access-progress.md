@@ -17,7 +17,14 @@ The plan's built-in enumerations became these types, because a permission's path
 - a search cannot say `||`, so the kernel filters the found rows, and a page may come out shorter;
 - engine test model: `testdata/rolescopes`.
 
-A fix too: several scopes on one type all reach the schema, which is now built by full type name. Not done: the admission cache across calls, the conformance on PostgreSQL and MongoDB |
+A fix too: several scopes on one type all reach the schema, which is now built by full type name. The admission cache is done 2026-11-30 (engine `kernel/admission.go`):
+- with a change feed (`Config.Changes`, the notification hub's), the kernel keeps a caller's grants and each type's scope filter between calls;
+- an entry keeps the read sets of the queries that built it (`MethodInfo.Reads`, now given for private queries too), and a change of one of those types drops it: at once on the instance that committed it, by the feed on the others;
+- an entry built while a change arrived is not kept, and a closed feed drops everything;
+- the feed is at most once, so an entry lives at most `AdmissionTTL` (10 s by default);
+- engine tests: `TestAdmissionCache` (one run of the private queries, a revoke takes effect on the next call) and `TestAdmissionFeed` (two kernels on one store and hub).
+
+Not done: the conformance of scoped searches on PostgreSQL and MongoDB |
 | A3 | Done 2026-11-30 on the engine side: the app API reads a configurable caller's grants once per request and hides the nodes whose method it holds no permission for, and the menu entries to screens with no permitted query (engine `appapi/grants.go`, test `visibility_test.go`). The runtime already honors hidden nodes, so it needed no change. Not done: `.as(e1, role: dispatcher)` in tests |
 
 ## Deviations
@@ -27,3 +34,4 @@ A fix too: several scopes on one type all reach the schema, which is now built b
 3. **Create commands are not checked against the filter.** Only commands on an existing record are.
 4. **No transitive check of search reads.** E1250 checks the body itself, not the queries it calls.
 5. **A filter on a field without an index** is applied by the store's fallback scan on PostgreSQL. W1240 is not done.
+6. **The cache rides the notification hub.** The change feed is the hub's change signals, which reach the other instances over the hub's link (PostgreSQL LISTEN/NOTIFY), not a read of the effect stream by position. The TTL bounds a lost signal.

@@ -20,6 +20,6 @@ Read sets are done by type:
 - a change signal names the changed types (`{"change": N, "types": […]}`);
 - the screen data carries the union of its live nodes' read sets (`reads`), and the runtime rereads a screen only when a changed type is among them.
 
-A change of any record of a type rereads every screen that reads the type: the keys are types, not records. Not done: `port.ChangeFeed`, gateways |
+A change of any record of a type rereads every screen that reads the type: the keys are types, not records. `port.ChangeFeed` is done 2026-11-30 over the notification hub: `Changes(ctx)` delivers each committed unit's changed types, those of other instances through the hub's link. The kernel's admission cache follows it (plan 0029). Not done: gateways |
 | L3 | Not started |
 | L4 | Partly done: live screens reread on change signals (runtime test "rereads a live screen after a change signal"); role notifications reach the shell as messages. Row diffs are not done |

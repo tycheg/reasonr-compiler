@@ -460,8 +460,8 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 			}
 			if mi.Public {
 				mi.Doc = n.Doc.Text()
-				mi.Reads = g.reads(n, d)
 			}
+			mi.Reads = g.reads(n, d)
 			if n.Was != nil {
 				mi.Was = n.Was.Name
 			}
