@@ -4,6 +4,49 @@
       "ref": 1,
       "name": "Dispatch.Trip",
       "kind": "entity",
+      "machines": [
+        {
+          "field": "stage",
+          "moves": [
+            {
+              "from": "searching",
+              "to": "offered"
+            },
+            {
+              "from": "searching",
+              "to": "noDrivers"
+            },
+            {
+              "from": "searching",
+              "to": "cancelled"
+            },
+            {
+              "from": "offered",
+              "to": "searching"
+            },
+            {
+              "from": "offered",
+              "to": "assigned"
+            },
+            {
+              "from": "offered",
+              "to": "cancelled"
+            },
+            {
+              "from": "assigned",
+              "to": "completed"
+            },
+            {
+              "from": "assigned",
+              "to": "cancelled"
+            },
+            {
+              "from": "noDrivers",
+              "to": "cancelled"
+            }
+          ]
+        }
+      ],
       "id": "uuid",
       "fields": [
         {

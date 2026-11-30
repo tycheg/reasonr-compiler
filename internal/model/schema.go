@@ -303,6 +303,19 @@ const (
 
 var idStrategyNames = []string{"none", "uuid", "sequence", "given", "derived"}
 
+// MachineInfo is a state machine of a type (plan 0031): its field and the
+// transitions it allows.
+type MachineInfo struct {
+	Field string `json:"field"`
+	Moves []Move `json:"moves,omitempty"`
+}
+
+// Move is a transition a machine allows.
+type Move struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
 // TypeInfo is a declaring type.
 type TypeInfo struct {
 	Ref  TypeRef  `json:"ref"`
@@ -315,13 +328,16 @@ type TypeInfo struct {
 	// that gives the effective permissions (a value with permissions
 	// set<string>); the engine admits its calls of public methods named
 	// there ("Context.Type.Method").
-	Grants  string       `json:"grants,omitempty"`
-	ID      IDStrategy   `json:"id,omitempty"`
-	IDType  TypeRef      `json:"idType,omitempty"` // a composite identifier or the base type for IDDerived
-	Fields  []FieldInfo  `json:"fields,omitempty"` // in declaration order; extension fields last
-	Indexes []IndexInfo  `json:"indexes,omitempty"`
-	Methods []MethodInfo `json:"methods,omitempty"` // by kind, then by name
-	Enum    []string     `json:"enum,omitempty"`    // enum values in order
+	Grants string `json:"grants,omitempty"`
+	// Machines are the state machines of the type (plan 0031): a field and
+	// the transitions it allows, which the test runner's coverage lists.
+	Machines []MachineInfo `json:"machines,omitempty"`
+	ID       IDStrategy    `json:"id,omitempty"`
+	IDType   TypeRef       `json:"idType,omitempty"` // a composite identifier or the base type for IDDerived
+	Fields   []FieldInfo   `json:"fields,omitempty"` // in declaration order; extension fields last
+	Indexes  []IndexInfo   `json:"indexes,omitempty"`
+	Methods  []MethodInfo  `json:"methods,omitempty"` // by kind, then by name
+	Enum     []string      `json:"enum,omitempty"`    // enum values in order
 	// EnumWas holds the old names of enum values (rub was rubles,
 	// RFC §31.3.1) in Enum order; "" means not renamed; nil when none.
 	EnumWas []string `json:"enumWas,omitempty"`

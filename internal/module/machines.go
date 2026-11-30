@@ -8,6 +8,7 @@ import (
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/model"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/token"
 )
@@ -291,6 +292,18 @@ func (p *Program) expandEntity(e *ast.EntityDecl, enums map[string]*ast.EnumDecl
 		} else {
 			bag.Append(d2...)
 		}
+	}
+	if p.Machines == nil {
+		p.Machines = map[ast.Decl][]model.MachineInfo{}
+	}
+	for _, mc := range machines {
+		info := model.MachineInfo{Field: mc.field}
+		for _, from := range mc.states {
+			for _, to := range mc.targets[from] {
+				info.Moves = append(info.Moves, model.Move{From: from, To: to})
+			}
+		}
+		p.Machines[&out] = append(p.Machines[&out], info)
 	}
 	return &out
 }

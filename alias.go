@@ -110,6 +110,12 @@ type FeatureInfo = model.FeatureInfo
 // ScopeInfo is a scope: what an actor's calls of a type see (plan 0029).
 type ScopeInfo = model.ScopeInfo
 
+// MachineInfo is a state machine of a type and its allowed transitions (plan 0031).
+type MachineInfo = model.MachineInfo
+
+// Move is a transition a state machine allows.
+type Move = model.Move
+
 // ScopeCond is a condition of a scope filter.
 type ScopeCond = model.ScopeCond
 

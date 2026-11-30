@@ -3,8 +3,12 @@
 | Stage | State |
 |---|---|
 | M1 | Done 2026-11-29: `machine`, `group`, `timeout`, `on enter/leave`, `@when`, `match`; E1270–E1274, W1270; `wrongState`, `wrongTransition`, `<field>TimedOut`; the lowering; `reasonr states`; RFC §15.1; the taxi trip has a machine of its stages |
-| M2 | Done 2026-11-29 without engine changes: the lowering uses fields, events, private commands, timers and reactions, so every engine runs machines as they are. The engine's example tests run `testdata/machines` (every timeout kind, guards, actions, `match`, a forbidden transition) with the determinism check. Transition coverage in `--coverage` is not done |
-| M3 | Not done: the LSP (allowed commands per state), and `StateBadge` and `Stepper` in the web catalog (plan 0033) |
+| M2 | Done 2026-11-29 without engine changes: the lowering uses fields, events, private commands, timers and reactions, so every engine runs machines as they are. The engine's example tests run `testdata/machines` (every timeout kind, guards, actions, `match`, a forbidden transition) with the determinism check. Transition coverage is done:
+- the lowering records each machine's allowed transitions in the schema (`TypeInfo.Machines`);
+- `reasonrd test --transitions` lists those no test on the memory driver went through, read from the `_<field>Entered` events of each test's store (`Report.UncoveredMoves`, `uncoveredTransitions` in JSON);
+- it is its own flag, because `--coverage` belongs to the web driver;
+- timeouts count as the transitions they make. A test worker of `--serve` does not report them |
+| M3 | Partly done: `StateBadge` and `Stepper` are in the web catalog (plan 0033 W2). Not done: the LSP (allowed commands per state), hiding by state |
 
 ## How it lowers
 
@@ -31,3 +35,4 @@ The generated members are parsed from text into a file of the type's bounded con
 2. **A transition is the net change of a command.** It runs from the state the machine last handled to the field at the end of the command: a state passed through inside one command is not entered. The initial state is entered by the first command of the aggregate.
 3. **`match` arms name values, not groups.** A match is checked and lowered as an `if` chain of `x in […]`.
 4. **Hidden members are visible.** The generated fields, events and commands appear in the schema, in the symbol and UI dumps and in the event stream. Their names begin with `_`.
+5. **The first command's change is an entry, not a transition.** Coverage follows deviation 2: an aggregate's first command enters a state, so a transition out of the default state that the first command makes is not counted as covered.

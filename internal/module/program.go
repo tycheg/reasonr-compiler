@@ -8,6 +8,7 @@ import (
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/model"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 )
 
@@ -35,6 +36,9 @@ type Program struct {
 	// holders of ACL queries (plan 0026). The schema marks them, and stores
 	// keep no table for them.
 	Virtual map[ast.Decl]bool
+	// Machines are the state machines of the types that have them (plan
+	// 0031): their fields and allowed transitions, for transition coverage.
+	Machines map[ast.Decl][]model.MachineInfo
 	// Prepares are the commands with a prepare block and the queries it
 	// lowers to (plan 0026): the engine runs the query before the command
 	// and passes its result as the parameter _prepared.
