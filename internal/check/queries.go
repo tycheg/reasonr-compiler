@@ -37,6 +37,9 @@ var (
 type Search struct {
 	Index *types.Index // nil: no conditions or sorting, the engine chooses
 	Conds []Cond
+	// Sorts are the indexes of the orders a parameter chooses (plan 0026),
+	// in the enumeration's order; an entry is nil when the engine chooses.
+	Sorts []*types.Index
 }
 
 // Cond is a search condition "path op value".
@@ -175,9 +178,19 @@ func search(pass *Pass, owner *types.Decl, s *ast.SearchExpr) *Search {
 			conds = append(conds, cond{path: a.Name.Name, root: f, op: op, node: a.Value, value: a.Value, optional: true})
 		}
 	}
-	for _, k := range s.Sort {
-		if v := d.Field(k.Path.Elems[0].Name); v != nil && v.Personal {
-			pass.Report(diag.E0905, rangeOf(k), k.Path.String())
+	choice := pass.Info.Sorts[s]
+	orders := [][]*ast.SortKey{s.Sort}
+	if choice != nil {
+		orders = orders[:0]
+		for _, o := range choice.Options {
+			orders = append(orders, o.Keys)
+		}
+	}
+	for _, keys := range orders {
+		for _, k := range keys {
+			if v := d.Field(k.Path.Elems[0].Name); v != nil && v.Personal {
+				pass.Report(diag.E0905, rangeOf(k), k.Path.String())
+			}
 		}
 	}
 	if !ok {
@@ -198,7 +211,16 @@ func search(pass *Pass, owner *types.Decl, s *ast.SearchExpr) *Search {
 	}
 	// Without a covering index the engine still searches: the database's
 	// planner chooses (plan 0026), and W1240 says it would scan.
-	sr.Index = matchIndex(pass, d, s, conds)
+	if choice == nil {
+		sr.Index = matchIndex(pass, d, s, conds)
+		return sr
+	}
+	for _, keys := range orders {
+		cp := *s
+		cp.Sort = keys
+		sr.Sorts = append(sr.Sorts, matchIndex(pass, d, &cp, conds))
+	}
+	sr.Index = sr.Sorts[0]
 	return sr
 }
 

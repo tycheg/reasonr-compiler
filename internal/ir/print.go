@@ -234,6 +234,20 @@ func (f *Func) formatFind(s *FindSpec) string {
 		}
 		fmt.Fprintf(&b, " sort %s", strings.Join(keys, ", "))
 	}
+	if s.SortBy != NoOperand {
+		alts := make([]string, len(s.Sorts))
+		for i, c := range s.Sorts {
+			keys := make([]string, len(c.Keys))
+			for j, k := range c.Keys {
+				keys[j] = strings.Join(k.Path, ".")
+				if k.Desc {
+					keys[j] += " desc"
+				}
+			}
+			alts[i] = "[" + strings.Join(keys, ", ") + "] by " + c.Index
+		}
+		fmt.Fprintf(&b, " sort by %s of %s", f.Operand(s.SortBy), strings.Join(alts, " | "))
+	}
 	if s.Page != NoOperand {
 		fmt.Fprintf(&b, " page %s", f.Operand(s.Page))
 	}

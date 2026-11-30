@@ -48,6 +48,17 @@ func (r *run) find(fd *bytecode.Find, regs []model.Value) (model.Value, error) {
 	if fd.Index >= 0 {
 		s.Index = model.IndexRef(fd.Index)
 	}
+	if fd.SortBy != bytecode.NoReg {
+		// @sorts: the value chooses the order; none is the first (plan 0026).
+		c := fd.Sorts[0]
+		if v := regs[fd.SortBy]; v.Kind == model.KindEnum && int(v.Lo) < len(fd.Sorts) {
+			c = fd.Sorts[v.Lo]
+		}
+		s.Sort, s.Index = c.Keys, model.NoIndex
+		if c.Index >= 0 {
+			s.Index = model.IndexRef(c.Index)
+		}
+	}
 	if fd.Page != bytecode.NoReg {
 		pr := r.a.Elems(regs[fd.Page])
 		s.Page, s.Size, s.Cursor = true, int(pr[0].Int()), pr[1]

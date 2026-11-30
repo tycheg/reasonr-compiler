@@ -16,7 +16,10 @@ func (p *parser) parseAnnotations() *annotations {
 		ann := &ast.Annotation{At: p.tok.Pos}
 		p.next()
 		ann.Name = p.parseDottedName()
-		if p.at(token.LPAREN) && p.tok.Pos == ann.Name.End() {
+		switch {
+		case p.at(token.LPAREN) && p.tok.Pos == ann.Name.End() && ann.Name.Name == "sorts":
+			ann.Args = p.parseSortOptions(ann)
+		case p.at(token.LPAREN) && p.tok.Pos == ann.Name.End():
 			ann.Args = p.parseArgs()
 		}
 		a.list = append(a.list, ann)
@@ -32,6 +35,26 @@ func (p *parser) parseAnnotations() *annotations {
 		}
 	}
 	return a
+}
+
+// parseSortOptions parses the parentheses of @sorts: name: [keys], … (plan 0026).
+func (p *parser) parseSortOptions(ann *ast.Annotation) *ast.ArgList {
+	l := &ast.ArgList{Lparen: p.tok.Pos}
+	p.next()
+	for p.at(token.IDENT) {
+		o := &ast.SortOption{Name: p.parseIdent()}
+		p.expect(token.COLON)
+		o.Lbrack = p.expect(token.LBRACK)
+		o.Keys = p.parseSortKeys()
+		o.Rbrack = p.expectClose(token.RBRACK)
+		ann.Sorts = append(ann.Sorts, o)
+		if !p.at(token.COMMA) {
+			break
+		}
+		p.next()
+	}
+	l.Rparen = p.expectClose(token.RPAREN)
+	return l
 }
 
 // annotations are the annotations read and not yet applied to a node.

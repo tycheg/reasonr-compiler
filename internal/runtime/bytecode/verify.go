@@ -431,7 +431,20 @@ func (v *verifier) find(fd *Find) error {
 			return err
 		}
 	}
-	for _, r := range []uint32{fd.Page, fd.Limit} {
+	for _, c := range fd.Sorts {
+		if c.Index < -1 || int(c.Index) >= len(ti.Indexes) {
+			return fmt.Errorf("no index %d", c.Index)
+		}
+		for _, k := range c.Keys {
+			if err := v.path(fd.Type, k.Field); err != nil {
+				return err
+			}
+		}
+	}
+	if (fd.SortBy == NoReg) != (len(fd.Sorts) == 0) {
+		return fmt.Errorf("a sort by a value needs its orders")
+	}
+	for _, r := range []uint32{fd.Page, fd.Limit, fd.SortBy} {
 		if r == NoReg {
 			continue
 		}

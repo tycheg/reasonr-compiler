@@ -1,6 +1,8 @@
 package format
 
 import (
+	"strings"
+
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/token"
@@ -177,6 +179,9 @@ func (p *printer) member(m ast.Member) doc {
 		if m.Cache != nil {
 			anns = cat(text("@cache"), p.args(m.Cache.Args), hardline)
 		}
+		if m.Sorts != nil {
+			anns = cat(anns, p.sorts(m.Sorts), hardline)
+		}
 		if m.Was != nil {
 			anns = cat(anns, text("@was("), p.ident(m.Was), text(")"), hardline)
 		}
@@ -281,6 +286,23 @@ func (p *printer) date(x *ast.BasicLit) doc {
 		return p.lit(x)
 	}
 	return text(`date"` + x.Value + `"`)
+}
+
+// sorts prints @sorts(name: [keys], …) on one line.
+func (p *printer) sorts(a *ast.Annotation) doc {
+	var opts []string
+	for _, o := range a.Sorts {
+		var keys []string
+		for _, k := range o.Keys {
+			if k.Desc() {
+				keys = append(keys, "desc("+k.Path.String()+")")
+			} else {
+				keys = append(keys, k.Path.String())
+			}
+		}
+		opts = append(opts, o.Name.Name+": ["+strings.Join(keys, ", ")+"]")
+	}
+	return text("@sorts(" + strings.Join(opts, ", ") + ")")
 }
 
 func (p *printer) sortKey(k *ast.SortKey) doc {

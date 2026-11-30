@@ -421,6 +421,25 @@ func (d *disasm) find(i uint32) string {
 			b.WriteString(" desc")
 		}
 	}
+	if f.SortBy != NoReg {
+		b.WriteString(" sort by " + d.reg(f.SortBy) + " of")
+		for j, c := range f.Sorts {
+			if j > 0 {
+				b.WriteString(" |")
+			}
+			for i, k := range c.Keys {
+				if i == 0 {
+					b.WriteString(" ")
+				} else {
+					b.WriteString(", ")
+				}
+				b.WriteString(d.path(f.Type, k.Field))
+				if k.Desc {
+					b.WriteString(" desc")
+				}
+			}
+		}
+	}
 	if f.Page != NoReg {
 		b.WriteString(" page " + d.reg(f.Page))
 	}

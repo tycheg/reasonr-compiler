@@ -34,6 +34,8 @@ type Info struct {
 	RoleTo map[ast.Expr]string
 	// TextMatches are the conditions index.matches(term) of searches (plan 0026).
 	TextMatches map[*ast.CallExpr]*types.Index
+	// Sorts are the searches whose order a parameter chooses (plan 0026).
+	Sorts map[*ast.SearchExpr]*SortChoice
 	// RoleNames are the role names.
 	RoleNames map[*ast.RoleDecl]string
 	// Features are the feature flags by full name ("Ordering.tips"; "tips"

@@ -102,6 +102,9 @@ type QueryDecl struct {
 	// Cache is @cache(duration) of an external query (plan 0026), or nil.
 	// An external query has no Body.
 	Cache *Annotation
+	// Sorts is @sorts(name: [keys], …) (plan 0026): the orders a parameter
+	// of the generated enumeration <Type><Query>Sort chooses; nil when none.
+	Sorts *Annotation
 }
 
 // RuleDecl is a rule (an extension point).

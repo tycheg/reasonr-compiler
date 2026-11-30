@@ -1,0 +1,31 @@
+role admin
+
+value Head
+  first string
+
+aggregate Ride
+  id uuid
+  city string
+  rider string
+  fare int
+
+  index byCity(city, desc(fare))
+  index byRider(city, rider)
+
+  @sorts(dearest: [desc(fare)], byName: [rider])
+  query(admin) Board(inCity string, order RideBoardSort?) Head
+    let rides = [Ride].where(city == inCity).sort(order).limit(10)
+    return Head(first: rides.first?.rider ?? "")
+
+  @sorts(dearest: [desc(fare)], dearest: [fare])  # want "E1232"
+  query(admin) Twice(inCity string) Head
+    return Head(first: "")
+
+  @sorts(newest: [desc(price)])  # want "E0221"
+  query(admin) Unknown(inCity string, order RideUnknownSort?) Head
+    let rides = [Ride].where(city == inCity).sort(order).limit(10)
+    return Head(first: rides.first?.rider ?? "")
+
+  query(admin) Foreign(inCity string, order RideBoardSort?) Head
+    let rides = [Ride].where(city == inCity).sort(order).limit(10)  # want "E1232"
+    return Head(first: rides.first?.rider ?? "")

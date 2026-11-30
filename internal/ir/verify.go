@@ -137,7 +137,17 @@ func (f *Func) verifyInstr(in Instr) error {
 				return fmt.Errorf("find: empty sort key")
 			}
 		}
-		for _, o := range []Operand{s.Page, s.Limit} {
+		for _, c := range s.Sorts {
+			for _, k := range c.Keys {
+				if len(k.Path) == 0 {
+					return fmt.Errorf("find: empty sort key")
+				}
+			}
+		}
+		if (s.SortBy == NoOperand) != (len(s.Sorts) == 0) {
+			return fmt.Errorf("find: a sort by a value needs its orders")
+		}
+		for _, o := range []Operand{s.Page, s.Limit, s.SortBy} {
 			if o == NoOperand {
 				continue
 			}

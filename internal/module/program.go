@@ -205,6 +205,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	p.mergeParts()
 	if ext == nil {
 		p.expandTraits(&bag)
+		p.expandSorts(&bag)
 		p.expandACLQueries(&bag)
 		p.expandPrepares(&bag)
 		p.expandScopes(&bag)
@@ -226,6 +227,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 	mg.finish()
 	bag.Append(mg.bag.List()...)
 	p.expandTraits(&bag)
+	p.expandSorts(&bag)
 	p.expandACLQueries(&bag)
 	p.expandPrepares(&bag)
 	p.expandScopes(&bag)

@@ -516,7 +516,7 @@ func (p *parser) parseEvent(doc *ast.CommentGroup) *ast.EventDecl {
 }
 
 func (p *parser) parseQuery(doc *ast.CommentGroup, anns *annotations) *ast.QueryDecl {
-	m := &ast.QueryDecl{AnnPos: anns.pos(), Doc: doc, Query: p.tok.Pos}
+	m := &ast.QueryDecl{AnnPos: anns.pos(), Doc: doc, Query: p.tok.Pos, Sorts: anns.take("sorts")}
 	p.next()
 	m.Access = p.parseAccess()
 	m.Name = p.parseIdent()

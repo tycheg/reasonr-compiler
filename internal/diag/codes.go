@@ -487,6 +487,9 @@ var (
 	E1231 = errorSpec("E1231",
 		"invalid prepare",
 		"%s")
+	E1232 = errorSpec("E1232",
+		"invalid sorts",
+		"%s")
 	E1253 = errorSpec("E1253",
 		"configurable actor without grants",
 		"configurable actor %s declares the private query grants(actorId %s.Id) with a value result that has permissions set<string>: %s")

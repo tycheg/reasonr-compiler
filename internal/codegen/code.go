@@ -500,7 +500,7 @@ func (fg *fgen) find(spec *ir.FindSpec) (uint32, error) {
 	if err != nil {
 		return 0, err
 	}
-	out := bytecode.Find{Type: t, Index: -1, Page: fg.reg(spec.Page), Limit: fg.reg(spec.Limit)}
+	out := bytecode.Find{Type: t, Index: -1, Page: fg.reg(spec.Page), Limit: fg.reg(spec.Limit), SortBy: fg.reg(spec.SortBy)}
 	if spec.Index != "" {
 		ix := g.schema.Type(t).Index(spec.Index)
 		if ix == nil {
@@ -524,15 +524,38 @@ func (fg *fgen) find(spec *ir.FindSpec) (uint32, error) {
 			return 0, err
 		}
 	}
-	for _, k := range spec.Sort {
-		path, err := g.path(t, k.Path)
-		if err != nil {
+	if out.Sort, err = g.sortKeys(t, spec.Sort); err != nil {
+		return 0, err
+	}
+	for _, c := range spec.Sorts {
+		sc := bytecode.SortChoice{Index: -1}
+		if c.Index != "" {
+			ix := g.schema.Type(t).Index(c.Index)
+			if ix == nil {
+				return 0, fmt.Errorf("%s has no index %s", spec.Type, c.Index)
+			}
+			sc.Index = int32(ix.Ref)
+		}
+		if sc.Keys, err = g.sortKeys(t, c.Keys); err != nil {
 			return 0, err
 		}
-		out.Sort = append(out.Sort, model.SortKey{Field: path, Desc: k.Desc})
+		out.Sorts = append(out.Sorts, sc)
 	}
 	fg.out.Finds = append(fg.out.Finds, out)
 	return uint32(len(fg.out.Finds) - 1), nil
+}
+
+// sortKeys converts sort keys into field paths of type t.
+func (g *gen) sortKeys(t model.TypeRef, keys []ir.SortKey) ([]model.SortKey, error) {
+	var out []model.SortKey
+	for _, k := range keys {
+		path, err := g.path(t, k.Path)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, model.SortKey{Field: path, Desc: k.Desc})
+	}
+	return out, nil
 }
 
 // subjects converts argument subjects into parameter and field numbers of

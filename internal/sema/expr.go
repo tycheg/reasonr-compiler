@@ -617,8 +617,10 @@ func (b *body) search(x *ast.SearchExpr) types.Type {
 	if x.Filter != nil {
 		b.filter(d, x.Filter)
 	}
-	for _, k := range x.Sort {
-		b.sortKey(d, k)
+	if !b.sortChoice(d, x) {
+		for _, k := range x.Sort {
+			b.sortKey(d, k)
+		}
 	}
 	if x.Page != nil {
 		b.check(x.Page, &types.PageReq{})

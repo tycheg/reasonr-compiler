@@ -229,6 +229,14 @@ func (k *SortKey) End() source.Pos {
 // Desc reports whether descending order is set.
 func (k *SortKey) Desc() bool { return k.DescPos.IsValid() }
 
+// SortOption is one named order of @sorts(name: [keys], …) on a query (plan 0026).
+type SortOption struct {
+	Name   *Ident
+	Lbrack source.Pos
+	Keys   []*SortKey
+	Rbrack source.Pos
+}
+
 // ArgList is call arguments in parentheses.
 type ArgList struct {
 	Lparen source.Pos
@@ -273,6 +281,9 @@ type Annotation struct {
 	At   source.Pos
 	Name *Ident   // a dotted name of a module's annotation: geo.near
 	Args *ArgList // or nil
+	// Sorts are the named orders of @sorts (plan 0026); Args then holds only
+	// the parentheses.
+	Sorts []*SortOption
 }
 
 func (a *Annotation) Pos() source.Pos { return a.At }

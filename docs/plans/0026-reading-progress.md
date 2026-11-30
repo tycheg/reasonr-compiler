@@ -25,6 +25,13 @@ Text search is done for an `@text` index with one key, `index.matches(term)`:
 
 A personal field in a text index fails at run time; the plan's E1241 is not done. Engine test model: `testdata/textsearch`.
 
-Not done: the app API proxy for layouts, `@sorts`, annotation declarations, multi-key text indexes, PostgreSQL tsvector, `@sorts`, text search, annotation declarations, E1230–E1241 |
+`@sorts` is done (§4.5):
+- `@sorts(name: [keys], …)` on a query declares the enumeration `<Type><Query>Sort` (lowered in `internal/module/sorts.go`); the plan left its name open;
+- `.sort(order)` by a parameter of it carries every order in the search template with the index the compiler planned for each, and the VM picks the order by the value's number, `none` being the first;
+- E1232 covers a repeated order, an order without keys, a taken name and sorting by another query's enumeration. The IR and bytecode format versions are raised (4 and 6).
+
+Engine test model: `testdata/sorts`.
+
+Not done: the app API proxy for layouts, annotation declarations, multi-key text indexes, PostgreSQL tsvector, E1230 and E1241 |
 | R2 | Partly done. The VM drops a `.filter` condition whose value is `none` before the search (`bytecode.Cond.Optional`), so adapters see plain conditions. On PostgreSQL, a condition on a field without a column falls back to the store's scan. Engine test model: `testdata/filters` |
 | R3, R4 | Not started |

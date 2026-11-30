@@ -12,7 +12,7 @@ import (
 // SHA-256 hash fits rt_schema_versions.
 const (
 	magic   = "RRIR"
-	Version = 3
+	Version = 4
 )
 
 // Encode serializes a program.
@@ -146,6 +146,16 @@ func (e *encoder) instr(in Instr) {
 		e.int(int64(s.Page))
 		e.int(int64(s.Limit))
 		e.strs(s.Totals)
+		e.int(int64(s.SortBy))
+		e.uint(uint64(len(s.Sorts)))
+		for _, c := range s.Sorts {
+			e.str(c.Index)
+			e.uint(uint64(len(c.Keys)))
+			for _, k := range c.Keys {
+				e.strs(k.Path)
+				e.bool(k.Desc)
+			}
+		}
 	}
 	e.uint(uint64(in.File))
 	e.uint(uint64(in.Line))
@@ -361,6 +371,16 @@ func (d *decoder) instr() Instr {
 		s.Page = Operand(d.int32())
 		s.Limit = Operand(d.int32())
 		s.Totals = d.strs()
+		s.SortBy = Operand(d.int32())
+		n = d.count()
+		for i := 0; i < n; i++ {
+			c := SortChoice{Index: d.str()}
+			m := d.count()
+			for j := 0; j < m; j++ {
+				c.Keys = append(c.Keys, SortKey{Path: d.strs(), Desc: d.bool()})
+			}
+			s.Sorts = append(s.Sorts, c)
+		}
 		in.Find = s
 	}
 	file, line := d.uint(), d.uint()

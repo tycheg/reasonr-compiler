@@ -172,6 +172,16 @@ func (w *writer) fn(f *Func) {
 		w.uint(uint64(fd.Page))
 		w.uint(uint64(fd.Limit))
 		w.fields(fd.Totals)
+		w.uint(uint64(fd.SortBy))
+		w.uint(uint64(len(fd.Sorts)))
+		for _, c := range fd.Sorts {
+			w.int(int64(c.Index))
+			w.uint(uint64(len(c.Keys)))
+			for _, k := range c.Keys {
+				w.fields(k.Field)
+				w.bool(k.Desc)
+			}
+		}
 	}
 	w.uint(uint64(len(f.Lines)))
 	for _, l := range f.Lines {
@@ -428,6 +438,14 @@ func (r *reader) fn() Func {
 		fd.Limit = r.u32()
 		if t := r.fields(); len(t) > 0 {
 			fd.Totals = t
+		}
+		fd.SortBy = r.u32()
+		for range r.count(2) {
+			c := SortChoice{Index: r.i32()}
+			for range r.count(2) {
+				c.Keys = append(c.Keys, model.SortKey{Field: r.fields(), Desc: r.bool()})
+			}
+			fd.Sorts = append(fd.Sorts, c)
 		}
 		f.Finds = append(f.Finds, fd)
 	}

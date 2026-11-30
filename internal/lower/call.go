@@ -248,6 +248,19 @@ func (f *fn) schedule(x *ast.CallExpr) ir.Operand {
 	})
 }
 
+// sortKeys are the IR keys of sort keys.
+func sortKeys(keys []*ast.SortKey) []ir.SortKey {
+	var out []ir.SortKey
+	for _, k := range keys {
+		var path []string
+		for _, e := range k.Path.Elems {
+			path = append(path, e.Name)
+		}
+		out = append(out, ir.SortKey{Path: path, Desc: k.Desc()})
+	}
+	return out
+}
+
 var condOps = map[token.Kind]ir.CondOp{
 	token.EQ: ir.CondEq, token.LT: ir.CondLt, token.LE: ir.CondLe, token.GT: ir.CondGt, token.GE: ir.CondGe, token.IN: ir.CondIn,
 }
@@ -260,7 +273,7 @@ func (f *fn) search(x *ast.SearchExpr) ir.Operand {
 		panic("lower: the search is not parsed")
 	}
 	d := f.l.info.TypeRefs[x]
-	spec := &ir.FindSpec{Type: d.Name, Page: ir.NoOperand, Limit: ir.NoOperand}
+	spec := &ir.FindSpec{Type: d.Name, Page: ir.NoOperand, Limit: ir.NoOperand, SortBy: ir.NoOperand}
 	if sr.Index != nil {
 		spec.Index = sr.Index.Name
 	}
@@ -277,12 +290,17 @@ func (f *fn) search(x *ast.SearchExpr) ir.Operand {
 		}
 		spec.Where = append(spec.Where, ir.Cond{Path: c.Path, Op: op, Value: v, Optional: c.Optional})
 	}
-	for _, k := range x.Sort {
-		var path []string
-		for _, e := range k.Path.Elems {
-			path = append(path, e.Name)
+	if ch := f.l.info.Sorts[x]; ch != nil {
+		spec.SortBy = f.expr(ch.Param)
+		for i, o := range ch.Options {
+			c := ir.SortChoice{Keys: sortKeys(o.Keys)}
+			if i < len(sr.Sorts) && sr.Sorts[i] != nil {
+				c.Index = sr.Sorts[i].Name
+			}
+			spec.Sorts = append(spec.Sorts, c)
 		}
-		spec.Sort = append(spec.Sort, ir.SortKey{Path: path, Desc: k.Desc()})
+	} else {
+		spec.Sort = sortKeys(x.Sort)
 	}
 	if x.Page != nil {
 		spec.Page = f.expr(x.Page)

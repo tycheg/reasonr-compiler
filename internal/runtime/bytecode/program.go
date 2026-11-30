@@ -22,7 +22,7 @@ import (
 )
 
 // FormatVersion is the serialization format version.
-const FormatVersion = 5
+const FormatVersion = 6
 
 // Program is a model program: the base one or one with an extension.
 type Program struct {
@@ -162,6 +162,17 @@ type Find struct {
 	Limit uint32 // the limit register or NoReg
 	// Totals is the enumeration field the page counts by (plan 0026); nil when none.
 	Totals model.FieldPath
+	// SortBy is the register of a sorts enumeration value that chooses the
+	// order among Sorts by its number (plan 0026); NoReg when Sort is fixed.
+	SortBy uint32
+	Sorts  []SortChoice
+}
+
+// SortChoice is an order a value chooses: its index (-1 when the engine
+// chooses) and its keys.
+type SortChoice struct {
+	Index int32
+	Keys  []model.SortKey
 }
 
 // Cond is a search condition.

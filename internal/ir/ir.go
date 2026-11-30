@@ -177,6 +177,17 @@ type FindSpec struct {
 	Limit Operand // NoOperand when absent
 	// Totals is the enumeration field a page counts by (plan 0026); nil when none.
 	Totals []string
+	// SortBy is the value of a sorts enumeration that chooses the order
+	// among Sorts, by its number (plan 0026); NoOperand when Sort is fixed.
+	SortBy Operand
+	Sorts  []SortChoice
+}
+
+// SortChoice is an order a parameter chooses: its keys and the index the
+// compiler planned for it ("" when the engine chooses).
+type SortChoice struct {
+	Index string
+	Keys  []SortKey
 }
 
 // Cond is a search condition: path op value.
