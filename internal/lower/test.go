@@ -114,7 +114,7 @@ func (f *fn) thenItem(it ast.ThenItem, whenResult ir.Operand) {
 		m := f.l.info.Then[it]
 		to := ir.NoOperand
 		if t.To != nil {
-			to = f.expr(t.To)
+			to = f.recipient(t.To)
 		}
 		names, args := f.args(t.Args, m.Params, false)
 		f.emit(ir.Instr{Op: ir.OpExpectNotify, Sym: f.methodSym(m), Args: append([]ir.Operand{to}, args...), Names: names})

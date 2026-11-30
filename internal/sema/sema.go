@@ -29,6 +29,9 @@ type Info struct {
 	short    declIndex // DeclList by short name (index.go)
 	// Roles are the project roles by name: roles are shared by all bounded contexts.
 	Roles map[string]*ast.RoleDecl
+	// RoleTo are the recipients to: role(r) of notifications (plan 0027):
+	// the expression → the role.
+	RoleTo map[ast.Expr]string
 	// RoleNames are the role names.
 	RoleNames map[*ast.RoleDecl]string
 	// Features are the feature flags by full name ("Ordering.tips"; "tips"

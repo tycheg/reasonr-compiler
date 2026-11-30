@@ -180,7 +180,7 @@ func (b *body) thenItem(it ast.ThenItem, whenResult types.Type) {
 		} else if t.Args != nil {
 			b.skipArgs(t.Args)
 		}
-		if t.To != nil {
+		if t.To != nil && !b.roleTo(t.To) {
 			tt := b.expr(t.To, nil)
 			if id, ok := types.Unwrap(tt).(*types.ID); !types.IsInvalid(tt) && (!ok || id.Owner.Kind != types.ActorDecl) {
 				c.bag.Add(diag.E0209, rangeOf(t.To), tt.String())

@@ -343,10 +343,40 @@ func (b *body) exprStmt(s *ast.ExprStmt) {
 		b.expr(s.To, nil)
 		return
 	}
+	if b.roleTo(s.To) {
+		return
+	}
 	t := b.expr(s.To, nil)
 	if id, ok := types.Unwrap(t).(*types.ID); !types.IsInvalid(t) && (!ok || id.Owner.Kind != types.ActorDecl) {
 		b.c.bag.Add(diag.E0209, rangeOf(s.To), t.String())
 	}
+}
+
+// roleTo checks to: role(r), a notification to every connected user of
+// role r (plan 0027), and reports whether the recipient is one.
+func (b *body) roleTo(x ast.Expr) bool {
+	call, ok := x.(*ast.CallExpr)
+	if !ok {
+		return false
+	}
+	fun, ok := call.Fun.(*ast.Ident)
+	if !ok || fun.Name != "role" || call.Args == nil {
+		return false
+	}
+	if len(call.Args.Args) != 1 || call.Args.Args[0].Name != nil {
+		b.c.bag.Add(diag.E0214, rangeOf(call), diag.Message{Format: textBuiltinArgs, Args: []any{"role", "a role name: role(dispatcher)"}})
+		return true
+	}
+	id, ok := call.Args.Args[0].Value.(*ast.Ident)
+	if !ok || b.c.info.Roles[id.Name] == nil {
+		b.c.bag.Add(diag.E0214, rangeOf(call.Args.Args[0].Value), diag.Message{Format: textBuiltinArgs, Args: []any{"role", "a declared role: role(dispatcher)"}})
+		return true
+	}
+	if b.c.info.RoleTo == nil {
+		b.c.info.RoleTo = map[ast.Expr]string{}
+	}
+	b.c.info.RoleTo[x] = id.Name
+	return true
 }
 
 func keyOf(o *Object) string {

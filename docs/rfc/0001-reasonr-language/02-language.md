@@ -562,8 +562,9 @@ event driverSkipped(driverId Driver.Id)
 1. Are sent to the client after commit.
 2. Are not stored.
 3. By default the recipient is the initiator of the root command.
-4. An addressed notification: `... to <actor id>`. If the expression is `none`, the notification is not sent.
-5. Purpose: tell the client the result of a command.
+4. An addressed notification: `to: <actor id>`. If the expression is `none`, the notification is not sent.
+5. A notification to a role: `to: role(dispatcher)` reaches every connected user of the role in the tenant (plan 0027). A test checks it with `notification(newBooking(rideId: r1), to: role(dispatcher))`.
+6. Purpose: tell the client the result of a command.
 
 ```rr
 notification orderPlaced(orderId Order.Id, price Money)
@@ -571,6 +572,7 @@ notification driverOnTheWay(orderId Order.Id)
 
 orderPlaced(orderId: id, price: orderPrice)        # to the initiator
 driverOnTheWay(orderId: id, to: customer)            # to the order's customer (customer is Customer.Id?)
+newBooking(orderId: id, to: role(dispatcher))        # to every connected dispatcher
 ```
 
 A notification without `to` in a command that only a timer can call gives a **compiler warning**: such a command has no human initiator.

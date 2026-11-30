@@ -17,7 +17,7 @@ func (f *fn) exprStmt(s *ast.ExprStmt) {
 	if c.Kind == sema.CallMethod && c.Method.Kind == types.Notification {
 		to := ir.NoOperand
 		if s.To != nil {
-			to = f.expr(s.To)
+			to = f.recipient(s.To)
 		}
 		names, args := f.args(x.Args, c.Method.Params, true)
 		f.emit(ir.Instr{Op: ir.OpNotify, Sym: c.Decl.Name + "." + c.Method.Name, Args: append([]ir.Operand{to}, args...), Names: names, Subjects: f.subjects(x)})
@@ -352,4 +352,13 @@ func (f *fn) enumConvert(arg ast.Expr, dst *types.Decl) ir.Operand {
 	}
 	f.setBlock(done)
 	return ir.SlotOp(res)
+}
+
+// recipient is the to: of a notification: an actor's identifier, or the
+// role's name for to: role(r) (plan 0027).
+func (f *fn) recipient(x ast.Expr) ir.Operand {
+	if r, ok := f.l.info.RoleTo[x]; ok {
+		return f.konst(ir.Const{Type: ir.Basic(ir.TString), Text: r})
+	}
+	return f.expr(x)
 }
