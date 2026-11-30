@@ -226,6 +226,8 @@ func (c *checker) configurables() {
 			}
 			if f == nil || !identical(f.Type, &types.Set{Elem: tString}) {
 				why = "the result has no field permissions set<string>"
+			} else if sf := v.Decl.Field("scopes"); sf != nil && !identical(sf.Type, &types.Set{Elem: tString}) {
+				why = "the field scopes, the granted scopes it holds, is set<string>"
 			}
 		}
 		if why != "" {

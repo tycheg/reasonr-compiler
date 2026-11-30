@@ -15,12 +15,16 @@ import (
 // filter conditions, and the engine joins the conditions to searches and
 // checks loaded records and commands against them.
 type Scope struct {
-	Decl    *ast.ScopeDecl
-	Actor   ast.Decl // the actor's declaration
-	Target  ast.Decl // the restricted type's declaration (after the query is added)
-	Default bool
-	Query   string // the generated query of the target
-	Conds   []ScopeCond
+	Decl   *ast.ScopeDecl
+	Actor  ast.Decl // the actor's declaration
+	Target ast.Decl // the restricted type's declaration (after the query is added)
+	target int      // its index in Decls: later scopes of the type copy it again
+	// TargetName and ActorName are the full names of the types: Context.Name,
+	// or Name in a flat module; later lowerings copy declarations again.
+	TargetName, ActorName string
+	Default               bool
+	Query                 string // the generated query of the target
+	Conds                 []ScopeCond
 }
 
 // ScopeCond is a condition of a scope filter: field Path Op the constant
@@ -72,6 +76,13 @@ func (p *Program) expandScopes(bag *diag.Bag) {
 	for _, sd := range scopes {
 		if s := p.expandScope(sd, types, bag); s != nil {
 			p.Scopes = append(p.Scopes, s)
+		}
+	}
+	// Each scope adds its query to a new copy of its type: all of them
+	// point to the last copy.
+	for _, s := range p.Scopes {
+		if s.target >= 0 && s.target < len(p.Decls) {
+			s.Target = p.Decls[s.target]
 		}
 	}
 }
@@ -169,7 +180,14 @@ func (p *Program) expandScope(sd *ast.ScopeDecl, types map[string]int, bag *diag
 	}
 	p.Decls[ti] = target
 	p.Decls = append(p.Decls, vd)
-	return &Scope{Decl: sd, Actor: actor, Target: target, Default: sd.Default, Query: q.Name.Name, Conds: l.shape}
+	full := func(n string) string {
+		if ctx := p.Context(sd); ctx != "" {
+			return ctx + "." + n
+		}
+		return n
+	}
+	return &Scope{Decl: sd, Actor: actor, Target: target, target: ti, TargetName: full(sd.Target.Name), ActorName: full(at.Path[0].Name),
+		Default: sd.Default, Query: q.Name.Name, Conds: l.shape}
 }
 
 func named(pos source.Pos, name string) *ast.NamedType {

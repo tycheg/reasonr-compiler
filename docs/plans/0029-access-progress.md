@@ -3,7 +3,13 @@
 | Stage | State |
 |---|---|
 | A1 | Partly done 2026-11-30. Done: `scope Name(me Actor) Type`, `@default`, E1250–E1252 and RFC §15.3. A scope lowers (`internal/module/scopes.go`) into a private query of its type and a value `ScopeOf<Name>` (the mode, then the filter's constants). The schema lists scopes with their conditions (`Schema.Scopes`). `@configurable` is done in a simpler form. The actor declares the private query `grants(actorId)` returning `permissions set<string>`, and the model keeps the roles as records (E1253). Not done: the built-in `Permission` and `Scope` enumerations, `permissions(…)` groups, the standard traits `std.Role` and `std.HasRoles`, the contract |
-| A2 | Partly done 2026-11-30. The kernel runs a caller's default scopes once per call and type with the unrestricted env (`internal/kernel/scopes.go`). Searches get the filter's conditions, `[id]` outside the filter is `none`, history is empty outside it, and a command on an existing record outside it is `forbidden` before the unit of work. Engine test model: `testdata/scopes`. The kernel admits a configurable actor's call of a public method only when its name is in the actor's grants (`Kernel.permitted`, also in `Admit`). Engine test model: `testdata/roles`. Not done: granted scopes, the admission cache across calls, the conformance on PostgreSQL and MongoDB |
+| A2 | Partly done 2026-11-30. The kernel runs a caller's default scopes once per call and type with the unrestricted env (`internal/kernel/scopes.go`). Searches get the filter's conditions, `[id]` outside the filter is `none`, history is empty outside it, and a command on an existing record outside it is `forbidden` before the unit of work. Engine test model: `testdata/scopes`. The kernel admits a configurable actor's call of a public method only when its name is in the actor's grants (`Kernel.permitted`, also in `Admit`). Engine test model: `testdata/roles`. Granted scopes are done:
+- a configurable actor holds them by name in the field `scopes` of its grants;
+- the ones it holds join with `||` and then with the defaults by `&&`, and holding none shows nothing;
+- a search cannot say `||`, so the kernel filters the found rows, and a page may come out shorter;
+- engine test model: `testdata/rolescopes`.
+
+A fix too: several scopes on one type all reach the schema, which is now built by full type name. Not done: the admission cache across calls, the conformance on PostgreSQL and MongoDB |
 | A3 | Not started |
 
 ## Deviations

@@ -493,13 +493,9 @@ var scopeOps = map[token.Kind]model.CondOp{
 
 // scopes are the program's scopes by the schema's types (plan 0029).
 func (g *gen) scopes(s *model.Schema) []model.ScopeInfo {
-	byNode := map[ast.Decl]model.TypeRef{}
-	for d, ref := range g.refs {
-		byNode[d.Node] = ref
-	}
 	var out []model.ScopeInfo
 	for _, sc := range g.p.Scopes {
-		t, actor := byNode[sc.Target], byNode[sc.Actor]
+		t, actor := g.refs[g.info.Decls[sc.TargetName]], g.refs[g.info.Decls[sc.ActorName]]
 		ti := s.Type(t)
 		if ti == nil || actor == 0 {
 			continue
