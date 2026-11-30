@@ -8,7 +8,7 @@
 - `reasonrd test --transitions` lists those no test on the memory driver went through, read from the `_<field>Entered` events of each test's store (`Report.UncoveredMoves`, `uncoveredTransitions` in JSON);
 - it is its own flag, because `--coverage` belongs to the web driver;
 - timeouts count as the transitions they make. A test worker of `--serve` does not report them |
-| M3 | Partly done: `StateBadge` and `Stepper` are in the web catalog (plan 0033 W2). Not done: the LSP (allowed commands per state), hiding by state |
+| M3 | Mostly done: `StateBadge` and `Stepper` are in the web catalog (plan 0033 W2). The LSP's hover on a state of a machine's enumeration lists the states it moves to and from and the commands whose `@when` admits it (`internal/lsp/machines.go`). Not done: hiding screen parts by state |
 
 ## How it lowers
 

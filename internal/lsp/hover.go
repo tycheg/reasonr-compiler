@@ -83,6 +83,7 @@ func (s *server) describe(r *resolver, t *target) string {
 		}
 	case tEnumValue:
 		code, doc = t.decl.Name+"."+t.name, t.value.Node.Doc
+		note = machineNote(r, t.decl, t.name)
 	case tDecl:
 		code, doc = declHeader(r, t.decl), docOf(t.decl.Node)
 	case tMethod:

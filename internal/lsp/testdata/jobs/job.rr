@@ -1,0 +1,23 @@
+role admin
+
+enum JobStatus
+  ## Waiting for a driver
+  searching
+  offered
+  done
+
+aggregate Job
+  id uuid
+  status JobStatus
+
+  machine(status, [
+    searching: [offered],
+    offered: [searching, done],
+  ])
+
+  command(admin) Offer()
+    status = offered
+
+  @when(offered)
+  command(admin) Finish()
+    status = done

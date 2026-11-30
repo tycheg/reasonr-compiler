@@ -475,3 +475,20 @@ func TestCommandNames(t *testing.T) {
 		}
 	}
 }
+
+// TestHoverState: a state of a state machine shows the states it moves to
+// and from and the commands whose @when admits it (plan 0031).
+func TestHoverState(t *testing.T) {
+	dir := copyModule(t, "jobs")
+	c := start(t)
+	path := filepath.Join(dir, "job.rr")
+	text := read(t, path)
+	uri := c.open(path, text)
+	c.waitDiags(uri)
+	got := hoverAt(t, c, uri, at(t, text, "offered\n  done", 0))
+	for _, w := range []string{"JobStatus.offered", "**Job.status**: to `searching`, `done`; from `searching`", "@when admits: `Finish`"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("hover %q lacks %q", got, w)
+		}
+	}
+}
