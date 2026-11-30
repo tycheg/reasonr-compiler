@@ -96,6 +96,9 @@ type QueryDecl struct {
 	// ScopeActor is set on the query a scope lowers to (plan 0029): me is
 	// an identifier of this actor type; nil for other queries.
 	ScopeActor *Ident
+	// Cache is @cache(duration) of an external query (plan 0026), or nil.
+	// An external query has no Body.
+	Cache *Annotation
 }
 
 // RuleDecl is a rule (an extension point).
@@ -219,7 +222,12 @@ func (m *ErrorDecl) End() source.Pos {
 	}
 	return m.Name.End()
 }
-func (m *QueryDecl) End() source.Pos { return m.Body.End() }
+func (m *QueryDecl) End() source.Pos {
+	if m.Body == nil {
+		return m.Result.End() // an external query
+	}
+	return m.Body.End()
+}
 func (m *RuleDecl) End() source.Pos  { return m.Body.End() }
 func (m *OnDecl) End() source.Pos    { return m.Body.End() }
 func (m *CheckDecl) End() source.Pos { return m.Cond.End() }

@@ -255,7 +255,24 @@ func (p *Program) mergeFakes(fakes []*ast.FakeDecl) {
 		seen[name] = true
 		base := p.Decls[i].(*ast.ExternalDecl)
 		cp := *base
-		cp.Members = append(append([]ast.Member(nil), base.Members...), f.Members...)
+		cp.Members = append([]ast.Member(nil), base.Members...)
+		for _, m := range f.Members {
+			// A fake's query implements the external query of the same name
+			// (plan 0026): it takes the declaration's place.
+			if q, ok := m.(*ast.QueryDecl); ok && q.Body != nil {
+				replaced := false
+				for k, bm := range cp.Members {
+					if bq, ok := bm.(*ast.QueryDecl); ok && bq.Body == nil && bq.Name.Name == q.Name.Name {
+						cp.Members[k], replaced = q, true
+						break
+					}
+				}
+				if replaced {
+					continue
+				}
+			}
+			cp.Members = append(cp.Members, m)
+		}
 		p.Decls[i] = &cp
 		for _, m := range f.Members {
 			p.fakes[m] = true

@@ -6,8 +6,10 @@ package schemagen
 import (
 	"crypto/sha256"
 	"github.com/tycheg/reasonr-compiler/internal/apicontract"
+	"github.com/tycheg/reasonr-compiler/internal/ir"
 	"slices"
 	"sort"
+	"time"
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/model"
@@ -421,6 +423,13 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 			}
 		case *ast.QueryDecl:
 			mi.Access = g.access(n.Access, mi.Public)
+			if n.Cache != nil && n.Cache.Args != nil && len(n.Cache.Args.Args) == 1 {
+				if lit, ok := n.Cache.Args.Args[0].Value.(*ast.BasicLit); ok {
+					if ns, ok := ir.ParseDuration(lit.Raw); ok {
+						mi.Cache = time.Duration(ns)
+					}
+				}
+			}
 			if mi.Public {
 				mi.Doc = n.Doc.Text()
 			}

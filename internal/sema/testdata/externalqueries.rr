@@ -1,0 +1,24 @@
+role clerk
+role geocoder
+
+value Place
+  label string
+
+external(geocoder) Geocoder
+  @cache(1h)
+  query suggest(text string) list<Place>
+
+aggregate Booking
+  id uuid
+  pickup string
+
+  command(clerk) Book(address string)
+    let found = Geocoder.suggest(text: address)  # want "E0303"
+    booked(at: address)
+
+  event booked(at string)
+    pickup = at
+
+  query(clerk) Count(text string) Place
+    let places = Geocoder.suggest(text: text)
+    return Place(label: places.first?.label ?? "")

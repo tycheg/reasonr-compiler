@@ -284,6 +284,13 @@ func (m *Machine) query(ctx context.Context, call model.QueryCall, env model.Env
 			result, err = r.call(fi, args, frame{})
 		}
 		if err != nil {
+			if u := unavailable(err); u != nil {
+				// An external query failed: the query's error, not a fault (plan 0026).
+				r.errors = append(r.errors, model.BusinessError{Name: "unavailable", Args: r.a.Record(0, r.a.String(u.System))})
+				result, err = model.None, nil
+			}
+		}
+		if err != nil {
 			model.PutArena(r.a)
 			return nil, err
 		}

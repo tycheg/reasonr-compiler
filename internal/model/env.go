@@ -182,3 +182,11 @@ type HistoryEntry struct {
 // HistoryArg is an event argument as text: a string as it is, other values in
 // canonical JSON; a personal argument of a forgotten subject is empty.
 type HistoryArg struct{ Name, Value string }
+
+// ExternalEnv is an Env that answers external queries (plan 0026): the
+// engine calls the system synchronously with a deadline and gives the
+// answer, decoded by the query's result type, in arena a. An error fails the
+// calling query with the built-in error unavailable(system).
+type ExternalEnv interface {
+	ExternalQuery(ctx context.Context, a *Arena, system TypeRef, query MethodRef, args Record) (Value, error)
+}

@@ -11,7 +11,7 @@ import (
 
 // BuiltinErrors are the built-in errors and their parameters (RFC §14): for
 // expect.error with Site.Type == 0 the numbers in Site.Fields index this list.
-var BuiltinErrors = map[string][]string{"forbidden": nil, "invalidArgument": {"path", "rule"}, "internalError": nil}
+var BuiltinErrors = map[string][]string{"forbidden": nil, "invalidArgument": {"path", "rule"}, "internalError": nil, "unavailable": {"system"}}
 
 // FixedArgs returns the number of fixed site arguments of an operation
 // before the named ones: the receiver, the identifier, the instant, the actor.

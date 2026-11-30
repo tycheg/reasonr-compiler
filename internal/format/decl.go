@@ -163,11 +163,17 @@ func (p *printer) member(m ast.Member) doc {
 		return d
 	case *ast.QueryDecl:
 		var anns doc
+		if m.Cache != nil {
+			anns = cat(text("@cache"), p.args(m.Cache.Args), hardline)
+		}
 		if m.Was != nil {
-			anns = cat(text("@was("), p.ident(m.Was), text(")"), hardline)
+			anns = cat(anns, text("@was("), p.ident(m.Was), text(")"), hardline)
 		}
 		head := cat(anns, text("query"), p.access(m.Access), text(" "), p.ident(m.Name), p.params(m.Params),
 			text(" "), p.typ(m.Result))
+		if m.Body == nil {
+			return cat(head, p.trailing(m.Result.End())) // an external query
+		}
 		return cat(head, p.trailing(m.Result.End()), p.stmts(m.Body))
 	case *ast.RuleDecl:
 		head := cat(text("rule "), p.ident(m.Name), p.params(m.Params), text(" "), p.typ(m.Result))

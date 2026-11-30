@@ -330,6 +330,20 @@ func (p *parser) parseValueMember() ast.Member {
 }
 
 func (p *parser) parseExternalMember() ast.Member {
+	doc := p.doc(p.tok.Pos)
+	anns := p.parseAnnotations()
+	if p.at(token.QUERY) {
+		// An external query (plan 0026): the engine calls the system synchronously.
+		m := &ast.QueryDecl{AnnPos: anns.pos(), Doc: doc, Query: p.tok.Pos, Cache: anns.take("cache")}
+		anns.done()
+		p.next()
+		m.Name = p.parseIdent()
+		m.Params = p.parseParams()
+		m.Result = p.parseType()
+		p.expectNewline()
+		return m
+	}
+	anns.done()
 	if !p.at(token.REQUEST) {
 		return p.badMember(p.tok.Pos, wantRequest)
 	}
@@ -349,6 +363,8 @@ func (p *parser) parseFakeMember() ast.Member {
 		return p.parseEvent(doc)
 	case token.REQUEST:
 		return p.parseRequest(true)
+	case token.QUERY:
+		return p.parseQuery(doc, anns) // an external query's implementation (plan 0026)
 	case token.IDENT:
 		if p.peek(1).Kind != token.LPAREN {
 			return p.parseField(doc, anns)

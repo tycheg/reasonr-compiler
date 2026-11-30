@@ -341,7 +341,13 @@ func (v *verifier) site(op Op, s *Site) error {
 		if err != nil {
 			return err
 		}
-		if err := v.callee(s.Func, k.fn, k.needFn); err != nil {
+		need := k.needFn
+		if op == OpQueryCall {
+			if ti := v.p.Schema.Type(s.Type); ti != nil && ti.Kind == model.TypeExternal {
+				need = false // an external query: the engine calls the system (plan 0026)
+			}
+		}
+		if err := v.callee(s.Func, k.fn, need); err != nil {
 			return err
 		}
 		return checkFields(len(mi.Params), false)

@@ -29,6 +29,8 @@ var builtinErrors = map[string]*types.Method{
 	"invalidArgument": {Kind: types.Error, Name: "invalidArgument", Result: tVoid, Params: []*types.Var{
 		{Name: "path", Type: tString}, {Name: "rule", Type: tString}}},
 	"internalError": {Kind: types.Error, Name: "internalError", Result: tVoid},
+	// unavailable: an external query failed (plan 0026).
+	"unavailable": {Kind: types.Error, Name: "unavailable", Result: tVoid, Params: []*types.Var{{Name: "system", Type: tString}}},
 }
 
 // checkTest checks a test (plan, §12.6): lets, given and when steps, then checks.

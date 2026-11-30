@@ -189,7 +189,9 @@ func (l *lowerer) decl(d *types.Decl) {
 				l.method(d, m.Name, ir.FuncApply, nil, m.Body)
 			}
 		case *ast.QueryDecl:
-			l.method(d, m.Name, ir.FuncQuery, m.Access, m.Body)
+			if m.Body != nil { // an external query has no body: the engine calls the system
+				l.method(d, m.Name, ir.FuncQuery, m.Access, m.Body)
+			}
 		case *ast.RuleDecl:
 			l.method(d, m.Name, ir.FuncRule, nil, m.Body)
 		case *ast.MethodDecl:

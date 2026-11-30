@@ -28,8 +28,8 @@ func (c *checker) resolveAccess(d *types.Decl) {
 // command is open to: it has nothing to answer with (RFC §18).
 func (c *checker) systemAnswers() {
 	for _, d := range c.info.DeclList {
-		if d.Kind != types.ExternalDecl || d.Role == "" {
-			continue
+		if d.Kind != types.ExternalDecl || d.Role == "" || !hasRequests(d) {
+			continue // a system of queries only answers synchronously (plan 0026)
 		}
 		if !c.roleAnswers(d.Role) {
 			n := d.Node.(*ast.ExternalDecl)
@@ -185,4 +185,13 @@ func (c *checker) accessCandidates(owner *types.Decl, command bool) []string {
 		}
 	}
 	return out
+}
+
+func hasRequests(d *types.Decl) bool {
+	for _, m := range d.Methods {
+		if m.Kind == types.Request {
+			return true
+		}
+	}
+	return false
 }

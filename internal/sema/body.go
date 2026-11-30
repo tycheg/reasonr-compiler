@@ -301,6 +301,9 @@ func (c *checker) memberBodies(td *types.Decl) {
 				b.fnBody(m.Body, m.Name)
 			}
 		case *ast.QueryDecl:
+			if m.Body == nil {
+				continue // an external query: the system answers it (plan 0026)
+			}
 			b := c.newBody(ctxQuery, td, c.methodOf(td, m))
 			b.me = c.meType(m.Access)
 			if m.ScopeActor != nil {

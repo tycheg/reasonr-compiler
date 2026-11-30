@@ -89,3 +89,8 @@ trait Catalog<Row>(Archivable, Named)
 
 aggregate Color(Catalog<ColorRow>, Archivable)
   id uuid
+
+external(geocoder) Geocoder
+  @cache(1h)
+  query suggest(text string) list<Place>
+  request locate(text string)

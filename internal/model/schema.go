@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 )
 
 // TypeRef, FieldRef, MethodRef, IndexRef are schema numbers. The numbers are
@@ -482,6 +483,9 @@ type MethodInfo struct {
 	// arguments; the result goes to the last parameter, _prepared, which
 	// the schema marks optional and clients do not pass.
 	Prepare string `json:"prepare,omitempty"`
+	// Cache, for an external query (plan 0026), is how long the engine
+	// keeps an answer per tenant and arguments (@cache); 0 — not cached.
+	Cache time.Duration `json:"cache,omitempty"`
 	// ACL, for an event, lists by name the bounded contexts whose ACLs react
 	// to it (docs/plans/0011, B6).
 	ACL []string `json:"acl,omitempty"`

@@ -176,6 +176,14 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 			}
 			r.args = vals
 			var res model.Value
+			if in.Op == bytecode.OpQueryCall && s.Func == bytecode.NoFunc {
+				// An external query (plan 0026): the engine calls the system.
+				if res, err = r.external(s, vals); err != nil {
+					break
+				}
+				regs[in.A] = res
+				break
+			}
 			if res, err = r.call(s.Func, vals, callee); err != nil {
 				break
 			}

@@ -404,3 +404,33 @@ File
         Members:
           - IDDecl
               Type: NamedType uuid
+    - ExternalDecl
+        Access: AccessList
+          Names:
+            - geocoder
+        Name: Geocoder
+        Members:
+          - QueryDecl
+              Name: suggest
+              Params: ParamList
+                List:
+                  - Param
+                      Name: text
+                      Type: NamedType string
+              Result: GenericType
+                Name: list
+                Args:
+                  - NamedType Place
+              Cache: Annotation
+                Name: cache
+                Args: ArgList
+                  Args:
+                    - Arg
+                        Value: BasicLit DURATION 1h
+          - RequestDecl
+              Name: locate
+              Params: ParamList
+                List:
+                  - Param
+                      Name: text
+                      Type: NamedType string

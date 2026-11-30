@@ -7,6 +7,11 @@
 - The kernel runs the query before the unit of work for API calls, tests and timers (`kind.Admitter` on other kinds) and always overwrites `_prepared`.
 - E1231 covers: not the first statement, an untyped `let`, a call from inside a unit of work.
 
-Not done: external queries, `.totals`, `@sorts`, text search, annotation declarations, E1230–E1241 |
+External queries are done (§1), RFC §15.6:
+- `query` in an `external` without a body, with `@cache(duration)`; a fake implements it with a body.
+- Lowered as a query call without a function: the VM asks `model.ExternalEnv`, and the engine routes the call to the system's HTTP integration (`POST /queries/{System}/{query}`, a 2-second deadline, the answer decoded by the result type) with a per-tenant cache.
+- A failure is the built-in error `unavailable(system)`. A call from a command is E0303, as for any query; the plan's E1230 is not used.
+
+Not done: the app API proxy for layouts, `.totals`, `@sorts`, text search, annotation declarations, E1230–E1241 |
 | R2 | Partly done. The VM drops a `.filter` condition whose value is `none` before the search (`bytecode.Cond.Optional`), so adapters see plain conditions. On PostgreSQL, a condition on a field without a column falls back to the store's scan. Engine test model: `testdata/filters` |
 | R3, R4 | Not started |

@@ -862,6 +862,39 @@ aggregate Ride
 4. **Snapshots, not locks.** Prepared values are read before the unit of work. Invariants stay with the aggregate that owns the data.
 5. **Errors.** An error `prepare` raises is the command's error, and nothing runs.
 
+### 15.6. External queries
+
+An external system may declare **queries** besides requests (plan 0026). The engine calls them synchronously:
+
+```rr
+role clerk
+role geocoder
+
+value Place
+  label string
+
+external(geocoder) Geocoder
+  @cache(1h)
+  query suggest(text string) list<Place>
+
+aggregate Booking
+  id uuid
+  pickup string
+
+  command(clerk) Book(address string)
+    prepare
+      let found list<Place> = Geocoder.suggest(text: address)
+    booked(at: found.first?.label ?? address)
+
+  event booked(at string)
+    pickup = at
+```
+
+1. **Where.** An external query is called from queries and `prepare` (§15.5), never from a command body, a reaction, a rule or an event (E0303).
+2. **The call.** The engine sends `POST {url}/queries/{System}/{query}` to the system's integration, with the arguments in JSON and the engine's JWT. The deadline is 2 seconds. A timeout, a non-2xx status or an answer that does not fit the declared type is the built-in error `unavailable(system)`, which the calling query raises.
+3. **`@cache(duration)`** keeps the answer per tenant and arguments in the engine process.
+4. **Fakes.** A fake implements a query with a body, like a query's. Tests run the fake.
+
 ## 16. Projections
 
 1. **An own identifier, like an entity's:** type `OrderMart.Id`. Row access is `[martId]`; the identifier type makes it unambiguous that this is the `OrderMart` projection.

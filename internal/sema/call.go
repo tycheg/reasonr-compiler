@@ -290,7 +290,7 @@ func (b *body) typeCall(x *ast.CallExpr, fun *ast.SelectorExpr, d *types.Decl) t
 		return invalid
 	}
 	switch {
-	case m != nil && m.Kind == types.Query && d.Kind != types.ExternalDecl:
+	case m != nil && m.Kind == types.Query:
 		b.c.info.Calls[x] = &Call{Kind: CallQuery, Decl: d, Method: m}
 		b.allow(x, actQuery, ctxQuery, ctxTest)
 		b.notInFake(x, fakeQuery)

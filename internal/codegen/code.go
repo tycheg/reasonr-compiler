@@ -175,6 +175,8 @@ func (fg *fgen) methodSite(in ir.Instr, fixed int, fn int) (bytecode.Site, error
 		switch {
 		case ok:
 			s.Func = fi
+		case ir.FuncKind(fn) == ir.FuncQuery && fg.g.schema.Type(t).Kind == model.TypeExternal:
+			// An external query (plan 0026): the engine calls the system.
 		case ir.FuncKind(fn) != ir.FuncApply: // an event without a body has no apply function
 			return s, fmt.Errorf("no function %s %s", ir.FuncKind(fn), in.Sym)
 		}
