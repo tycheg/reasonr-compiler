@@ -190,6 +190,7 @@ func Check(p *module.Program) (*Info, []*diag.Diagnostic) {
 	c.checkACLs()
 	c.systemAnswers()
 	c.configurables()
+	c.textIndexes()
 	c.permissions()
 	c.checkGroups()
 	c.checkBodies(p.Decls)

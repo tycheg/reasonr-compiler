@@ -392,7 +392,18 @@ index byStatus(status, car.carClass)
 index byPlate(car.plate)
 ```
 
-**Semantic annotations** (plan 0026) say what a type or an index is for, never how it is built: `@recent` (queried mostly by the newest records), `@append` (written once, rarely changed) and `@large` (grows without bound) on an aggregate or an actor, and `@recent` on an index. The schema keeps them, and the engine's configuration chooses the physical plan. They take no arguments (E1290); an annotation no engine knows is a warning (W1290), not a change of behavior.
+**Semantic annotations** (plan 0026) say what a type or an index is for, never how it is built: `@recent` (queried mostly by the newest records), `@append` (written once, rarely changed) and `@large` (grows without bound) on an aggregate or an actor, and `@recent` on an index. The schema keeps them, and the engine's configuration chooses the physical plan. They take no arguments (E1290); an annotation no engine knows is a warning (W1290), not a change of behavior. A module or a context declares its own: `annotation near(radius duration, exact bool?)` is used as `@near(radius: 5m)` in its bounded context and as `@Geo.near(radius: 5m)` elsewhere. Its arguments are named literals of the declared types (E1291), and the schema keeps the annotation by its full name with them. A store's `plans` in `engine.yaml` choose how an annotated index is built:
+
+```yaml
+stores:
+  main:
+    type: postgres
+    plans:
+      recent: { using: brin }              # every @recent index
+      Dispatch.Unit.byCell: { using: hash } # one index
+```
+
+`reasonrd check --plans` prints the plan of each index.
 
 ### 10.6. Methods
 

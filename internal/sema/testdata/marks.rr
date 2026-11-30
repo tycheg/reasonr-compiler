@@ -15,3 +15,22 @@ aggregate Ride
 @large(rows: 5)  # want "E1290"
 aggregate Log
   id uuid
+
+## A declared annotation: what an index is for, with its arguments.
+annotation near(radius duration, exact bool?)
+
+aggregate Unit
+  id uuid
+  cell string
+
+  @near(radius: 5m)
+  index byCell(cell)
+
+  @near(radius: "5m")  # want "E1291"
+  index byCell2(cell)
+
+  @near  # want "E1291"
+  index byCell3(cell)
+
+  @near(radius: 5m, width: 3)  # want "E1291"
+  index byCell4(cell)

@@ -1,0 +1,2 @@
+# What a module's index may be for: near a point.
+annotation near(radius duration, exact bool?)

@@ -331,6 +331,13 @@ type MachineInfo struct {
 	Guards []Guard `json:"guards,omitempty"`
 }
 
+// MarkArg is an argument of a declared annotation: its canonical text.
+type MarkArg struct {
+	Mark  string `json:"mark"`
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
 // Guard is the states of a machine a command runs in (@when).
 type Guard struct {
 	Command string   `json:"command"`
@@ -357,8 +364,9 @@ type TypeInfo struct {
 	// there ("Context.Type.Method").
 	Grants string `json:"grants,omitempty"`
 	// Marks are the type's semantic annotations (plan 0026): recent, append,
-	// large; an adapter's plan for the type may follow them.
-	Marks []string `json:"marks,omitempty"`
+	// large, or a declared one by full name; MarkArgs are their arguments.
+	Marks    []string  `json:"marks,omitempty"`
+	MarkArgs []MarkArg `json:"markArgs,omitempty"`
 	// Machines are the state machines of the type (plan 0031): a field and
 	// the transitions it allows, which the test runner's coverage lists.
 	Machines []MachineInfo `json:"machines,omitempty"`
@@ -482,8 +490,10 @@ type IndexInfo struct {
 	Error  string    `json:"error,omitempty"` // the error name on a uniqueness violation
 	// Text: the index is searched by words (@text, plan 0026).
 	Text bool `json:"text,omitempty"`
-	// Marks are the index's semantic annotations (plan 0026): recent.
-	Marks []string `json:"marks,omitempty"`
+	// Marks are the index's semantic annotations (plan 0026): recent, or a
+	// declared one by full name (Geo.near); MarkArgs are their arguments.
+	Marks    []string  `json:"marks,omitempty"`
+	MarkArgs []MarkArg `json:"markArgs,omitempty"`
 }
 
 // MethodKind is the kind of a method.

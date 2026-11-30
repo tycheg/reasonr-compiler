@@ -39,6 +39,10 @@ type Program struct {
 	// Machines are the state machines of the types that have them (plan
 	// 0031): their fields and allowed transitions, for transition coverage.
 	Machines map[ast.Decl][]model.MachineInfo
+	// Annotations are the declared annotations (plan 0026), and MarkNames
+	// the full name each used declared annotation resolved to.
+	Annotations []*ast.AnnotationDecl
+	MarkNames   map[*ast.Annotation]string
 	// Prepares are the commands with a prepare block and the queries it
 	// lowers to (plan 0026): the engine runs the query before the command
 	// and passes its result as the parameter _prepared.
@@ -640,6 +644,8 @@ func declName(d ast.Decl) *ast.Ident {
 	case *ast.FeatureDecl:
 		return d.Name
 	case *ast.PermissionsDecl:
+		return d.Name
+	case *ast.AnnotationDecl:
 		return d.Name
 	case *ast.EnumDecl:
 		return d.Name

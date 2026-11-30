@@ -235,3 +235,24 @@ func (c *checker) configurables() {
 		}
 	}
 }
+
+// textIndexes checks @text indexes (plan 0026): a personal field is kept
+// encrypted and found only by blind equality, so it is not searched by
+// words (E1241).
+func (c *checker) textIndexes() {
+	for _, d := range c.info.DeclList {
+		for _, ix := range d.Indexes {
+			if ix.Node == nil || !ix.Node.Text.IsValid() {
+				continue
+			}
+			for _, k := range ix.Node.Keys {
+				if k.Path == nil || len(k.Path.Elems) == 0 {
+					continue
+				}
+				if f := d.Field(k.Path.Elems[0].Name); f != nil && f.Personal {
+					c.bag.Add(diag.E1241, rangeOf(k.Path), f.Name)
+				}
+			}
+		}
+	}
+}

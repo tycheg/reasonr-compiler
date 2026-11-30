@@ -487,6 +487,12 @@ var (
 	E1276 = errorSpec("E1276",
 		"invalid history row",
 		"field %s of history row %s: a history row has only name string, at timestamp and args map<string, string>")
+	E1230 = errorSpec("E1230",
+		"external query outside a query",
+		"%s is an external query, called in %s: an external system is called from queries, layouts and prepare, never from a unit of work")
+	E1241 = errorSpec("E1241",
+		"personal field in a text index",
+		"field %s is personal: it is searched only by blind equality, so it is not in a text index")
 	E1231 = errorSpec("E1231",
 		"invalid prepare",
 		"%s")
@@ -499,6 +505,9 @@ var (
 	W1290 = warningSpec("W1290",
 		"unknown annotation",
 		"no engine knows the annotation @%s of %s: it changes no behavior")
+	E1291 = errorSpec("E1291",
+		"arguments of a declared annotation",
+		"@%s: %s")
 	E1290 = errorSpec("E1290",
 		"arguments of a standard annotation",
 		"@%s takes no arguments")

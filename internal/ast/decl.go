@@ -195,6 +195,20 @@ type ScopeDecl struct {
 	Body    *Block
 }
 
+// AnnotationDecl declares a semantic annotation of a module or a context
+// (plan 0026): annotation near(radius duration?). It is used as @near in
+// its bounded context and as @Context.near elsewhere.
+type AnnotationDecl struct {
+	Doc        *CommentGroup
+	Annotation source.Pos
+	Name       *Ident
+	Params     *ParamList
+}
+
+func (d *AnnotationDecl) Pos() source.Pos { return d.Annotation }
+func (d *AnnotationDecl) End() source.Pos { return d.Params.End() }
+func (*AnnotationDecl) declNode()         {}
+
 // PermissionsDecl names a group of permissions (plan 0029):
 // permissions(DriverAdmin, [Driver.Suspend, Driver.Reinstate]).
 type PermissionsDecl struct {

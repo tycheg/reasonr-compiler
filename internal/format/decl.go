@@ -14,6 +14,8 @@ func (p *printer) decl(d ast.Decl) doc {
 		return cat(text("role "), p.ident(d.Name))
 	case *ast.FeatureDecl:
 		return cat(text("feature "), p.ident(d.Name), text("(since: "), p.date(d.Date), text(")"))
+	case *ast.AnnotationDecl:
+		return cat(text("annotation "), p.ident(d.Name), p.params(d.Params))
 	case *ast.PermissionsDecl:
 		return cat(text("permissions("), p.ident(d.Name), text(", "), p.expr(d.List), text(")"))
 	case *ast.EnumDecl:

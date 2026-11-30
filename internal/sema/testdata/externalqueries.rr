@@ -13,7 +13,7 @@ aggregate Booking
   pickup string
 
   command(clerk) Book(address string)
-    let found = Geocoder.suggest(text: address)  # want "E0303"
+    let found = Geocoder.suggest(text: address)  # want "E1230"
     booked(at: address)
 
   event booked(at string)
@@ -33,3 +33,14 @@ aggregate Doc
 
   event attached(doc file)
     scan = doc
+
+aggregate Patient
+  id uuid
+  @personal name string?
+  note string
+
+  @text
+  index byNote(note)
+
+  @text
+  index byName(name)  # want "E1241"

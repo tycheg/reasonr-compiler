@@ -133,7 +133,7 @@ func (g *gen) typeInfo(d *types.Decl) model.TypeInfo {
 		t.Grants = sema.GrantsQuery
 	}
 	if e, ok := d.Node.(*ast.EntityDecl); ok {
-		t.Marks = markNames(e.Marks, module.TypeMarks)
+		t.Marks, t.MarkArgs = g.marks(e.Marks, module.TypeMarks)
 	}
 	if d.ID != nil {
 		t.ID, t.IDType = g.idStrategy(d.ID)
@@ -395,7 +395,8 @@ func fieldIndex(d *types.Decl, name string) int {
 func (g *gen) index(d *types.Decl, i int, ix *types.Index) model.IndexInfo {
 	n := ix.Node
 	g.extension(n)
-	out := model.IndexInfo{Ref: model.IndexRef(i), Name: ix.Name, Unique: n.IsUnique(), Text: n.Text.IsValid(), Marks: markNames(n.Marks, module.IndexMarks)}
+	out := model.IndexInfo{Ref: model.IndexRef(i), Name: ix.Name, Unique: n.IsUnique(), Text: n.Text.IsValid()}
+	out.Marks, out.MarkArgs = g.marks(n.Marks, module.IndexMarks)
 	for _, k := range n.Keys {
 		path, _ := g.path(d, k.Path.Elems)
 		out.Keys = append(out.Keys, model.SortKey{Field: path, Desc: k.Desc()})
@@ -553,13 +554,38 @@ func (g *gen) scopes(s *model.Schema) []model.ScopeInfo {
 }
 
 // markNames are the names of the known semantic annotations in list (plan
-// 0026); unknown ones change no behavior and stay out of the schema.
-func markNames(list []*ast.Annotation, known map[string]bool) []string {
-	var out []string
+// marks are the semantic annotations in list that the schema keeps (plan
+// 0026): the standard ones known, and the declared ones by full name with
+// their arguments' source text; unknown ones change no behavior.
+func (g *gen) marks(list []*ast.Annotation, known map[string]bool) ([]string, []model.MarkArg) {
+	var names []string
+	var args []model.MarkArg
 	for _, a := range list {
-		if known[a.Name.Name] {
-			out = append(out, a.Name.Name)
+		full, declared := g.p.MarkNames[a]
+		switch {
+		case declared:
+			names = append(names, full)
+			if a.Args != nil {
+				for _, arg := range a.Args.Args {
+					if arg.Name != nil {
+						args = append(args, model.MarkArg{Mark: full, Name: arg.Name.Name, Value: litText(arg.Value)})
+					}
+				}
+			}
+		case known[a.Name.Name]:
+			names = append(names, a.Name.Name)
 		}
 	}
-	return out
+	return names, args
+}
+
+// litText is the source text of an annotation's literal argument.
+func litText(x ast.Expr) string {
+	switch x := x.(type) {
+	case *ast.BasicLit:
+		return x.Raw
+	case *ast.UnaryExpr:
+		return "-" + litText(x.X)
+	}
+	return ""
 }

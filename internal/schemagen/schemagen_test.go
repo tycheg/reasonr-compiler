@@ -67,3 +67,18 @@ func TestExamples(t *testing.T) {
 		})
 	}
 }
+
+// TestMarks: a declared annotation reaches the schema by its full name,
+// with its arguments, beside the standard ones (plan 0026).
+func TestMarks(t *testing.T) {
+	s := schemaOf(t, filepath.Join("testdata", "marks", "src"), "")
+	ti := s.Lookup("Dispatch.Unit")
+	if ti == nil || len(ti.Marks) != 1 || ti.Marks[0] != "large" {
+		t.Fatalf("type marks: %+v", ti)
+	}
+	ix := ti.Indexes[0]
+	if len(ix.Marks) != 1 || ix.Marks[0] != "Geo.near" || len(ix.MarkArgs) != 1 ||
+		ix.MarkArgs[0] != (model.MarkArg{Mark: "Geo.near", Name: "radius", Value: "5m"}) {
+		t.Fatalf("index marks: %+v %+v", ix.Marks, ix.MarkArgs)
+	}
+}

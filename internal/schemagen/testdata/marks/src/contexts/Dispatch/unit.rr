@@ -1,0 +1,9 @@
+role admin
+
+@large
+aggregate Unit
+  id uuid
+  cell string
+
+  @Geo.near(radius: 5m)
+  index byCell(cell)

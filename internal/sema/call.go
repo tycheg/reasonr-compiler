@@ -297,7 +297,13 @@ func (b *body) typeCall(x *ast.CallExpr, fun *ast.SelectorExpr, d *types.Decl) t
 	switch {
 	case m != nil && m.Kind == types.Query:
 		b.c.info.Calls[x] = &Call{Kind: CallQuery, Decl: d, Method: m}
-		b.allow(x, actQuery, ctxQuery, ctxTest)
+		if d.Kind == types.ExternalDecl && b.kind != ctxQuery && b.kind != ctxTest {
+			// An external system answers slowly or not at all: a unit of
+			// work never waits for it (plan 0026).
+			b.c.bag.Add(diag.E1230, rangeOf(x), d.Name+"."+name, ctxNames[b.kind])
+		} else {
+			b.allow(x, actQuery, ctxQuery, ctxTest)
+		}
 		b.notInFake(x, fakeQuery)
 		b.args(x, quoteName(d.Name+"."+name), m.Params)
 		return m.Result

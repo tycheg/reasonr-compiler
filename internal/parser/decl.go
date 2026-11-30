@@ -138,6 +138,14 @@ func (p *parser) parseDecl() ast.Decl {
 		d.EndPos = p.prevEnd
 		return d
 	}
+	if p.atWord("annotation") && p.peek(1).Kind == token.IDENT {
+		d := &ast.AnnotationDecl{Doc: doc, Annotation: p.tok.Pos}
+		p.next()
+		d.Name = p.parseIdent()
+		d.Params = p.parseParams()
+		p.expectNewline()
+		return d
+	}
 	if p.atWord("permissions") && p.peek(1).Kind == token.LPAREN {
 		d := &ast.PermissionsDecl{Doc: doc, Permissions: p.tok.Pos}
 		p.next()
