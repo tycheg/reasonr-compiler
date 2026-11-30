@@ -3370,6 +3370,53 @@
       }
     },
     {
+      "name": "Map",
+      "std": true,
+      "vars": [
+        {
+          "name": "Row"
+        }
+      ],
+      "binds": "query",
+      "bindType": "page\u003cRow\u003e | list\u003cRow\u003e",
+      "params": [
+        {
+          "name": "lat",
+          "kind": "field",
+          "record": "Row"
+        },
+        {
+          "name": "lon",
+          "kind": "field",
+          "record": "Row"
+        },
+        {
+          "name": "label",
+          "kind": "field",
+          "record": "Row",
+          "optional": true,
+          "auto": true
+        },
+        {
+          "name": "live",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
+        }
+      ],
+      "events": [
+        {
+          "name": "open",
+          "params": [
+            {
+              "name": "row",
+              "type": "Row"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Chart",
       "std": true,
       "vars": [

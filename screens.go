@@ -11,6 +11,9 @@ import "github.com/tycheg/reasonr-compiler/internal/uiview"
 // (Test, Features, States) before serving it.
 type Manifest = uiview.Manifest
 
+// MapTiles is the tile source of Map primitives in a manifest (plan 0033).
+type MapTiles = uiview.MapTiles
+
 // ScreenView is a screen description.
 type ScreenView = uiview.Screen
 

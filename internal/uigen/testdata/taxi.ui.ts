@@ -210,6 +210,20 @@ export interface TimelineProps<Row> {
   rr: RR;
 }
 
+export interface MapProps<Row> {
+  data: Page<Row> | Array<Row>;
+  loadMore(): void;
+  hasMore: boolean;
+  loading: boolean;
+  caption?: string;
+  lat: (row: Row) => string;
+  lon: (row: Row) => string;
+  label: (row: Row) => string;
+  live: boolean;
+  onOpen(row: Row): void;
+  rr: RR;
+}
+
 export interface ChartProps<Row> {
   data: Array<Row>;
   loading: boolean;

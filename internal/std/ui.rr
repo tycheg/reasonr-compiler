@@ -58,6 +58,12 @@ primitive Timeline<Row>(live bool = false)
   binds(page<Row> | list<Row>)
   children(Row)
 
+## A map of a query's rows (plan 0033): a marker per row at lat and lon,
+## captioned by label; live: rereads it when records change
+primitive Map<Row>(lat field<Row>, lon field<Row>, label field<Row> = auto, live bool = false)
+  binds(page<Row> | list<Row>)
+  event open(row Row)
+
 ## A bar chart of a query's rows: a bar per row, labeled by label and
 ## sized by amount (plan 0032)
 primitive Chart<Row>(label field<Row>, amount field<Row>)

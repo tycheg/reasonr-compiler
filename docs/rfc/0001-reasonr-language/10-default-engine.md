@@ -68,6 +68,7 @@ ingress:
     ui:                           # §22 apps on this ingress: the API /app/… and the runtime /ui/… (§31.4)
       dir: ./src/ui/dist          # an own runtime build; without dir — the built-in one (the standard catalog)
       auth: { oidc: { issuer: https://idp, client_id: taxi-web, scopes: [openid, profile] } }
+      map: { tiles: "https://tiles.internal/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors" }  # Map; without it — OpenStreetMap's
 auth:
   type: jwt
   jwks: https://idp/.well-known/jwks.json

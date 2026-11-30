@@ -118,6 +118,16 @@ type Manifest struct {
 	// States are the visibility of the app layout nodes for the caller:
 	// access and if conditions (like nodes in screen data).
 	States map[string]any `json:"states,omitempty"`
+	// Map is the tile source of Map primitives (plan 0033), which the
+	// engine's configuration sets; nil — the runtime's default.
+	Map *MapTiles `json:"map,omitempty"`
+}
+
+// MapTiles is a raster tile source: a URL template with {z}, {x} and {y},
+// and the attribution the map shows.
+type MapTiles struct {
+	Tiles       string `json:"tiles"`
+	Attribution string `json:"attribution,omitempty"`
 }
 
 // Builder builds the descriptions of one app.
