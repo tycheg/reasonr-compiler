@@ -34,12 +34,15 @@ const (
 	Bytes
 	// Zone is an IANA time zone, America/Chicago (plan 0028); a string at run time.
 	Zone
+	// File is an uploaded file (plan 0028): an identifier, a name, a media
+	// type and a size; a string id|media|size|name at run time.
+	File
 )
 
 var basicNames = [...]string{
 	Int: "int", Bigint: "bigint", Float: "float", Decimal: "decimal", String: "string", Bool: "bool",
 	UUID: "uuid", Date: "date", Time: "time", Timestamp: "timestamp", Duration: "duration", Bytes: "bytes",
-	Zone: "zone",
+	Zone: "zone", File: "file",
 }
 
 // Basics are the primitive types by name.

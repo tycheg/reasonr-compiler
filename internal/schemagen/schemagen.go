@@ -274,12 +274,12 @@ var basicKinds = map[types.BasicKind]model.Kind{
 	types.Decimal: model.KindDecimal, types.String: model.KindString, types.Bool: model.KindBool,
 	types.UUID: model.KindUUID, types.Date: model.KindDate, types.Time: model.KindTime,
 	types.Timestamp: model.KindTimestamp, types.Duration: model.KindDuration, types.Bytes: model.KindBytes,
-	types.Zone: model.KindString,
+	types.Zone: model.KindString, types.File: model.KindString,
 }
 
 // basicFormats are the formats of basic types kept as another kind (a zone
 // is a string checked on input).
-var basicFormats = map[types.BasicKind]string{types.Zone: model.FormatZone}
+var basicFormats = map[types.BasicKind]string{types.Zone: model.FormatZone, types.File: model.FormatFile}
 
 func (g *gen) field(d *types.Decl, i int, f *types.Var) model.FieldInfo {
 	fd := f.Node.(*ast.FieldDecl)

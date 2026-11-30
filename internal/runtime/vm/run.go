@@ -185,6 +185,11 @@ func (r *run) validate(v model.Value, t *model.Type) (path, rule string, err err
 		if t.Format == model.FormatZone && !model.ValidZone(r.a.Text(v)) {
 			return "", "zone", nil
 		}
+		if t.Format == model.FormatFile {
+			if _, ok := model.ParseFile(r.a.Text(v)); !ok {
+				return "", "file", nil
+			}
+		}
 	case model.KindTime:
 		if v.Lo >= uint64(24*time.Hour) {
 			return "", "range", nil

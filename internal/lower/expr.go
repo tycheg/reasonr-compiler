@@ -517,6 +517,8 @@ func recvKind(t types.Type) string {
 			return "ts"
 		case types.Duration:
 			return "dur"
+		case types.File:
+			return "file"
 		}
 	case *types.List:
 		return "list"

@@ -189,6 +189,24 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 		}
 		e.w.Decimal(d.String())
 	case model.KindString:
+		if t.Format == model.FormatFile {
+			// A file (plan 0028): {id, name, media, size}; the content is at /api/files/{id}.
+			f, ok := model.ParseFile(string(e.a.Data(v)))
+			if !ok {
+				return errorf("invalid file")
+			}
+			e.w.Object(4)
+			e.w.Field("id", 1)
+			e.w.String(f.ID)
+			e.w.Field("name", 2)
+			e.w.String(f.Name)
+			e.w.Field("media", 3)
+			e.w.String(f.Media)
+			e.w.Field("size", 4)
+			e.w.Int(f.Size)
+			e.w.End()
+			return nil
+		}
 		e.w.String(string(e.a.Data(v)))
 	case model.KindBytes:
 		e.w.Bytes(e.a.Data(v))
@@ -493,6 +511,11 @@ func (d *decoder) value(t *model.Type, depth int) (model.Value, error) {
 		s, err := d.r.String()
 		if err == nil && t.Format == model.FormatZone && !model.ValidZone(s) {
 			err = errorf("%q is not a time zone", s)
+		}
+		if err == nil && t.Format == model.FormatFile {
+			if _, ok := model.ParseFile(s); !ok {
+				err = errorf("%q is not a file token", s)
+			}
 		}
 		return d.a.String(s), err
 	case model.KindBytes:

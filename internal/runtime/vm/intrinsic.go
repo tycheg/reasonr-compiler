@@ -156,6 +156,14 @@ func init() {
 		},
 		"page.items": elem(0),
 		"page.next":  elem(1),
+		"file": func(r *run, x []model.Value) (model.Value, error) {
+			name := r.a.Text(x[0])
+			return r.a.String(model.FileValue("test-"+name, r.a.Text(x[1]), x[2].Int(), name)), nil
+		},
+		"file.id":    filePart(func(f model.File, r *run) model.Value { return r.a.String(f.ID) }),
+		"file.name":  filePart(func(f model.File, r *run) model.Value { return r.a.String(f.Name) }),
+		"file.media": filePart(func(f model.File, r *run) model.Value { return r.a.String(f.Media) }),
+		"file.size":  filePart(func(f model.File, r *run) model.Value { return model.Bigint(f.Size) }),
 		"page.totals": func(r *run, x []model.Value) (model.Value, error) {
 			if p := r.a.Elems(x[0]); len(p) > 2 {
 				return p[2], nil
@@ -472,3 +480,14 @@ func roundInt(i32 bool) builtin {
 // contain the string itself: it goes into the incident log, and the string
 // may be personal (decision 15 of RFC §20).
 var errNotNumber = fmt.Errorf("%w: the string is not a number", ErrConvert)
+
+// filePart reads a part of a file value (plan 0028).
+func filePart(get func(model.File, *run) model.Value) func(*run, []model.Value) (model.Value, error) {
+	return func(r *run, x []model.Value) (model.Value, error) {
+		f, ok := model.ParseFile(r.a.Text(x[0]))
+		if !ok {
+			return model.None, ErrConvert
+		}
+		return get(f, r), nil
+	}
+}

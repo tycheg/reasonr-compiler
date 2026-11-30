@@ -56,6 +56,8 @@ func buildIntrinsics() []string {
 	out = append(out, "history")
 	// Page totals (plan 0026).
 	out = append(out, "page.totals")
+	// Files (plan 0028).
+	out = append(out, "file", "file.id", "file.name", "file.media", "file.size")
 	for i, name := range out {
 		intrinsicIndex[name] = int32(i)
 	}
@@ -101,8 +103,11 @@ func buildSigs() []Sig {
 		"date.at":        {Args: []model.Kind{date, model.KindTime, model.KindString}},
 		"date.addMonths": {Args: []model.Kind{date, any}},
 		"date.month":     {Args: []model.Kind{date}}, "date.weekday": {Args: []model.Kind{date}},
-		"history":      {Args: []model.Kind{model.KindID, any}}, // a page request or a limit
-		"page.totals":  {Args: []model.Kind{model.KindPage}},
+		"history":     {Args: []model.Kind{model.KindID, any}}, // a page request or a limit
+		"page.totals": {Args: []model.Kind{model.KindPage}},
+		"file":        {Args: []model.Kind{model.KindString, model.KindString, model.KindBigint}},
+		"file.id":     {Args: []model.Kind{model.KindString}}, "file.name": {Args: []model.Kind{model.KindString}},
+		"file.media": {Args: []model.Kind{model.KindString}}, "file.size": {Args: []model.Kind{model.KindString}},
 		"list.at":      {Args: []model.Kind{model.KindList, any}},
 		"map.get":      {Args: []model.Kind{model.KindMap, any}},
 		"map.put":      {Args: []model.Kind{model.KindMap, any, any}},

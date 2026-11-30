@@ -372,6 +372,10 @@ type Type struct {
 // FormatZone is the format of the zone type (plan 0028): an IANA time zone name.
 const FormatZone = "zone"
 
+// FormatFile is the format of the file type (plan 0028): a string
+// id|media|size|name; the API gives it as an object.
+const FormatFile = "file"
+
 // FieldInfo is a field or a parameter.
 type FieldInfo struct {
 	Ref       FieldRef  `json:"ref"`

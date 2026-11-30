@@ -667,3 +667,17 @@ type RecordCodec = record.Codec
 
 // NewRecordCodec returns a codec of schema s.
 func NewRecordCodec(s *Schema) *RecordCodec { return record.New(s) }
+
+// File is a file value (plan 0028).
+type File = model.File
+
+// FormatFile is the format of the file type.
+const FormatFile = model.FormatFile
+
+// FileValue is the string of a file value: id|media|size|name.
+func FileValue(id, media string, size int64, name string) string {
+	return model.FileValue(id, media, size, name)
+}
+
+// ParseFile reads the string of a file value.
+func ParseFile(s string) (File, bool) { return model.ParseFile(s) }

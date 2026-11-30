@@ -100,6 +100,17 @@ func (f *fn) call(x *ast.CallExpr) ir.Operand {
 			return f.schedule(x)
 		}
 		var args []ir.Operand
+		if c.Builtin == "file" {
+			// file(name:, media:, size:) in the parameters' order (plan 0028).
+			for _, name := range []string{"name", "media", "size"} {
+				for _, a := range x.Args.Args {
+					if a.Name != nil && a.Name.Name == name {
+						args = append(args, f.expr(a.Value))
+					}
+				}
+			}
+			return f.value(irType(f.typeOf(x)), ir.Instr{Op: ir.OpIntrinsic, Sym: "file", Args: args})
+		}
 		for _, a := range x.Args.Args {
 			args = append(args, f.expr(a.Value))
 		}

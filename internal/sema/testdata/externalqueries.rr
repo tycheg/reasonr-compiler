@@ -22,3 +22,14 @@ aggregate Booking
   query(clerk) Count(text string) Place
     let places = Geocoder.suggest(text: text)
     return Place(label: places.first?.label ?? "")
+
+aggregate Doc
+  id uuid
+  scan file?
+
+  command(clerk) Attach(doc file)
+    let fake = file(name: "a", media: "b", size: 1)  # want "E0214"
+    attached(doc: doc)
+
+  event attached(doc file)
+    scan = doc

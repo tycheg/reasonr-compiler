@@ -728,6 +728,13 @@ aggregate Ride
 - Personal arguments read as empty.
 - The engine reads the history it keeps: the event log of the store (`port.EventHistory`) or the events the memory store keeps per entity.
 
+**Files** (plan 0028). The type `file` is an uploaded file. It has `id`, `name`, `media` and `size bigint`.
+- A client uploads the content with `POST /api/files?name=…`, giving `Content-Type`, and gets the file's token. A command takes the token as a `file` argument.
+- The engine checks that the tenant has the file and replaces the token's name, type and size with the stored ones. An unknown file is `invalidArgument(path, "file")`.
+- A query returns a file. The API gives it as `{id, name, media, size}`, and the content is at `GET /api/files/{id}`.
+- `files:` in `engine.yaml` names a directory for the content; without it, the content stays in memory.
+- In tests, `file(name: …, media: …, size: …)` makes a file without content.
+
 ### 15.3. Scopes
 
 A **scope** (plan 0029) restricts what the calls of an actor see and change. It is a top-level declaration of a bounded context naming the actor and the type it restricts:

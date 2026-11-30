@@ -39,6 +39,7 @@ func init() {
 		"round":    round,
 		"schedule": schedule,
 		"history":  history,
+		"file":     fileValue,
 	}
 }
 
@@ -193,6 +194,10 @@ func builtinProperty(recv types.Type, name string) types.Type {
 			return tDate
 		case r.Kind == types.Duration && name == "seconds":
 			return tBigint
+		case r.Kind == types.File && (name == "id" || name == "name" || name == "media"):
+			return tString
+		case r.Kind == types.File && name == "size":
+			return tBigint
 		case r.Kind == types.Date && name == "month":
 			return tDate
 		case r.Kind == types.Date && name == "weekday":
@@ -323,7 +328,7 @@ var builtinMemberNames = []string{
 	"length", "date", "seconds", "count", "isEmpty", "first", "last", "sum", "keys", "values",
 	"items", "next", "totals", "size", "cursor", "roles",
 	"trim", "lower", "upper", "startsWith", "contains", "matches", "addDays", "between",
-	"month", "weekday", "dateIn", "timeIn", "weekdayIn", "hourIn", "addMonths",
+	"media", "month", "weekday", "dateIn", "timeIn", "weekdayIn", "hourIn", "addMonths",
 	"with", "without", "at", "get", "put",
 }
 
@@ -438,3 +443,17 @@ func history(b *body, x *ast.CallExpr) types.Type {
 	}
 	return b.method.Result
 }
+
+// fileValue is file(name: …, media: …, size: …): a file value without
+// content, for tests and demo scenarios (plan 0028).
+func fileValue(b *body, x *ast.CallExpr) types.Type {
+	if b.kind != ctxTest {
+		b.skipArgs(x.Args)
+		b.c.bag.Add(diag.E0214, rangeOf(x), diag.Message{Format: "%s", Args: []any{"file(…) makes a test file: a model takes files from uploads"}})
+		return types.Basics["file"]
+	}
+	b.namedArgs(x, x.Args, "file", fileParams, required, diag.E0203)
+	return types.Basics["file"]
+}
+
+var fileParams = []*types.Var{{Name: "name", Type: tString}, {Name: "media", Type: tString}, {Name: "size", Type: tBigint}}
