@@ -1,0 +1,14 @@
+role admin
+
+aggregate Role(std.Role<admin>)
+  id uuid
+
+@configurable
+actor Employee(std.HasRoles<Role, admin>)
+  id uuid
+
+aggregate Team(std.Role)  # want "E1261"
+  id uuid
+
+aggregate Crew(std.Crew<admin>)  # want "E1261"
+  id uuid

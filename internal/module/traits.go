@@ -31,6 +31,7 @@ func (p *Program) expandTraits(bag *diag.Bag) {
 		decls = append(decls, d)
 	}
 	p.Decls = decls
+	p.addStdTraits(traits, bag)
 	for i, d := range p.Decls {
 		if e, ok := d.(*ast.EntityDecl); ok && e.Traits != nil {
 			if x := p.includeTraits(e, traits, bag); x != nil {
@@ -116,21 +117,19 @@ func (p *Program) includeTraits(e *ast.EntityDecl, traits map[string]*ast.TraitD
 // the substitutions; stack catches cycles.
 func (p *Program) traitText(b *strings.Builder, at ast.Node, ref ast.TypeExpr, subst map[string]string,
 	traits map[string]*ast.TraitDecl, stack []string, bag *diag.Bag) bool {
-	var name *ast.Ident
+	name := traitName(ref)
 	var args []ast.TypeExpr
-	switch r := ref.(type) {
-	case *ast.NamedType:
-		if len(r.Path) == 1 {
-			name = r.Path[0]
-		}
-	case *ast.GenericType:
-		name, args = r.Name, r.Args
+	if g, ok := ref.(*ast.GenericType); ok {
+		args = g.Args
 	}
 	if name == nil {
 		bag.Add(diag.E1261, rangeOf(ref), "a trait is named by its name, with type arguments if it has parameters: Catalog<Row>")
 		return false
 	}
 	t := traits[p.key(at, name.Name)]
+	if strings.HasPrefix(name.Name, stdPrefix) {
+		t = traits[name.Name]
+	}
 	if t == nil {
 		bag.Add(diag.E1261, rangeOf(name), "unknown trait "+name.Name)
 		return false

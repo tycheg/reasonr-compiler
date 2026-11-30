@@ -33,8 +33,8 @@ The RFC is split into chapter files; the section numbers run through all of them
 - [13. Notifications](02-language.md#13-notifications)
 - [14. Errors](02-language.md#14-errors)
 - [15. Timers](02-language.md#15-timers)
-- [16. Projections](02-language.md#16-projections)
-- [17. Queries](02-language.md#17-queries)
+- [16. Projections](02-language-queries.md#16-projections)
+- [17. Queries](02-language-queries.md#17-queries)
 
 **[External systems, access, personal data, extensions, UI](03-systems-access-ui.md)**
 

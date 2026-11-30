@@ -13,3 +13,13 @@ const UIName = "std/ui.rr"
 //
 //go:embed ui.rr
 var UI []byte
+
+// RolesName is the file name of the standard role traits in diagnostics.
+const RolesName = "std/roles.rr"
+
+// Roles is the source text of the standard traits of configurable roles
+// (plan 0029): std.Role and std.HasRoles, and the value RoleGrants. A
+// module that includes one of them gets the value and the traits.
+//
+//go:embed roles.rr
+var Roles []byte

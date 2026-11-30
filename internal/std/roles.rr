@@ -1,0 +1,89 @@
+# The standard traits of configurable roles (compiler plan 0029). A type
+# includes one as std.Role<Admin> or std.HasRoles<Role, Admin>; Admin is the
+# role or actor that changes the grants. A permission is the path of a
+# public command or query ("Driver.Suspend"), and a granted scope is the
+# scope's name.
+
+## The permissions and the granted scopes of a configurable actor: the result
+## of its grants query.
+value RoleGrants
+  permissions set<string>
+  scopes set<string>
+
+## A role as data: its name, its permissions and the scopes it grants.
+trait Role<Admin>
+  name string
+  permissions set<string>
+  scopes set<string>
+
+  command(Admin) Define(roleName string, rolePermissions set<string>, roleScopes set<string>)
+    roleDefined(roleName: roleName, rolePermissions: rolePermissions, roleScopes: roleScopes)
+
+  command(Admin) Grant(permission string)
+    permissionGranted(permission: permission)
+
+  command(Admin) Revoke(permission string)
+    permissionRevoked(permission: permission)
+
+  command(Admin) GrantScope(scope string)
+    scopeGranted(scope: scope)
+
+  command(Admin) RevokeScope(scope string)
+    scopeRevoked(scope: scope)
+
+  event roleDefined(roleName string, rolePermissions set<string>, roleScopes set<string>)
+    name = roleName
+    permissions = rolePermissions
+    scopes = roleScopes
+
+  event permissionGranted(permission string)
+    permissions = permissions.with(permission)
+
+  event permissionRevoked(permission string)
+    permissions = permissions.without(permission)
+
+  event scopeGranted(scope string)
+    scopes = scopes.with(scope)
+
+  event scopeRevoked(scope string)
+    scopes = scopes.without(scope)
+
+  query roleGrants(roleId Self.Id) RoleGrants
+    let r = [roleId]
+    return RoleGrants(permissions: r?.permissions ?? [], scopes: r?.scopes ?? [])
+
+## An actor with roles: its permissions are the union of its roles', and its
+## granted scopes are its roles' and its own.
+trait HasRoles<R, Admin>
+  roles set<R.Id>
+  ownScopes set<string>
+
+  command(Admin) AssignRoles(assigned set<R.Id>)
+    rolesAssigned(assigned: assigned)
+
+  command(Admin) GrantOwnScope(scope string)
+    ownScopeGranted(scope: scope)
+
+  command(Admin) RevokeOwnScope(scope string)
+    ownScopeRevoked(scope: scope)
+
+  event rolesAssigned(assigned set<R.Id>)
+    roles = assigned
+
+  event ownScopeGranted(scope string)
+    ownScopes = ownScopes.with(scope)
+
+  event ownScopeRevoked(scope string)
+    ownScopes = ownScopes.without(scope)
+
+  query grants(actorId Self.Id) RoleGrants
+    let a = [actorId]
+    let permissions set<string> = []
+    let scopes set<string> = a?.ownScopes ?? []
+    for r in a?.roles ?? []
+      let g = R.roleGrants(roleId: r)
+      for p in g.permissions
+        permissions = permissions.with(p)
+      for s in g.scopes
+        scopes = scopes.with(s)
+    return RoleGrants(permissions: permissions, scopes: scopes)

@@ -752,7 +752,25 @@ func (p *parser) parseTraitList() *ast.TraitList {
 	l := &ast.TraitList{Lparen: p.tok.Pos}
 	p.next()
 	for !p.at(token.RPAREN) && !p.atLineEnd() {
-		l.List = append(l.List, p.parseType())
+		if p.at(token.IDENT) && p.peek(1).Kind == token.DOT && p.peek(2).Kind == token.IDENT && p.peek(3).Kind == token.LT {
+			// A module's generic trait: std.Role<Admin>.
+			first := p.parseIdent()
+			p.next() // .
+			second := p.parseIdent()
+			g := &ast.GenericType{Name: &ast.Ident{NamePos: first.Pos(), Name: first.Name + "." + second.Name}, Lt: p.tok.Pos}
+			p.next() // <
+			for !p.at(token.GT) && !p.atLineEnd() {
+				g.Args = append(g.Args, p.parseType())
+				if !p.at(token.COMMA) {
+					break
+				}
+				p.next()
+			}
+			g.Gt = p.expect(token.GT)
+			l.List = append(l.List, g)
+		} else {
+			l.List = append(l.List, p.parseType())
+		}
 		if !p.at(token.COMMA) {
 			break
 		}
