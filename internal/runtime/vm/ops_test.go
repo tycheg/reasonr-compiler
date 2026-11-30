@@ -328,6 +328,9 @@ func TestIntrinsics(t *testing.T) {
 		if name == "range" || name == "perf.stat" || strings.HasPrefix(name, "faker.") {
 			continue // TestScenarioIntrinsics
 		}
+		if name == "history" {
+			continue // run.history; the engine's history tests
+		}
 		if !tested[name] {
 			t.Errorf("built-in function %s is not checked", name)
 		}

@@ -685,6 +685,47 @@ command remind()
 
 A machine compiles into the constructs above (fields, events, private commands, timers and reactions), so the engine runs it like any other model.
 
+### 15.2. Time zones and aggregate history
+
+**Time zones** (plan 0028). `zone` is an IANA time zone name: its literal is `zone"America/Chicago"`, and its default is UTC. A command parameter of type `zone` is checked on input (`invalidArgument`). `time"09:30"` is a time-of-day literal.
+
+| Function | Result |
+|---|---|
+| `at.dateIn(z)`, `at.timeIn(z)`, `at.hourIn(z)` | the local date, time and hour of a timestamp |
+| `at.weekdayIn(z)`, `day.weekday` | the ISO weekday: 1 is Monday, 7 is Sunday |
+| `day.at(t, z)` | the instant of a local date and time. A time in a gap moves forward; a time in an overlap is the first instant |
+| `day.addMonths(n)`, `day.month` | months clamped to the month's end; the first day of the month |
+
+The zone database is built into the engine, so results depend only on the engine version.
+
+**Aggregate history.** A query of an aggregate or an actor reads its events newest first:
+
+```rr
+value RideEvent
+  name string
+  at timestamp
+  args map<string, string>
+
+aggregate Ride
+  id uuid
+  fare decimal
+
+  query(dispatcher) History(rideId Ride.Id, pageReq PageRequest) page<RideEvent>
+    return history(rideId, pageReq)
+
+  query(dispatcher) Recent(rideId Ride.Id) list<RideEvent>
+    return history(rideId, 20)
+```
+
+- The row is a value type with any of these fields:
+  - `name`, the event;
+  - `at`, the time of the unit of work;
+  - `args`, the arguments as text: a string as it is, other values in canonical JSON.
+
+  Other fields are E1276. Outside such a query, history is E1275.
+- Personal arguments read as empty.
+- The engine reads the history it keeps: the event log of the store (`port.EventHistory`) or the events the memory store keeps per entity.
+
 ## 16. Projections
 
 1. **An own identifier, like an entity's:** type `OrderMart.Id`. Row access is `[martId]`; the identifier type makes it unambiguous that this is the `OrderMart` projection.

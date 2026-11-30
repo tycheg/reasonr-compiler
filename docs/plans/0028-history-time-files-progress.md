@@ -3,10 +3,15 @@
 | Part | State |
 |---|---|
 | Time zones | Done 2026-11-29. Added the `zone` type and the literals `zone"America/Chicago"` and `time"15:04"`. Functions: `dateIn`, `timeIn`, `weekdayIn`, `hourIn`, `date.at` (a gap moves forward, an overlap takes the first instant), `addMonths`, `month`, `weekday`. The zone database is embedded. Zone input is checked in the codec (`Type.Format: zone`) and in the VM's argument rules (`zone`). Engine test model: `testdata/zones` |
-| History | Not started. Design note: the rows are a model value type whose fields are a subset of `event`, `at`, `by`, `args`, `text`, and the engine reads them through an optional `port.EventHistory` |
+| History | Done 2026-11-30. `history(id, pageReq)` returns `page<Row>` and `history(id, n)` returns `list<Row>`, in a query of the aggregate's own type; E1275, E1276; RFC §15.2. Engine: the optional `reasonr.HistoryEnv` with `kind.History`; the memory store reads the events each row keeps; `port.EventHistory` reads `ev_events` by `ev_events_entity` on PostgreSQL. Covered by the port conformance (`RunEvents`) and the engine test model `testdata/history` |
 | Files | Not started |
 
 ## Deviations
 
 1. **Weekdays are numbers.** They are ISO numbers, 1 for Monday to 7 for Sunday, not a built-in enum `Weekday`. A built-in enum would need a schema type in every model.
 2. **The default zone is held as an empty name.** The schema default is `UTC`, and the functions read `""` as UTC.
+3. **A history row is a model value type.** It is not a built-in `HistoryRow`. The engine fills its fields by name: `name` (not `event`, a reserved word), `at` and `args`.
+4. **Fields not done:** `by` (the caller) and `text`. The caller is not carried through the outbox into the event log yet; until then a model that needs it passes the actor as an event argument.
+5. **Personal arguments always read as empty.** The event log keeps them sealed and does not decrypt them on reading, even before `forget`.
+6. **Only the aggregate's own events.** Events of inner entities are not included.
+7. **No history on MongoDB yet.** It has no `port.EventHistory`, so a history query fails there with an error.

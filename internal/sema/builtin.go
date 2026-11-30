@@ -16,6 +16,7 @@ var (
 	textOneValue    = "one value"
 	textTwoNumbers  = "two numbers of the same type"
 	textRoundArgs   = "a number and a digit count: round(x, 2)"
+	textHistoryArgs = "the identifier and the page request: history(id, pageReq)"
 	textArgsOf      = "arguments: %s"
 )
 
@@ -37,6 +38,7 @@ func init() {
 		"max":      twoNumbers,
 		"round":    round,
 		"schedule": schedule,
+		"history":  history,
 	}
 }
 
@@ -383,4 +385,53 @@ func joinTypes(names []string) string {
 		out += ", " + n
 	}
 	return out
+}
+
+// historyFields are the fields a history row may have (plan 0028).
+var historyFields = map[string]types.Type{
+	"name": tString,
+	"at":   tTimestamp,
+	"args": &types.Map{Key: tString, Elem: tString},
+}
+
+// history(id, pageReq) is a page of the events of an aggregate, newest first,
+// and history(id, n) a list of the newest n (plan 0028): in a query of the
+// aggregate's own type, the rows are the value type of the query's
+// page<Row> or list<Row>.
+func history(b *body, x *ast.CallExpr) types.Type {
+	args := b.positional(x, 2, textHistoryArgs)
+	if args == nil {
+		return invalid
+	}
+	o := b.owner
+	if b.kind != ctxQuery || o == nil || o.ID == nil || o.Kind != types.EntityDecl && o.Kind != types.ActorDecl {
+		b.skipArgs(x.Args)
+		b.c.bag.Add(diag.E1275, rangeOf(x), "here is not a query of an aggregate or an actor")
+		return invalid
+	}
+	b.check(args[0], o.ID)
+	var elem types.Type
+	switch r := b.method.Result.(type) {
+	case *types.Page:
+		b.check(args[1], &types.PageReq{})
+		elem = r.Elem
+	case *types.List:
+		b.check(args[1], tInt) // the newest n events
+		elem = r.Elem
+	default:
+		b.skipArgs(x.Args)
+		b.c.bag.Add(diag.E1275, rangeOf(x), "the query returns "+b.method.Result.String()+", not page<Row> or list<Row>")
+		return invalid
+	}
+	row, ok := elem.(*types.Value)
+	if !ok {
+		b.c.bag.Add(diag.E1275, rangeOf(x), "the rows are "+elem.String()+", not a value type")
+		return invalid
+	}
+	for _, f := range row.Decl.Fields {
+		if want := historyFields[f.Name]; want == nil || !identical(want, f.Type) {
+			b.c.bag.Add(diag.E1276, rangeOf(x), f.Name, row.Decl.Name)
+		}
+	}
+	return b.method.Result
 }

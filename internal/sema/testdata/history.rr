@@ -1,0 +1,32 @@
+role admin
+
+value Row
+  name string
+  at timestamp
+
+value BadRow
+  name string
+  count int
+
+value Other
+  total int
+
+aggregate Account
+  id uuid
+  balance int
+
+  command(admin) Touch()
+    let x = history(id, 5)  # want "E1275"
+
+  query(admin) Ok(accountId Account.Id, pageReq PageRequest) page<Row>
+    return history(accountId, pageReq)
+
+  query(admin) Recent(accountId Account.Id, n int) list<Row>
+    return history(accountId, n)
+
+  query(admin) Bad(accountId Account.Id, pageReq PageRequest) page<BadRow>
+    return history(accountId, pageReq)  # want "E1276"
+
+  query(admin) NotPage(accountId Account.Id) Other
+    let p = history(accountId, 3)  # want "E1275"
+    return Other(total: 0)

@@ -161,3 +161,24 @@ type Rows struct {
 	Records Value
 	Next    Value // next page cursor: string; None at the end
 }
+
+// HistoryEnv is an Env that reads the event history of an entity (plan
+// 0028): history(id, pageReq) in a query of its own type. An Env without it
+// fails such a query with "not available here".
+type HistoryEnv interface {
+	// History returns up to size events of entity t with identifier id,
+	// newest first, after cursor ("" is the newest), and the cursor of the
+	// next page ("" at the end).
+	History(ctx context.Context, a *Arena, t TypeRef, id Value, size int, cursor string) ([]HistoryEntry, string, error)
+}
+
+// HistoryEntry is an event in an entity's history.
+type HistoryEntry struct {
+	Event string    // the event's name; Inner.name for an inner entity's event
+	At    time.Time // the time of the unit of work
+	Args  []HistoryArg
+}
+
+// HistoryArg is an event argument as text: a string as it is, other values in
+// canonical JSON; a personal argument of a forgotten subject is empty.
+type HistoryArg struct{ Name, Value string }

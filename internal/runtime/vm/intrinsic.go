@@ -189,6 +189,8 @@ func init() {
 	}
 	numeric(fns)
 	scenario(fns)
+	// history runs through run.history: it needs the call site (plan 0028).
+	fns["history"] = func(*run, []model.Value) (model.Value, error) { return model.None, ErrInternal }
 	builtins = make([]builtin, len(bytecode.Intrinsics))
 	for i, name := range bytecode.Intrinsics {
 		f, ok := fns[name]

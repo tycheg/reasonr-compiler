@@ -481,6 +481,12 @@ var (
 	E1274 = errorSpec("E1274",
 		"invalid guard",
 		"@when(…): %s")
+	E1275 = errorSpec("E1275",
+		"history outside a query of its type",
+		"history(id, pageReq) is written in a query of an aggregate or an actor that returns page<Row>: %s")
+	E1276 = errorSpec("E1276",
+		"invalid history row",
+		"field %s of history row %s: a history row has only name string, at timestamp and args map<string, string>")
 	W1270 = warningSpec("W1270",
 		"unreachable state",
 		"state %s of machine %s cannot be reached from %s: no transition leads to it")

@@ -52,6 +52,8 @@ func buildIntrinsics() []string {
 	}
 	// Time zones (plan 0028).
 	out = append(out, "ts.dateIn", "ts.timeIn", "ts.weekdayIn", "ts.hourIn", "date.at", "date.addMonths", "date.month", "date.weekday")
+	// Aggregate history (plan 0028).
+	out = append(out, "history")
 	for i, name := range out {
 		intrinsicIndex[name] = int32(i)
 	}
@@ -97,6 +99,7 @@ func buildSigs() []Sig {
 		"date.at":        {Args: []model.Kind{date, model.KindTime, model.KindString}},
 		"date.addMonths": {Args: []model.Kind{date, any}},
 		"date.month":     {Args: []model.Kind{date}}, "date.weekday": {Args: []model.Kind{date}},
+		"history":      {Args: []model.Kind{model.KindID, any}}, // a page request or a limit
 		"list.at":      {Args: []model.Kind{model.KindList, any}},
 		"map.get":      {Args: []model.Kind{model.KindMap, any}},
 		"map.put":      {Args: []model.Kind{model.KindMap, any, any}},

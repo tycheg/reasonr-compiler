@@ -181,6 +181,15 @@ type Record = model.Record
 // Rows are the found records.
 type Rows = model.Rows
 
+// HistoryEnv is an Env that reads an entity's event history (plan 0028).
+type HistoryEnv = model.HistoryEnv
+
+// HistoryEntry is an event in an entity's history.
+type HistoryEntry = model.HistoryEntry
+
+// HistoryArg is an event argument as text.
+type HistoryArg = model.HistoryArg
+
 // Schema is a model schema: the base one or one with an extension.
 type Schema = model.Schema
 

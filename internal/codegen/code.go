@@ -403,7 +403,16 @@ func (fg *fgen) instr(in ir.Instr) error {
 		if id == bytecode.NoFunc {
 			return fmt.Errorf("no built-in function %s", name)
 		}
-		return withSite(bytecode.OpIntrinsic, bytecode.Site{Method: bytecode.NoMethod, Func: id, Args: fg.regs(in.Args)}, nil)
+		s := bytecode.Site{Method: bytecode.NoMethod, Func: id, Args: fg.regs(in.Args)}
+		if name == "history" {
+			// The rows' value type: the engine fills its fields by name (plan 0028).
+			t, err := g.typeRef(fg.f.Slots[in.Dst].Type.Unwrap().Elem.Name) // page<Row> or list<Row>
+			if err != nil {
+				return err
+			}
+			s.Type = t
+		}
+		return withSite(bytecode.OpIntrinsic, s, nil)
 	}
 	return fg.typed(in, dst)
 }

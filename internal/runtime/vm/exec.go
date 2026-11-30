@@ -183,7 +183,11 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 			regs[in.A] = res
 		case bytecode.OpIntrinsic:
 			s := &f.Sites[in.B]
-			regs[in.A], err = r.intrinsic(s.Func, s.Args, regs)
+			if s.Func == historyFunc {
+				regs[in.A], err = r.history(f.Owner, s, regs)
+			} else {
+				regs[in.A], err = r.intrinsic(s.Func, s.Args, regs)
+			}
 		case bytecode.OpNow:
 			regs[in.A] = r.now
 		case bytecode.OpToday:
