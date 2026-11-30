@@ -20,7 +20,7 @@ Read sets are done by type:
 - a change signal names the changed types (`{"change": N, "types": […]}`);
 - the screen data carries the union of its live nodes' read sets (`reads`), and the runtime rereads a screen only when a changed type is among them.
 
-A change of any record of a type rereads every screen that reads the type: the keys are types, not records. `port.ChangeFeed` is done 2026-11-30 over the notification hub: `Changes(ctx)` delivers each committed unit's changed types, those of other instances through the hub's link. The kernel's admission cache follows it (plan 0029). Not done: gateways |
+A change of any record of a type rereads every screen that reads the type: the keys are types, not records. `port.ChangeFeed` is done 2026-11-30 over the notification hub: `Changes(ctx)` delivers each committed unit's changed types, those of other instances through the hub's link. The kernel's admission cache follows it (plan 0029). Live queries are done 2026-12-01: `GET /api/{Type}/{Query}` with `Accept: text/event-stream` streams the result and reruns it when the change feed brings a change of a type the query reads (engine `httpapi/live.go`); subscribers of one query, arguments and caller share a debounced rerun, and beyond `ingress[].live.max` a subscription polls. Engine test `TestLive`. Not done: a separate `reasonrd gateway` process, row diffs of a page |
 | L3 | Not started |
 | L4 | Partly done: live screens reread on change signals (runtime test "rereads a live screen after a change signal"); role notifications reach the shell as messages. Row diffs are not done |
 
@@ -28,3 +28,4 @@ A change of any record of a type rereads every screen that reads the type: the k
 
 - **`cancelFanout`, not `cancel`.** `cancel(timer)` cancels a timer, and the lowering runs before types are known, so cancelling a fan-out has its own name. `Fanout.Id` is a string.
 - **`done` counts the rows started**, not the rows whose command finished: each row runs in its own unit of work later.
+- **Every HTTP ingress is a gateway.** Live queries are served by the instances that serve the API, which the change feed reaches; there is no separate `reasonrd gateway` process, and the settings are `ingress[].live`, not a `gateway` section.

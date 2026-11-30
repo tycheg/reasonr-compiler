@@ -207,6 +207,8 @@ Idempotency-Key: 7f1c…
 | An asynchronous projection has not caught up with `after` | 503 + `Retry-After` | error `notReady` |
 | An execution fault | 500 | `{"status": "failed", "error": "internalError", "incident": "<id>"}` |
 
+**Live queries** (plan 0027). `GET /api/{Type}/{Query}` with `Accept: text/event-stream` streams the query's result as server-sent events: `event: result` with the result's JSON, `event: error` with business errors. The engine reruns the query when a committed change, on any instance, touches a type the query reads, and sends the result when it differs. Subscribers of one query with the same arguments and caller share a rerun, gathered for `ingress[].live.debounce` (100 ms by default); beyond `live.max` shared queries per tenant (1000), a subscription reruns every `live.poll` (5 s). Delivery is at most once, and a reconnecting client gets the current result.
+
 **Notifications.** Notifications to the command initiator come in the body of its response. Notifications to other actors come over WebSocket (`/api/ws`) or long polling (`/api/poll`) as `{"name": …, "args": {…}}` (§13).
 
 **`position` and `after`.** A command response carries the position of its unit of work. A query with `after=<position>` answers once the asynchronous projections it reads have applied that position; the engine waits up to `consistency_wait` (2 s by default), then answers 503 `notReady`. Without `after`, a query reads what is there now. For entities and synchronous projections `after` changes nothing.
