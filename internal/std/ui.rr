@@ -31,7 +31,7 @@ primitive Section
 
 ## A table: a page of a query result with filters and pagination; live:
 ## rereads it when records change (plan 0027)
-primitive Table<Row>(size int = 20, live bool = false)
+primitive Table<Row>(size int = 20, live bool = false, tone field<Row> = none)
   binds(page<Row>)
   part Filters(params)
   part Columns(Row)
@@ -60,9 +60,28 @@ primitive Timeline<Row>(live bool = false)
 
 ## A map of a query's rows (plan 0033): a marker per row at lat and lon,
 ## captioned by label; live: rereads it when records change
-primitive Map<Row>(lat field<Row>, lon field<Row>, label field<Row> = auto, live bool = false)
+primitive Map<Row>(lat field<Row>, lon field<Row>, label field<Row> = auto, live bool = false, cluster bool = false)
   binds(page<Row> | list<Row>)
   event open(row Row)
+
+## Lines on a map: a row's route is its points' latitudes and longitudes,
+## in order (plan 0033)
+primitive RouteMap<Row>(lats field<Row>, lons field<Row>, label field<Row> = auto, live bool = false)
+  binds(page<Row> | list<Row>)
+  event open(row Row)
+
+## Areas on a map: a row's polygon is its points' latitudes and longitudes
+primitive ZoneMap<Row>(lats field<Row>, lons field<Row>, label field<Row> = auto)
+  binds(page<Row> | list<Row>)
+  event open(row Row)
+
+## H3 cells on a map, shaded by an amount (plan 0030)
+primitive CellMap<Row>(cell field<Row>, amount field<Row> = none)
+  binds(page<Row> | list<Row>)
+
+## Drawing a polygon: a value with the fields lats and lons, lists of floats
+primitive PolygonEditor<V value>
+  binds(input V)
 
 ## A bar chart of a query's rows: a bar per row, labeled by label and
 ## sized by amount (plan 0032)
@@ -79,8 +98,9 @@ primitive Text<T>
 primitive Tag<E enum>
   binds(field E)
 
-## A date and time
-primitive DateTime
+## A date and time, in a time zone such as Europe/Berlin; the user's zone
+## when zone is empty (plan 0028)
+primitive DateTime(zone string = "")
   binds(field timestamp)
 
 ## A state of a machine as a badge whose tone follows the state's place in
@@ -102,6 +122,10 @@ primitive KpiTile<T>
 
 ## A file: its name, size and a link to its content (plan 0028)
 primitive FileLink
+  binds(field file)
+
+## An audio file with a player (plan 0028)
+primitive AudioPlayer
   binds(field file)
 
 ## Image files as thumbnails; other files as links (plan 0028)
@@ -187,6 +211,20 @@ primitive FileInput
 ## A phone number
 primitive PhoneInput
   binds(input string)
+
+## An amount of money in a currency, such as EUR
+primitive MoneyInput(currency string = "USD")
+  binds(input decimal)
+
+## A week's opening hours: rows of a value with the fields day (1 Monday to
+## 7 Sunday), from and to
+primitive WeekScheduleInput<V value>
+  binds(input list<V>)
+
+## A role's permissions as a tree by bounded context and type, with the
+## model's groups (plan 0029)
+primitive PermissionTree
+  binds(input set<Permission>)
 
 ## An input with suggestions from a query or an external system's query
 ## (plan 0026): the value is the chosen row's key, or the text typed

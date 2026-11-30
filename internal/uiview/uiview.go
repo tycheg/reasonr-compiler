@@ -121,6 +121,10 @@ type Manifest struct {
 	// Map is the tile source of Map primitives (plan 0033), which the
 	// engine's configuration sets; nil — the runtime's default.
 	Map *MapTiles `json:"map,omitempty"`
+	// Permissions and PermissionGroups are the model's (plan 0029), which
+	// PermissionTree shows; the engine fills them.
+	Permissions      []string                `json:"permissions,omitempty"`
+	PermissionGroups []model.PermissionGroup `json:"permissionGroups,omitempty"`
 }
 
 // MapTiles is a raster tile source: a URL template with {z}, {x} and {y},

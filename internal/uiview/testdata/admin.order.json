@@ -220,6 +220,14 @@
           "key": "placedAt",
           "kind": "field",
           "label": "Placed at",
+          "params": [
+            {
+              "name": "zone",
+              "value": {
+                "value": ""
+              }
+            }
+          ],
           "primitive": "DateTime",
           "text": "Ordering.OrderDetails.placedAt"
         },

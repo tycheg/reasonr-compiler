@@ -168,6 +168,7 @@ export interface TableProps<Row> {
   caption?: string;
   size: number;
   live: boolean;
+  tone?: (row: Row) => string;
   filters: Item[];
   columns: RowItem<Row>[];
   rowActions: RowItem<Row>[];
@@ -220,7 +221,54 @@ export interface MapProps<Row> {
   lon: (row: Row) => string;
   label: (row: Row) => string;
   live: boolean;
+  cluster: boolean;
   onOpen(row: Row): void;
+  rr: RR;
+}
+
+export interface RouteMapProps<Row> {
+  data: Page<Row> | Array<Row>;
+  loadMore(): void;
+  hasMore: boolean;
+  loading: boolean;
+  caption?: string;
+  lats: (row: Row) => string;
+  lons: (row: Row) => string;
+  label: (row: Row) => string;
+  live: boolean;
+  onOpen(row: Row): void;
+  rr: RR;
+}
+
+export interface ZoneMapProps<Row> {
+  data: Page<Row> | Array<Row>;
+  loadMore(): void;
+  hasMore: boolean;
+  loading: boolean;
+  caption?: string;
+  lats: (row: Row) => string;
+  lons: (row: Row) => string;
+  label: (row: Row) => string;
+  onOpen(row: Row): void;
+  rr: RR;
+}
+
+export interface CellMapProps<Row> {
+  data: Page<Row> | Array<Row>;
+  loadMore(): void;
+  hasMore: boolean;
+  loading: boolean;
+  caption?: string;
+  cell: (row: Row) => string;
+  amount?: (row: Row) => string;
+  rr: RR;
+}
+
+export interface PolygonEditorProps<V> {
+  value: V;
+  onChange(value: V): void;
+  error?: string;
+  caption?: string;
   rr: RR;
 }
 
@@ -248,6 +296,7 @@ export interface TagProps<E> {
 export interface DateTimeProps {
   value: string;
   caption?: string;
+  zone: string;
   rr: RR;
 }
 
@@ -276,6 +325,12 @@ export interface KpiTileProps<T> {
 }
 
 export interface FileLinkProps {
+  value: unknown;
+  caption?: string;
+  rr: RR;
+}
+
+export interface AudioPlayerProps {
   value: unknown;
   caption?: string;
   rr: RR;
@@ -422,6 +477,31 @@ export interface FileInputProps {
 export interface PhoneInputProps {
   value: string;
   onChange(value: string): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface MoneyInputProps {
+  value: string;
+  onChange(value: string): void;
+  error?: string;
+  caption?: string;
+  currency: string;
+  rr: RR;
+}
+
+export interface WeekScheduleInputProps<V> {
+  value: Array<V>;
+  onChange(value: Array<V>): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface PermissionTreeProps {
+  value: Array<unknown>;
+  onChange(value: Array<unknown>): void;
   error?: string;
   caption?: string;
   rr: RR;

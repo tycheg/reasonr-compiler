@@ -770,6 +770,9 @@
               "value": {
                 "value": false
               }
+            },
+            {
+              "name": "tone"
             }
           ],
           "bind": {
@@ -1009,6 +1012,9 @@
               "value": {
                 "value": false
               }
+            },
+            {
+              "name": "tone"
             }
           ],
           "bind": {
@@ -1046,7 +1052,15 @@
                   "field": "placedAt",
                   "fieldType": "timestamp",
                   "key": "placedAt",
-                  "text": "Ordering.OrderRow.placedAt"
+                  "text": "Ordering.OrderRow.placedAt",
+                  "params": [
+                    {
+                      "name": "zone",
+                      "value": {
+                        "value": ""
+                      }
+                    }
+                  ]
                 },
                 {
                   "id": 6,
@@ -1426,7 +1440,15 @@
               "field": "placedAt",
               "fieldType": "timestamp",
               "key": "placedAt",
-              "text": "Ordering.OrderDetails.placedAt"
+              "text": "Ordering.OrderDetails.placedAt",
+              "params": [
+                {
+                  "name": "zone",
+                  "value": {
+                    "value": ""
+                  }
+                }
+              ]
             },
             {
               "id": 16,
@@ -2264,7 +2286,15 @@
               "field": "placedAt",
               "fieldType": "timestamp",
               "key": "placedAt",
-              "text": "Ordering.OrderRow.placedAt"
+              "text": "Ordering.OrderRow.placedAt",
+              "params": [
+                {
+                  "name": "zone",
+                  "value": {
+                    "value": ""
+                  }
+                }
+              ]
             },
             {
               "id": 7,
@@ -2938,6 +2968,9 @@
               "value": {
                 "value": true
               }
+            },
+            {
+              "name": "tone"
             }
           ],
           "bind": {
@@ -3196,6 +3229,12 @@
           "kind": "value",
           "type": "bool",
           "optional": true
+        },
+        {
+          "name": "tone",
+          "kind": "field",
+          "record": "Row",
+          "optional": true
         }
       ],
       "parts": [
@@ -3356,6 +3395,12 @@
           "kind": "value",
           "type": "bool",
           "optional": true
+        },
+        {
+          "name": "cluster",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
         }
       ],
       "events": [
@@ -3369,6 +3414,130 @@
           ]
         }
       ]
+    },
+    {
+      "name": "RouteMap",
+      "std": true,
+      "vars": [
+        {
+          "name": "Row"
+        }
+      ],
+      "binds": "query",
+      "bindType": "page\u003cRow\u003e | list\u003cRow\u003e",
+      "params": [
+        {
+          "name": "lats",
+          "kind": "field",
+          "record": "Row"
+        },
+        {
+          "name": "lons",
+          "kind": "field",
+          "record": "Row"
+        },
+        {
+          "name": "label",
+          "kind": "field",
+          "record": "Row",
+          "optional": true,
+          "auto": true
+        },
+        {
+          "name": "live",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
+        }
+      ],
+      "events": [
+        {
+          "name": "open",
+          "params": [
+            {
+              "name": "row",
+              "type": "Row"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ZoneMap",
+      "std": true,
+      "vars": [
+        {
+          "name": "Row"
+        }
+      ],
+      "binds": "query",
+      "bindType": "page\u003cRow\u003e | list\u003cRow\u003e",
+      "params": [
+        {
+          "name": "lats",
+          "kind": "field",
+          "record": "Row"
+        },
+        {
+          "name": "lons",
+          "kind": "field",
+          "record": "Row"
+        },
+        {
+          "name": "label",
+          "kind": "field",
+          "record": "Row",
+          "optional": true,
+          "auto": true
+        }
+      ],
+      "events": [
+        {
+          "name": "open",
+          "params": [
+            {
+              "name": "row",
+              "type": "Row"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CellMap",
+      "std": true,
+      "vars": [
+        {
+          "name": "Row"
+        }
+      ],
+      "binds": "query",
+      "bindType": "page\u003cRow\u003e | list\u003cRow\u003e",
+      "params": [
+        {
+          "name": "cell",
+          "kind": "field",
+          "record": "Row"
+        },
+        {
+          "name": "amount",
+          "kind": "field",
+          "record": "Row",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "PolygonEditor",
+      "std": true,
+      "vars": [
+        {
+          "name": "V",
+          "constraint": "value"
+        }
+      ],
+      "binds": "input",
+      "bindType": "V"
     },
     {
       "name": "Chart",
@@ -3420,7 +3589,15 @@
       "name": "DateTime",
       "std": true,
       "binds": "field",
-      "bindType": "timestamp"
+      "bindType": "timestamp",
+      "params": [
+        {
+          "name": "zone",
+          "kind": "value",
+          "type": "string",
+          "optional": true
+        }
+      ]
     },
     {
       "name": "StateBadge",
@@ -3465,6 +3642,12 @@
     },
     {
       "name": "FileLink",
+      "std": true,
+      "binds": "field",
+      "bindType": "file"
+    },
+    {
+      "name": "AudioPlayer",
       "std": true,
       "binds": "field",
       "bindType": "file"
@@ -3628,6 +3811,38 @@
       "std": true,
       "binds": "input",
       "bindType": "string"
+    },
+    {
+      "name": "MoneyInput",
+      "std": true,
+      "binds": "input",
+      "bindType": "decimal",
+      "params": [
+        {
+          "name": "currency",
+          "kind": "value",
+          "type": "string",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "WeekScheduleInput",
+      "std": true,
+      "vars": [
+        {
+          "name": "V",
+          "constraint": "value"
+        }
+      ],
+      "binds": "input",
+      "bindType": "list\u003cV\u003e"
+    },
+    {
+      "name": "PermissionTree",
+      "std": true,
+      "binds": "input",
+      "bindType": "set\u003cPermission\u003e"
     },
     {
       "name": "SuggestInput",
