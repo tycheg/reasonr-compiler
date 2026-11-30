@@ -2208,7 +2208,7 @@
             {
               "id": 2,
               "kind": "field",
-              "primitive": "Tag",
+              "primitive": "StateBadge",
               "field": "status",
               "fieldType": "Ordering.OrderStatus",
               "key": "status",
@@ -3301,6 +3301,52 @@
       ]
     },
     {
+      "name": "Timeline",
+      "std": true,
+      "vars": [
+        {
+          "name": "Row"
+        }
+      ],
+      "binds": "query",
+      "bindType": "page\u003cRow\u003e | list\u003cRow\u003e",
+      "params": [
+        {
+          "name": "live",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
+        }
+      ],
+      "children": {
+        "binds": "type",
+        "type": "Row"
+      }
+    },
+    {
+      "name": "Chart",
+      "std": true,
+      "vars": [
+        {
+          "name": "Row"
+        }
+      ],
+      "binds": "query",
+      "bindType": "list\u003cRow\u003e",
+      "params": [
+        {
+          "name": "label",
+          "kind": "field",
+          "record": "Row"
+        },
+        {
+          "name": "amount",
+          "kind": "field",
+          "record": "Row"
+        }
+      ]
+    },
+    {
       "name": "Text",
       "std": true,
       "vars": [
@@ -3328,6 +3374,59 @@
       "std": true,
       "binds": "field",
       "bindType": "timestamp"
+    },
+    {
+      "name": "StateBadge",
+      "std": true,
+      "vars": [
+        {
+          "name": "E",
+          "constraint": "enum"
+        }
+      ],
+      "binds": "field",
+      "bindType": "E"
+    },
+    {
+      "name": "Stepper",
+      "std": true,
+      "vars": [
+        {
+          "name": "E",
+          "constraint": "enum"
+        }
+      ],
+      "binds": "field",
+      "bindType": "E"
+    },
+    {
+      "name": "Countdown",
+      "std": true,
+      "binds": "field",
+      "bindType": "timestamp"
+    },
+    {
+      "name": "KpiTile",
+      "std": true,
+      "vars": [
+        {
+          "name": "T"
+        }
+      ],
+      "binds": "field",
+      "bindType": "T"
+    },
+    {
+      "name": "FileLink",
+      "std": true,
+      "binds": "field",
+      "bindType": "file"
+    },
+    {
+      "name": "Gallery",
+      "std": true,
+      "binds": "field",
+      "bindType": "list\u003cfile\u003e"
     },
     {
       "name": "Fields",
@@ -3470,6 +3569,18 @@
       "std": true,
       "binds": "input",
       "bindType": "duration"
+    },
+    {
+      "name": "FileInput",
+      "std": true,
+      "binds": "input",
+      "bindType": "file"
+    },
+    {
+      "name": "PhoneInput",
+      "std": true,
+      "binds": "input",
+      "bindType": "string"
     },
     {
       "name": "EntityPicker",

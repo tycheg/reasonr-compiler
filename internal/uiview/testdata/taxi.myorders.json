@@ -27,7 +27,7 @@
           "key": "status",
           "kind": "field",
           "label": "Status",
-          "primitive": "Tag",
+          "primitive": "StateBadge",
           "text": "Ordering.OrderRow.status",
           "types": {
             "E": "Ordering.OrderStatus"

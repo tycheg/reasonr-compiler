@@ -498,7 +498,7 @@ screen NewOrder
 @title("My orders")
 screen MyOrders
   List(Order.MyOrders, onOpen: MyOrder)          # pageReq is pagination
-    status
+    status(StateBadge)                           # the tone follows the order's progress
     price
     placedAt
 

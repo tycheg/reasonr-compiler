@@ -199,6 +199,26 @@ export interface CardProps<V> {
   rr: RR;
 }
 
+export interface TimelineProps<Row> {
+  data: Page<Row> | Array<Row>;
+  loadMore(): void;
+  hasMore: boolean;
+  loading: boolean;
+  caption?: string;
+  live: boolean;
+  children: RowItem<Row>[];
+  rr: RR;
+}
+
+export interface ChartProps<Row> {
+  data: Array<Row>;
+  loading: boolean;
+  caption?: string;
+  label: (row: Row) => string;
+  amount: (row: Row) => string;
+  rr: RR;
+}
+
 export interface TextProps<T> {
   value: T;
   caption?: string;
@@ -213,6 +233,42 @@ export interface TagProps<E> {
 
 export interface DateTimeProps {
   value: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface StateBadgeProps<E> {
+  value: E;
+  caption?: string;
+  rr: RR;
+}
+
+export interface StepperProps<E> {
+  value: E;
+  caption?: string;
+  rr: RR;
+}
+
+export interface CountdownProps {
+  value: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface KpiTileProps<T> {
+  value: T;
+  caption?: string;
+  rr: RR;
+}
+
+export interface FileLinkProps {
+  value: unknown;
+  caption?: string;
+  rr: RR;
+}
+
+export interface GalleryProps {
+  value: Array<unknown>;
   caption?: string;
   rr: RR;
 }
@@ -334,6 +390,22 @@ export interface DateTimeInputProps {
 }
 
 export interface DurationInputProps {
+  value: string;
+  onChange(value: string): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface FileInputProps {
+  value: unknown;
+  onChange(value: unknown): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface PhoneInputProps {
   value: string;
   onChange(value: string): void;
   error?: string;

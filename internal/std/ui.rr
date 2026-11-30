@@ -52,6 +52,17 @@ primitive Card<V value>(live bool = false)
   children(V)
   part Actions
 
+## A timeline: a page or a list of rows in time order, such as an
+## aggregate's history (plan 0028); the children are row fields
+primitive Timeline<Row>(live bool = false)
+  binds(page<Row> | list<Row>)
+  children(Row)
+
+## A bar chart of a query's rows: a bar per row, labeled by label and
+## sized by amount (plan 0032)
+primitive Chart<Row>(label field<Row>, amount field<Row>)
+  binds(list<Row>)
+
 # Showing fields
 
 ## A field value as text
@@ -65,6 +76,31 @@ primitive Tag<E enum>
 ## A date and time
 primitive DateTime
   binds(field timestamp)
+
+## A state of a machine as a badge whose tone follows the state's place in
+## the enumeration (plan 0031)
+primitive StateBadge<E enum>
+  binds(field E)
+
+## The path of a machine: every state in order, the current one marked (plan 0031)
+primitive Stepper<E enum>
+  binds(field E)
+
+## The time left to a timestamp, ticking (plan 0031)
+primitive Countdown
+  binds(field timestamp)
+
+## A number as a large tile with its caption (plan 0032)
+primitive KpiTile<T>
+  binds(field T)
+
+## A file: its name, size and a link to its content (plan 0028)
+primitive FileLink
+  binds(field file)
+
+## Image files as thumbnails; other files as links (plan 0028)
+primitive Gallery
+  binds(field list<file>)
 
 ## The fields of a nested value object
 primitive Fields<V value>
@@ -138,6 +174,14 @@ primitive DateTimeInput
 primitive DurationInput
   binds(input duration)
 
+## Uploading a file (plan 0028)
+primitive FileInput
+  binds(input file)
+
+## A phone number
+primitive PhoneInput
+  binds(input string)
+
 ## Choosing entities with autocompletion
 primitive EntityPicker<R, K id>(search(text string) list<R>, key field<R, K> = auto, label field<R> = auto)
   binds(input K | set<K>)
@@ -174,6 +218,8 @@ default(list<id>, Items)
 default(set<string>, Items)
 default(set<enum>, Items)
 default(set<id>, Items)
+default(file, FileLink)
+default(list<file>, Gallery)
 
 # Default primitives: input
 
@@ -190,6 +236,7 @@ default(duration, DurationInput)
 default(enum, Select)
 default(set<enum>, MultiSelect)
 default(value, Group)
+default(file, FileInput)
 default(list<string>, ListInput)
 default(list<value>, ListInput)
 default(set<string>, ListInput)

@@ -732,9 +732,10 @@ The catalog is declared in the compiler (file `std/ui.rr`, implicitly part of ev
 |---|---|
 | Navigation and layout | `Menu`, `Tabs` (`children(screens)`), `Link` (`binds(screen)`), `Toolbar`, `Row`, `Stack`, `Section` |
 | Data | `Table<Row>` (`binds(page<Row>)`; `Filters`, `Columns`, `RowActions`, `open`), `List<Row>` (`binds(page<Row> \| list<Row>)`; children per row, `RowActions`, `open`), `Card<V value>` (`binds(V)`; children are fields, `Actions`) |
-| Field display | `Text<T>`, `Tag<E enum>`, `DateTime` (`timestamp`), `Fields<V value>` (nested fields), `Items<T>` (`list<T> \| set<T>`) — `binds(field …)` |
+| Data over time | `Timeline<Row>` (`binds(page<Row> \| list<Row>)`; children per row, in time order, such as an aggregate's history), `Chart<Row>(label, amount)` (`binds(list<Row>)`; a bar per row) |
+| Field display | `Text<T>`, `Tag<E enum>`, `DateTime` (`timestamp`), `Fields<V value>` (nested fields), `Items<T>` (`list<T> \| set<T>`), `StateBadge<E enum>` (a machine's state with a tone by its place), `Stepper<E enum>` (every state, the current one marked), `Countdown` (`timestamp`, ticking), `KpiTile<T>` (a large number), `FileLink` (`file`), `Gallery` (`list<file>`) — `binds(field …)` |
 | Commands | `Form` (on the screen), `Edit` (a button and a form in a dialog), `Confirm` (a button and a confirmation; parameters not passed go to the dialog), `Button` (all parameters set) — `binds(command)`, children `inputs`, event `done` |
-| Input | `TextInput` (`string`), `NumberInput` (`int \| bigint \| decimal \| float`), `Checkbox` (`bool`), `Select<E enum>`, `MultiSelect<E enum>` (`set<E>`), `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `EntityPicker<R, K id>`, `Group<V value>` (children are fields), `ListInput<T>` (`list<T> \| set<T>`) — `binds(input …)` |
+| Input | `TextInput` (`string`), `NumberInput` (`int \| bigint \| decimal \| float`), `Checkbox` (`bool`), `Select<E enum>`, `MultiSelect<E enum>` (`set<E>`), `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `EntityPicker<R, K id>`, `Group<V value>` (children are fields), `ListInput<T>` (`list<T> \| set<T>`), `FileInput` (`file`: uploads and passes the token), `PhoneInput` (`string`) — `binds(input …)` |
 
 Default primitives for types — `default(type, Primitive(parameters))`; instead of a type, a constraint (`enum`, `value`, `id`) or `set<enum>` may be written:
 

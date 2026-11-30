@@ -210,7 +210,7 @@ Apps: Taxi
 Layout:
   List(Ordering.Order.MyOrders) — place Taxi.Ordering.MyOrders:Order.MyOrders
     pageReq ← the primitive (paging)
-    status(Tag) (default for enum)
+    status(StateBadge)
     price(Fields) (default for value)
       automatically: children
     placedAt(DateTime) (default for timestamp)
