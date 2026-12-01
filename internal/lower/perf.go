@@ -62,7 +62,8 @@ func (l *lowerer) perfChecks(d *ast.TestDecl) {
 // perfStat lowers stats.field, baseline.field, stats.of(Method).field; ok
 // reports that it is one of them.
 func (f *fn) perfStat(x *ast.SelectorExpr) (ir.Operand, bool) {
-	if !sema.IsPerfStats(f.typeOf(x.X)) {
+	// A type name has no expression type: Status.active, a qualified value.
+	if t, ok := f.l.info.Types[x.X]; !ok || !sema.IsPerfStats(t) {
 		return ir.NoOperand, false
 	}
 	var base, method string
