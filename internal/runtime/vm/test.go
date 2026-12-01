@@ -484,9 +484,12 @@ func (r *run) expectError(s *bytecode.Site, regs []model.Value) {
 		t.unavailableOK = true // the UI did not let the action with an error run
 		return
 	}
+	// The check compares the name: types may declare errors of one name
+	// with the same parameters (sema's findMethod), and the test names it
+	// without its type.
 	for i := range t.errors {
 		be := &t.errors[i]
-		if be.Owner == s.Type && be.Name == name && r.argsMatch(be.Args, s, 0, regs) {
+		if be.Name == name && r.argsMatch(be.Args, s, 0, regs) {
 			t.expected[i] = true
 			return
 		}
@@ -508,9 +511,10 @@ func (r *run) expectNotify(s *bytecode.Site, regs []model.Value) {
 		exp += " to " + r.show(regs[s.Args[0]])
 	}
 	actual := make([]string, len(t.notifications))
+	want := r.methodName(s.Type, s.Method)
 	for i := range t.notifications {
 		n := &t.notifications[i]
-		if n.Owner == s.Type && n.Name == s.Method && r.argsMatch(n.Args, s, 1, regs) &&
+		if (n.Owner == s.Type && n.Name == s.Method || r.methodName(n.Owner, n.Name) == want) && r.argsMatch(n.Args, s, 1, regs) &&
 			(s.Args[0] == bytecode.NoReg || r.a.Equal(n.To, regs[s.Args[0]])) {
 			return
 		}
