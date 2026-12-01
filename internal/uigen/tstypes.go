@@ -2,6 +2,7 @@ package uigen
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -174,7 +175,9 @@ func (g *tsGen) ts(t string) string {
 	if alts := splitTop(t, '|'); len(alts) > 1 {
 		var out []string
 		for _, a := range alts {
-			out = append(out, g.ts(a))
+			if x := g.ts(a); !slices.Contains(out, x) {
+				out = append(out, x)
+			}
 		}
 		return strings.Join(out, " | ")
 	}
@@ -200,7 +203,7 @@ func (g *tsGen) ts(t string) string {
 		return "number"
 	case "bool":
 		return "boolean"
-	case "string", "bigint", "decimal", "uuid", "date", "time", "timestamp", "duration", "bytes", "Timer.Id", "id":
+	case "string", "bigint", "decimal", "uuid", "date", "time", "timestamp", "duration", "bytes", "Timer.Id", "id", "zone", "Permission", "Scope", "Fanout.Id":
 		return "string"
 	case "enum":
 		return "string"

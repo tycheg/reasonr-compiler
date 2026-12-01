@@ -168,9 +168,10 @@ primitive Button
 
 # Input
 
-## A string
+## A string, or a value written as one: a time zone (zone"America/Chicago"),
+## a permission or a scope; the engine checks it on input
 primitive TextInput
-  binds(input string)
+  binds(input string | zone | Permission | Scope)
 
 ## A number
 primitive NumberInput
@@ -269,6 +270,11 @@ default(set<enum>, Items)
 default(set<id>, Items)
 default(file, FileLink)
 default(list<file>, Gallery)
+default(zone, Text)
+default(Permission, Text)
+default(Scope, Text)
+default(set<Permission>, Items)
+default(set<Scope>, Items)
 
 # Default primitives: input
 
@@ -289,3 +295,8 @@ default(file, FileInput)
 default(list<string>, ListInput)
 default(list<value>, ListInput)
 default(set<string>, ListInput)
+default(zone, TextInput)
+default(Permission, TextInput)
+default(Scope, TextInput)
+default(set<Permission>, PermissionTree)
+default(set<Scope>, ListInput)

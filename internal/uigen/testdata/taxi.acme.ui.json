@@ -3784,7 +3784,7 @@
       "name": "TextInput",
       "std": true,
       "binds": "input",
-      "bindType": "string"
+      "bindType": "string | zone | Permission | Scope"
     },
     {
       "name": "NumberInput",

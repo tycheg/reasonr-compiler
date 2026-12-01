@@ -350,7 +350,7 @@ export interface FieldsProps<V> {
 }
 
 export interface ItemsProps<T> {
-  value: Array<T> | Array<T>;
+  value: Array<T>;
   caption?: string;
   rr: RR;
 }
@@ -403,8 +403,8 @@ export interface TextInputProps {
 }
 
 export interface NumberInputProps {
-  value: number | string | string | number;
-  onChange(value: number | string | string | number): void;
+  value: number | string;
+  onChange(value: number | string): void;
   error?: string;
   caption?: string;
   rr: RR;
@@ -500,8 +500,8 @@ export interface WeekScheduleInputProps<V> {
 }
 
 export interface PermissionTreeProps {
-  value: Array<unknown>;
-  onChange(value: Array<unknown>): void;
+  value: Array<string>;
+  onChange(value: Array<string>): void;
   error?: string;
   caption?: string;
   rr: RR;
@@ -539,8 +539,8 @@ export interface GroupProps<V> {
 }
 
 export interface ListInputProps<T> {
-  value: Array<T> | Array<T>;
-  onChange(value: Array<T> | Array<T>): void;
+  value: Array<T>;
+  onChange(value: Array<T>): void;
   error?: string;
   caption?: string;
   rr: RR;
