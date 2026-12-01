@@ -1,5 +1,6 @@
 acl Auth
   actor Courier = Auth.User
+  actor Rider = Auth.User
   actor Clerk = Auth.Admin   # want "E1417"
 
 acl Delivery  # want "E1414"

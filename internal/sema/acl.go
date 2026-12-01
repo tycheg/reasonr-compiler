@@ -6,6 +6,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/module"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/types"
+	"slices"
 )
 
 // Anti-corruption layer (docs/plans/0011-contexts-acl-aggregates.md,
@@ -121,6 +122,22 @@ func (b *body) translatesID(at ast.Node, src *types.ID, d *types.Decl) bool {
 	}
 	c := b.c
 	return c.ctxOf(at) == "" || c.inTest(at) || c.aclAt(at) != ""
+}
+
+// sameUser reports whether two actors of one bounded context are one user:
+// an actor of another context acts as both through its ACL (actor Newcomer
+// = Auth.User, actor Employee = Auth.User), so Employee.Id(newcomer) names
+// the same person.
+func sameUser(a, b *types.Decl) bool {
+	if a == b || a.Kind != types.ActorDecl || b.Kind != types.ActorDecl || a.Context != b.Context {
+		return false
+	}
+	for _, x := range a.Callers {
+		if slices.Contains(b.Callers, x) {
+			return true
+		}
+	}
+	return false
 }
 
 func entityKind(d *types.Decl) bool { return d.Kind == types.EntityDecl || d.Kind == types.ActorDecl }

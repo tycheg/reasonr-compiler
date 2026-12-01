@@ -24,5 +24,16 @@ value Money
 actor Courier
   id uuid
 
+  command join()
+    return
+
+## A user who rides also delivers: the same user, so its ids translate
+actor Rider
+  id uuid
+
+  command(Rider) BecomeCourier()
+    [Courier.Id(me)].join()
+    let c = Clerk.Id(me)  # want "E0216"
+
 actor Clerk
   id uuid

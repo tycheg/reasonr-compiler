@@ -352,6 +352,7 @@ func (b *body) convert(x *ast.CallExpr, d *types.Decl) types.Type {
 	case src != nil && base != nil && base.Owner == src.Owner:
 	case src != nil && identicalID(src.Base, d.ID):
 	case src != nil && b.translatesID(arg, src, d):
+	case src != nil && sameUser(src.Owner, d):
 	default:
 		var allowed string
 		switch {

@@ -58,7 +58,7 @@ ACL members:
 
 Translation in an ACL:
 
-- **An identifier — the same uuid, another type**, when the correspondence is 1:1: `Trip.Id(id)` from `Order.Id`. This is allowed only in ACLs and tests.
+- **An identifier — the same uuid, another type**, when the correspondence is 1:1: `Trip.Id(id)` from `Order.Id`. This is allowed only in ACLs and tests. Two actors of one bounded context that the same source actor acts as are one user, so their identifiers translate anywhere in the context: with `actor Newcomer = Auth.User` and `actor Employee = Auth.User`, a newcomer's command calls `[Employee.Id(me)].join(…)`.
 - **A reference by field**, when the correspondence is not 1:1 or the identifiers are of different kinds: the receiver's entity keeps the source number as an ordinary value of its model, and events carry it back.
 - **Values** — with a constructor of its own type: `GeoPoint(lat: p.lat, lon: p.lon)`. **Enumerations** — by value names: `CarClass(requestedClass)`; the own enumeration must have every value of the source one (E1418).
 
