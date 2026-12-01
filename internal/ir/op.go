@@ -39,7 +39,7 @@ const (
 	OpInMap      // r = in.map x, m: whether the key exists
 	OpIsNone     // r = opt.isnone x
 	OpNot        // r = not x
-	OpIDConv     // r = id.conv Type x: projection ↔ entity identifier
+	OpIDConv     // r = id.conv Type x: projection ↔ entity identifier, or a key → its identifier
 	// Control.
 	OpBr        // br x, b1, b2
 	OpJmp       // jmp b

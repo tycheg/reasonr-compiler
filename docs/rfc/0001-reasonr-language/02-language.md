@@ -302,6 +302,8 @@ aggregate Shift
   startedAt timestamp?
 ```
 
+The identifier of a type keyed by its caller is made of its key: `Shift.Id(ShiftKey(driverId: d, day: today))`, `Company.Id("main")`. The key's type is the one in the `id` line, and the call is allowed wherever an identifier is used, so a counter row (§15.9) or a singleton is addressed from code. A `uuid` or a `sequence` is not a key: those identifiers are issued with `new` (E0216).
+
 **Uniqueness** is declared on an index: `unique` and the name of the error the client gets on a violation.
 
 ```rr

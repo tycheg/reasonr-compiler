@@ -328,7 +328,8 @@ func (b *body) typeCall(x *ast.CallExpr, fun *ast.SelectorExpr, d *types.Decl) t
 }
 
 // convert is Type.Id(x): a conversion between a projection identifier and
-// the entity identifier it is based on.
+// the entity identifier it is based on, or the identifier of a type keyed
+// by its caller (id string, id ShiftKey) made of its key.
 func (b *body) convert(x *ast.CallExpr, d *types.Decl) types.Type {
 	b.c.info.Calls[x] = &Call{Kind: CallConvert, Decl: d}
 	if len(x.Args.Args) != 1 || x.Args.Args[0].Name != nil {
@@ -347,19 +348,33 @@ func (b *body) convert(x *ast.CallExpr, d *types.Decl) types.Type {
 	src, _ := t.(*types.ID)
 	base, _ := d.ID.Base.(*types.ID)
 	switch {
+	case src == nil && keyed(d.ID.Base) && identical(t, d.ID.Base):
 	case src != nil && base != nil && base.Owner == src.Owner:
 	case src != nil && identicalID(src.Base, d.ID):
 	case src != nil && b.translatesID(arg, src, d):
 	default:
 		var allowed string
-		if base != nil {
+		switch {
+		case base != nil:
 			allowed = base.String()
-		} else {
+		case keyed(d.ID.Base):
+			allowed = "its key, a " + d.ID.Base.String()
+		default:
 			allowed = derivedNames(b.c.info, d)
 		}
 		b.c.bag.Add(diag.E0216, rangeOf(arg), d.Name, allowed)
 	}
 	return d.ID
+}
+
+// keyed reports whether an identifier with this base is a key the caller
+// gives (id string, id ShiftKey), not one the engine issues (uuid,
+// sequence): such an identifier is made of its key, Shift.Id(key).
+func keyed(base types.Type) bool {
+	if _, ok := base.(*types.Value); ok {
+		return true
+	}
+	return base == types.Basics["string"]
 }
 
 func identicalID(base types.Type, id *types.ID) bool {

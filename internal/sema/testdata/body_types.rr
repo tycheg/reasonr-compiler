@@ -82,9 +82,25 @@ aggregate Shift
 
   command start()
     let s = new Shift.Id  # want "E0215"
+    let k = Shift.Id(ShiftKey(day: today))
+    [k].plan()
+    let bad = Shift.Id(today)  # want "E0216"
+
+  command plan()
+    return
 
 value ShiftKey
   day date
+
+aggregate Settings
+  id string
+
+  command touch(o Order.Id)
+    [Settings.Id("main")].reset()
+    let wrong = Settings.Id(o)  # want "E0216"
+
+  command reset()
+    return
 
 projection Mart
   id Order.Id

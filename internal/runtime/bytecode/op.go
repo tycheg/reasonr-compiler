@@ -83,7 +83,7 @@ const (
 	OpInMap      // A = key B in map C
 	OpIsNone     // A = B is none
 	OpNot        // A = not B
-	OpIDConv     // A = identifier B as an identifier of type C
+	OpIDConv     // A = identifier B as an identifier of type C; a key B boxed as one
 
 	OpJmp       // jump to Bx
 	OpBrTrue    // jump to Bx if A is true
