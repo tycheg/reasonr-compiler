@@ -11,6 +11,15 @@ aggregate Tariff
     let t = [tariffId]
     return Price(amount: t?.base ?? 0)
 
+  ## A command named like one of Ride, with its own prepared values
+  command(clerk) Book(tariff Tariff.Id)
+    prepare
+      let p Price = Tariff.rateOf(tariffId: tariff)
+    rebased(amount: p.amount)
+
+  event rebased(amount int)
+    base = amount
+
 aggregate Ride
   id uuid
   fare int

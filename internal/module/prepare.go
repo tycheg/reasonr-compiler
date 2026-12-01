@@ -12,8 +12,9 @@ const PreparedParam = "_prepared"
 // expandPrepares lowers the prepare block of each command (plan 0026):
 //
 //   - the block becomes a private query _prepare<Command> of the type with
-//     the command's parameters, returning a value Prepared<Command> of its
-//     top-level lets, which declare their types;
+//     the command's parameters, returning a value Prepared<Type><Command>
+//     of its top-level lets, which declare their types (two types of a
+//     context may each have a command of one name);
 //   - the command gets the parameter _prepared and begins with a let of each
 //     prepared value from it.
 //
@@ -46,7 +47,7 @@ func (p *Program) expandPrepares(bag *diag.Bag) {
 			if !ok {
 				continue
 			}
-			value := "Prepared" + c.Name.Name
+			value := "Prepared" + e.Name.Name + c.Name.Name
 			if names[p.key(e, value)] {
 				bag.Add(diag.E1231, rangeOf(c.Name), "the name "+value+" of the prepared values is taken")
 				continue
