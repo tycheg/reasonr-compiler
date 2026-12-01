@@ -13,7 +13,7 @@ func (p *printer) decl(d ast.Decl) doc {
 	case *ast.RoleDecl:
 		return cat(text("role "), p.ident(d.Name))
 	case *ast.FeatureDecl:
-		return cat(text("feature "), p.ident(d.Name), text("(since: "), p.date(d.Date), text(")"))
+		return cat(text("feature "), p.ident(d.Name), text("(since: "), p.lit(d.Date), text(")"))
 	case *ast.AnnotationDecl:
 		return cat(text("annotation "), p.ident(d.Name), p.params(d.Params))
 	case *ast.PermissionsDecl:
@@ -155,7 +155,7 @@ func (p *printer) member(m ast.Member) doc {
 			anns = cat(text("@create"), hardline)
 		}
 		if m.When != nil {
-			anns = cat(anns, text("@when"), p.args(m.When.Args), hardline)
+			anns = cat(anns, text("@when"), p.markArgs(m.When.Args), hardline)
 		}
 		if m.Was != nil {
 			anns = cat(anns, text("@was("), p.ident(m.Was), text(")"), hardline)
@@ -183,7 +183,7 @@ func (p *printer) member(m ast.Member) doc {
 	case *ast.QueryDecl:
 		var anns doc
 		if m.Cache != nil {
-			anns = cat(text("@cache"), p.args(m.Cache.Args), hardline)
+			anns = cat(text("@cache"), p.markArgs(m.Cache.Args), hardline)
 		}
 		if m.Sorts != nil {
 			anns = cat(anns, p.sorts(m.Sorts), hardline)
@@ -211,7 +211,9 @@ func (p *printer) member(m ast.Member) doc {
 		}
 		return cat(head, p.ident(m.Event), p.trailing(m.Event.End()), p.stmts(m.Body))
 	case *ast.MachineDecl:
-		return cat(text("machine("), p.ident(m.Field), text(", "), p.machineMap(m.Map), text(")"))
+		// "##" at the end of a one-line machine stays on its line: the map does too.
+		inline := p.line(m.Machine) == p.line(m.Rparen) && p.docAfter(m.Rparen)
+		return cat(text("machine("), p.ident(m.Field), text(", "), p.machineMap(m.Map, inline), text(")"))
 	case *ast.GroupDecl:
 		return cat(text("group("), p.ident(m.Name), text(", "), p.expr(m.States), text(")"))
 	case *ast.TimeoutDecl:
@@ -287,12 +289,6 @@ func (p *printer) marks(pers *ast.Personal, was *ast.Ident) doc {
 }
 
 // date prints a feature's date as a date literal: the string of v0.2 becomes date"…".
-func (p *printer) date(x *ast.BasicLit) doc {
-	if x.Kind == token.DATE {
-		return p.lit(x)
-	}
-	return text(`date"` + x.Value + `"`)
-}
 
 // typeMarks prints semantic annotations, each on its own line (plan 0026).
 func (p *printer) typeMarks(list []*ast.Annotation) doc {
@@ -300,7 +296,7 @@ func (p *printer) typeMarks(list []*ast.Annotation) doc {
 	for _, a := range list {
 		d = cat(d, text("@"+a.Name.Name))
 		if a.Args != nil {
-			d = cat(d, p.args(a.Args))
+			d = cat(d, p.markArgs(a.Args))
 		}
 		d = cat(d, hardline)
 	}
@@ -453,13 +449,33 @@ func (p *printer) thenItem(t ast.ThenItem) doc {
 }
 
 // machineMap prints the transitions of a machine: one state per line.
-func (p *printer) machineMap(m *ast.MapLit) doc {
+// machineValue prints the states of a machine entry, [a, b]: a "##"
+// after the map belongs to no list in it, the map is never joined.
+func (p *printer) machineValue(x ast.Expr) doc {
+	b, ok := x.(*ast.BracketExpr)
+	if !ok || p.hasComments(b.Lbrack, b.Rbrack) {
+		return p.expr(x)
+	}
+	return listOf(p, true, false, "[", b.Lbrack, b.Elems, b.Rbrack, "]", p.expr)
+}
+
+func (p *printer) machineMap(m *ast.MapLit, inline bool) doc {
 	if m == nil || len(m.Entries) == 0 {
 		return text("[:]")
 	}
+	if inline {
+		var parts concat
+		for i, e := range m.Entries {
+			if i > 0 {
+				parts = append(parts, text(", "))
+			}
+			parts = append(parts, p.expr(e.Key), text(": "), p.machineValue(e.Value))
+		}
+		return cat(text("["), parts, text("]"))
+	}
 	var lines concat
 	for _, e := range m.Entries {
-		lines = append(lines, hardline, p.expr(e.Key), text(": "), p.expr(e.Value), text(","))
+		lines = append(lines, hardline, p.expr(e.Key), text(": "), p.machineValue(e.Value), text(","))
 	}
 	return cat(text("["), indent(lines), hardline, text("]"))
 }

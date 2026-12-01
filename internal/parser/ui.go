@@ -24,7 +24,7 @@ func (p *parser) parseApp(doc *ast.CommentGroup, anns *annotations) *ast.AppDecl
 	}
 	if pl := anns.take("platforms"); pl != nil {
 		it := &ast.PlatformsItem{Platforms: pl.Name.Pos()}
-		for i := range pl.Args.Args {
+		for i := range annArgs(pl) {
 			it.Names = append(it.Names, p.annIdent(pl, i))
 		}
 		d.Items = append(d.Items, it)
@@ -153,7 +153,8 @@ func (p *parser) parseNode() ast.UINode {
 		from := p.tok.Pos
 		p.oldSyntax("on event Screen", "the property onEvent: Screen of the node")
 		p.expectNewline()
-		return &ast.BadNode{From: from, To: p.prevEnd}
+		from, to := p.badSpan(from)
+		return &ast.BadNode{From: from, To: to}
 	case p.at(token.IDENT) && isUpper(p.tok.Text):
 		return p.parsePrimNode()
 	case p.at(token.IDENT):
@@ -162,7 +163,8 @@ func (p *parser) parseNode() ast.UINode {
 	from := p.tok.Pos
 	p.errorExpected(wantNode)
 	p.syncLine()
-	return &ast.BadNode{From: from, To: p.prevEnd}
+	from, to := p.badSpan(from)
+	return &ast.BadNode{From: from, To: to}
 }
 
 // nodeProps are the properties of a layout node read from its parentheses.
@@ -173,6 +175,7 @@ type nodeProps struct {
 	ifPos  source.Pos
 	cond   ast.Expr
 	events []ast.UINode // *ast.OnNode
+	rparen source.Pos   // or NoPos without parentheses
 }
 
 // parseNodeProps reads (binding, prop: value, …) of a node.
@@ -204,7 +207,7 @@ func (p *parser) parseNodeProps() *nodeProps {
 			}
 		} else {
 			x := p.parseExpr()
-			if np.first == nil && len(rest) == 0 && np.label == nil && np.cond == nil {
+			if np.first == nil && len(rest) == 0 && np.label == nil && np.cond == nil && len(np.events) == 0 {
 				np.first = x
 			} else {
 				p.error(source.Range{Start: x.Pos(), End: x.End()}, diag.E0010, "a layout node")
@@ -215,13 +218,13 @@ func (p *parser) parseNodeProps() *nodeProps {
 		}
 		p.next()
 	}
-	rp := p.expectClose(token.RPAREN)
+	np.rparen = p.expectClose(token.RPAREN)
 	if len(rest) > 0 {
 		// The arguments share the parentheses with the binding and the
 		// properties: they have no parentheses of their own.
 		np.args = &ast.ArgList{Args: rest}
 	}
-	_, _ = lp, rp
+	_ = lp
 	return np
 }
 
@@ -244,7 +247,6 @@ func (p *parser) eventProp(name *ast.Ident) *ast.OnNode {
 	}
 	if n.Screen == nil && !n.BackPos.IsValid() {
 		p.error(source.Range{Start: x.Pos(), End: x.End()}, diag.E0012, wantScreen, "an expression")
-		n.BackPos = x.Pos()
 	}
 	return n
 }
@@ -287,7 +289,7 @@ func (p *parser) parsePrimNode() *ast.PrimNode {
 	if np.first != nil {
 		n.Binding = p.bindingOf(np.first)
 	}
-	n.Args, n.Label, n.IfPos, n.Cond = np.args, np.label, np.ifPos, np.cond
+	n.Args, n.Label, n.IfPos, n.Cond, n.Rparen = np.args, np.label, np.ifPos, np.cond, np.rparen
 	p.oldNodeTail()
 	p.expectNewline()
 	n.Children = append(p.parseNodeChildren(), np.events...) // transitions last, as the lines of v0.2: the node numbers stay
@@ -313,7 +315,7 @@ func (p *parser) parseFieldNode() *ast.FieldNode {
 	if np.args != nil {
 		p.error(source.Range{Start: np.args.Pos(), End: np.args.End()}, diag.E0012, wantPrimitive, "arguments")
 	}
-	n.Label, n.IfPos, n.Cond = np.label, np.ifPos, np.cond
+	n.Label, n.IfPos, n.Cond, n.Rparen = np.label, np.ifPos, np.cond, np.rparen
 	p.oldNodeTail()
 	p.expectNewline()
 	n.Children = append(p.parseNodeChildren(), np.events...) // transitions last, as the lines of v0.2: the node numbers stay
@@ -460,7 +462,8 @@ func (p *parser) parsePrimItem() ast.PrimItem {
 		from := p.tok.Pos
 		p.oldSyntax(p.tok.Text+" … binds", "children(what) or part Name(what)")
 		p.expectNewline()
-		return &ast.BadNode{From: from, To: p.prevEnd}
+		from, to := p.badSpan(from)
+		return &ast.BadNode{From: from, To: to}
 	case p.atWord("children") && p.peek(1).Kind == token.LPAREN:
 		it := &ast.PartItem{Part: p.tok.Pos, Children: true}
 		p.next()
@@ -489,14 +492,14 @@ func (p *parser) parsePrimItem() ast.PrimItem {
 	from := p.tok.Pos
 	p.errorExpected(wantPrimItem)
 	p.syncLine()
-	return &ast.BadNode{From: from, To: p.prevEnd}
+	from, to := p.badSpan(from)
+	return &ast.BadNode{From: from, To: to}
 }
 
 // parsePartBinds reads "(what)" of a part; the current token is "(".
 func (p *parser) parsePartBinds(it *ast.PartItem) {
 	it.BindsPos = p.tok.Pos
 	p.next()
-	defer p.expectClose(token.RPAREN)
 	switch {
 	case p.atWord(ast.PartParams), p.atWord(ast.PartInputs), p.atWord(ast.PartScreens):
 		it.KindPos, it.Kind = p.tok.Pos, p.tok.Text
@@ -506,6 +509,7 @@ func (p *parser) parsePartBinds(it *ast.PartItem) {
 	default:
 		p.errorExpected(wantPartKind)
 	}
+	it.Rparen = p.expectClose(token.RPAREN)
 }
 
 func startsType(k token.Kind) bool {

@@ -23,7 +23,7 @@ func (p *parser) parseTest(doc *ast.CommentGroup, anns *annotations) *ast.TestDe
 	d := &ast.TestDecl{AnnPos: anns.pos(), Doc: doc, Test: p.tok.Pos}
 	if f := anns.take("feature"); f != nil {
 		d.Features = &ast.TestFeatures{Feature: f.Name.Pos()}
-		for i := range f.Args.Args {
+		for i := range annArgs(f) {
 			d.Features.Names = append(d.Features.Names, p.annIdent(f, i))
 		}
 	}
@@ -215,7 +215,8 @@ func (p *parser) parseThenItem() ast.ThenItem {
 		p.atWord("matches") && p.peek(1).Kind != token.LPAREN {
 		p.oldSyntax(p.tok.Text+" without parentheses", p.tok.Text+"(…)")
 		p.expectNewline()
-		return &ast.BadStmt{From: from, To: p.prevEnd}
+		from, to := p.badSpan(from)
+		return &ast.BadStmt{From: from, To: to}
 	}
 	switch {
 	case p.at(token.NOTIFICATION):
@@ -268,7 +269,8 @@ func (p *parser) parseThenItem() ast.ThenItem {
 			p.errorExpected(wantMatches)
 		}
 		p.syncLine()
-		return &ast.BadStmt{From: from, To: p.prevEnd}
+		from, to := p.badSpan(from)
+		return &ast.BadStmt{From: from, To: to}
 	}
 	t := &ast.ThenMatches{Call: p.testCallOf(sel.X), Matches: sel.Sel.Pos(), Fields: call.Args}
 	p.expectNewline()

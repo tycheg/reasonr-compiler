@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("projection A0\n  A()A\n    return[A].page(0)()")

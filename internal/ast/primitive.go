@@ -76,15 +76,17 @@ const (
 	PartScreens = "screens"
 )
 
-// PartItem is part Name [binds what] or children binds what.
+// PartItem is part Name [(what)] or children(what); the legacy syntax is
+// part Name [binds what] or children binds what.
 type PartItem struct {
 	Part     source.Pos // part or children
 	Children bool
 	Name     *Ident     // nil for children
-	BindsPos source.Pos // NoPos for a part made of primitives only
+	BindsPos source.Pos // "(" or binds; NoPos for a part made of primitives only
 	KindPos  source.Pos
-	Kind     string   // "" with Type, or PartParams, PartInputs, PartScreens
-	Type     TypeExpr // or nil
+	Kind     string     // "" with Type, or PartParams, PartInputs, PartScreens
+	Type     TypeExpr   // or nil
+	Rparen   source.Pos // ")"; NoPos in the legacy syntax
 }
 
 // PrimEvent is a primitive event: event open(row Row).
@@ -132,6 +134,8 @@ func (i *BindsItem) End() source.Pos {
 func (i *PartItem) Pos() source.Pos { return i.Part }
 func (i *PartItem) End() source.Pos {
 	switch {
+	case i.Rparen.IsValid():
+		return i.Rparen + 1
 	case i.Type != nil:
 		return i.Type.End()
 	case i.KindPos.IsValid():

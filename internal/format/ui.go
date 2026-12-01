@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
+	"github.com/tycheg/reasonr-compiler/internal/source"
 )
 
 // UI: apps, screens, layout, primitives, default, texts.
@@ -155,6 +156,15 @@ func (p *printer) props(first doc, args *ast.ArgList, label *ast.BasicLit, cond 
 	return grp(text("("), indent(softline, joined, &ifBreak{brk: text(",")}), softline, text(")"))
 }
 
+// headerEnd is the end of a layout line: its trailing comment follows the
+// properties, which may span lines.
+func headerEnd(name *ast.Ident, rparen source.Pos) source.Pos {
+	if rparen.IsValid() {
+		return rparen + 1
+	}
+	return name.End()
+}
+
 // node prints a layout line and its children.
 func (p *printer) node(n ast.UINode) doc {
 	switch n := n.(type) {
@@ -164,7 +174,7 @@ func (p *printer) node(n ast.UINode) doc {
 			first = p.binding(n.Binding)
 		}
 		d := cat(p.ident(n.Name), p.props(first, n.Args, n.Label, n.Cond, n.Children))
-		return cat(d, p.trailing(n.Name.End()), p.nodes(n.Children))
+		return cat(d, p.trailing(headerEnd(n.Name, n.Rparen)), p.nodes(n.Children))
 	case *ast.FieldNode:
 		var first doc
 		if n.Prim != nil {
@@ -174,7 +184,7 @@ func (p *printer) node(n ast.UINode) doc {
 			}
 		}
 		d := cat(p.ident(n.Name), p.props(first, nil, n.Label, n.Cond, n.Children))
-		return cat(d, p.trailing(n.Name.End()), p.nodes(n.Children))
+		return cat(d, p.trailing(headerEnd(n.Name, n.Rparen)), p.nodes(n.Children))
 	}
 	panic("format: unexpected layout line")
 }

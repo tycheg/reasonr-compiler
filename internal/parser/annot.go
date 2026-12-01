@@ -64,6 +64,17 @@ type annotations struct {
 	start source.Pos // the first annotation read, or NoPos
 }
 
+// doc is the documentation of the annotated declaration: doc, read at
+// the first annotation, or "##" at the end of the line where the
+// declaration itself starts — the formatter puts the annotations on lines
+// of their own.
+func (a *annotations) doc(doc *ast.CommentGroup) *ast.CommentGroup {
+	if doc != nil || !a.start.IsValid() {
+		return doc
+	}
+	return a.p.lineDocs[a.p.file.Line(a.p.tok.Pos)]
+}
+
 // pos is the start of the annotations, or NoPos.
 func (a *annotations) pos() source.Pos {
 	if a == nil {
@@ -123,6 +134,15 @@ func (a *annotations) done() {
 	a.list = nil
 }
 
+// annArgs is the number of arguments of an annotation; @name without
+// parentheses has none.
+func annArgs(ann *ast.Annotation) int {
+	if ann == nil || ann.Args == nil {
+		return 0
+	}
+	return len(ann.Args.Args)
+}
+
 // arg returns the i-th argument of an annotation, or nil.
 func annArg(ann *ast.Annotation, i int) ast.Expr {
 	if ann == nil || ann.Args == nil || i >= len(ann.Args.Args) {
@@ -134,11 +154,15 @@ func annArg(ann *ast.Annotation, i int) ast.Expr {
 // annIdent returns the i-th argument of an annotation as a name; a missing or
 // non-name argument is an error.
 func (p *parser) annIdent(ann *ast.Annotation, i int) *ast.Ident {
-	if id, ok := annArg(ann, i).(*ast.Ident); ok {
+	x := annArg(ann, i)
+	if id, ok := x.(*ast.Ident); ok {
 		return id
 	}
 	end := ann.End()
 	p.error(source.Range{Start: ann.Pos(), End: end}, diag.E0012, wantName, "@"+ann.Name.Name)
+	if x != nil {
+		end = x.Pos() // in its place, before the next arguments
+	}
 	return &ast.Ident{NamePos: end}
 }
 

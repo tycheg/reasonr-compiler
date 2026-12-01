@@ -95,23 +95,34 @@ func (p *printer) args(l *ast.ArgList) doc {
 // between lines: a comment on the line of the opening bracket stays there,
 // and a list with "##" on the line of the closing bracket stays broken.
 func list[T ast.Node](p *printer, open string, lpos source.Pos, items []T, rpos source.Pos, close string, f func(T) doc) doc {
-	return listOf(p, true, open, lpos, items, rpos, close, f)
+	return listOf(p, true, true, open, lpos, items, rpos, close, f)
 }
 
 // listNoComma is like list but without a comma after the last element where
 // the grammar does not allow one: index keys, the target of a view action.
 func listNoComma[T ast.Node](p *printer, open string, lpos source.Pos, items []T, rpos source.Pos, close string, f func(T) doc) doc {
-	return listOf(p, false, open, lpos, items, rpos, close, f)
+	return listOf(p, false, true, open, lpos, items, rpos, close, f)
 }
 
-func listOf[T ast.Node](p *printer, comma bool, open string, lpos source.Pos, items []T, rpos source.Pos, close string, f func(T) doc) doc {
+// markArgs prints the arguments of an annotation: "##" after them belongs
+// to the annotated declaration on the next lines, not to the list.
+func (p *printer) markArgs(l *ast.ArgList) doc {
+	return listOf(p, true, false, "(", l.Lparen, l.Args, l.Rparen, ")", func(a *ast.Arg) doc {
+		if a.Name == nil {
+			return p.expr(a.Value)
+		}
+		return cat(p.ident(a.Name), text(": "), p.expr(a.Value))
+	})
+}
+
+func listOf[T ast.Node](p *printer, comma, keepDoc bool, open string, lpos source.Pos, items []T, rpos source.Pos, close string, f func(T) doc) doc {
 	sep := func(i int) doc {
 		if comma || i < len(items)-1 {
 			return text(",")
 		}
 		return nil
 	}
-	if p.hasComments(lpos, rpos) || p.line(lpos) != p.line(rpos) && p.docAfter(rpos) {
+	if p.hasComments(lpos, rpos) || keepDoc && p.line(lpos) != p.line(rpos) && p.docAfter(rpos) {
 		first := p.trailing(lpos + 1)
 		l := &lines{p: p}
 		for i, it := range items {

@@ -93,7 +93,8 @@ func (p *parser) parseStmt() ast.Stmt {
 		from := p.tok.Pos
 		p.errorExpected(wantStmt)
 		p.syncLine()
-		return &ast.BadStmt{From: from, To: p.prevEnd}
+		from, to := p.badSpan(from)
+		return &ast.BadStmt{From: from, To: to}
 	}
 	if p.atWord("match") && p.peek(1).Kind != token.ASSIGN && p.peek(1).Kind != token.LPAREN && p.peek(1).Kind != token.DOT {
 		return p.parseMatch()
@@ -103,7 +104,8 @@ func (p *parser) parseStmt() ast.Stmt {
 		from := p.tok.Pos
 		p.errorExpected(wantStmt)
 		p.syncLine()
-		return &ast.BadStmt{From: from, To: p.prevEnd}
+		from, to := p.badSpan(from)
+		return &ast.BadStmt{From: from, To: to}
 	}
 	return p.parseSimpleStmt()
 }

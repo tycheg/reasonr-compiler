@@ -69,8 +69,8 @@ func (p *parser) parseCompare() ast.Expr {
 				e.Not = true
 				p.next()
 			}
-			e.EndPos = p.tok.End
 			p.expect(token.NONE)
+			e.EndPos = p.prevEnd
 			x = e
 		case p.atWord("not") && p.peek(1).Kind == token.IN:
 			p.error(p.tokRange(), diag.E0022, "not in", "!in")
@@ -147,6 +147,9 @@ func (p *parser) parsePostfix() ast.Expr {
 			sel.Sel = p.parseIdent()
 			x = sel
 		case token.LPAREN:
+			if _, ok := x.(*ast.SearchExpr); ok {
+				p.errorExpected(wantClause) // a search is not called
+			}
 			x = &ast.CallExpr{Fun: x, Args: p.parseArgs()}
 		default:
 			return x
@@ -208,7 +211,8 @@ func (p *parser) parseOperand() ast.Expr {
 		return &ast.BadExpr{From: p.missing(), To: p.missing()}
 	}
 	p.next()
-	return &ast.BadExpr{From: from, To: p.prevEnd}
+	from, to := p.badSpan(from)
+	return &ast.BadExpr{From: from, To: to}
 }
 
 func (p *parser) parseNewID() ast.Expr {
@@ -370,6 +374,12 @@ func (p *parser) parseSearch(lb source.Pos) ast.Expr {
 		}
 		stage = order
 		p.next()
+		if !p.at(token.LPAREN) {
+			p.errorExpected(quote("("))
+			p.skipToNewline()
+			bad = true
+			return
+		}
 		lp := p.expect(token.LPAREN)
 		switch word {
 		case "where":
@@ -391,7 +401,6 @@ func (p *parser) parseSearch(lb source.Pos) ast.Expr {
 				}
 				p.next()
 			}
-			s.Filter.Rparen = p.tok.Pos
 		case "sort":
 			s.SortPos, s.Sort = dot, p.parseSortKeys()
 		case "page":
@@ -403,7 +412,10 @@ func (p *parser) parseSearch(lb source.Pos) ast.Expr {
 		case "select":
 			s.SelectPos, s.Select = dot, p.parseExpr()
 		}
-		p.expectClose(token.RPAREN)
+		rp := p.expectClose(token.RPAREN)
+		if word == "filter" {
+			s.Filter.Rparen = rp
+		}
 	}
 	for p.at(token.DOT) {
 		method()

@@ -81,6 +81,7 @@ type PrimNode struct {
 	IfPos    source.Pos
 	Cond     Expr // or nil
 	Children []UINode
+	Rparen   source.Pos // ")" of the properties, or NoPos
 	EndPos   source.Pos
 }
 
@@ -107,6 +108,7 @@ type FieldNode struct {
 	IfPos    source.Pos
 	Cond     Expr // or nil
 	Children []UINode
+	Rparen   source.Pos // ")" of the properties, or NoPos
 	EndPos   source.Pos
 }
 

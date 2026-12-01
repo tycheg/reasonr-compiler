@@ -34,6 +34,7 @@ func (p *parser) parseFile() *ast.File {
 func (p *parser) parseDecl() ast.Decl {
 	doc := p.doc(p.tok.Pos)
 	anns := p.parseAnnotations()
+	doc = anns.doc(doc)
 	switch p.tok.Kind {
 	case token.APP:
 		return p.parseApp(doc, anns)
@@ -172,7 +173,8 @@ func (p *parser) parseDecl() ast.Decl {
 	from := p.tok.Pos
 	p.errorExpected(wantDecl)
 	p.syncLine()
-	return &ast.BadDecl{From: from, To: p.prevEnd}
+	from, to := p.badSpan(from)
+	return &ast.BadDecl{From: from, To: to}
 }
 
 func headerRange(start source.Pos, name *ast.Ident) source.Range {
@@ -188,6 +190,7 @@ func (p *parser) parseEnum(doc *ast.CommentGroup) *ast.EnumDecl {
 		p.blockLoop(func() {
 			doc := p.doc(p.tok.Pos)
 			anns := p.parseAnnotations()
+			doc = anns.doc(doc)
 			v := &ast.EnumValue{AnnPos: anns.pos(), Doc: doc, Name: p.parseIdent()}
 			if w := anns.take("was"); w != nil {
 				v.Was = p.annIdent(w, 0)
@@ -230,16 +233,28 @@ func (p *parser) parseMemberBlock(start source.Pos, name *ast.Ident, what string
 	return list
 }
 
+// badSpan is the range of a bad node from from to what is read; when
+// nothing is read (a bare "@" before a line end) the node is empty at the
+// end of what is read, inside its parent.
+func (p *parser) badSpan(from source.Pos) (source.Pos, source.Pos) {
+	if p.prevEnd < from {
+		return p.prevEnd, p.prevEnd
+	}
+	return from, p.prevEnd
+}
+
 func (p *parser) badMember(from source.Pos, what string) ast.Member {
 	p.errorExpected(what)
 	p.syncLine()
-	return &ast.BadMember{From: from, To: p.prevEnd}
+	from, to := p.badSpan(from)
+	return &ast.BadMember{From: from, To: to}
 }
 
 // parseEntityMember parses a member of an entity, actor, projection or extension.
 func (p *parser) parseEntityMember() ast.Member {
 	doc := p.doc(p.tok.Pos)
 	anns := p.parseAnnotations()
+	doc = anns.doc(doc)
 	defer anns.done()
 	switch p.tok.Kind {
 	case token.INDEX:
@@ -354,6 +369,7 @@ func (p *parser) parseACLMember() ast.Member {
 func (p *parser) parseValueMember() ast.Member {
 	doc := p.doc(p.tok.Pos)
 	anns := p.parseAnnotations()
+	doc = anns.doc(doc)
 	defer anns.done()
 	if p.at(token.IDENT) {
 		switch {
@@ -370,6 +386,7 @@ func (p *parser) parseValueMember() ast.Member {
 func (p *parser) parseExternalMember() ast.Member {
 	doc := p.doc(p.tok.Pos)
 	anns := p.parseAnnotations()
+	doc = anns.doc(doc)
 	if p.at(token.QUERY) {
 		// An external query (plan 0026): the engine calls the system synchronously.
 		m := &ast.QueryDecl{AnnPos: anns.pos(), Doc: doc, Query: p.tok.Pos, Cache: anns.take("cache")}
@@ -393,6 +410,7 @@ func (p *parser) parseExternalMember() ast.Member {
 func (p *parser) parseFakeMember() ast.Member {
 	doc := p.doc(p.tok.Pos)
 	anns := p.parseAnnotations()
+	doc = anns.doc(doc)
 	defer anns.done()
 	switch p.tok.Kind {
 	case token.COMMAND:
@@ -791,7 +809,7 @@ func (p *parser) parseTraitList() *ast.TraitList {
 				}
 				p.next()
 			}
-			g.Gt = p.expect(token.GT)
+			g.Gt = p.expectClose(token.GT)
 			l.List = append(l.List, g)
 		} else {
 			l.List = append(l.List, p.parseType())
@@ -820,8 +838,7 @@ func (p *parser) parseTrait(doc *ast.CommentGroup) *ast.TraitDecl {
 			}
 			p.next()
 		}
-		d.Gt = p.tok.Pos
-		p.expect(token.GT)
+		d.Gt = p.expectClose(token.GT)
 	}
 	if p.at(token.LPAREN) {
 		d.Traits = p.parseTraitList()

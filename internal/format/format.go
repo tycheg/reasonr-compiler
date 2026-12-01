@@ -164,6 +164,16 @@ func (l *lines) addItem(pos, end source.Pos, hasBody bool, build func() doc) {
 	l.comments(pos)
 	blank := p.blankBefore(pos)
 	d := build()
+	// The comments inside the element that its printer does not place go
+	// above it, in their order: error(# note … ) in a test.
+	if inner := len(l.out); p.hasComments(pos, end) {
+		for i := p.firstFrom(pos); i < len(p.comments) && p.comments[i].Pos < end; i++ {
+			if !p.used[i] {
+				l.comment(i)
+			}
+		}
+		l.out[inner].blank, blank = blank, false
+	}
 	d = cat(d, p.trailing(end))
 	p.lastLine = max(p.lastLine, p.line(end))
 	l.out = append(l.out, blockLine{blank: blank, d: d})

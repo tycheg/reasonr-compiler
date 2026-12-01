@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("aggregate A\n  machine(A,[0:[0 ],0:[0 ],0:[0 ],0:[0]])##")
