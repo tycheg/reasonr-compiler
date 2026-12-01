@@ -204,6 +204,9 @@
           ]
         },
         {
+          "increments": [
+            1
+          ],
           "ref": 6,
           "name": "deposited",
           "kind": "event",
@@ -254,6 +257,9 @@
           ]
         },
         {
+          "increments": [
+            1
+          ],
           "ref": 9,
           "name": "withdrawn",
           "kind": "event",

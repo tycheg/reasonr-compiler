@@ -146,6 +146,7 @@ func (g *gen) typeInfo(d *types.Decl) model.TypeInfo {
 	}
 	t.Methods = g.methods(d)
 	g.aclReactors(d, t.Methods)
+	blindWrites(d, &t) // plan 0032
 	if d.Owner != nil {
 		t.Owner = g.refs[d.Owner]
 	}

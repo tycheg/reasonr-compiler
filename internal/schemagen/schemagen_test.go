@@ -2,6 +2,7 @@ package schemagen
 
 import (
 	"bytes"
+	"fmt"
 	"path/filepath"
 	"testing"
 
@@ -80,5 +81,32 @@ func TestMarks(t *testing.T) {
 	if len(ix.Marks) != 1 || ix.Marks[0] != "Geo.near" || len(ix.MarkArgs) != 1 ||
 		ix.MarkArgs[0] != (model.MarkArg{Mark: "Geo.near", Name: "radius", Value: "5m"}) {
 		t.Fatalf("index marks: %+v %+v", ix.Marks, ix.MarkArgs)
+	}
+}
+
+// TestBlind: commutative events and blind writes are inferred (plan 0032).
+func TestBlind(t *testing.T) {
+	s := schemaOf(t, filepath.Join("testdata", "counters", "src"), "")
+	ti := s.Lookup("CityDay")
+	rides, fare := ti.Field("rides").Ref, ti.Field("fare").Ref
+	for _, c := range []struct {
+		method string
+		blind  bool
+		incs   []model.FieldRef
+	}{
+		{"added", false, []model.FieldRef{rides, fare}},
+		{"refunded", false, []model.FieldRef{fare}},
+		{"bested", false, nil},
+		{"noted", false, nil},
+		{"Add", true, []model.FieldRef{rides, fare}},
+		{"Refund", true, []model.FieldRef{fare}},
+		{"Double", false, nil},
+		{"Best", false, nil},
+		{"Checked", false, nil},
+	} {
+		mi := ti.Method(c.method)
+		if mi == nil || mi.Blind != c.blind || fmt.Sprint(mi.Increments) != fmt.Sprint(c.incs) {
+			t.Errorf("%s: blind %v increments %v, want %v %v", c.method, mi.Blind, mi.Increments, c.blind, c.incs)
+		}
 	}
 }

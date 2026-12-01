@@ -1,0 +1,45 @@
+role admin
+
+value CityDayKey
+  city string
+  day date
+
+## A counter: its commands only add (plan 0032).
+aggregate CityDay
+  id CityDayKey
+  rides int
+  fare decimal
+  best decimal
+  note string
+
+  command(admin) Add(amount decimal)
+    added(amount: amount)
+
+  command(admin) Refund(amount decimal)
+    refunded(amount: amount)
+
+  ## Reads a field: not blind.
+  command(admin) Double()
+    added(amount: fare)
+
+  ## Raises an event that is not commutative: not blind.
+  command(admin) Best(amount decimal)
+    bested(amount: amount)
+
+  ## Does more than raise events: not blind.
+  command(admin) Checked(amount decimal)
+    if amount > 0
+      added(amount: amount)
+
+  event added(amount decimal)
+    rides = rides + 1
+    fare = fare + amount
+
+  event refunded(amount decimal)
+    fare = fare - amount
+
+  event bested(amount decimal)
+    best = amount
+
+  event noted(text string)
+    note = text

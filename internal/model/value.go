@@ -181,3 +181,42 @@ type FieldValue struct {
 	Field FieldRef
 	Value Value
 }
+
+// Add adds numeric values of one kind: int, bigint, float or decimal (plan
+// 0032, a blind write's increments); ok is false for other kinds or an
+// overflow.
+func Add(x, y Value) (Value, bool) {
+	if x.Kind != y.Kind {
+		return None, false
+	}
+	switch x.Kind {
+	case KindInt:
+		s := x.Int() + y.Int()
+		return Int(s), s == int64(int32(s))
+	case KindBigint:
+		a, b := x.Int(), y.Int()
+		s := a + b
+		return Bigint(s), (a >= 0) != (b >= 0) || (s >= 0) == (a >= 0)
+	case KindFloat:
+		return Float(x.Float() + y.Float()), true
+	case KindDecimal:
+		d, ok := x.Decimal().Add(y.Decimal())
+		return Decimal(d), ok
+	}
+	return None, false
+}
+
+// Zero is the zero of a numeric kind; None for another kind.
+func Zero(k Kind) Value {
+	switch k {
+	case KindInt:
+		return Int(0)
+	case KindBigint:
+		return Bigint(0)
+	case KindFloat:
+		return Float(0)
+	case KindDecimal:
+		return Decimal(dec.Dec{})
+	}
+	return None
+}

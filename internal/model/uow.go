@@ -161,6 +161,11 @@ type EntityChange struct {
 	Version uint64  // the version when loaded (0 if it did not exist)
 	Events  []Event // in order
 	State   Record  // the state after the events
+	// Blind, for a blind write (plan 0032), are the fields the unit adds
+	// to: the entity was not loaded, State holds the increments over a zero
+	// state, and the store adds them to the stored fields without a version
+	// check.
+	Blind []FieldRef
 }
 
 // Event is an entity event.

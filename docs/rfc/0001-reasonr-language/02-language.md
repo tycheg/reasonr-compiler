@@ -975,3 +975,11 @@ The first modules are `github.com/tycheg/reasonr-h3`, over Uber's H3 with cgo, a
 6. **Progress.** When the type declares `command fanoutProgress(fanoutId Fanout.Id, done int, failed int)`, each page calls it with the rows started so far. A row whose command fails is a failed timer, which the timers' dead letter keeps.
 
 `pageRequest(size: n, cursor: c)` builds a page request in code; the cursor may be left out.
+
+### 15.9. Counters
+
+A counter is an ordinary aggregate whose commands add to its numeric fields (plan 0032); the compiler infers it with no syntax.
+
+- **A commutative event** assigns only `f = f + e` or `f = f - e`, where `f` is a numeric field and `e` reads only the event's parameters. The schema lists the fields it adds to (`increments`).
+- **A blind write** is a command that only raises commutative events of its type from its parameters and literals: it reads no field, loads nothing and checks nothing. The schema marks it (`blind`).
+- **How it runs.** On a store that applies increments (the memory store, and the kind that keeps its state in memory), the engine does not load the counter: the events run over the default state with the counted fields at zero, and the store adds the result to the stored fields with no version check, so concurrent writes to a hot counter never conflict. On other stores, or when the unit does more than change the counter, a blind write runs as any command.

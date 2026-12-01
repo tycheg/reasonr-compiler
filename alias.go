@@ -710,3 +710,10 @@ func RegisterNativeType(name string, valid func(string) bool) { model.RegisterNa
 
 // LinkedNativeTypes lists the linked native types.
 func LinkedNativeTypes() []string { return model.NativeTypes() }
+
+// Add adds numeric values of one kind: int, bigint, float or decimal (a
+// blind write's increments, plan 0032); ok is false otherwise.
+func Add(x, y Value) (Value, bool) { return model.Add(x, y) }
+
+// Zero is the zero of a numeric kind; None for another kind.
+func Zero(k Kind) Value { return model.Zero(k) }

@@ -535,6 +535,12 @@ type Access struct {
 
 // MethodInfo is a method of a type.
 type MethodInfo struct {
+	// Increments (plan 0032): for a commutative event, the numeric fields
+	// it adds to; for a blind write, the fields its events add to.
+	Increments []FieldRef `json:"increments,omitempty"`
+	// Blind: a command that raises only commutative events from its
+	// parameters and reads nothing, so the engine may skip loading.
+	Blind  bool        `json:"blind,omitempty"`
 	Ref    MethodRef   `json:"ref"`
 	Name   string      `json:"name"`
 	Kind   MethodKind  `json:"kind"`
