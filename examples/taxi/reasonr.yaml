@@ -3,8 +3,4 @@ src: src
 # Modules (RFC §23): authentication through Keycloak, system Auth.
 # reasonr mod download puts it into the module cache (reasonr.lock).
 requires:
-  github.com/tycheg/reasonr-auth: v0.1.0
-# Development of plan 0025: the module in the new syntax from its sibling checkout
-# until its release (removed at the release).
-replace:
-  github.com/tycheg/reasonr-auth: ../../../reasonr-auth
+  github.com/tycheg/reasonr-auth: v0.3.0
