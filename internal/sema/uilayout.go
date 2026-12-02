@@ -7,6 +7,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/constant"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/module"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
 
@@ -558,6 +559,9 @@ func (l *layout) methodArgs(x *uiCtx, node *Node, m *types.Method, args *ast.Arg
 	explicit := l.explicitArgs(ex, args, what, m.Params)
 	var out []*Arg
 	for _, p := range m.Params {
+		if p.Name == module.PreparedParam {
+			continue // the engine passes it (plan 0026): not an input
+		}
 		if a := explicit[p.Name]; a != nil {
 			a.Input = m.Kind == types.Command && !a.Source.Fixed()
 			a.Param = p

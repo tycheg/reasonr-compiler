@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
+	"github.com/tycheg/reasonr-compiler/internal/module"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
 
@@ -326,7 +327,7 @@ func (g *autoGen) idArgs(m *types.Method, owner *types.Decl) (string, bool) {
 // hasInputs: the command has parameters the user enters.
 func (g *autoGen) hasInputs(m *types.Method, args string) bool {
 	for _, p := range m.Params {
-		if !strings.Contains(args, p.Name+": ") {
+		if p.Name != module.PreparedParam && !strings.Contains(args, p.Name+": ") {
 			return true
 		}
 	}
