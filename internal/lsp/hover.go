@@ -101,6 +101,13 @@ func (s *server) describe(r *resolver, t *target) string {
 		note = tr(lblFeature, t.flag.Date.Value)
 	case tNamespace:
 		code = t.name // a system or a bounded context
+	case tTrait:
+		code, doc = r.m.Source(source.Range{Start: t.trait.Trait, End: t.trait.Name.End()}), t.trait.Doc
+		if t.trait.Gt.IsValid() {
+			code = r.m.Source(source.Range{Start: t.trait.Trait, End: t.trait.Gt + 1})
+		}
+	case tTraitMember:
+		code, doc = r.m.Source(memberHeader(t.member)), docOf(t.member)
 	}
 	var b strings.Builder
 	b.WriteString("```reasonr\n" + code + "\n```")

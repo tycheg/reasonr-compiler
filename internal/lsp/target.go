@@ -77,17 +77,19 @@ func parent(path []ast.Node, i int) ast.Node {
 type targetKind uint8
 
 const (
-	tLocal     targetKind = iota // let, a for variable, a shared test let
-	tParam                       // a method or view parameter
-	tField                       // a field
-	tEnumValue                   // an enum value
-	tBuiltin                     // a built-in value, function or method
-	tDecl                        // a declaring type
-	tMethod                      // a command, event, error, query…
-	tIndex                       // an index
-	tRole                        // a role
-	tNamespace                   // a system or bounded context: def is the first declaration of the context
-	tFeature                     // a system feature flag
+	tLocal       targetKind = iota // let, a for variable, a shared test let
+	tParam                         // a method or view parameter
+	tField                         // a field
+	tEnumValue                     // an enum value
+	tBuiltin                       // a built-in value, function or method
+	tDecl                          // a declaring type
+	tMethod                        // a command, event, error, query…
+	tIndex                         // an index
+	tRole                          // a role
+	tNamespace                     // a system or bounded context: def is the first declaration of the context
+	tFeature                       // a system feature flag
+	tTrait                         // a trait
+	tTraitMember                   // a member of a trait, in the trait
 )
 
 // target is what a name in the source refers to.
@@ -101,6 +103,8 @@ type target struct {
 	index  *types.Index     // tIndex
 	role   *ast.RoleDecl    // tRole
 	flag   *ast.FeatureDecl // tFeature
+	trait  *ast.TraitDecl   // tTrait
+	member ast.Member       // tTraitMember
 	typ    types.Type       // the type of the value
 	def    *ast.Ident       // the name in the declaration; nil for built-in or unknown
 }
@@ -155,6 +159,9 @@ func (r *resolver) resolve(path []ast.Node) *target {
 	info := r.info
 	if o := info.Uses[id]; o != nil {
 		return r.object(o)
+	}
+	if t, ok := r.traitTarget(path, id); ok {
+		return t
 	}
 	if a, ok := info.Access[id]; ok {
 		switch a.Kind {

@@ -1,0 +1,17 @@
+value ItemRow
+  itemId Item.Id
+  archived bool
+
+aggregate Item(Archivable<admin>)
+  id uuid
+
+  index byArchived(archived)
+
+  command(admin) Retire()
+    [id].Archive()
+
+  query(admin) Items() list<ItemRow>
+    return [Item]
+      .where(archived == false)
+      .limit(10)
+      .select(ItemRow(itemId: id, archived: archived))

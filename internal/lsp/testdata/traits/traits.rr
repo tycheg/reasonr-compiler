@@ -1,0 +1,16 @@
+role admin
+
+## Archived instead of deleted
+trait Archivable<Who>
+  archived bool
+
+  command(Who) Archive()
+    if archived
+      alreadyArchived()
+      return
+    archivedSet(flag: true)
+
+  event archivedSet(flag bool)
+    archived = flag
+
+  error alreadyArchived

@@ -23,7 +23,9 @@ func (s *server) definition(params json.RawMessage) (any, *rpcError) {
 	if t == nil || t.def == nil {
 		return nil, nil
 	}
-	if loc, ok := location(snap.mod.FileSet, t.def); ok {
+	// A member a type takes from a trait is declared in the trait.
+	def := &ast.Ident{NamePos: ref.model.Program.TraitOrigin(t.def.Pos(), t.def.Name), Name: t.def.Name}
+	if loc, ok := location(snap.mod.FileSet, def); ok {
 		return []Location{loc}, nil
 	}
 	return nil, nil

@@ -8,6 +8,7 @@ import (
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/source"
 )
 
 // expandTraits includes the traits of aggregates and actors into them and
@@ -32,6 +33,7 @@ func (p *Program) expandTraits(bag *diag.Bag) {
 	}
 	p.Decls = decls
 	p.addStdTraits(traits, bag)
+	p.traits = traits
 	for i, d := range p.Decls {
 		if e, ok := d.(*ast.EntityDecl); ok && e.Traits != nil {
 			if x := p.includeTraits(e, traits, bag); x != nil {
@@ -43,12 +45,12 @@ func (p *Program) expandTraits(bag *diag.Bag) {
 
 // includeTraits returns a copy of e with the members of its traits first.
 func (p *Program) includeTraits(e *ast.EntityDecl, traits map[string]*ast.TraitDecl, bag *diag.Bag) *ast.EntityDecl {
-	var b strings.Builder
+	var b traitBuilder
 	kw := "aggregate"
 	if e.IsActor {
 		kw = "actor"
 	}
-	b.WriteString(kw + " " + e.Name.Name + "\n")
+	b.write(kw+" "+e.Name.Name+"\n", nil, 0)
 	ok := true
 	for _, t := range e.Traits.List {
 		if !p.traitText(&b, e, t, map[string]string{"Self": e.Name.Name}, traits, nil, bag) {
@@ -67,6 +69,10 @@ func (p *Program) includeTraits(e *ast.EntityDecl, traits map[string]*ast.TraitD
 	if gf == nil {
 		return nil
 	}
+	if p.traitLines == nil {
+		p.traitLines = map[string][]source.Pos{}
+	}
+	p.traitLines[name+"#"+e.Name.Name+" traits.rr"] = b.lines
 	if diag.HasErrors(diags) {
 		bag.Append(diags...)
 		return nil
@@ -115,7 +121,7 @@ func (p *Program) includeTraits(e *ast.EntityDecl, traits map[string]*ast.TraitD
 
 // traitText appends the members of trait ref (its own traits first) with
 // the substitutions; stack catches cycles.
-func (p *Program) traitText(b *strings.Builder, at ast.Node, ref ast.TypeExpr, subst map[string]string,
+func (p *Program) traitText(b *traitBuilder, at ast.Node, ref ast.TypeExpr, subst map[string]string,
 	traits map[string]*ast.TraitDecl, stack []string, bag *diag.Bag) bool {
 	name := traitName(ref)
 	var args []ast.TypeExpr
@@ -156,22 +162,24 @@ func (p *Program) traitText(b *strings.Builder, at ast.Node, ref ast.TypeExpr, s
 			}
 		}
 	}
-	src := p.traitBody(t)
-	b.WriteString(substitute(src, inner))
-	if !strings.HasSuffix(src, "\n") {
-		b.WriteString("\n")
+	src, f, start := p.traitBody(t)
+	text := substitute(src, inner)
+	if !strings.HasSuffix(text, "\n") {
+		text += "\n"
 	}
+	b.write(text, f, start)
 	return true
 }
 
-// traitBody is the source text of a trait's members: the lines after its header.
-func (p *Program) traitBody(t *ast.TraitDecl) string {
+// traitBody is the source text of a trait's members: the lines after its
+// header, the file and the offset they start at.
+func (p *Program) traitBody(t *ast.TraitDecl) (string, *source.File, int) {
 	if p.mod == nil || p.mod.fset == nil || len(t.Members) == 0 {
-		return ""
+		return "", nil, 0
 	}
 	f := p.mod.fset.File(t.Pos())
 	if f == nil {
-		return ""
+		return "", nil, 0
 	}
 	src := f.Source()
 	start := f.Offset(t.Pos())
@@ -180,9 +188,87 @@ func (p *Program) traitBody(t *ast.TraitDecl) string {
 	}
 	end := f.Offset(t.End())
 	if end < start || end > len(src) {
-		return ""
+		return "", nil, 0
 	}
-	return string(src[start:end])
+	return string(src[start:end]), f, start
+}
+
+// traitBuilder is the text of a type's copy of its traits' members and the
+// trait source line each of its lines comes from.
+type traitBuilder struct {
+	strings.Builder
+	lines []source.Pos // by line of the copy; NoPos for the header
+}
+
+// write appends text that starts at offset start of trait file f (nil: no source).
+func (b *traitBuilder) write(text string, f *source.File, start int) {
+	b.WriteString(text)
+	off := start
+	for range strings.Count(text, "\n") {
+		pos := source.NoPos
+		if f != nil && off < f.Size() {
+			pos = f.Pos(off)
+			if i := bytes.IndexByte(f.Source()[off:], '\n'); i >= 0 {
+				off += i + 1
+			} else {
+				off = f.Size()
+			}
+		}
+		b.lines = append(b.lines, pos)
+	}
+}
+
+// Trait returns the trait named name in the bounded context of node at; nil if there is none.
+func (p *Program) Trait(at ast.Node, name string) *ast.TraitDecl {
+	if strings.HasPrefix(name, stdPrefix) {
+		return p.traits[name]
+	}
+	return p.traits[p.key(at, name)]
+}
+
+// TraitOrigin returns where a name in a type's copy of its traits' members
+// comes from: the same name on the trait's source line, or the start of the
+// line when type arguments renamed it. Elsewhere it returns pos.
+func (p *Program) TraitOrigin(pos source.Pos, name string) source.Pos {
+	if p.mod == nil || p.mod.fset == nil {
+		return pos
+	}
+	f := p.mod.fset.File(pos)
+	if f == nil {
+		return pos
+	}
+	lines := p.traitLines[f.Name()]
+	if lines == nil {
+		return pos
+	}
+	line := f.Line(pos)
+	if line < 1 || line > len(lines) || !lines[line-1].IsValid() {
+		return pos
+	}
+	origin := lines[line-1]
+	tf := p.mod.fset.File(origin)
+	// The how-many-th occurrence of the name on the line it is.
+	k := len(wordsAt(f.LineText(line), name, f.Offset(pos)-f.Offset(f.LineStart(line))))
+	at := wordsAt(tf.LineText(tf.Line(origin)), name, -1)
+	if k < len(at) {
+		return tf.Pos(tf.Offset(origin) + at[k])
+	}
+	return origin
+}
+
+// wordsAt returns the offsets of whole-word occurrences of name in line
+// before offset before (all of them if before < 0).
+func wordsAt(line, name string, before int) []int {
+	var out []int
+	for _, loc := range identRe.FindAllStringIndex(line, -1) {
+		if before >= 0 && loc[0] >= before {
+			break
+		}
+		if line[loc[0]:loc[1]] == name {
+			out = append(out, loc[0])
+		}
+	}
+	return out
 }
 
 var identRe = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`)

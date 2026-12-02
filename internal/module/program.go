@@ -50,8 +50,13 @@ type Program struct {
 
 	origin map[ast.Node]bool
 	fakes  map[ast.Node]bool
-	parts  map[ast.Decl][]ast.Decl // a partial aggregate → its declarations by file
-	mod    *Module
+	// traits are the trait declarations by key; traitLines, by the name of
+	// a type's copy of its traits' members, the trait source line of each
+	// of its lines.
+	traits     map[string]*ast.TraitDecl
+	traitLines map[string][]source.Pos
+	parts      map[ast.Decl][]ast.Decl // a partial aggregate → its declarations by file
+	mod        *Module
 
 	byPos   []*File // Files by start in the FileSet (FileAt)
 	byPosMu sync.Mutex

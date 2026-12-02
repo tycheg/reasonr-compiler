@@ -64,6 +64,13 @@ func classify(t *target, id *ast.Ident) (typ, mods uint32, ok bool) {
 		name = "feature"
 	case tNamespace:
 		name = "namespace"
+	case tTrait:
+		name = "interface"
+	case tTraitMember:
+		name = "method"
+		if _, ok := t.member.(*ast.FieldDecl); ok {
+			name = "property"
+		}
 	case tMethod:
 		switch t.method.Kind {
 		case types.Command:
