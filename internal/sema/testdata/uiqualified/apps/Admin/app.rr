@@ -1,0 +1,6 @@
+app(admin) Admin
+  default(Sales.Item.Id, EntityPicker(search: Sales.Item.Find(text: text)))
+  default(Stock.Item.Id, EntityPicker(search: Item.Find(text: text)))  # want "E0703"
+  default(Sales.Order.Id, EntityPicker(search: Stock.Nope.Find(text: text)))  # want "E0703"
+  Menu
+    Orders

@@ -1,0 +1,26 @@
+role admin
+
+value ItemRow
+  itemId Item.Id
+  name string
+
+aggregate Item
+  id uuid
+  name string
+
+  query(admin) Find(text string?) list<ItemRow>
+    return [Item].limit(10).select(ItemRow(itemId: id, name: name))
+
+aggregate Order
+  id uuid
+  item Item.Id?
+
+  command(admin) Pick(chosen Item.Id)
+    picked(chosen: chosen)
+
+  event picked(chosen Item.Id)
+    item = chosen
+
+screen Orders
+  Toolbar
+    Edit([new Order.Id].Pick, label: "Pick")

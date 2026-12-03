@@ -1,0 +1,10 @@
+value ItemRow
+  itemId Item.Id
+  name string
+
+aggregate Item
+  id uuid
+  name string
+
+  query(admin) Find(text string?) list<ItemRow>
+    return [Item].limit(10).select(ItemRow(itemId: id, name: name))

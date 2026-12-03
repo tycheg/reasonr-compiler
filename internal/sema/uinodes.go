@@ -5,6 +5,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/diag"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/types"
+	"strings"
 )
 
 // Children and parts of primitives, fields, transitions, primitive parameters (RFC §22.7).
@@ -550,12 +551,15 @@ func (l *layout) queryValue(x *uiCtx, pp *PrimParam, e ast.Expr, s subst) *PrimV
 	case *ast.SelectorExpr:
 		sel = e
 	}
-	typ, _ := exprIdent(sel)
-	if typ == nil {
+	var path []string
+	if sel != nil {
+		path = dotted(sel.X)
+	}
+	if path == nil {
 		l.c.bag.Add(diag.E0716, rangeOf(e), diag.Message{Format: textUIPrimQuery, Args: []any{pp.Name}})
 		return nil
 	}
-	owner, m := l.queryMethod(typ, sel.Sel)
+	owner, m := l.queryMethod(sel.X, path, sel.Sel)
 	if m == nil {
 		return nil
 	}
@@ -592,11 +596,21 @@ func (l *layout) queryValue(x *uiCtx, pp *PrimParam, e ast.Expr, s subst) *PrimV
 // queryMethod resolves the query of a primitive's query parameter: a
 // public query of an entity, an actor or a projection, or a query of an
 // external system (plan 0026), which the app API answers through the
-// integration.
-func (l *layout) queryMethod(typ, name *ast.Ident) (*types.Decl, *types.Method) {
-	d := l.c.lookup(typ, typ.Name)
-	if d == nil || d.Kind != types.ExternalDecl {
-		return l.method(typ, name)
+// integration. The type is named by its short name or with its bounded
+// context (Organization.Base.Find), as the short name may be another
+// context's too.
+func (l *layout) queryMethod(typ ast.Expr, path []string, name *ast.Ident) (*types.Decl, *types.Method) {
+	d := l.c.lookup(typ, path...)
+	if d == nil {
+		l.c.bag.Add(diag.E0703, rangeOf(typ), diag.Message{Format: textUINoType, Args: []any{strings.Join(path, ".")}})
+		return nil, nil
+	}
+	if d.Kind != types.ExternalDecl {
+		if !d.Kind.HasID() {
+			l.c.bag.Add(diag.E0703, rangeOf(typ), diag.Message{Format: textUINoType, Args: []any{strings.Join(path, ".")}})
+			return nil, nil
+		}
+		return l.methodOf(d, name)
 	}
 	m := d.Method(name.Name)
 	if m == nil || m.Kind != types.Query {
@@ -606,12 +620,18 @@ func (l *layout) queryMethod(typ, name *ast.Ident) (*types.Decl, *types.Method) 
 	return d, m
 }
 
-func exprIdent(sel *ast.SelectorExpr) (*ast.Ident, bool) {
-	if sel == nil {
-		return nil, false
+// dotted is the names of a type reference: Base or Organization.Base; nil
+// for another expression.
+func dotted(e ast.Expr) []string {
+	switch e := e.(type) {
+	case *ast.Ident:
+		return []string{e.Name}
+	case *ast.SelectorExpr:
+		if p := dotted(e.X); p != nil {
+			return append(p, e.Sel.Name)
+		}
 	}
-	id, ok := sel.X.(*ast.Ident)
-	return id, ok
+	return nil
 }
 
 // fieldValue is a field<R[, K]> parameter: the name of a row field.
