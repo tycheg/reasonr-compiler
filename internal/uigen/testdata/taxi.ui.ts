@@ -481,6 +481,14 @@ export interface FileInputProps {
   rr: RR;
 }
 
+export interface FilesInputProps {
+  value: Array<unknown>;
+  onChange(value: Array<unknown>): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
 export interface ZoneInputProps {
   value: string;
   onChange(value: string): void;
@@ -531,6 +539,14 @@ export interface WeekScheduleInputProps<V> {
 }
 
 export interface PermissionTreeProps {
+  value: Array<string>;
+  onChange(value: Array<string>): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface ScopeInputProps {
   value: Array<string>;
   onChange(value: Array<string>): void;
   error?: string;

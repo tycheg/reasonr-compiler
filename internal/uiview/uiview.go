@@ -125,6 +125,9 @@ type Manifest struct {
 	// PermissionTree shows; the engine fills them.
 	Permissions      []string                `json:"permissions,omitempty"`
 	PermissionGroups []model.PermissionGroup `json:"permissionGroups,omitempty"`
+	// Scopes are the names of the scopes a role may grant, which ScopeInput
+	// offers; the engine fills them.
+	Scopes []string `json:"scopes,omitempty"`
 }
 
 // MapTiles is a raster tile source: a URL template with {z}, {x} and {y},

@@ -216,6 +216,10 @@ primitive DurationInput
 primitive FileInput
   binds(input file)
 
+## Uploading several files: images as thumbnails, each removable
+primitive FilesInput
+  binds(input list<file>)
+
 ## A time zone, chosen by name from the IANA database
 primitive ZoneInput
   binds(input zone)
@@ -245,6 +249,10 @@ primitive WeekScheduleInput<V value>
 ## model's groups (plan 0029)
 primitive PermissionTree
   binds(input set<Permission>)
+
+## The scopes a role grants, chosen from the model's (plan 0029)
+primitive ScopeInput
+  binds(input set<Scope>)
 
 ## An input with suggestions from a query or an external system's query
 ## (plan 0026): the value is the chosen row's key, or the text typed
@@ -312,6 +320,7 @@ default(enum, Select)
 default(set<enum>, MultiSelect)
 default(value, Group)
 default(file, FileInput)
+default(list<file>, FilesInput)
 default(list<string>, ListInput)
 default(list<value>, ListInput)
 default(set<string>, ListInput)
@@ -319,4 +328,4 @@ default(zone, ZoneInput)
 default(Permission, TextInput)
 default(Scope, TextInput)
 default(set<Permission>, PermissionTree)
-default(set<Scope>, ListInput)
+default(set<Scope>, ScopeInput)

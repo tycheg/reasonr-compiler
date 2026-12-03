@@ -3837,6 +3837,12 @@
       "bindType": "file"
     },
     {
+      "name": "FilesInput",
+      "std": true,
+      "binds": "input",
+      "bindType": "list\u003cfile\u003e"
+    },
+    {
       "name": "ZoneInput",
       "std": true,
       "binds": "input",
@@ -3891,6 +3897,12 @@
       "std": true,
       "binds": "input",
       "bindType": "set\u003cPermission\u003e"
+    },
+    {
+      "name": "ScopeInput",
+      "std": true,
+      "binds": "input",
+      "bindType": "set\u003cScope\u003e"
     },
     {
       "name": "SuggestInput",
