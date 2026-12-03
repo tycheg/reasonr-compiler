@@ -253,6 +253,12 @@
         },
         {
           "name": "tone"
+        },
+        {
+          "name": "pages",
+          "value": {
+            "value": true
+          }
         }
       ],
       "place": "Admin.AdminOrders:Order.List",

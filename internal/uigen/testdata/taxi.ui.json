@@ -773,6 +773,12 @@
             },
             {
               "name": "tone"
+            },
+            {
+              "name": "pages",
+              "value": {
+                "value": true
+              }
             }
           ],
           "bind": {
@@ -1015,6 +1021,12 @@
             },
             {
               "name": "tone"
+            },
+            {
+              "name": "pages",
+              "value": {
+                "value": true
+              }
             }
           ],
           "bind": {
@@ -2971,6 +2983,12 @@
             },
             {
               "name": "tone"
+            },
+            {
+              "name": "pages",
+              "value": {
+                "value": true
+              }
             }
           ],
           "bind": {
@@ -3234,6 +3252,12 @@
           "name": "tone",
           "kind": "field",
           "record": "Row",
+          "optional": true
+        },
+        {
+          "name": "pages",
+          "kind": "value",
+          "type": "bool",
           "optional": true
         }
       ],

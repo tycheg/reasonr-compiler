@@ -169,6 +169,7 @@ export interface TableProps<Row> {
   size: number;
   live: boolean;
   tone?: (row: Row) => string;
+  pages: boolean;
   filters: Item[];
   columns: RowItem<Row>[];
   rowActions: RowItem<Row>[];

@@ -30,8 +30,11 @@ primitive Section
 # Data
 
 ## A table: a page of a query result with filters and pagination; live:
-## rereads it when records change (plan 0027)
-primitive Table<Row>(size int = 20, live bool = false, tone field<Row> = none)
+## rereads it when records change (plan 0027). pages: pages by number with
+## the total, and a column whose name is an order of the query's @sorts
+## sorts by its header (<name>Desc is the reverse); false — a More button
+## that reads on by the cursor
+primitive Table<Row>(size int = 20, live bool = false, tone field<Row> = none, pages bool = true)
   binds(page<Row>)
   part Filters(params)
   part Columns(Row)
