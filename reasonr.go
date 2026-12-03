@@ -31,6 +31,10 @@ type Options struct {
 	// performance scenarios and the fakes of external systems. Otherwise
 	// the production program.
 	Test bool
+	// Real are the external systems (by short name: Geocoder) that a test
+	// program leaves without fakes: the engine connects them to their
+	// integrations (reasonrd dev --integrations).
+	Real []string
 }
 
 // Errors are the errors of a model, already rendered: the engine only
@@ -110,7 +114,7 @@ func (m *Module) Build(opts Options) (*Model, error) {
 		err error
 	)
 	if opts.Test {
-		pm, err = m.mod.Model(opts.Extension)
+		pm, err = m.mod.ModelWith(opts.Extension, opts.Real)
 	} else {
 		pm, err = m.mod.ProductionModel(opts.Extension)
 	}

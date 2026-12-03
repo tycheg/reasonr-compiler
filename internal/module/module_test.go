@@ -242,3 +242,58 @@ func TestFileModule(t *testing.T) {
 		}
 	}
 }
+
+// TestRealSystems: a test program leaves out the fake of a real system
+// (reasonrd dev --integrations), so its query stays external; the other
+// systems keep their fakes.
+func TestRealSystems(t *testing.T) {
+	fsys := fstest.MapFS{
+		"geo.rr": {Data: []byte(`role geocoder
+role routing
+
+value Place
+  label string
+
+external(geocoder) Geocoder
+  query suggest(text string) list<Place>
+
+external(routing) Routing
+  query route(text string) list<Place>
+`)},
+		"geo.fake.rr": {Data: []byte(`fake Geocoder
+  query suggest(text string) list<Place>
+    return []
+
+fake Routing
+  query route(text string) list<Place>
+    return []
+`)},
+	}
+	m, _, err := LoadFS(source.NewFileSet(), fsys, "geo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bodies := func(real []string) map[string]bool {
+		p, _, err := m.ProgramWith("", real)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]bool{}
+		for _, d := range p.Decls {
+			if e, ok := d.(*ast.ExternalDecl); ok {
+				for _, mb := range e.Members {
+					if q, ok := mb.(*ast.QueryDecl); ok {
+						out[e.Name.Name] = q.Body != nil
+					}
+				}
+			}
+		}
+		return out
+	}
+	if got := bodies(nil); !got["Geocoder"] || !got["Routing"] {
+		t.Errorf("with fakes: %v", got)
+	}
+	if got := bodies([]string{"Geocoder"}); got["Geocoder"] || !got["Routing"] {
+		t.Errorf("Geocoder real: %v", got)
+	}
+}

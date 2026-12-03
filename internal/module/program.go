@@ -3,6 +3,7 @@ package module
 import (
 	"fmt"
 	"github.com/tycheg/reasonr-compiler/internal/apicontract"
+	"slices"
 	"sort"
 	"sync"
 
@@ -172,16 +173,24 @@ func (p *Program) FromFake(n ast.Node) bool { return p.fakes[n] }
 // Program builds the test program with extension name: the model, tests and
 // external system fakes (RFC §18); name == "" is the base model.
 func (m *Module) Program(name string) (*Program, []*diag.Diagnostic, error) {
-	return m.program(name, false)
+	return m.program(name, false, nil)
+}
+
+// ProgramWith builds the test program like Program, without the fakes of
+// the external systems real names (by short name): the engine connects
+// them to their integrations in test mode (reasonrd dev --integrations),
+// so their queries reach the integration.
+func (m *Module) ProgramWith(name string, real []string) (*Program, []*diag.Diagnostic, error) {
+	return m.program(name, false, real)
 }
 
 // Production builds the production program with extension name: the model
 // without tests and fakes, which the engine runs outside test mode.
 func (m *Module) Production(name string) (*Program, []*diag.Diagnostic, error) {
-	return m.program(name, true)
+	return m.program(name, true, nil)
 }
 
-func (m *Module) program(name string, production bool) (*Program, []*diag.Diagnostic, error) {
+func (m *Module) program(name string, production bool, real []string) (*Program, []*diag.Diagnostic, error) {
 	p := &Program{Extension: name, Production: production, origin: map[ast.Node]bool{}, fakes: map[ast.Node]bool{}, mod: m}
 	var ext *Extension
 	if name != "" {
@@ -214,7 +223,7 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 		}
 	}
 	var bag diag.Bag
-	p.mergeFakes(fakes)
+	p.mergeFakes(fakes, real)
 	p.mergeParts()
 	if ext == nil {
 		p.expandTraits(&bag)
@@ -254,8 +263,8 @@ func (m *Module) program(name string, production bool) (*Program, []*diag.Diagno
 
 // mergeFakes adds the members of fakes to copies of their external systems.
 // Fakes without a system with a role and repeated ones (errors on load,
-// checkFakeSystems) are skipped.
-func (p *Program) mergeFakes(fakes []*ast.FakeDecl) {
+// checkFakeSystems) are skipped, and so are the fakes of the real systems.
+func (p *Program) mergeFakes(fakes []*ast.FakeDecl, real []string) {
 	index := map[string]int{}
 	for i, d := range p.Decls {
 		if e, ok := d.(*ast.ExternalDecl); ok {
@@ -268,7 +277,7 @@ func (p *Program) mergeFakes(fakes []*ast.FakeDecl) {
 	for _, f := range fakes {
 		name := p.key(f, f.Name.Name)
 		i, ok := index[name]
-		if !ok || p.Decls[i].(*ast.ExternalDecl).Access == nil || seen[name] {
+		if !ok || p.Decls[i].(*ast.ExternalDecl).Access == nil || seen[name] || slices.Contains(real, f.Name.Name) {
 			continue
 		}
 		seen[name] = true
