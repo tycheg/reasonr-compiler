@@ -277,6 +277,11 @@ func (p *Program) expandEntity(e *ast.EntityDecl, enums map[string]*ast.EnumDecl
 			b.List = append(guard, b.List...)
 			cp.Body = &b
 		}
+		if q, ok := p.Prepares[c]; ok {
+			// The copy is the command now: the engine runs its prepare.
+			delete(p.Prepares, c)
+			p.Prepares[&cp] = q
+		}
 		out.Members = append(out.Members, &cp)
 	}
 	out.Members = append(out.Members, genMembers...)

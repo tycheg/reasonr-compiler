@@ -84,6 +84,18 @@ func TestMarks(t *testing.T) {
 	}
 }
 
+// TestPrepareMachine: a command with prepare keeps its prepare query in an
+// aggregate with a state machine, guarded by @when or not.
+func TestPrepareMachine(t *testing.T) {
+	s := schemaOf(t, filepath.Join("testdata", "preparemachine", "src"), "")
+	ti := s.Lookup("Ride")
+	for _, name := range []string{"Book", "Finish"} {
+		if mi := ti.Method(name); mi == nil || mi.Prepare != "_prepare"+name {
+			t.Errorf("%s: prepare %+v", name, mi)
+		}
+	}
+}
+
 // TestBlind: commutative events and blind writes are inferred (plan 0032).
 func TestBlind(t *testing.T) {
 	s := schemaOf(t, filepath.Join("testdata", "counters", "src"), "")

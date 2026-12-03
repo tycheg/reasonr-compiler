@@ -1,0 +1,39 @@
+# A command with prepare in an aggregate with a state machine: the machine
+# copies its commands, and the copy keeps its prepare query.
+role clerk
+
+enum RideStatus
+  booked
+  done
+
+value Quote
+  amount int
+
+aggregate Ride
+  id uuid
+  status RideStatus
+  fare int
+
+  machine(status, [booked: [done]])
+
+  query quoteOf(km int) Quote
+    return Quote(amount: km * 2)
+
+  @create
+  command(clerk) Book(km int)
+    prepare
+      let q Quote = Ride.quoteOf(km: km)
+    booked(amount: q.amount)
+
+  @when(booked)
+  command(clerk) Finish(km int)
+    prepare
+      let q Quote = Ride.quoteOf(km: km)
+    finished(amount: q.amount)
+
+  event booked(amount int)
+    fare = amount
+
+  event finished(amount int)
+    fare = amount
+    status = done
