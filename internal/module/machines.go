@@ -692,6 +692,14 @@ func (g *genText) guardStmts(c *ast.CommandDecl, k int) []ast.Stmt {
 		for _, id := range ids {
 			states = append(states, g.expand(mc, id)...)
 		}
+		// The states listed for one machine are alternatives:
+		// @when(booked, assigned) is @when(status: [booked, assigned]).
+		for i := range conds {
+			if conds[i].mc == mc {
+				conds[i].states = append(conds[i].states, states...)
+				return
+			}
+		}
 		conds = append(conds, cond{mc, states})
 	}
 	if c.When.Args != nil {

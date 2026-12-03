@@ -683,7 +683,7 @@ aggregate Job
 
 1. **`machine(field, transitions)`** — `transitions` is a map: a state and the states it may go to. A state that is not a key is final. A type may have several machines, one per enumeration field (a ride's life cycle and its payment). An unreachable state is warning W1270; a field that is not an enumeration field of the type is E1270; an unknown state is E1271.
 2. **A transition** is the change of the field that a command makes: its state at the end of the command against the state the machine last handled. A transition the map does not allow is the built-in error `wrongTransition(machine, from, next)`, and the unit of work is cancelled.
-3. **`@when(state)`** above a command runs it only in the listed states: `@when(confirmed)`, `@when(status: [booked, assigned])`, `@when(status: confirmed, payment: authorized)` for several machines. In another state the command gives the built-in error `wrongState(machine, current)` before its body.
+3. **`@when(state)`** above a command runs it only in the listed states: `@when(confirmed)`, `@when(status: [booked, assigned])` or `@when(booked, assigned)` (the states of one machine are alternatives), `@when(status: confirmed, payment: authorized)` for several machines. In another state the command gives the built-in error `wrongState(machine, current)` before its body.
 4. **`timeout(state, when, what)`** — entering the state sets the timer, leaving it cancels it, so no timer identifiers are kept by hand (E1273 for wrong arguments):
    - when: `after: duration` from entering the state, `at: timestamp` from the fields, `every: duration` while in the state;
    - what: `run: command(…)` — a command of the type; `go: state` — a transition by the built-in event `<field>TimedOut(from, next)`.
