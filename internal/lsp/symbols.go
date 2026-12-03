@@ -301,9 +301,9 @@ func contextOf(path string) string {
 // matchSymbol reports whether the query's characters come in the name in
 // order, ignoring case: "RateRo" and "rrow" find RateRow.
 func matchSymbol(query, name string) bool {
-	q, n := []rune(strings.ToLower(query)), []rune(strings.ToLower(name))
+	q := []rune(strings.ToLower(query))
 	i := 0
-	for _, r := range n {
+	for _, r := range strings.ToLower(name) {
 		if i < len(q) && r == q[i] {
 			i++
 		}
