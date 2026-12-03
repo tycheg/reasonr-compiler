@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/tycheg/reasonr-compiler/internal/model"
 	"github.com/tycheg/reasonr-compiler/internal/runtime/bytecode"
@@ -45,6 +46,9 @@ func (r *run) history(owner model.TypeRef, s *bytecode.Site, regs []model.Value)
 	list := a.Mark()
 	for i := range entries {
 		e := &entries[i]
+		if strings.HasPrefix(e.Event, "_") {
+			continue // the generated code's own events (a machine's _statusEntered) are not history
+		}
 		rec := a.Mark()
 		for _, f := range row.Fields {
 			switch f.Name {
