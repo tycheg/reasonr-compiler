@@ -137,6 +137,9 @@ func (d *decoder) value(t *model.Type, depth int) (model.Value, error) {
 		}
 		return model.Decimal(x), nil
 	case model.KindString:
+		if t.Format == model.FormatFile && d.s.peek() == '{' {
+			return d.file()
+		}
 		s, err := d.s.string()
 		if err != nil {
 			return model.None, err
@@ -232,6 +235,39 @@ func (d *decoder) value(t *model.Type, depth int) (model.Value, error) {
 		return d.pageRequest(depth)
 	}
 	return model.None, errorf("kind %s is not decoded", t.Kind)
+}
+
+// file reads a file written as the object {id, name, media, size}, as a
+// query gives it, into its token; a file is also its token as a string.
+func (d *decoder) file() (model.Value, error) {
+	var f model.File
+	err := d.s.object(func(key string) error {
+		switch key {
+		case "id", "name", "media":
+			v, err := d.s.string()
+			switch key {
+			case "id":
+				f.ID = string(v)
+			case "name":
+				f.Name = string(v)
+			default:
+				f.Media = string(v)
+			}
+			return err
+		case "size":
+			n, err := d.integer(true)
+			f.Size = n
+			return err
+		}
+		return d.s.skip(0)
+	})
+	if err != nil {
+		return model.None, err
+	}
+	if f.ID == "" || f.Media == "" {
+		return model.None, ruleErr("file", "a file has an id and a media type")
+	}
+	return d.a.String(model.FileValue(f.ID, f.Media, f.Size, f.Name)), nil
 }
 
 // integer reads an integer: a number or a (quoted) string with an integer.

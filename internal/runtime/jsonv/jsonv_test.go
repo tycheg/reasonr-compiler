@@ -580,3 +580,26 @@ func TestDecodeIDText(t *testing.T) {
 		t.Error("invalid number: no error")
 	}
 }
+
+// TestFiles: a file is the object {id, name, media, size} in a list as on
+// its own, as codec.Encode writes it; a value that is not a file token fails.
+func TestFiles(t *testing.T) {
+	c := New(allKinds())
+	a := model.NewArena()
+	file := model.Type{Kind: model.KindString, Format: model.FormatFile}
+	tok := model.FileValue("f1", "image/png", 12, `a "b".png`)
+	got, err := c.Append(nil, a, model.Type{Kind: model.KindList, Elem: &file}, a.List(a.String(tok)))
+	if want := `[{"id":"f1","name":"a \"b\".png","media":"image/png","size":12}]`; err != nil || string(got) != want {
+		t.Fatalf("a list of files: %s, %v; want %s", got, err, want)
+	}
+	if _, err := c.Append(nil, a, file, a.String("nonsense")); err == nil {
+		t.Fatal("a string that is not a file token was written as a file")
+	}
+	// The object reads back as the token, and so does the token itself.
+	for _, in := range []string{string(got[1 : len(got)-1]), `"` + strings.ReplaceAll(tok, `"`, `\"`) + `"`} {
+		v, err := c.Decode(a, file, []byte(in))
+		if err != nil || a.Text(v) != tok {
+			t.Fatalf("%s reads as %q, %v; want %q", in, a.Text(v), err, tok)
+		}
+	}
+}

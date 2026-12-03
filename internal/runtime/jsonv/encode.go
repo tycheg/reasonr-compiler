@@ -170,6 +170,9 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 		}
 		e.buf = append(d.Append(append(e.buf, '"')), '"')
 	case model.KindString:
+		if t.Format == model.FormatFile {
+			return e.file(e.a.Data(v))
+		}
 		return e.string(e.a.Data(v))
 	case model.KindBytes:
 		data := e.a.Data(v)
@@ -421,6 +424,25 @@ func (e *encoder) uuid(v model.Value) {
 	buf[24] = '-'
 	hex.Encode(buf[25:], u[10:])
 	e.buf = append(e.buf, buf[:]...)
+}
+
+// file writes a file (compiler plan 0028) as the object {id, name, media,
+// size}, as codec.Encode does, wherever it is: a field, a list, a value.
+func (e *encoder) file(token []byte) error {
+	f, ok := model.ParseFile(string(token))
+	if !ok {
+		return errorf("invalid file")
+	}
+	e.buf = append(e.buf, `{"id":`...)
+	e.buf = appendString(e.buf, f.ID)
+	e.buf = append(e.buf, `,"name":`...)
+	e.buf = appendString(e.buf, f.Name)
+	e.buf = append(e.buf, `,"media":`...)
+	e.buf = appendString(e.buf, f.Media)
+	e.buf = append(e.buf, `,"size":`...)
+	e.buf = strconv.AppendInt(e.buf, f.Size, 10)
+	e.buf = append(e.buf, '}')
+	return nil
 }
 
 func (e *encoder) string(s []byte) error {
