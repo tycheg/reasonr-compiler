@@ -14,6 +14,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/model"
 	"github.com/tycheg/reasonr-compiler/internal/module"
+	"github.com/tycheg/reasonr-compiler/internal/runtime/bytecode"
 	"github.com/tycheg/reasonr-compiler/internal/sema"
 	"github.com/tycheg/reasonr-compiler/internal/token"
 	"github.com/tycheg/reasonr-compiler/internal/types"
@@ -400,6 +401,9 @@ func (g *gen) index(d *types.Decl, i int, ix *types.Index) model.IndexInfo {
 	out.Marks, out.MarkArgs = g.marks(n.Marks, module.IndexMarks)
 	for _, k := range n.Keys {
 		path, _ := g.path(d, k.Path.Elems)
+		if len(k.Path.Elems) == 1 && k.Path.Elems[0].Name == "id" && fieldIndex(d, "id") < 0 {
+			path = model.FieldPath{bytecode.IDField} // the identifier: index byClass(id)
+		}
 		out.Keys = append(out.Keys, model.SortKey{Field: path, Desc: k.Desc()})
 	}
 	if n.Error != nil {
