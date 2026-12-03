@@ -51,6 +51,8 @@ type server struct {
 
 	mu          sync.Mutex
 	ws          *workspace
+	roots       []string     // the workspace folders
+	symbols     *symbolIndex // workspace/symbol; nil until the first query
 	initialized bool
 	shutdown    bool
 	timer       *time.Timer
@@ -138,6 +140,7 @@ func init() {
 		"textDocument/formatting":          (*server).formatting,
 		"textDocument/hover":               (*server).hover,
 		"textDocument/definition":          (*server).definition,
+		"workspace/symbol":                 (*server).workspaceSymbol,
 		"textDocument/references":          (*server).references,
 		"textDocument/completion":          (*server).completion,
 		"textDocument/codeAction":          (*server).codeAction,
@@ -166,11 +169,18 @@ func (s *server) initialize(params json.RawMessage) (any, *rpcError) {
 		return nil, err
 	}
 	s.initialized = true
+	for _, f := range p.WorkspaceFolders {
+		s.roots = append(s.roots, pathFromURI(f.URI))
+	}
+	if len(s.roots) == 0 && p.RootURI != "" {
+		s.roots = []string{pathFromURI(p.RootURI)}
+	}
 	return initializeResult{
 		Capabilities: serverCapabilities{
 			TextDocumentSync:           textDocumentSyncOptions{OpenClose: true, Change: syncIncremental, Save: true},
 			HoverProvider:              true,
 			DefinitionProvider:         true,
+			WorkspaceSymbolProvider:    true,
 			ReferencesProvider:         true,
 			DocumentFormattingProvider: true,
 			CompletionProvider:         completionOptions{TriggerCharacters: []string{".", "(", ","}},

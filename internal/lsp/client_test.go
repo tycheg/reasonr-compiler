@@ -35,6 +35,18 @@ func start(t *testing.T) *client {
 
 func startWith(t *testing.T, opts Options) *client {
 	t.Helper()
+	return startInit(t, opts, map[string]any{"processId": nil, "rootUri": nil})
+}
+
+// startIn starts the server with a workspace folder.
+func startIn(t *testing.T, root string) *client {
+	t.Helper()
+	return startInit(t, Options{Delay: -1, Log: io.Discard},
+		map[string]any{"processId": nil, "workspaceFolders": []map[string]string{{"uri": uriFromPath(root), "name": "w"}}})
+}
+
+func startInit(t *testing.T, opts Options, init map[string]any) *client {
+	t.Helper()
 	cr, sw := io.Pipe() // server → client
 	sr, cw := io.Pipe() // client → server
 	c := &client{
@@ -56,7 +68,7 @@ func startWith(t *testing.T, opts Options) *client {
 		}
 	})
 	var res initializeResult
-	c.call("initialize", map[string]any{"processId": nil, "rootUri": nil}, &res)
+	c.call("initialize", init, &res)
 	c.notify("initialized", struct{}{})
 	return c
 }

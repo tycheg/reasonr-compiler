@@ -30,8 +30,13 @@ type TextEdit struct {
 }
 
 type initializeParams struct {
-	ProcessID *int   `json:"processId"`
-	RootURI   string `json:"rootUri"`
+	ProcessID        *int              `json:"processId"`
+	RootURI          string            `json:"rootUri"`
+	WorkspaceFolders []workspaceFolder `json:"workspaceFolders"`
+}
+
+type workspaceFolder struct {
+	URI string `json:"uri"`
 }
 
 type initializeResult struct {
@@ -48,6 +53,7 @@ type serverCapabilities struct {
 	TextDocumentSync           textDocumentSyncOptions `json:"textDocumentSync"`
 	HoverProvider              bool                    `json:"hoverProvider"`
 	DefinitionProvider         bool                    `json:"definitionProvider"`
+	WorkspaceSymbolProvider    bool                    `json:"workspaceSymbolProvider"`
 	ReferencesProvider         bool                    `json:"referencesProvider"`
 	DocumentFormattingProvider bool                    `json:"documentFormattingProvider"`
 	CompletionProvider         completionOptions       `json:"completionProvider"`

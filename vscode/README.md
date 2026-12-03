@@ -8,6 +8,7 @@ Support for the [ReasonR](https://github.com/tycheg/reasonr-compiler) business l
 - **Formatting**: the same as `reasonr fmt`; the **ReasonR: Format** command or regular document formatting.
 - **Hover**: the type, the signature, the `##` documentation, the personal data subject.
 - **Go to definition and find references**, extensions included.
+- **Go to a symbol in the workspace** (Cmd+T, Ctrl+T on Windows and Linux): types, their fields, commands, queries, events and errors, external systems, roles, screens, apps and primitives of every `*.rr` file under the workspace folders, by part of the name (`RateRo` finds `RateRow`). The extension starts with a workspace that has a `reasonr.yaml`.
 - **Completion**: members after `.` and `?.`, argument names, enum values, fields in `where` (index fields first), keywords for the place.
 - **ReasonR: Explain command**: a description of the method at the cursor: access, checks, actions, callers (`reasonr explain`).
 
@@ -27,7 +28,7 @@ Support for the [ReasonR](https://github.com/tycheg/reasonr-compiler) business l
    cd vscode
    npm install
    npm run package
-   code --install-extension reasonr-0.1.2.vsix
+   code --install-extension reasonr-0.1.3.vsix
    ```
 
    VS Code does not reread a package with the same version until a full restart: after changing the extension, bump `version` in `package.json`.
