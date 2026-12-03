@@ -18,18 +18,38 @@ import (
 func (p *Program) expandTraits(bag *diag.Bag) {
 	traits := map[string]*ast.TraitDecl{}
 	decls := p.Decls[:0]
+	// The project's traits (traits/) first: every bounded context sees them.
 	for _, d := range p.Decls {
-		if t, ok := d.(*ast.TraitDecl); ok {
-			key := p.key(t, t.Name.Name)
+		if t, ok := d.(*ast.TraitDecl); ok && p.projectTrait(t) {
+			key := projectKey(t.Name.Name)
 			if prev := traits[key]; prev != nil {
-				bag.Add(diag.E0101, rangeOf(t.Name), t.Name.Name, "a trait name is unique in its bounded context").
+				bag.Add(diag.E0101, rangeOf(t.Name), t.Name.Name, "a trait name is unique in the project's traits").
 					Note(rangeOf(prev.Name), "declared here")
 				continue
 			}
 			traits[key] = t
+		}
+	}
+	for _, d := range p.Decls {
+		t, ok := d.(*ast.TraitDecl)
+		if !ok {
+			decls = append(decls, d)
 			continue
 		}
-		decls = append(decls, d)
+		if p.projectTrait(t) {
+			continue
+		}
+		key := p.key(t, t.Name.Name)
+		prev := traits[key]
+		if prev == nil {
+			prev = traits[projectKey(t.Name.Name)]
+		}
+		if prev != nil {
+			bag.Add(diag.E0101, rangeOf(t.Name), t.Name.Name, "a trait name is unique in its bounded context and the project's traits").
+				Note(rangeOf(prev.Name), "declared here")
+			continue
+		}
+		traits[key] = t
 	}
 	p.Decls = decls
 	p.addStdTraits(traits, bag)
@@ -132,10 +152,7 @@ func (p *Program) traitText(b *traitBuilder, at ast.Node, ref ast.TypeExpr, subs
 		bag.Add(diag.E1261, rangeOf(ref), "a trait is named by its name, with type arguments if it has parameters: Catalog<Row>")
 		return false
 	}
-	t := traits[p.key(at, name.Name)]
-	if strings.HasPrefix(name.Name, stdPrefix) {
-		t = traits[name.Name]
-	}
+	t := lookupTrait(traits, p.key(at, name.Name), name.Name)
 	if t == nil {
 		bag.Add(diag.E1261, rangeOf(name), "unknown trait "+name.Name)
 		return false
@@ -220,10 +237,28 @@ func (b *traitBuilder) write(text string, f *source.File, start int) {
 
 // Trait returns the trait named name in the bounded context of node at; nil if there is none.
 func (p *Program) Trait(at ast.Node, name string) *ast.TraitDecl {
+	return lookupTrait(p.traits, p.key(at, name), name)
+}
+
+// lookupTrait finds a trait by name: a standard one (std.Role), one of the
+// bounded context (key), or one of the project's traits/.
+func lookupTrait(traits map[string]*ast.TraitDecl, key, name string) *ast.TraitDecl {
 	if strings.HasPrefix(name, stdPrefix) {
-		return p.traits[name]
+		return traits[name]
 	}
-	return p.traits[p.key(at, name)]
+	if t := traits[key]; t != nil {
+		return t
+	}
+	return traits[projectKey(name)]
+}
+
+// projectKey is the key of a trait of the project's traits/ part.
+func projectKey(name string) string { return "\x00traits\x00" + name }
+
+// projectTrait reports whether a trait is declared in the project's traits/.
+func (p *Program) projectTrait(t *ast.TraitDecl) bool {
+	f := p.FileAt(t.Pos())
+	return f != nil && f.Traits
 }
 
 // TraitOrigin returns where a name in a type's copy of its traits' members

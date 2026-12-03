@@ -9,9 +9,10 @@
 //	                                  external system fakes (*.fake.rr), texts
 //	apps/<App>/*.rr                   an app and its texts
 //	primitives/*.rr                   primitives and default for all apps
+//	traits/*.rr                       traits every bounded context may include
 //	extensions/<name>/*.rr            an extension: customization for a customer (name is the directory)
 //
-// A module without contexts, apps and primitives is flat: the base model is
+// A module without contexts, apps, primitives and traits is flat: the base model is
 // in the *.rr files at the root, as one unnamed bounded context. Other
 // nested directories are not part of the module.
 package module
@@ -66,11 +67,12 @@ type File struct {
 	Perf bool   // *.perf.rr: performance tests (RFC §27.6)
 	Fake bool   // *.fake.rr
 	// The project part: a bounded context ("Taxi.Ordering"), an app,
-	// primitives; Outside is a file outside the parts (error E1401). A flat
-	// module and extensions have no parts.
+	// primitives, traits; Outside is a file outside the parts (error E1401).
+	// A flat module and extensions have no parts.
 	Context    string
 	App        string
 	Primitives bool
+	Traits     bool
 	Outside    bool
 	// Dep is the dependency module the file comes from: the module path; "" for the project.
 	Dep string
@@ -556,7 +558,7 @@ func Find(root string) ([]string, error) {
 
 func isPartDir(name string) bool {
 	switch name {
-	case ContextsDir, AppsDir, PrimitivesDir, ExtensionsDir:
+	case ContextsDir, AppsDir, PrimitivesDir, TraitsDir, ExtensionsDir:
 		return true
 	}
 	return false
@@ -564,7 +566,7 @@ func isPartDir(name string) bool {
 
 // FileModule returns the module directory of a *.rr file and its extension
 // ("" for a base file): the file's directory, or for files of project parts
-// the directory above contexts/, apps/, primitives/ or extensions/.
+// the directory above contexts/, apps/, primitives/, traits/ or extensions/.
 func FileModule(file string) (dir, ext string) {
 	dir = filepath.Dir(file)
 	up := func(d string, n int) string {
@@ -573,11 +575,11 @@ func FileModule(file string) (dir, ext string) {
 		}
 		return d
 	}
-	// A project part: a file in contexts/<C>/, apps/<A>/, primitives/ or directly in contexts/, apps/.
+	// A project part: a file in contexts/<C>/, apps/<A>/, primitives/, traits/ or directly in contexts/, apps/.
 	switch {
 	case filepath.Base(up(dir, 1)) == ContextsDir, filepath.Base(up(dir, 1)) == AppsDir:
 		dir = up(dir, 2)
-	case filepath.Base(dir) == PrimitivesDir, filepath.Base(dir) == ContextsDir, filepath.Base(dir) == AppsDir:
+	case filepath.Base(dir) == PrimitivesDir, filepath.Base(dir) == TraitsDir, filepath.Base(dir) == ContextsDir, filepath.Base(dir) == AppsDir:
 		dir = up(dir, 1)
 	}
 	// An extension: the directory above extensions/<name>/.

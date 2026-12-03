@@ -872,6 +872,8 @@ aggregate Color(Catalog<ColorRow>)
 
 Traits expand at compile time. The schema, the API contract and the bytecode see the expanded type, so the runtime never sees a trait. A name is declared once, by the type or by one trait (E1261). A rule is the exception: the type's rule overrides the trait's, as an extension does (§21.2).
 
+A trait is declared in a bounded context, which alone includes it, or in the project's `traits/` part (§23), which every bounded context includes by name. A project's trait is expanded in the including type's bounded context, so one `Archivable<Who>` serves the reference data of every context with that context's roles and errors.
+
 ### 15.5. prepare
 
 A command reads nothing in its unit of work: it runs in microseconds. What it needs from other records, it reads in a **`prepare`** block, its first statement (plan 0026):

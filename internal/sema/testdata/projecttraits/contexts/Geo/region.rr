@@ -1,0 +1,5 @@
+aggregate Region(Archivable<admin>)
+  id uuid
+
+aggregate Zone(Missing)  # want "E1261"
+  id uuid

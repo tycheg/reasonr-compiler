@@ -1,0 +1,11 @@
+role admin
+
+aggregate Color(Archivable<admin>)
+  id uuid
+  name string
+
+  query(admin) Archived(colorId Color.Id) bool
+    return [colorId]?.archived ?? false
+
+trait Archivable  # want "E0101"
+  hidden bool

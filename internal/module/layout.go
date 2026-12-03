@@ -18,6 +18,7 @@ const (
 	ContextsDir   = "contexts"   // contexts/<Context>/
 	AppsDir       = "apps"       // apps/<App>/
 	PrimitivesDir = "primitives" // primitives/
+	TraitsDir     = "traits"     // traits/
 )
 
 // contextName is the name of a bounded context directory: one capitalized
@@ -25,10 +26,10 @@ const (
 var contextName = regexp.MustCompile(`^[A-Z][A-Za-z0-9]*$`)
 
 // structured reports whether the module is laid out in project parts: it
-// has a contexts, apps or primitives directory. Otherwise the module is
-// flat, with *.rr files at the root.
+// has a contexts, apps, primitives or traits directory. Otherwise the module
+// is flat, with *.rr files at the root.
 func structured(fsys fs.FS) (bool, error) {
-	for _, d := range []string{ContextsDir, AppsDir, PrimitivesDir} {
+	for _, d := range []string{ContextsDir, AppsDir, PrimitivesDir, TraitsDir} {
 		info, err := fs.Stat(fsys, d)
 		if err == nil && info.IsDir() {
 			return true, nil
@@ -69,7 +70,8 @@ func rrFilesIn(fsys fs.FS, dir string) ([]string, error) {
 }
 
 // loadStructured loads the base files of a module laid out in project
-// parts: bounded contexts, apps, primitives; *.rr files at the root are an error.
+// parts: bounded contexts, apps, primitives, traits; *.rr files at the root
+// are an error.
 func (m *Module) loadStructured(fsys fs.FS, dir string, bag *diag.Bag) error {
 	files, err := m.loadParts(fsys, dir, ".", bag)
 	m.Base = files
@@ -77,7 +79,7 @@ func (m *Module) loadStructured(fsys fs.FS, dir string, bag *diag.Bag) error {
 }
 
 // loadParts loads project parts from directory root (the source root or an
-// extension directory): contexts/<Context>/, apps/<App>/, primitives/;
+// extension directory): contexts/<Context>/, apps/<App>/, primitives/, traits/;
 // files directly in root, contexts/ and apps/ are error E1401. File names
 // are collected in order first, then the files are read and parsed in
 // parallel (docs/plans/0015), then marked.
@@ -85,6 +87,7 @@ func (m *Module) loadParts(fsys fs.FS, dir, root string, bag *diag.Bag) ([]*File
 	type part struct {
 		name, context, app string
 		prims, outside     bool
+		traits             bool
 		first              bool // the first file of a bounded context: check the directory name
 	}
 	var parts []part
@@ -123,6 +126,13 @@ func (m *Module) loadParts(fsys fs.FS, dir, root string, bag *diag.Bag) ([]*File
 	for _, name := range prims {
 		parts = append(parts, part{name: name, prims: true})
 	}
+	traits, err := rrFilesIn(fsys, path.Join(root, TraitsDir))
+	if err != nil {
+		return nil, err
+	}
+	for _, name := range traits {
+		parts = append(parts, part{name: name, traits: true})
+	}
 	// Files outside project parts: at the root, directly in contexts/ and apps/.
 	for _, d := range []string{root, contextsDir, appsDir} {
 		names, err := rrFilesIn(fsys, d)
@@ -156,6 +166,8 @@ func (m *Module) loadParts(fsys fs.FS, dir, root string, bag *diag.Bag) ([]*File
 			appFiles[p.app] = append(appFiles[p.app], f)
 		case p.prims:
 			f.Primitives = true
+		case p.traits:
+			f.Traits = true
 		case p.outside:
 			f.Outside = true
 			bag.Add(diag.E1401, fileStart(f), p.name)
@@ -201,7 +213,8 @@ func checkApp(dir string, files []*File, bag *diag.Bag) {
 
 // checkPlace checks that a file's declarations stand in their project part:
 // an app in apps/, primitives and default for all apps in primitives/,
-// everything else in bounded contexts; texts anywhere.
+// traits in traits/ or a bounded context, everything else in bounded
+// contexts; texts anywhere.
 func checkPlace(f *File, bag *diag.Bag) {
 	for _, d := range f.AST.Decls {
 		var want, where string
@@ -212,6 +225,11 @@ func checkPlace(f *File, bag *diag.Bag) {
 			want, where = AppsDir, AppsDir+"/"
 		case *ast.PrimitiveDecl, *ast.DefaultDecl:
 			want, where = PrimitivesDir, PrimitivesDir+"/"
+		case *ast.TraitDecl:
+			if f.part() == ContextsDir {
+				continue
+			}
+			want, where = TraitsDir, TraitsDir+"/ or "+ContextsDir+"/"
 		default:
 			want, where = ContextsDir, ContextsDir+"/"
 		}
@@ -235,6 +253,8 @@ func (f *File) part() string {
 		return AppsDir
 	case f.Primitives:
 		return PrimitivesDir
+	case f.Traits:
+		return TraitsDir
 	}
 	return ""
 }

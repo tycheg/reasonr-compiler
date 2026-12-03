@@ -11,6 +11,7 @@ src/
     Admin/           app.rr
     Taxi/            app.rr
   primitives/        primitives.rr
+  traits/            archivable.rr
   extensions/
     acme/            contexts/Ordering/order.rr order.test.rr
 ```
@@ -20,11 +21,13 @@ src/
 | **Bounded context** | `contexts/<Context>/` | The model: roles, enumerations, values, entities, projections, external systems, migrations; ACLs of other bounded contexts (`*.acl.rr`); screens; tests (`*.test.rr`), fakes of external systems (`*.fake.rr`), texts |
 | **App** | `apps/<App>/` | One `app` named after the directory, and its texts |
 | **Primitives** | `primitives/` | Primitives (`primitive`) and `default`s for every app of the project |
+| **Traits** | `traits/` | Traits (§15.4) every bounded context of the project includes by name |
 | **Extension** | `extensions/<name>/` | A customization for a customer (§21.2) |
 
 - **A bounded context** is named by its directory, one capitalized word: `Ordering` (E1402). Bounded context names are unique in the project, the contexts of modules included.
-- **A declaration goes in its part** (E1404): an app in `apps/`, a primitive and a top-level `default` in `primitives/`, everything else in a bounded context; texts in any part. A file outside the parts is an error (E1401).
-- **A module without `contexts/`, `apps/` and `primitives/`** is flat: its `*.rr` files lie at the root and form one unnamed bounded context. The short examples of this RFC are written that way.
+- **A declaration goes in its part** (E1404): an app in `apps/`, a primitive and a top-level `default` in `primitives/`, a trait in `traits/` or a bounded context, everything else in a bounded context; texts in any part. A file outside the parts is an error (E1401).
+- **A project's trait** is included as if it were declared in the including type's bounded context: its names (roles, errors, `Self`, types) are resolved there. A bounded context's own trait may not take a project trait's name (E0101).
+- **A module without `contexts/`, `apps/`, `primitives/` and `traits/`** is flat: its `*.rr` files lie at the root and form one unnamed bounded context. The short examples of this RFC are written that way.
 
 ### 23.1. Bounded contexts
 

@@ -1,0 +1,22 @@
+# The project's traits: every bounded context includes them by name.
+
+## Reference data that is archived instead of deleted
+trait Archivable<Who>
+  archived bool
+
+  command(Who) Archive()
+    if archived
+      alreadyArchived()
+      return
+    archivedSet(flag: true)
+
+  event archivedSet(flag bool)
+    archived = flag
+
+  error alreadyArchived
+
+trait Archivable<Who>  # want "E0101"
+  gone bool
+
+aggregate Misplaced  # want "E1404"
+  id uuid
