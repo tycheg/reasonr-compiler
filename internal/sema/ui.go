@@ -284,7 +284,7 @@ func (n *Node) LineNames() []LineName {
 	var out []LineName
 	switch pt.Binds {
 	case PartType:
-		if v, ok := apply(pt.Type, owner.subst()).(*types.Value); ok {
+		if v := n.LineValue(); v != nil {
 			for _, f := range v.Decl.Fields {
 				out = append(out, LineName{Name: f.Name, Type: f.Type})
 			}
@@ -297,4 +297,21 @@ func (n *Node) LineNames() []LineName {
 		}
 	}
 	return out
+}
+
+// LineValue is the value whose fields lowercase lines under a node name: a
+// table's row, a card's data; nil when the lines name something else.
+func (n *Node) LineValue() *types.Value {
+	pt, owner := (*Part)(nil), n
+	switch {
+	case n.Kind == NodePart:
+		pt, owner = n.Part, n.Parent
+	case n.Prim != nil:
+		pt = n.Prim.Children
+	}
+	if pt == nil || owner == nil || pt.Binds != PartType {
+		return nil
+	}
+	v, _ := apply(pt.Type, owner.subst()).(*types.Value)
+	return v
 }

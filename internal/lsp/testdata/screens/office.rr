@@ -1,0 +1,16 @@
+app(admin) Office
+  Menu
+    ItemList
+
+screen ItemList
+  Table(Item.Items, onOpen: ItemCard)
+    Columns
+      name
+      archived
+
+screen ItemCard(itemId Item.Id)
+  Card(Item.Details)
+    name
+    archived
+    Actions
+      Button(Item.Archive, label: "Archive", visible: !archived)

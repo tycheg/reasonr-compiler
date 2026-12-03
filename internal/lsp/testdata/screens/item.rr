@@ -1,0 +1,54 @@
+role admin
+
+value TagRow
+  tagId Tag.Id
+  name string
+  archived bool
+
+value ItemRow
+  itemId Item.Id
+  name string
+  archived bool
+
+value ItemDetails
+  itemId Item.Id
+  name string
+  archived bool
+
+aggregate Tag
+  id uuid
+  name string
+  archived bool
+
+  index byArchived(archived, name)
+
+  query(admin) Tags(pageReq PageRequest) page<TagRow>
+    return [Tag]
+      .filter(archived: false)
+      .sort(name)
+      .page(pageReq)
+      .select(TagRow(tagId: id, name: name, archived: archived))
+
+aggregate Item
+  id uuid
+  name string
+  archived bool
+
+  index byArchived(archived, name)
+
+  command(admin) Archive()
+    archivedSet()
+
+  event archivedSet()
+    archived = true
+
+  query(admin) Items(showArchived bool?, pageReq PageRequest) page<ItemRow>
+    return [Item]
+      .filter(archived: showArchived)
+      .sort(name)
+      .page(pageReq)
+      .select(ItemRow(itemId: id, name: name, archived: archived))
+
+  query(admin) Details(itemId Item.Id) ItemDetails
+    let i = [itemId]
+    return ItemDetails(itemId: itemId, name: i?.name ?? "", archived: i?.archived ?? false)

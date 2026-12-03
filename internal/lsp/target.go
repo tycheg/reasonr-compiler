@@ -375,6 +375,9 @@ func identPath(x ast.Expr) []*ast.Ident {
 func (r *resolver) object(o *sema.Object) *target {
 	switch o.Kind {
 	case sema.ObjLocal, sema.ObjFixture:
+		if d := r.fieldOwner[o.Var]; d != nil && o.Var != nil {
+			return r.field(d, o.Var) // a layout expression reads a field of a row or data
+		}
 		def, _ := o.Node.(*ast.Ident)
 		return &target{kind: tLocal, name: o.Name, typ: o.Type, def: def}
 	case sema.ObjParam:
@@ -484,6 +487,11 @@ func (r *resolver) arg(path []ast.Node, name string) *target {
 					return r.paramByName(md, name)
 				}
 			}
+		}
+	case *ast.SearchExpr:
+		// .filter(city: inCity): a field of the searched record.
+		if d := r.info.Lookup(n.Type.Name); d != nil {
+			return r.member(&types.Record{Owner: d}, name)
 		}
 	case *ast.ThenError, *ast.ThenNotification, *ast.ThenRequest:
 		if md := r.info.Then[n.(ast.ThenItem)]; md != nil {

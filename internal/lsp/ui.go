@@ -102,18 +102,14 @@ func (r *resolver) uiField(n *sema.Node) *target {
 			}
 		}
 	}
-	// A data field: look for the field declaration in value types.
-	for _, d := range r.info.DeclList {
-		if d.Kind == types.ValueDecl {
-			if f := d.Field(n.Field); f != nil && identicalName(f.Type, n.FieldType) {
-				return r.field(d, f)
-			}
+	// A data field: of the row or data the parent's lines name.
+	if v := n.Parent.LineValue(); v != nil {
+		if f := v.Decl.Field(n.Field); f != nil {
+			return r.field(v.Decl, f)
 		}
 	}
 	return nil
 }
-
-func identicalName(a, b types.Type) bool { return a != nil && b != nil && a.String() == b.String() }
 
 // uiArgParams are the parameters the argument list of a layout line takes:
 // of the binding method, the screen or the primitive.
