@@ -632,6 +632,11 @@ func (l *layout) fieldValue(pp *PrimParam, e ast.Expr, s subst) *PrimValue {
 	}
 	if pp.FieldType != nil {
 		k := apply(pp.FieldType, s)
+		// An optional input takes its value's field: a filter inCity string?
+		// is chosen by a code string.
+		if o, opt := k.(*types.Optional); opt && !unifyValue(k, f.Type, s.copy()) {
+			k = o.Elem
+		}
 		if !unifyValue(k, f.Type, s) {
 			l.c.bag.Add(diag.E0716, rangeOf(e), diag.Message{Format: textUIPrimFieldTyp, Args: []any{f.Name, f.Type.String(), pp.Name, k.String()}})
 			return nil

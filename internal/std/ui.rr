@@ -86,11 +86,6 @@ primitive CellMap<Row>(cell field<Row>, amount field<Row> = none)
 primitive PolygonEditor<V value>
   binds(input V)
 
-## Choosing a point on a map: a value with the fields lat and lon, floats;
-## a click or a drag of the marker moves it
-primitive PointInput<V value>
-  binds(input V)
-
 ## A bar chart of a query's rows: a bar per row, labeled by label and
 ## sized by amount (plan 0032)
 primitive Chart<Row>(label field<Row>, amount field<Row>)
@@ -221,6 +216,14 @@ primitive DurationInput
 primitive FileInput
   binds(input file)
 
+## A time zone, chosen by name from the IANA database
+primitive ZoneInput
+  binds(input zone)
+
+## A country, chosen by name: the value is its ISO 3166-1 alpha-2 code (US)
+primitive CountryInput
+  binds(input string)
+
 ## A phone number
 primitive PhoneInput
   binds(input string)
@@ -248,8 +251,9 @@ primitive PermissionTree
 primitive SuggestInput<R, K>(suggest(text string) list<R>, key field<R, K> = auto, label field<R> = auto)
   binds(input K)
 
-## Choosing entities with autocompletion
-primitive EntityPicker<R, K id>(search(text string) list<R>, key field<R, K> = auto, label field<R> = auto)
+## Choosing entities with autocompletion: the key is the entity's id or
+## another field that names it, such as a code
+primitive EntityPicker<R, K>(search(text string) list<R>, key field<R, K> = auto, label field<R> = auto)
   binds(input K | set<K>)
 
 ## Entering the fields of a value object
@@ -311,7 +315,7 @@ default(file, FileInput)
 default(list<string>, ListInput)
 default(list<value>, ListInput)
 default(set<string>, ListInput)
-default(zone, TextInput)
+default(zone, ZoneInput)
 default(Permission, TextInput)
 default(Scope, TextInput)
 default(set<Permission>, PermissionTree)

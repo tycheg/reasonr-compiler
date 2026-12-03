@@ -3564,18 +3564,6 @@
       "bindType": "V"
     },
     {
-      "name": "PointInput",
-      "std": true,
-      "vars": [
-        {
-          "name": "V",
-          "constraint": "value"
-        }
-      ],
-      "binds": "input",
-      "bindType": "V"
-    },
-    {
       "name": "Chart",
       "std": true,
       "vars": [
@@ -3849,6 +3837,18 @@
       "bindType": "file"
     },
     {
+      "name": "ZoneInput",
+      "std": true,
+      "binds": "input",
+      "bindType": "zone"
+    },
+    {
+      "name": "CountryInput",
+      "std": true,
+      "binds": "input",
+      "bindType": "string"
+    },
+    {
       "name": "PhoneInput",
       "std": true,
       "binds": "input",
@@ -3942,8 +3942,7 @@
           "name": "R"
         },
         {
-          "name": "K",
-          "constraint": "id"
+          "name": "K"
         }
       ],
       "binds": "input",

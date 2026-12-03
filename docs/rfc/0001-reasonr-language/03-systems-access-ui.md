@@ -649,15 +649,15 @@ primitive Edit
   event done
 
 ## Choosing entities with autocomplete
-primitive EntityPicker<R, K id>(
+primitive EntityPicker<R, K>(
   search(text string) list<R>,     # the candidates query; the primitive passes the typed text to it
-  key field<R, K> = auto,          # the row field with the identifier — it goes to the form
+  key field<R, K> = auto,          # the row field that names the entity, its identifier or a code — it goes to the form
   label field<R> = auto,           # the row field the user sees
 )
   binds(input K | set<K>)          # input of one identifier or several
 ```
 
-**Type variables** `<R, K id>` are blanks the compiler fills by the place in the layout; the product engineer does not write them. After the name comes a constraint, like a type after a field name: `id` — an identifier, `enum` — an enumeration, `value` — a value object; without a constraint — any type. Type variables exist only in primitive declarations: business code has no generics.
+**Type variables** `<R, K>` are blanks the compiler fills by the place in the layout; the product engineer does not write them. After the name may come a constraint, like a type after a field name: `id` — an identifier, `enum` — an enumeration, `value` — a value object; without a constraint — any type. Type variables exist only in primitive declarations: business code has no generics.
 
 **The binding** (`binds`) is what a primitive is put on in a layout:
 
@@ -739,7 +739,7 @@ The catalog is declared in the compiler (file `std/ui.rr`, implicitly part of ev
 | Data over time | `Timeline<Row>` (`binds(page<Row> \| list<Row>)`; children per row, in time order, such as an aggregate's history), `Chart<Row>(label, amount)` (`binds(list<Row>)`; a bar per row) |
 | Field display | `Text<T>`, `Tag<E enum>`, `DateTime` (`timestamp`), `Fields<V value>` (nested fields), `Items<T>` (`list<T> \| set<T>`), `StateBadge<E enum>` (a machine's state with a tone by its place), `Stepper<E enum>` (every state, the current one marked), `Countdown` (`timestamp`, ticking), `KpiTile<T>` (a large number), `Color` (`string`: a hex code with its swatch), `FileLink` (`file`), `Gallery` (`list<file>`) — `binds(field …)` |
 | Commands | `Form` (on the screen), `Edit` (a button and a form in a dialog), `Confirm` (a button and a confirmation; parameters not passed go to the dialog), `Button` (all parameters set) — `binds(command)`, children `inputs`, event `done` |
-| Input | `TextInput` (`string`, and `zone`, `Permission`, `Scope` written as text), `NumberInput` (`int \| bigint \| decimal \| float`), `Checkbox` (`bool`), `Select<E enum>`, `MultiSelect<E enum>` (`set<E>`), `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `EntityPicker<R, K id>`, `Group<V value>` (children are fields), `ListInput<T>` (`list<T> \| set<T>`), `FileInput` (`file`: uploads and passes the token), `PhoneInput` (`string`), `ColorInput` (`string`: a hex code from a palette), `PointInput<V value>` (a value with `lat` and `lon`, chosen on a map), `SuggestInput<R, K>(suggest, key, label)` (typed text with suggestions from a query or an external system's query) — `binds(input …)` |
+| Input | `TextInput` (`string`, and `zone`, `Permission`, `Scope` written as text), `ZoneInput` (`zone`, chosen by name), `CountryInput` (`string`: an ISO 3166-1 alpha-2 code, chosen by name), `NumberInput` (`int \| bigint \| decimal \| float`), `Checkbox` (`bool`), `Select<E enum>`, `MultiSelect<E enum>` (`set<E>`), `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `EntityPicker<R, K>` (an entity chosen by its identifier or another key, such as a code), `Group<V value>` (children are fields), `ListInput<T>` (`list<T> \| set<T>`), `FileInput` (`file`: uploads and passes the token), `PhoneInput` (`string`), `ColorInput` (`string`: a hex code from a palette), `SuggestInput<R, K>(suggest, key, label)` (typed text with suggestions from a query or an external system's query) — `binds(input …)` |
 
 Default primitives for types — `default(type, Primitive(parameters))`; instead of a type, a constraint (`enum`, `value`, `id`) or `set<enum>` may be written:
 

@@ -69,6 +69,12 @@ aggregate Order
   command(admin) Retitle(newTitle string, code Order.Id)
     return
 
+  command(admin) Share(customers set<Customer.Id>)
+    return
+
+  command(admin) Note(byTitle string?)
+    return
+
   query(Customer, admin) Mine(pageReq PageRequest) page<Row>
     return [Order]
       .where(customer == me)
@@ -161,6 +167,12 @@ screen Picks
     customerId(EntityPicker(search: Customer.FindBoth))  # want "E0708"
   Form([new Order.Id].Assign)
     customerId(EntityPicker(search: Customer.Find, key: title))  # want "E0716"
+  Form([new Order.Id].Retitle(code: new Order.Id))
+    newTitle(EntityPicker(search: Customer.Find, key: title))
+  Form([new Order.Id].Share)
+    customers(EntityPicker(search: Customer.Find))
+  Form([new Order.Id].Note)
+    byTitle(EntityPicker(search: Customer.Find, key: title))
   Form([new Order.Id].Assign)
     customerId(EntityPicker)  # want "E0716"
   Form([new Order.Id].Assign)

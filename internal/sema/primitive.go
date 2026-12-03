@@ -583,13 +583,20 @@ func unify(p, t types.Type, s subst) bool {
 		s[p] = t
 		return true
 	case *types.Union:
-		for _, a := range p.Alts {
-			try := s.copy()
-			if unify(a, t, try) {
-				for k, v := range try {
-					s[k] = v
+		// A bare variable fits anything, so the shaped alternatives go
+		// first: set<Role.Id> binds K | set<K> as a set of K.
+		for _, bare := range []bool{false, true} {
+			for _, a := range p.Alts {
+				if _, v := a.(*types.TypeVar); v != bare {
+					continue
 				}
-				return true
+				try := s.copy()
+				if unify(a, t, try) {
+					for k, v := range try {
+						s[k] = v
+					}
+					return true
+				}
 			}
 		}
 		return false

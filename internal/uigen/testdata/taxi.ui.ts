@@ -273,14 +273,6 @@ export interface PolygonEditorProps<V> {
   rr: RR;
 }
 
-export interface PointInputProps<V> {
-  value: V;
-  onChange(value: V): void;
-  error?: string;
-  caption?: string;
-  rr: RR;
-}
-
 export interface ChartProps<Row> {
   data: Array<Row>;
   loading: boolean;
@@ -484,6 +476,22 @@ export interface DurationInputProps {
 export interface FileInputProps {
   value: unknown;
   onChange(value: unknown): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface ZoneInputProps {
+  value: string;
+  onChange(value: string): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface CountryInputProps {
+  value: string;
+  onChange(value: string): void;
   error?: string;
   caption?: string;
   rr: RR;
