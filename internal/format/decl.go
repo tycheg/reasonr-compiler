@@ -439,7 +439,7 @@ func (p *printer) thenItem(t ast.ThenItem) doc {
 		}
 		return cat(d, text(")"))
 	case *ast.ThenMatches:
-		d := cat(text("matches"), p.args(t.Fields))
+		d := cat(text(t.Word()), p.args(t.Fields))
 		if t.Call != nil {
 			d = cat(p.testCall(t.Call), text("."), d)
 		}

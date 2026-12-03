@@ -128,7 +128,8 @@ args          = "(" [ ident ":" expr { "," ident ":" expr } ] ")" ;
 steps         = INDENT { step } DEDENT ;
 step          = call [ ".as" "(" accessName ")" ] NL | "clock" "(" expr ")" NL | letStmt | assignStmt | forStmt | whileStmt | ifStmt ;
 checks        = INDENT { check } DEDENT ;
-check         = call [ ".as" "(" accessName ")" ] ".matches" args NL | "matches" args NL
+check         = call [ ".as" "(" accessName ")" ] "." match args NL | match args NL
+match         = "matches" | "contains" | "excludes" ;
               | "error" "(" ident [ args ] ")" NL
               | "notification" "(" ident [ args ] [ "," "to" ":" expr ] ")" NL
               | "request" "(" TypeName "." ident [ args ] ")" NL

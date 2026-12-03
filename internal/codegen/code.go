@@ -392,7 +392,8 @@ func (fg *fgen) instr(in ir.Instr) error {
 			}
 		}
 		fs, err := fields(in.Names, all, resolve)
-		return withSite(op, bytecode.Site{Type: t, Method: bytecode.NoMethod, Func: bytecode.NoFunc, Args: fg.regs(in.Args), Fields: fs}, err)
+		// expect.matches of rows: Name is contains or excludes.
+		return withSite(op, bytecode.Site{Type: t, Method: bytecode.NoMethod, Func: bytecode.NoFunc, Args: fg.regs(in.Args), Fields: fs, Name: in.Aux}, err)
 	case ir.OpFind:
 		i, err := fg.find(in.Find)
 		if err != nil {

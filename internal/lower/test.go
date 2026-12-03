@@ -131,9 +131,13 @@ func (f *fn) thenItem(it ast.ThenItem, whenResult ir.Operand) {
 		if t.Call != nil {
 			result = f.testCall(t.Call)
 		}
-		v := types.Unwrap(f.resultType(t, result)).(*types.Value)
+		v, _ := types.Unwrap(f.resultType(t, result)).(*types.Value)
+		if t.Form != "" {
+			v, _ = sema.RowValue(f.resultType(t, result))
+		}
 		names, args := f.args(t.Fields, v.Decl.Fields, false)
-		f.emit(ir.Instr{Op: ir.OpExpectMatch, Sym: v.Decl.Name, Args: append([]ir.Operand{result}, args...), Names: names})
+		// Aux: contains or excludes, a check of the rows.
+		f.emit(ir.Instr{Op: ir.OpExpectMatch, Sym: v.Decl.Name, Args: append([]ir.Operand{result}, args...), Names: names, Aux: t.Form})
 	}
 }
 
@@ -142,8 +146,12 @@ func (f *fn) resultType(t *ast.ThenMatches, result ir.Operand) types.Type {
 	if t.Call != nil {
 		return f.l.info.Calls[t.Call.Call.(*ast.CallExpr)].Method.Result
 	}
-	name := f.f.Slots[result.Slot()].Type.Unwrap().Name
-	return &types.Value{Decl: f.l.info.Decls[name]}
+	st := f.f.Slots[result.Slot()].Type.Unwrap()
+	if t.Form != "" && st.Elem != nil {
+		// The rows of a page or a list.
+		return &types.List{Elem: &types.Value{Decl: f.l.info.Decls[st.Elem.Unwrap().Name]}}
+	}
+	return &types.Value{Decl: f.l.info.Decls[st.Name]}
 }
 
 // methodSym is "Type.name" of an error or a notification; the name for built-in errors.

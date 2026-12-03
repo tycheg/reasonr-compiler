@@ -28,7 +28,7 @@ var (
 		"request", "on", "check"}
 	stmtKeywords = []string{"let", "if", "else", "for", "while", "break", "continue", "return", "delete", "forget", "cancel"}
 	exprKeywords = []string{"none", "in", "true", "false", "new"}
-	testKeywords = []string{"given", "when", "then", "clock", "matches"}
+	testKeywords = []string{"given", "when", "then", "clock", "matches", "contains", "excludes"}
 	// annotations are the language's own annotations (RFC §6.5).
 	annotations  = []string{"personal", "was", "unique", "create", "title", "language", "platforms", "auto", "feature"}
 	typeKeywords = []string{"int", "bigint", "float", "decimal", "string", "bool", "uuid", "date", "time",

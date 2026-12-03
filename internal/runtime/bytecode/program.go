@@ -135,8 +135,11 @@ type Site struct {
 	// Fields are the numbers of the passed fields or parameters: upsert,
 	// expect.* and matches do not pass all of them. nil means all in order.
 	Fields []model.FieldRef
-	Name   string // the name of a built-in error (forbidden…) for expect.error with Type == 0
-	Role   string // test.cmd, test.query: the as role
+	// Name is the name of a built-in error (forbidden…) for expect.error
+	// with Type == 0; contains or excludes for expect.matches of the rows
+	// of a page or a list.
+	Name string
+	Role string // test.cmd, test.query: the as role
 	// Subjects are the personal data subjects of notify, error and request
 	// arguments (RFC §20).
 	Subjects []SiteSubject

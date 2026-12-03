@@ -52,7 +52,7 @@ none true false new
 ```
 id check on fake feature acl
 after hasErrors now today me caller schedule cancel self all
-given when then matches clock exclude
+given when then matches contains excludes clock exclude
 default back binds part children params inputs screens field input
 ```
 

@@ -19,6 +19,7 @@ var (
 	textNoSystem     = "no external system %q"
 	textMatchesQuery = "matches compares a query result, but when has no query call"
 	textMatchesValue = "matches compares value fields, but the query returns %s"
+	textMatchesRows  = "%s checks the rows of a page or a list of value objects, but the query returns %s"
 	textMatchesField = "%s has no field %q"
 )
 
@@ -219,13 +220,41 @@ func (b *body) thenItem(it ast.ThenItem, whenResult types.Type) {
 	}
 }
 
-// matches checks the fields in matches (field: value) by the result type.
+// matches checks the fields in matches (field: value) by the result type;
+// contains and excludes, by the type of its rows.
 func (b *body) matches(t *ast.ThenMatches, result types.Type) {
 	c := b.c
+	if t.Form != "" {
+		v, ok := RowValue(result)
+		if result != nil && !ok && !types.IsInvalid(result) {
+			c.bag.Add(diag.E0804, rangeOf(t.Fields), diag.Message{Format: textMatchesRows, Args: []any{t.Form, result.String()}})
+		}
+		b.matchFields(t, v, ok)
+		return
+	}
 	v, ok := result.(*types.Value)
 	if result != nil && !ok && !types.IsInvalid(result) {
 		c.bag.Add(diag.E0804, rangeOf(t.Fields), diag.Message{Format: textMatchesValue, Args: []any{result.String()}})
 	}
+	b.matchFields(t, v, ok)
+}
+
+// RowValue is the value object of the rows of a page or a list.
+func RowValue(t types.Type) (*types.Value, bool) {
+	var elem types.Type
+	switch x := t.(type) {
+	case *types.Page:
+		elem = x.Elem
+	case *types.List:
+		elem = x.Elem
+	}
+	v, ok := elem.(*types.Value)
+	return v, ok
+}
+
+// matchFields checks the written fields of value v.
+func (b *body) matchFields(t *ast.ThenMatches, v *types.Value, ok bool) {
+	c := b.c
 	for _, a := range t.Fields.Args {
 		if !ok || a.Name == nil {
 			b.expr(a.Value, nil)

@@ -91,10 +91,13 @@ const (
 	FailNoResult                               // the query result for matches is none
 	FailFake                                   // a command a fake called ended with errors (Step is the call, Actual the errors)
 	FailUI                                     // the action is not available in the UI: no applicable place (Message)
+	// FailRows: contains found no row with the fields (Actual: the rows),
+	// or excludes found one (Actual[0]); Expected is contains or excludes.
+	FailRows
 )
 
 var failureKindNames = [...]string{
-	"step", "fault", "missingError", "unexpectedError", "missingNotification", "missingRequest", "mismatch", "noResult", "fake", "ui",
+	"step", "fault", "missingError", "unexpectedError", "missingNotification", "missingRequest", "mismatch", "noResult", "fake", "ui", "rows",
 }
 
 func (k FailureKind) String() string { return failureKindNames[k] }
@@ -555,6 +558,10 @@ func (r *run) expectMatch(s *bytecode.Site, regs []model.Value) {
 	for i, arg := range s.Args[1:] {
 		items = append(items, ti.Fields[fieldOf(i)].Name+": "+r.show(regs[arg]))
 	}
+	if s.Name != "" {
+		r.expectRows(s, regs, ti, v, fieldOf, items)
+		return
+	}
 	step := t.query + " matches (" + strings.Join(items, ", ") + ")"
 	if v.Kind != model.KindRecord {
 		t.fail(Failure{Kind: FailNoResult, Step: step, Expected: ti.Name, Actual: []string{r.show(v)}})
@@ -571,6 +578,48 @@ func (r *run) expectMatch(s *bytecode.Site, regs []model.Value) {
 			got = vals[f]
 		}
 		t.fail(Failure{Kind: FailMismatch, Step: step, Field: ti.Fields[f].Name, Expected: r.show(regs[arg]), Actual: []string{r.show(got)}})
+	}
+}
+
+// expectRows checks the rows of a page or a list: contains — one row has the
+// fields' values, excludes — none has them.
+func (r *run) expectRows(s *bytecode.Site, regs []model.Value, ti *model.TypeInfo, v model.Value, fieldOf func(int) int, items []string) {
+	t := r.test
+	step := t.query + " " + s.Name + " (" + strings.Join(items, ", ") + ")"
+	var rows []model.Value
+	switch v.Kind {
+	case model.KindPage:
+		rows = r.a.Elems(r.a.Elems(v)[0])
+	case model.KindList:
+		rows = r.a.Elems(v)
+	default:
+		t.fail(Failure{Kind: FailNoResult, Step: step, Expected: "rows of " + ti.Name, Actual: []string{r.show(v)}})
+		return
+	}
+	found := -1
+	for k, row := range rows {
+		vals := r.a.Elems(row)
+		match := true
+		for i, arg := range s.Args[1:] {
+			if f := fieldOf(i); f >= len(vals) || !r.a.Equal(vals[f], regs[arg]) {
+				match = false
+				break
+			}
+		}
+		if match {
+			found = k
+			break
+		}
+	}
+	switch {
+	case s.Name == "contains" && found < 0:
+		shown := make([]string, 0, len(rows))
+		for _, row := range rows {
+			shown = append(shown, r.show(row))
+		}
+		t.fail(Failure{Kind: FailRows, Step: step, Expected: s.Name, Actual: shown})
+	case s.Name == "excludes" && found >= 0:
+		t.fail(Failure{Kind: FailRows, Step: step, Expected: s.Name, Actual: []string{r.show(rows[found])}})
 	}
 }
 

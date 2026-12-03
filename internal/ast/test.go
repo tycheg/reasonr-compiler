@@ -76,11 +76,22 @@ type ThenExpr struct {
 }
 
 // ThenMatches is [query call] matches (field: value, ...). Call == nil
-// compares the result of the query from the when section.
+// compares the result of the query from the when section. Form is
+// "contains" or "excludes" for a check of the rows of a page or a list:
+// one has the fields, none has them; "" is matches, of a value.
 type ThenMatches struct {
 	Call    *TestCall
 	Matches source.Pos
+	Form    string
 	Fields  *ArgList
+}
+
+// Word is the check's word: matches, contains or excludes.
+func (t *ThenMatches) Word() string {
+	if t.Form == "" {
+		return "matches"
+	}
+	return t.Form
 }
 
 func (b *GivenBlock) Pos() source.Pos { return b.Given }

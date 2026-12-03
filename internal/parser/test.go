@@ -251,8 +251,8 @@ func (p *parser) parseThenItem() ast.ThenItem {
 		p.expectClose(token.RPAREN)
 		p.expectNewline()
 		return t
-	case p.atWord("matches"):
-		t := &ast.ThenMatches{Matches: p.tok.Pos}
+	case p.atWord("matches"), p.atWord("contains"), p.atWord("excludes"):
+		t := &ast.ThenMatches{Matches: p.tok.Pos, Form: rowsForm(p.tok.Text)}
 		p.next()
 		t.Fields = p.parseArgs()
 		p.expectNewline()
@@ -264,7 +264,7 @@ func (p *parser) parseThenItem() ast.ThenItem {
 	if ok {
 		sel, ok2 = call.Fun.(*ast.SelectorExpr)
 	}
-	if !ok2 || sel.Safe || sel.Sel.Name != "matches" {
+	if !ok2 || sel.Safe || sel.Sel.Name != "matches" && sel.Sel.Name != "contains" && sel.Sel.Name != "excludes" {
 		if !isBad(x) {
 			p.errorExpected(wantMatches)
 		}
@@ -272,9 +272,17 @@ func (p *parser) parseThenItem() ast.ThenItem {
 		from, to := p.badSpan(from)
 		return &ast.BadStmt{From: from, To: to}
 	}
-	t := &ast.ThenMatches{Call: p.testCallOf(sel.X), Matches: sel.Sel.Pos(), Fields: call.Args}
+	t := &ast.ThenMatches{Call: p.testCallOf(sel.X), Matches: sel.Sel.Pos(), Form: rowsForm(sel.Sel.Name), Fields: call.Args}
 	p.expectNewline()
 	return t
+}
+
+// rowsForm is the form of a check of rows: contains or excludes; "" for matches.
+func rowsForm(word string) string {
+	if word == "matches" {
+		return ""
+	}
+	return word
 }
 
 // namedCall reads name or name(arguments) inside a check.

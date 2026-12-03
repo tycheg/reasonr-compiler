@@ -234,7 +234,7 @@ var Contextual = []string{
 	"id", "unique", "personal", "check", "timeout", "was", "on", "fake", "acl", "create",
 	"where", "sort", "page", "limit", "select", "desc", "all",
 	"after", "hasErrors", "now", "today", "me", "caller", "schedule", "self",
-	"given", "when", "then", "as", "matches", "time", "passes", "exclude", "because", "to",
+	"given", "when", "then", "as", "matches", "contains", "excludes", "time", "passes", "exclude", "because", "to",
 	"platforms", "language", "default", "auto", "back", "binds", "part", "children", "params", "inputs", "screens", "field", "input",
 }
 

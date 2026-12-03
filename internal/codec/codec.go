@@ -759,7 +759,7 @@ func (d *decoder) mapValue(t *model.Type, depth int) (model.Value, error) {
 }
 
 var (
-	pageFields = []model.FieldInfo{{Name: "items"}, {Name: "next"}}
+	pageFields = []model.FieldInfo{{Name: "items"}, {Name: "next"}, {Name: "totals"}, {Name: "total"}}
 	pageReq    = []model.FieldInfo{{Name: "size"}, {Name: "cursor"}, {Name: "number"}}
 )
 
@@ -767,12 +767,17 @@ func (d *decoder) page(t *model.Type, depth int) (model.Value, error) {
 	if t.Elem == nil {
 		return model.None, errorf("the page has no element type")
 	}
-	vals := [2]model.Value{}
-	seen := [2]bool{}
+	vals := [4]model.Value{}
+	seen := [4]bool{}
 	err := d.object(pageFields, func(i int) error {
 		tt := &optString
-		if i == 0 {
+		switch i {
+		case 0:
 			tt = &model.Type{Kind: model.KindList, Elem: t.Elem}
+		case 2:
+			tt = &pageTotals
+		case 3:
+			tt = &model.Type{Kind: model.KindInt}
 		}
 		v, err := d.value(tt, depth+1)
 		vals[i], seen[i] = v, true
@@ -787,6 +792,12 @@ func (d *decoder) page(t *model.Type, depth int) (model.Value, error) {
 	m := d.a.Mark()
 	d.a.Push(vals[0])
 	d.a.Push(vals[1])
+	if seen[2] || seen[3] {
+		d.a.Push(vals[2]) // the totals or none (plan 0026)
+	}
+	if seen[3] {
+		d.a.Push(vals[3]) // a numbered page's total
+	}
 	return d.a.End(model.KindPage, 0, m), nil
 }
 

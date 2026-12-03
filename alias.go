@@ -597,6 +597,8 @@ type TestResult = vm.TestResult
 
 const FailFake = vm.FailFake
 
+const FailRows = vm.FailRows
+
 const FailFault = vm.FailFault
 
 const FailMismatch = vm.FailMismatch

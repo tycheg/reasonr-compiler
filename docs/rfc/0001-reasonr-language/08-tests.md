@@ -20,6 +20,7 @@ Tests are written in the same language, in `*.test.rr` files. They check the sys
 - External requests are recorded. If the system has a fake (§18.1) and the test has created it, the fake carries out the request; otherwise the test calls the system's answer itself — a public command with its role.
 - **A fake cascade** finishes inside the step: `then` sees the notifications and external requests of every unit of work of the cascade ("contains"), and errors are compared only for the command of the `when` step. An error of a command a fake called fails the test (kind `fake`), like an error of a `given` step. More than 1000 units of work in a step's cascade is an execution fault: the fake and the model call each other endlessly.
 - `.matches(field: value, ...)` is a partial comparison of a value object: only the written fields are checked, nested value objects the same way.
+- `.contains(field: value, ...)` and `.excludes(field: value, ...)` check the rows of a page or a list of value objects: one row has the written values, or none has them. A page query in a test reads the first page (`size 20`).
 - **Errors are checked exactly:** the errors of the `when` step must equal those listed in `then` as a set. An unexpected error fails the test: an error cancels all the effects, and it is almost always a bug.
 - **Notifications and external requests — "contains":** each expected one must be among those sent by the `when` step; extra ones are fine. Only the written arguments are compared.
 - An error in a `given` step fails the test, naming the step.
@@ -468,7 +469,7 @@ test "An empty cost center is rejected"
     error(invalidCostCenter)
 ```
 
-A test calls a page query as a client does: `PageRequest` may be omitted, `size 20` by default (§7.2). `matches` compares only value objects, so the result of a list query is checked by the UI (the place is shown, the value is displayed), and the state by a query in `then`.
+A test calls a page query as a client does: `PageRequest` may be omitted, `size 20` by default (§7.2). `matches` compares value objects; the rows of a list query are checked with `contains` and `excludes`: `Ride.Board().as(dispatcher).contains(rideId: r1, status: booked)`.
 
 ### 27.4. Affected tests
 
