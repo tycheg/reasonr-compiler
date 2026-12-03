@@ -176,10 +176,11 @@ func (m *Module) Program(name string) (*Program, []*diag.Diagnostic, error) {
 	return m.program(name, false, nil)
 }
 
-// ProgramWith builds the test program like Program, without the fakes of
-// the external systems real names (by short name): the engine connects
-// them to their integrations in test mode (reasonrd dev --integrations),
-// so their queries reach the integration.
+// ProgramWith builds the test program like Program, without the fake
+// queries of the external systems real names (by short name): the engine
+// connects them to their integrations in test mode (reasonrd dev
+// --integrations), so their queries reach the integration. The rest of
+// their fakes stays: tests call it.
 func (m *Module) ProgramWith(name string, real []string) (*Program, []*diag.Diagnostic, error) {
 	return m.program(name, false, real)
 }
@@ -263,7 +264,8 @@ func (m *Module) program(name string, production bool, real []string) (*Program,
 
 // mergeFakes adds the members of fakes to copies of their external systems.
 // Fakes without a system with a role and repeated ones (errors on load,
-// checkFakeSystems) are skipped, and so are the fakes of the real systems.
+// checkFakeSystems) are skipped; so are the fake queries of the real
+// systems, whose queries stay external.
 func (p *Program) mergeFakes(fakes []*ast.FakeDecl, real []string) {
 	index := map[string]int{}
 	for i, d := range p.Decls {
@@ -277,9 +279,10 @@ func (p *Program) mergeFakes(fakes []*ast.FakeDecl, real []string) {
 	for _, f := range fakes {
 		name := p.key(f, f.Name.Name)
 		i, ok := index[name]
-		if !ok || p.Decls[i].(*ast.ExternalDecl).Access == nil || seen[name] || slices.Contains(real, f.Name.Name) {
+		if !ok || p.Decls[i].(*ast.ExternalDecl).Access == nil || seen[name] {
 			continue
 		}
+		isReal := slices.Contains(real, f.Name.Name)
 		seen[name] = true
 		base := p.Decls[i].(*ast.ExternalDecl)
 		cp := *base
@@ -288,6 +291,9 @@ func (p *Program) mergeFakes(fakes []*ast.FakeDecl, real []string) {
 			// A fake's query implements the external query of the same name
 			// (plan 0026): it takes the declaration's place.
 			if q, ok := m.(*ast.QueryDecl); ok && q.Body != nil {
+				if isReal && hasQuery(cp.Members, q.Name.Name) {
+					continue // the integration answers it
+				}
 				replaced := false
 				for k, bm := range cp.Members {
 					if bq, ok := bm.(*ast.QueryDecl); ok && bq.Body == nil && bq.Name.Name == q.Name.Name {
@@ -707,4 +713,14 @@ func members(d ast.Decl) []ast.Node {
 		}
 	}
 	return out
+}
+
+// hasQuery reports whether members declare an external query named name.
+func hasQuery(members []ast.Member, name string) bool {
+	for _, m := range members {
+		if q, ok := m.(*ast.QueryDecl); ok && q.Body == nil && q.Name.Name == name {
+			return true
+		}
+	}
+	return false
 }

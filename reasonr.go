@@ -31,9 +31,9 @@ type Options struct {
 	// performance scenarios and the fakes of external systems. Otherwise
 	// the production program.
 	Test bool
-	// Real are the external systems (by short name: Geocoder) that a test
-	// program leaves without fakes: the engine connects them to their
-	// integrations (reasonrd dev --integrations).
+	// Real are the external systems (by short name: Geocoder) whose
+	// queries a test program leaves to their integrations, without the
+	// fakes' answers: the engine connects them (reasonrd dev --integrations).
 	Real []string
 }
 
