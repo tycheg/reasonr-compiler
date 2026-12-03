@@ -105,8 +105,8 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 			m := a.Mark()
 			a.Push(regs[in.C])
 			a.Push(p[1])
-			if len(p) > 2 {
-				a.Push(p[2]) // the totals (plan 0026)
+			for _, x := range p[2:] {
+				a.Push(x) // the totals (plan 0026), the total of a numbered page
 			}
 			regs[in.A] = a.End(model.KindPage, 0, m)
 		case bytecode.OpInList, bytecode.OpInSet, bytecode.OpInMap:

@@ -252,11 +252,15 @@ func (r *run) validate(v model.Value, t *model.Type) (path, rule string, err err
 		}
 	case model.KindPageRequest:
 		e := r.a.Elems(v)
-		if len(e) != 2 || e[0].Kind != model.KindInt || e[1].Kind != model.KindNone && e[1].Kind != model.KindString {
+		if len(e) < 2 || len(e) > 3 || e[0].Kind != model.KindInt || e[1].Kind != model.KindNone && e[1].Kind != model.KindString ||
+			len(e) == 3 && e[2].Kind != model.KindInt {
 			return "", "type", nil
 		}
 		if n := e[0].Int(); n < 1 || n > maxPage {
 			return ".size", "range", nil
+		}
+		if len(e) == 3 && e[2].Int() < 1 {
+			return ".number", "range", nil
 		}
 	}
 	return "", "", nil

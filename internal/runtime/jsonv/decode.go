@@ -470,8 +470,8 @@ func (d *decoder) page(t *model.Type, depth int) (model.Value, error) {
 	if t.Elem == nil {
 		return model.None, errorf("the page has no element type")
 	}
-	items, next := model.None, model.None
-	seenItems, seenNext := false, false
+	items, next, totals, total := model.None, model.None, model.None, model.None
+	seenItems, seenNext, seenTotals, seenTotal := false, false, false, false
 	err := d.s.object(func(key string) error {
 		var err error
 		switch {
@@ -481,6 +481,12 @@ func (d *decoder) page(t *model.Type, depth int) (model.Value, error) {
 		case key == "next" && !seenNext:
 			next, err = d.value(&optString, depth+1)
 			seenNext = true
+		case key == "totals" && !seenTotals:
+			totals, err = d.value(&pageTotals, depth+1)
+			seenTotals = true
+		case key == "total" && !seenTotal:
+			total, err = d.value(&model.Type{Kind: model.KindInt}, depth+1)
+			seenTotal = true
 		default:
 			return errorf("extra page field %q", key)
 		}
@@ -495,12 +501,18 @@ func (d *decoder) page(t *model.Type, depth int) (model.Value, error) {
 	m := d.a.Mark()
 	d.a.Push(items)
 	d.a.Push(next)
+	if seenTotals || seenTotal {
+		d.a.Push(totals)
+	}
+	if seenTotal {
+		d.a.Push(total)
+	}
 	return d.a.End(model.KindPage, 0, m), nil
 }
 
 func (d *decoder) pageRequest(depth int) (model.Value, error) {
-	size, cursor := model.None, model.None
-	seenSize, seenCursor := false, false
+	size, cursor, number := model.None, model.None, model.None
+	seenSize, seenCursor, seenNumber := false, false, false
 	err := d.s.object(func(key string) error {
 		var err error
 		switch {
@@ -510,6 +522,9 @@ func (d *decoder) pageRequest(depth int) (model.Value, error) {
 		case key == "cursor" && !seenCursor:
 			cursor, err = d.value(&optString, depth+1)
 			seenCursor = true
+		case key == "number" && !seenNumber:
+			number, err = d.value(&model.Type{Kind: model.KindInt, Optional: true}, depth+1)
+			seenNumber = true
 		default:
 			return errorf("extra PageRequest field %q", key)
 		}
@@ -524,6 +539,9 @@ func (d *decoder) pageRequest(depth int) (model.Value, error) {
 	m := d.a.Mark()
 	d.a.Push(size)
 	d.a.Push(cursor)
+	if number.Kind == model.KindInt {
+		d.a.Push(number)
+	}
 	return d.a.End(model.KindPageRequest, 0, m), nil
 }
 

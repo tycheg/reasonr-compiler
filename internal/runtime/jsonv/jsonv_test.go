@@ -324,6 +324,22 @@ func TestCanonical(t *testing.T) {
 		a.Push(model.None)
 		return a.End(model.KindPageRequest, 0, m)
 	}
+	// A numbered page and its request: the total, no totals.
+	numbered := func() model.Value {
+		m := a.Mark()
+		a.Push(a.List())
+		a.Push(model.None)
+		a.Push(model.None)
+		a.Push(model.Int(41))
+		return a.End(model.KindPage, 0, m)
+	}
+	pageNum := func() model.Value {
+		m := a.Mark()
+		a.Push(model.Int(20))
+		a.Push(model.None)
+		a.Push(model.Int(3))
+		return a.End(model.KindPageRequest, 0, m)
+	}
 	mapOf := func(vals ...model.Value) model.Value {
 		m := a.Mark()
 		for _, v := range vals {
@@ -368,6 +384,8 @@ func TestCanonical(t *testing.T) {
 		{s.Types[tDoc-1].Fields[20].Type, mapOf(model.Int(3), model.None), `[[3,null]]`},
 		{model.Type{Kind: model.KindPage, Elem: ptr(ref(model.KindRecord, tPoint))}, page(), `{"items":[{"x":"190.5","y":"1"}],"next":"c1"}`},
 		{typ(model.KindPageRequest), pageReq(), `{"size":20,"cursor":null}`},
+		{model.Type{Kind: model.KindPage, Elem: ptr(ref(model.KindRecord, tPoint))}, numbered(), `{"items":[],"next":null,"total":41}`},
+		{typ(model.KindPageRequest), pageNum(), `{"size":20,"cursor":null,"number":3}`},
 	} {
 		got, err := c.Append(nil, a, c2.t, c2.v)
 		if err != nil || string(got) != c2.want {

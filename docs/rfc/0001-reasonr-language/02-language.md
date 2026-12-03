@@ -122,8 +122,8 @@ The syntax of v0.2 — trailing words such as `personal`, `unique phoneTaken`, `
 | `set<T>` | `[]` | Set |
 | `map<K, V>` | `[:]` | Map |
 | `T?` | `none` | Optional type |
-| `page<T>` | — | A page of query results (`items list<T>`, `next string?`) |
-| `PageRequest` | `size 20` | A page request (`size int`, `cursor string?`) |
+| `page<T>` | — | A page of query results (`items list<T>`, `next string?`; a numbered page has `total int` and no `next`) |
+| `PageRequest` | `size 20` | A page request (`size int`, `cursor string?`, `number int?`: a numbered page instead of the cursor's) |
 | `<Entity>.Id` | **none** | The identifier type of an entity: `Order.Id`, `Driver.Id` |
 | `Timer.Id` | **none** | Timer identifier |
 

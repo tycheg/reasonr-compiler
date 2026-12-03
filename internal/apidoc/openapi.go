@@ -268,10 +268,12 @@ func (g *oaGen) schema(t model.Type) any {
 		return obj{"type": "object", "required": []string{"items", "next"}, "properties": obj{
 			"items": obj{"type": "array", "items": g.schema(*t.Elem)},
 			"next":  obj{"anyOf": []any{obj{"type": "string"}, obj{"type": "null"}}, "description": "Cursor of the next page"},
+			"total": obj{"type": "integer", "description": "A numbered page: the count of the records found, at most 1000"},
 		}}
 	case model.KindPageRequest:
 		return obj{"type": "object", "required": []string{"size"}, "properties": obj{
-			"size": obj{"type": "integer", "minimum": 1, "maximum": 100}, "cursor": obj{"anyOf": []any{obj{"type": "string"}, obj{"type": "null"}}}}}
+			"size": obj{"type": "integer", "minimum": 1, "maximum": 100}, "cursor": obj{"anyOf": []any{obj{"type": "string"}, obj{"type": "null"}}},
+			"number": obj{"type": "integer", "minimum": 1, "description": "A numbered page instead of the cursor's: the first 1000 records are reached"}}}
 	}
 	return obj{}
 }

@@ -168,6 +168,9 @@ type UIArg struct {
 	// value itself in canonical JSON if it is a constant.
 	Default bool            `json:"default,omitempty"`
 	Value   json.RawMessage `json:"value,omitempty"`
+	// Sort: the input chooses the query's order among its @sorts (plan
+	// 0026); a table's column headers set it.
+	Sort bool `json:"sort,omitempty"`
 }
 
 // UIExpr is an expression the server evaluates (decision 4): a bytecode

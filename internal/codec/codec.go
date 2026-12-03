@@ -266,10 +266,20 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 		e.w.End()
 	case model.KindPage:
 		s := e.a.Elems(v)
-		if len(s) < 2 || len(s) > 3 || t.Elem == nil {
+		if len(s) < 2 || len(s) > 4 || t.Elem == nil {
 			return errorf("invalid page")
 		}
-		e.w.Object(len(s))
+		// totals (plan 0026) and total (a numbered page) are optional.
+		totals := len(s) > 2 && s[2].Kind != model.KindNone
+		total := len(s) > 3 && s[3].Kind == model.KindInt
+		n := 2
+		if totals {
+			n++
+		}
+		if total {
+			n++
+		}
+		e.w.Object(n)
 		e.w.Field("items", 1)
 		if err := e.value(&model.Type{Kind: model.KindList, Elem: t.Elem}, s[0], depth+1); err != nil {
 			return at(err, "items")
@@ -278,24 +288,38 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 		if err := e.value(&optString, s[1], depth+1); err != nil {
 			return at(err, "next")
 		}
-		if len(s) == 3 {
+		if totals {
 			e.w.Field("totals", 3)
 			if err := e.value(&pageTotals, s[2], depth+1); err != nil {
 				return at(err, "totals")
 			}
 		}
+		if total {
+			e.w.Field("total", 4)
+			e.w.Int(s[3].Int())
+		}
 		e.w.End()
 	case model.KindPageRequest:
 		s := e.a.Elems(v)
-		if len(s) != 2 || s[0].Kind != model.KindInt {
+		if len(s) < 2 || len(s) > 3 || s[0].Kind != model.KindInt {
 			return errorf("invalid PageRequest")
 		}
-		e.w.Object(2)
+		// number: a numbered page instead of the cursor's.
+		number := len(s) > 2 && s[2].Kind == model.KindInt
+		if number {
+			e.w.Object(3)
+		} else {
+			e.w.Object(2)
+		}
 		e.w.Field("size", 1)
 		e.w.Int(s[0].Int())
 		e.w.Field("cursor", 2)
 		if err := e.value(&optString, s[1], depth+1); err != nil {
 			return at(err, "cursor")
+		}
+		if number {
+			e.w.Field("number", 3)
+			e.w.Int(s[2].Int())
 		}
 		e.w.End()
 	default:
@@ -304,7 +328,10 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 	return nil
 }
 
-var optString = model.Type{Kind: model.KindString, Optional: true}
+var (
+	optString = model.Type{Kind: model.KindString, Optional: true}
+	optInt    = model.Type{Kind: model.KindInt, Optional: true}
+)
 
 func (e *encoder) fields(fields []model.FieldInfo, v model.Value, depth int) error {
 	if v.Kind != model.KindRecord {
@@ -733,7 +760,7 @@ func (d *decoder) mapValue(t *model.Type, depth int) (model.Value, error) {
 
 var (
 	pageFields = []model.FieldInfo{{Name: "items"}, {Name: "next"}}
-	pageReq    = []model.FieldInfo{{Name: "size"}, {Name: "cursor"}}
+	pageReq    = []model.FieldInfo{{Name: "size"}, {Name: "cursor"}, {Name: "number"}}
 )
 
 func (d *decoder) page(t *model.Type, depth int) (model.Value, error) {
@@ -764,12 +791,15 @@ func (d *decoder) page(t *model.Type, depth int) (model.Value, error) {
 }
 
 func (d *decoder) pageRequest(depth int) (model.Value, error) {
-	vals := [2]model.Value{}
-	seen := [2]bool{}
+	vals := [3]model.Value{}
+	seen := [3]bool{}
 	err := d.object(pageReq, func(i int) error {
 		tt := &optString
-		if i == 0 {
+		switch i {
+		case 0:
 			tt = &model.Type{Kind: model.KindInt}
+		case 2:
+			tt = &optInt
 		}
 		v, err := d.value(tt, depth+1)
 		vals[i], seen[i] = v, true
@@ -784,6 +814,9 @@ func (d *decoder) pageRequest(depth int) (model.Value, error) {
 	m := d.a.Mark()
 	d.a.Push(vals[0])
 	d.a.Push(vals[1])
+	if vals[2].Kind == model.KindInt {
+		d.a.Push(vals[2])
+	}
 	return d.a.End(model.KindPageRequest, 0, m), nil
 }
 

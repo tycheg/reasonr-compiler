@@ -3540,6 +3540,18 @@
       "bindType": "V"
     },
     {
+      "name": "PointInput",
+      "std": true,
+      "vars": [
+        {
+          "name": "V",
+          "constraint": "value"
+        }
+      ],
+      "binds": "input",
+      "bindType": "V"
+    },
+    {
       "name": "Chart",
       "std": true,
       "vars": [
@@ -3639,6 +3651,12 @@
       ],
       "binds": "field",
       "bindType": "T"
+    },
+    {
+      "name": "Color",
+      "std": true,
+      "binds": "field",
+      "bindType": "string"
     },
     {
       "name": "FileLink",
@@ -3808,6 +3826,12 @@
     },
     {
       "name": "PhoneInput",
+      "std": true,
+      "binds": "input",
+      "bindType": "string"
+    },
+    {
+      "name": "ColorInput",
       "std": true,
       "binds": "input",
       "bindType": "string"

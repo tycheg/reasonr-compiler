@@ -223,7 +223,7 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 		return e.mapValue(t, v, depth)
 	case model.KindPage:
 		s := e.a.Elems(v)
-		if len(s) != 2 || t.Elem == nil {
+		if len(s) < 2 || len(s) > 4 || t.Elem == nil {
 			return errorf("invalid page")
 		}
 		e.buf = append(e.buf, `{"items":`...)
@@ -234,16 +234,28 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 		if err := e.value(&optString, s[1], depth+1); err != nil {
 			return at(err, "next")
 		}
+		if len(s) > 2 && s[2].Kind != model.KindNone {
+			e.buf = append(e.buf, `,"totals":`...)
+			if err := e.value(&pageTotals, s[2], depth+1); err != nil {
+				return at(err, "totals")
+			}
+		}
+		if len(s) > 3 && s[3].Kind == model.KindInt {
+			e.buf = strconv.AppendInt(append(e.buf, `,"total":`...), s[3].Int(), 10)
+		}
 		e.buf = append(e.buf, '}')
 	case model.KindPageRequest:
 		s := e.a.Elems(v)
-		if len(s) != 2 || s[0].Kind != model.KindInt {
+		if len(s) < 2 || len(s) > 3 || s[0].Kind != model.KindInt {
 			return errorf("invalid PageRequest")
 		}
 		e.buf = strconv.AppendInt(append(e.buf, `{"size":`...), s[0].Int(), 10)
 		e.buf = append(e.buf, `,"cursor":`...)
 		if err := e.value(&optString, s[1], depth+1); err != nil {
 			return at(err, "cursor")
+		}
+		if len(s) > 2 && s[2].Kind == model.KindInt {
+			e.buf = strconv.AppendInt(append(e.buf, `,"number":`...), s[2].Int(), 10)
 		}
 		e.buf = append(e.buf, '}')
 	default:
@@ -253,6 +265,10 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 }
 
 var optString = model.Type{Kind: model.KindString, Optional: true}
+
+// pageTotals is the type of a page's totals (plan 0026): a count by the
+// name of an enumeration value.
+var pageTotals = model.Type{Kind: model.KindMap, Key: &model.Type{Kind: model.KindString}, Elem: &model.Type{Kind: model.KindInt}}
 
 // timeLayout is a time of day: the fraction of seconds has significant digits only.
 const timeLayout = "15:04:05.999999999"

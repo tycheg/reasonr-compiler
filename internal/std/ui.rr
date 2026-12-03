@@ -83,6 +83,11 @@ primitive CellMap<Row>(cell field<Row>, amount field<Row> = none)
 primitive PolygonEditor<V value>
   binds(input V)
 
+## Choosing a point on a map: a value with the fields lat and lon, floats;
+## a click or a drag of the marker moves it
+primitive PointInput<V value>
+  binds(input V)
+
 ## A bar chart of a query's rows: a bar per row, labeled by label and
 ## sized by amount (plan 0032)
 primitive Chart<Row>(label field<Row>, amount field<Row>)
@@ -119,6 +124,10 @@ primitive Countdown
 ## A number as a large tile with its caption (plan 0032)
 primitive KpiTile<T>
   binds(field T)
+
+## A color written as a hex code (#1677FF): a swatch and the code
+primitive Color
+  binds(field string)
 
 ## A file: its name, size and a link to its content (plan 0028)
 primitive FileLink
@@ -211,6 +220,10 @@ primitive FileInput
 
 ## A phone number
 primitive PhoneInput
+  binds(input string)
+
+## A color as a hex code (#1677FF): a palette and the code
+primitive ColorInput
   binds(input string)
 
 ## An amount of money in a currency, such as EUR

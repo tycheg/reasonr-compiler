@@ -9,9 +9,11 @@ import (
 	"encoding/json"
 	"math/big"
 	"sort"
+	"strings"
 
 	"github.com/tycheg/reasonr-compiler/internal/constant"
 	"github.com/tycheg/reasonr-compiler/internal/model"
+	"github.com/tycheg/reasonr-compiler/internal/module"
 	"github.com/tycheg/reasonr-compiler/internal/sema"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
@@ -172,6 +174,13 @@ func (b *builder) bind(owner *types.Decl, m *types.Method, args []*sema.Arg) *mo
 	out := &model.UIBind{Type: owner.Name, Method: m.Name, Command: m.Kind == types.Command, Args: b.args(args)}
 	if m.Kind == types.Query {
 		out.Result = m.Result.String()
+		// The parameter of the query's @sorts enumeration chooses its order.
+		sorts := module.SortsEnum(owner.Name[strings.LastIndex(owner.Name, ".")+1:], m.Name)
+		for i := range out.Args {
+			if t := strings.TrimSuffix(out.Args[i].Type, "?"); out.Args[i].Input && (t == sorts || strings.HasSuffix(t, "."+sorts)) {
+				out.Args[i].Sort = true
+			}
+		}
 	}
 	return out
 }

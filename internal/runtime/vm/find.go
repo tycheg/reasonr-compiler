@@ -59,11 +59,17 @@ func (r *run) find(fd *bytecode.Find, regs []model.Value) (model.Value, error) {
 			s.Index = model.IndexRef(c.Index)
 		}
 	}
+	number := 0
 	if fd.Page != bytecode.NoReg {
 		pr := r.a.Elems(regs[fd.Page])
 		s.Page, s.Size, s.Cursor = true, int(pr[0].Int()), pr[1]
 		if s.Size < 1 || s.Size > maxPage {
 			return model.None, fmt.Errorf("%w: page size %d", ErrLimit, s.Size)
+		}
+		if len(pr) > 2 && pr[2].Kind == model.KindInt {
+			if number = int(pr[2].Int()); number < 1 {
+				return model.None, fmt.Errorf("%w: page number %d", ErrLimit, number)
+			}
 		}
 	}
 	if fd.Limit != bytecode.NoReg {
@@ -72,7 +78,14 @@ func (r *run) find(fd *bytecode.Find, regs []model.Value) (model.Value, error) {
 			return model.None, fmt.Errorf("%w: limit %d", ErrLimit, s.Limit)
 		}
 	}
-	rows, err := r.env.Find(r.ctx, r.a, s)
+	var rows model.Rows
+	var total model.Value
+	var err error
+	if number > 0 {
+		rows, total, err = r.numbered(s, number)
+	} else {
+		rows, err = r.env.Find(r.ctx, r.a, s)
+	}
 	if err != nil {
 		return model.None, fmt.Errorf("Env.Find: %w", err)
 	}
@@ -91,10 +104,52 @@ func (r *run) find(fd *bytecode.Find, regs []model.Value) (model.Value, error) {
 	m := r.a.Mark()
 	r.a.Push(rows.Records)
 	r.a.Push(rows.Next)
-	if fd.Totals != nil {
-		r.a.Push(totals)
+	if fd.Totals != nil || number > 0 {
+		r.a.Push(totals) // none without .totals
+	}
+	if number > 0 {
+		r.a.Push(total)
 	}
 	return r.a.End(model.KindPage, 0, m), nil
+}
+
+// PagesLimit bounds numbered pages: they reach the first 1,000 records of a
+// search, and a larger total reads as the limit, as a count of .totals does.
+const PagesLimit = TotalsLimit
+
+// numbered reads page number of search s (a table with page numbers): the
+// records up to its end, bounded by PagesLimit, without the cursor's
+// keyset; the page has no next cursor and its total is the records' count
+// under the same conditions.
+func (r *run) numbered(s *model.FindSpec, number int) (model.Rows, model.Value, error) {
+	start := (number - 1) * s.Size
+	q := *s
+	q.Page, q.Cursor, q.Limit = false, model.None, min(start+s.Size, PagesLimit)
+	found, err := r.env.Find(r.ctx, r.a, &q)
+	if err != nil {
+		return model.Rows{}, model.None, err
+	}
+	var all []model.Value
+	if found.Records.Kind == model.KindList {
+		all = r.a.Elems(found.Records)
+	}
+	count := len(all)
+	if count == q.Limit && q.Limit < PagesLimit {
+		// The page is full: the count reads on to the limit.
+		q.Limit = PagesLimit
+		more, err := r.env.Find(r.ctx, r.a, &q)
+		if err != nil {
+			return model.Rows{}, model.None, err
+		}
+		if more.Records.Kind == model.KindList {
+			count = len(r.a.Elems(more.Records))
+		}
+	}
+	m := r.a.Mark()
+	for i := start; i < len(all); i++ {
+		r.a.Push(all[i])
+	}
+	return model.Rows{Records: r.a.End(model.KindList, 0, m), Next: model.None}, model.Int(int64(count)), nil
 }
 
 // TotalsLimit bounds each count of .totals (plan 0026): a larger count

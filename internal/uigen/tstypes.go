@@ -210,7 +210,7 @@ func (g *tsGen) ts(t string) string {
 	case "value":
 		return "Record<string, unknown>"
 	case "PageRequest":
-		return "{ size: number; cursor: string | null }"
+		return "{ size: number; cursor: string | null; number?: number }"
 	}
 	if strings.HasSuffix(t, ".Id") || g.vars[t] {
 		if g.vars[t] {

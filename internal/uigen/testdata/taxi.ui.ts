@@ -272,6 +272,14 @@ export interface PolygonEditorProps<V> {
   rr: RR;
 }
 
+export interface PointInputProps<V> {
+  value: V;
+  onChange(value: V): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
 export interface ChartProps<Row> {
   data: Array<Row>;
   loading: boolean;
@@ -320,6 +328,12 @@ export interface CountdownProps {
 
 export interface KpiTileProps<T> {
   value: T;
+  caption?: string;
+  rr: RR;
+}
+
+export interface ColorProps {
+  value: string;
   caption?: string;
   rr: RR;
 }
@@ -475,6 +489,14 @@ export interface FileInputProps {
 }
 
 export interface PhoneInputProps {
+  value: string;
+  onChange(value: string): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface ColorInputProps {
   value: string;
   onChange(value: string): void;
   error?: string;

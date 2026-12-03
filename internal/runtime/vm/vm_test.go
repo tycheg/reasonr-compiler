@@ -26,6 +26,15 @@ func pageReq(a *model.Arena, size int64, cursor string) model.Value {
 	return a.End(model.KindPageRequest, 0, m)
 }
 
+// pageNum is PageRequest(size, number: n) in arena a: a numbered page.
+func pageNum(a *model.Arena, size, n int64) model.Value {
+	m := a.Mark()
+	a.Push(model.Int(size))
+	a.Push(model.None)
+	a.Push(model.Int(n))
+	return a.End(model.KindPageRequest, 0, m)
+}
+
 func (f *fixture) expect(out *model.QueryOutcome, err error, want string) {
 	f.t.Helper()
 	if err != nil {
@@ -75,6 +84,30 @@ func TestBankQueries(t *testing.T) {
 	if _, err := f.query("Account", "Details", f.actor("Client", c1), acc(1)); err == nil || !strings.Contains(err.Error(), "database unavailable") {
 		t.Errorf("Env failure: %v", err)
 	}
+}
+
+// TestNumberedPages: a page by its number has the records of that page and
+// the total under the same conditions, and no next cursor.
+func TestNumberedPages(t *testing.T) {
+	f := load(t, example("bank"), "")
+	a := f.env.a
+	c1, c2 := f.id("Client", 1), f.id("Client", 2)
+	acc := func(n byte) model.Value { return f.id("Account", n) }
+	for n := byte(1); n <= 5; n++ {
+		f.put("Account", acc(n), map[string]model.Value{"owner": c1, "balance": decimal(string('0' + n))})
+	}
+	f.put("Account", acc(6), map[string]model.Value{"owner": c2, "balance": decimal("6")})
+	row := func(n byte) string {
+		return "AccountRow(accountId: 00000000-0000-0000-0000-00000000000" + string('0'+n) + ", balance: " + string('0'+n) + ", frozen: false)"
+	}
+	out, err := f.query("Account", "MyAccounts", f.actor("Client", c1), pageNum(a, 2, 1))
+	f.expect(out, err, "[["+row(1)+", "+row(2)+"], none, none, 5]")
+	out, err = f.query("Account", "MyAccounts", f.actor("Client", c1), pageNum(a, 2, 3))
+	f.expect(out, err, "[["+row(5)+"], none, none, 5]")
+	out, err = f.query("Account", "MyAccounts", f.actor("Client", c1), pageNum(a, 2, 4))
+	f.expect(out, err, "[[], none, none, 5]")
+	out, err = f.query("Account", "MyAccounts", f.actor("Client", c1), pageNum(a, 2, 0))
+	f.expect(out, err, "error invalidArgument[pageReq.number, range]")
 }
 
 func TestTaxiQueries(t *testing.T) {
