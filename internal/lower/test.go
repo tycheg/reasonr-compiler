@@ -17,6 +17,10 @@ func (l *lowerer) test(d *ast.TestDecl, fixtures []*ast.LetStmt) {
 		nodes = append(nodes, s)
 	}
 	f.prologue(nodes...)
+	// A clock(…) step moves the scenario clock: now and today are read
+	// where they occur.
+	delete(f.builtins, "now")
+	delete(f.builtins, "today")
 	if d.Features != nil {
 		f.at(d.Features.Pos())
 		for _, name := range f.l.info.TestFeatures[d] {

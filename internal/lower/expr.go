@@ -121,6 +121,10 @@ func (f *fn) ident(id *ast.Ident) ir.Operand {
 			return ir.SlotOp(s)
 		}
 		switch o.Name {
+		case "now":
+			return f.value(irType(o.Type), ir.Instr{Op: ir.OpNow})
+		case "today":
+			return f.value(irType(o.Type), ir.Instr{Op: ir.OpToday})
 		case "hasErrors":
 			return f.value(ir.Basic(ir.TBool), ir.Instr{Op: ir.OpHasErrors})
 		case "after":
