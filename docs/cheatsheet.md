@@ -377,7 +377,7 @@ app(dispatcher, admin) Dispatch
 
 | Group | Primitives |
 |---|---|
-| Navigation | `Menu`, `Tabs`, `Link`, `Toolbar`, `Row`, `Stack`, `Section` |
+| Navigation | `Menu` (search and pins by the runtime), `MenuGroup(collapsed)`, `Tabs`, `Link`, `Toolbar`, `Row`, `Stack`, `Section` |
 | Data | `Table<Row>(size, live, tone, pages)`, `List<Row>`, `Card<V>`, `Timeline<Row>`, `Chart<Row>(label, amount)`, `Map`, `RouteMap`, `ZoneMap`, `CellMap`, `PolygonEditor` |
 | Field display | `Text`, `Tag`, `DateTime`, `StateBadge`, `Stepper`, `Countdown`, `KpiTile`, `Color`, `FileLink`, `Gallery`, `AudioPlayer`, `Fields`, `Items` |
 | Commands | `Form`, `Edit` (button + dialog), `Confirm`, `Button` |

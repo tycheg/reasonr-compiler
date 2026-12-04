@@ -3244,6 +3244,21 @@
       }
     },
     {
+      "name": "MenuGroup",
+      "std": true,
+      "params": [
+        {
+          "name": "collapsed",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
+        }
+      ],
+      "children": {
+        "binds": "screens"
+      }
+    },
+    {
       "name": "Tabs",
       "std": true,
       "children": {

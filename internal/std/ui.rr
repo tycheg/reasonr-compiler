@@ -3,8 +3,14 @@
 
 # Navigation and layout
 
-## The app menu: its items are screens
+## The app menu: its items are screens and groups of them. The runtime adds
+## a search over the items and the user's pinned ones, reordered by dragging
 primitive Menu
+  children(screens)
+
+## A group of menu items: the screens people use about as often. A rarely
+## used group starts collapsed
+primitive MenuGroup(collapsed bool = false)
   children(screens)
 
 ## Tabs: each is a screen

@@ -127,6 +127,13 @@ export interface MenuProps {
   rr: RR;
 }
 
+export interface MenuGroupProps {
+  caption?: string;
+  collapsed: boolean;
+  children: Item[];
+  rr: RR;
+}
+
 export interface TabsProps {
   caption?: string;
   children: Item[];

@@ -734,7 +734,7 @@ The catalog is declared in the compiler (file `std/ui.rr`, implicitly part of ev
 
 | Group | Primitives |
 |---|---|
-| Navigation and layout | `Menu`, `Tabs` (`children(screens)`), `Link` (`binds(screen)`), `Toolbar`, `Row`, `Stack`, `Section` |
+| Navigation and layout | `Menu`, `Tabs` (`children(screens)`), `MenuGroup(collapsed)` (screens used about as often, inside `Menu`; a rare group starts collapsed), `Link` (`binds(screen)`), `Toolbar`, `Row`, `Stack`, `Section`. The web runtime's menu has a search over its items and the items the user pins, reordered by dragging and kept in the browser |
 | Data | `Table<Row>` (`binds(page<Row>)`; `Filters`, `Columns`, `RowActions`, `open`; pages by number with the total, or a More button with `pages: false`; a column whose name is an order of the query's `@sorts` sorts by a click on its header, and `<name>Desc` is its reverse), `List<Row>` (`binds(page<Row> \| list<Row>)`; children per row, `RowActions`, `open`), `Card<V value>` (`binds(V)`; children are fields, `Actions`) |
 | Data over time | `Timeline<Row>` (`binds(page<Row> \| list<Row>)`; children per row, in time order, such as an aggregate's history), `Chart<Row>(label, amount)` (`binds(list<Row>)`; a bar per row) |
 | Field display | `Text<T>`, `Tag<E enum>`, `DateTime` (`timestamp`), `Fields<V value>` (nested fields), `Items<T>` (`list<T> \| set<T>`), `StateBadge<E enum>` (a machine's state with a tone by its place), `Stepper<E enum>` (every state, the current one marked), `Countdown` (`timestamp`, ticking), `KpiTile<T>` (a large number), `Color` (`string`: a hex code with its swatch), `FileLink` (`file`), `Gallery` (`list<file>`) — `binds(field …)` |
