@@ -445,6 +445,7 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 			r := g.typ(m.Result)
 			mi.Result = &r
 		}
+		mi.Title = sema.Title(m)
 		switch n := m.Node.(type) {
 		case *ast.CommandDecl:
 			mi.Access = g.access(n.Access, mi.Public)

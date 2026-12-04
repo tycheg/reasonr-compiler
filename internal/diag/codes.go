@@ -486,7 +486,7 @@ var (
 		"history(id, pageReq) is written in a query of an aggregate or an actor that returns page<Row>: %s")
 	E1276 = errorSpec("E1276",
 		"invalid history row",
-		"field %s of history row %s: a history row has only name string, at timestamp and args map<string, string>")
+		"field %s of history row %s: a history row has only name string, text string, at timestamp and args map<string, string>")
 	E1230 = errorSpec("E1230",
 		"external query outside a query",
 		"%s is an external query, called in %s: an external system is called from queries, layouts and prepare, never from a unit of work")

@@ -1,8 +1,10 @@
 package vm
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
+	"unicode"
 
 	"github.com/tycheg/reasonr-compiler/internal/model"
 	"github.com/tycheg/reasonr-compiler/internal/runtime/bytecode"
@@ -54,6 +56,8 @@ func (r *run) history(owner model.TypeRef, s *bytecode.Site, regs []model.Value)
 			switch f.Name {
 			case "name":
 				a.Push(a.String(e.Event))
+			case "text":
+				a.Push(a.String(eventText(r.m.schema.Type(owner), e)))
 			case "at":
 				a.Push(model.Timestamp(e.At))
 			case "args":
@@ -80,4 +84,74 @@ func (r *run) history(owner model.TypeRef, s *bytecode.Site, regs []model.Value)
 		a.Push(a.String(next))
 	}
 	return a.End(model.KindPage, 0, page), nil
+}
+
+// eventText is what happened as people read it: the event's @title with
+// its arguments, or its name in words (movedToBase: Moved to base).
+func eventText(owner *model.TypeInfo, e *model.HistoryEntry) string {
+	title := ""
+	if owner != nil {
+		for i := range owner.Methods {
+			if mi := &owner.Methods[i]; mi.Kind == model.MethodEvent && mi.Name == e.Event {
+				title = mi.Title
+			}
+		}
+	}
+	if title == "" {
+		return Words(e.Event[strings.LastIndex(e.Event, ".")+1:])
+	}
+	args := map[string]string{}
+	for _, arg := range e.Args {
+		// A history argument is a string as it is, other values canonical
+		// JSON: an identifier or a date reads without its quotes.
+		v := arg.Value
+		var s string
+		if strings.HasPrefix(v, `"`) && json.Unmarshal([]byte(v), &s) == nil {
+			v = s
+		}
+		args[arg.Name] = v
+	}
+	return Fill(title, func(name string) (string, bool) {
+		v, ok := args[name]
+		return v, ok
+	})
+}
+
+// Fill substitutes the {parameter} placeholders of a @title text; a
+// placeholder value does not know stays as it is.
+func Fill(text string, value func(name string) (string, bool)) string {
+	var b strings.Builder
+	for {
+		i := strings.IndexByte(text, '{')
+		j := strings.IndexByte(text[i+1:], '}')
+		if i < 0 || j < 0 {
+			b.WriteString(text)
+			return b.String()
+		}
+		name := text[i+1 : i+1+j]
+		b.WriteString(text[:i])
+		if v, ok := value(name); ok {
+			b.WriteString(v)
+		} else {
+			b.WriteString("{" + name + "}")
+		}
+		text = text[i+j+2:]
+	}
+}
+
+// Words is a name in words: movedToBase — Moved to base.
+func Words(name string) string {
+	var b strings.Builder
+	for i, c := range name {
+		switch {
+		case i == 0:
+			b.WriteRune(unicode.ToUpper(c))
+		case unicode.IsUpper(c):
+			b.WriteByte(' ')
+			b.WriteRune(unicode.ToLower(c))
+		default:
+			b.WriteRune(c)
+		}
+	}
+	return b.String()
 }

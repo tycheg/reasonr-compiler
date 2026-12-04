@@ -62,6 +62,25 @@ func (p *parser) titleOf(anns *annotations) *ast.BasicLit {
 	return nil
 }
 
+// memberTitle takes @title("…") of a command, an event, an error or a
+// notification: a string, its parameters in braces ("Approved as {callSign}").
+func (p *parser) memberTitle(anns *annotations) ast.Expr {
+	t := anns.take("title")
+	if t == nil {
+		return nil
+	}
+	switch x := annArg(t, 0).(type) {
+	case *ast.BasicLit:
+		if x.Kind == token.STRING {
+			return x
+		}
+	case *ast.InterpString:
+		return x
+	}
+	p.error(source.Range{Start: t.Pos(), End: t.End()}, diag.E0012, wantString, "@title")
+	return nil
+}
+
 func (p *parser) parseAppItem() ast.AppItem {
 	switch {
 	case p.atWord("language") && p.peek(1).Kind == token.IDENT, p.atWord("platforms") && p.peek(1).Kind == token.IDENT:

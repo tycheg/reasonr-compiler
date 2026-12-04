@@ -58,7 +58,10 @@ type CommandDecl struct {
 	// versions (… was Cancel, RFC §31.3.1); nil when none.
 	Was *Ident
 	// When is the guard @when(…) of a state machine (plan 0031), or nil.
-	When   *Annotation
+	When *Annotation
+	// Title is @title("…"): the call as people read it, its parameters in
+	// braces; a *BasicLit or an *InterpString, nil when none.
+	Title  Expr
 	Params *ParamList
 	Body   *Block
 }
@@ -66,6 +69,7 @@ type CommandDecl struct {
 // EventDecl is an event; the body is optional.
 type EventDecl struct {
 	Doc    *CommentGroup
+	Title  Expr // @title("…"), what happened as people read it; or nil
 	Event  source.Pos
 	Name   *Ident
 	Params *ParamList
@@ -75,6 +79,7 @@ type EventDecl struct {
 // NotificationDecl is a notification.
 type NotificationDecl struct {
 	Doc          *CommentGroup
+	Title        Expr // @title("…"), the text people get; or nil
 	Notification source.Pos
 	Name         *Ident
 	Params       *ParamList
@@ -83,6 +88,7 @@ type NotificationDecl struct {
 // ErrorDecl is an error; the parameters are optional.
 type ErrorDecl struct {
 	Doc    *CommentGroup
+	Title  Expr // @title("…"), the text people get; or nil
 	Error  source.Pos
 	Name   *Ident
 	Params *ParamList // or nil

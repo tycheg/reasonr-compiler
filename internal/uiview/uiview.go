@@ -329,6 +329,13 @@ func (b *Builder) messages(t *texts, nodes []model.UINode) map[string]Message {
 			}
 		}
 	}
+	// A @title is the text when no texts block gives one.
+	for key, text := range b.UI.Titles {
+		i := strings.LastIndex(key, ".")
+		if _, done := out[key]; !done && i > 0 && owners[key[:i]] {
+			out[key] = Message{Text: text}
+		}
+	}
 	if len(out) == 0 {
 		return nil
 	}

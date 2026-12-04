@@ -121,3 +121,15 @@ extend Order
   extra int
 
 exclude(test: "Name", reason: "different")
+
+aggregate Ride
+  id uuid
+
+  @title("Book a ride for {riderName}")
+  command(admin) Book(riderName string)
+    booked(rider: riderName)
+
+  @title("Booked for {rider}")
+  event booked(rider string)
+  @title("No rates for {vehicleClass}")
+  error noRates(vehicleClass string)

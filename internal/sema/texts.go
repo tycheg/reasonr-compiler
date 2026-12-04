@@ -29,7 +29,7 @@ var (
 	textKeyScreen   = "no screen or app %q"
 	textKeyDup      = "text %q in language %s is already given"
 	textPlaceholder = "placeholder {%s}: %s has no such parameter"
-	textNoSubst     = "placeholders are only allowed in texts of errors and notifications: {%s}"
+	textNoSubst     = "placeholders are only allowed in texts of errors, notifications and events: {%s}"
 	textSubstExpr   = "a placeholder is a parameter name: {name}"
 )
 
@@ -49,6 +49,18 @@ func (u *UI) addText(t *Text) bool {
 // checkTexts collects layout strings, checks texts blocks and warns about
 // texts without a translation (W1303).
 func (c *checker) checkTexts(u *UI) {
+	// The @title of an error, a notification or an event is its text when
+	// no texts block gives one.
+	for _, d := range c.info.Decls {
+		for _, m := range d.Methods {
+			if m.Kind != types.Error && m.Kind != types.Notification && m.Kind != types.Event {
+				continue
+			}
+			if t := TitleTemplate(memberTitle(m.Node)); t != "" {
+				u.Titles[d.Name+"."+m.Name] = t
+			}
+		}
+	}
 	for _, a := range u.Apps {
 		lang := a.Language
 		if t := a.Node.Title; t != nil {
@@ -206,9 +218,9 @@ func (c *checker) textKey(u *UI, k *ast.TextKey) (params []*types.Var, allowed b
 	default:
 		d, m, _ = c.entityMethod(d, name, k.Path)
 	}
-	if m != nil && m.Kind != types.Event && m.Kind != types.Rule && m.Kind != types.ValueMethod {
+	if m != nil && m.Kind != types.Rule && m.Kind != types.ValueMethod {
 		if len(rest) == 1 {
-			allowed = m.Kind == types.Error || m.Kind == types.Notification
+			allowed = m.Kind == types.Error || m.Kind == types.Notification || m.Kind == types.Event
 			return m.Params, allowed, keyOf(d), true
 		}
 		for _, p := range m.Params {
@@ -242,7 +254,59 @@ func findKey(nodes []*Node, want string, keys *[]string) bool {
 
 // textValue checks {parameter} placeholders and returns the text.
 func (c *checker) textValue(e *ast.TextEntry, params []*types.Var, allowed bool) string {
-	switch v := e.Value.(type) {
+	return c.template(e.Value, params, allowed, e.Key.Path.String())
+}
+
+// checkTitle checks the placeholders of a member's @title: each is a
+// parameter of the member owner.name.
+func (c *checker) checkTitle(m ast.Member, params []*types.Var, owner string) {
+	if x := memberTitle(m); x != nil {
+		c.template(x, params, true, owner)
+	}
+}
+
+// memberTitle is the @title of a command, an event, an error or a
+// notification; nil for none or another member.
+func memberTitle(m ast.Node) ast.Expr {
+	switch m := m.(type) {
+	case *ast.CommandDecl:
+		return m.Title
+	case *ast.EventDecl:
+		return m.Title
+	case *ast.ErrorDecl:
+		return m.Title
+	case *ast.NotificationDecl:
+		return m.Title
+	}
+	return nil
+}
+
+// Title is the @title of a method as a template, its parameters in braces;
+// "" when the method has none.
+func Title(m *types.Method) string { return TitleTemplate(memberTitle(m.Node)) }
+
+// TitleTemplate is a text with its placeholders written as {name}.
+func TitleTemplate(x ast.Expr) string {
+	switch v := x.(type) {
+	case *ast.BasicLit:
+		return v.Value
+	case *ast.InterpString:
+		var b strings.Builder
+		for _, part := range v.Parts {
+			if id, ok := part.X.(*ast.Ident); ok {
+				b.WriteString("{" + id.Name + "}")
+			} else {
+				b.WriteString(part.Text)
+			}
+		}
+		return b.String()
+	}
+	return ""
+}
+
+// template checks the {parameter} placeholders of a text and returns it.
+func (c *checker) template(x ast.Expr, params []*types.Var, allowed bool, owner string) string {
+	switch v := x.(type) {
 	case *ast.BasicLit:
 		return v.Value
 	case *ast.InterpString:
@@ -265,7 +329,7 @@ func (c *checker) textValue(e *ast.TextEntry, params []*types.Var, allowed bool)
 					found = found || p.Name == id.Name
 				}
 				if !found {
-					c.bag.Add(diag.E0714, rangeOf(id), diag.Message{Format: textPlaceholder, Args: []any{id.Name, e.Key.Path.String()}})
+					c.bag.Add(diag.E0714, rangeOf(id), diag.Message{Format: textPlaceholder, Args: []any{id.Name, owner}})
 				}
 			}
 			b.WriteString("{" + id.Name + "}")

@@ -105,11 +105,15 @@ func (k FailureKind) String() string { return failureKindNames[k] }
 // Failure is a test failure. Values are in language form, identifiers by
 // the names of test variables.
 type Failure struct {
-	Kind     FailureKind
-	Section  Section
-	File     string // the step's file relative to the module; "" if unknown
-	Line     int
-	Step     string // the step or check: "[d1].Accept() as d1", "error plateTaken"
+	Kind    FailureKind
+	Section Section
+	File    string // the step's file relative to the module; "" if unknown
+	Line    int
+	Step    string // the step or check: "[d1].Accept() as d1", "error plateTaken"
+	// Says is the step as people read it: the caller and the command's
+	// @title with the arguments ("admin: Book a ride for Emma Wilson"); ""
+	// when the command has no title.
+	Says     string
 	Field    string
 	Expected string
 	Actual   []string
@@ -123,9 +127,14 @@ type Failure struct {
 
 // StepLog is a test step and its outcome (reasonrd test -v).
 type StepLog struct {
-	Section       Section
-	Text          string
-	Errors        []string
+	Section Section
+	Text    string
+	// Says is the step as people read it (Failure.Says); "" without a title.
+	Says   string
+	Errors []string
+	// ErrorSays are the errors' texts, by their @title, in Errors order; ""
+	// for an error without one.
+	ErrorSays     []string
 	Notifications []string
 	Requests      []string
 }
@@ -152,6 +161,9 @@ type testRun struct {
 	section Section
 	steps   int // steps after test.when
 	query   string
+	// says and whenSays are the current and the when step as people read
+	// them (Failure.Says).
+	says, whenSays string
 	// The outcome of the when step in the test arena.
 	errors        []model.BusinessError
 	expected      []bool // the when error was expected in then
@@ -260,6 +272,9 @@ func (r *run) callSafe(fi int32) (res model.Value, err error) {
 
 func (t *testRun) fail(f Failure) {
 	f.Section = t.section
+	if f.Says == "" {
+		f.Says = t.says
+	}
 	f.File, f.Line = t.prog.Position(t.f, t.pc)
 	t.res.Failures = append(t.res.Failures, f)
 }
@@ -345,14 +360,18 @@ func (t *testRun) enter() {
 }
 
 // testStep handles the outcome of a step: the log, given and then errors, the when outcome.
-func (r *run) testStep(text string, st *Step, err error) error {
+func (r *run) testStep(text, says string, st *Step, err error) error {
 	t := r.test
+	t.says = says
+	if t.section == When {
+		t.whenSays = says
+	}
 	if err != nil {
 		t.fail(Failure{Kind: FailFault, Step: text, Message: err.Error()})
 		return errStop
 	}
 	if st.Unavailable != "" {
-		t.res.Steps = append(t.res.Steps, StepLog{Section: t.section, Text: text, Errors: []string{st.Unavailable}})
+		t.res.Steps = append(t.res.Steps, StepLog{Section: t.section, Text: text, Says: says, Errors: []string{st.Unavailable}, ErrorSays: []string{""}})
 		if t.section != When {
 			t.fail(Failure{Kind: FailUI, Step: text, Message: st.Unavailable})
 			return errStop
@@ -361,11 +380,12 @@ func (r *run) testStep(text string, st *Step, err error) error {
 		t.errors, t.expected, t.notifications, t.requests = nil, nil, nil, nil
 		return nil
 	}
-	log := StepLog{Section: t.section, Text: text}
+	log := StepLog{Section: t.section, Text: text, Says: says}
 	errs := make([]model.BusinessError, len(st.Errors))
 	for i, be := range st.Errors {
 		errs[i] = model.BusinessError{Owner: be.Owner, Name: be.Name, Args: r.a.Copy(st.Arena, be.Args.Value()).Record()}
 		log.Errors = append(log.Errors, r.errorText(&errs[i]))
+		log.ErrorSays = append(log.ErrorSays, r.errorSays(&errs[i]))
 	}
 	ns := make([]model.Notification, len(st.Notifications))
 	for i, n := range st.Notifications {
@@ -423,10 +443,18 @@ func (r *run) testCmd(s *bytecode.Site, regs []model.Value) error {
 		id = regs[s.Args[0]]
 		text = "[" + r.show(id) + "]." + r.callText(r.methodName(s.Type, s.Method), s, 2, regs) + " as " + as
 	}
+	args := r.stepArgs(s, 2, regs)
+	says := ""
+	if mi := &r.m.schema.Type(s.Type).Methods[s.Method]; mi.Title != "" {
+		says = r.fill(mi.Title, mi.Params, args)
+		if as != "" {
+			says = as + ": " + says
+		}
+	}
 	st, err := t.d.Command(r.ctx, model.CommandCall{
-		Entity: s.Type, ID: id, Command: s.Method, Args: r.stepArgs(s, 2, regs), Arena: r.a, Caller: caller,
+		Entity: s.Type, ID: id, Command: s.Method, Args: args, Arena: r.a, Caller: caller,
 	})
-	return r.testStep(text, st, err)
+	return r.testStep(text, says, st, err)
 }
 
 // testQuery is a step: a query; the result is copied into the test arena.
@@ -440,7 +468,7 @@ func (r *run) testQuery(s *bytecode.Site, regs []model.Value) (model.Value, erro
 	st, err := t.d.Query(r.ctx, model.QueryCall{
 		Type: s.Type, Query: s.Method, Args: r.stepArgs(s, 1, regs), Arena: r.a, Caller: caller,
 	})
-	if err := r.testStep(text, st, err); err != nil {
+	if err := r.testStep(text, "", st, err); err != nil {
 		return model.None, err
 	}
 	return r.a.Copy(st.Arena, st.Result), nil
@@ -457,7 +485,7 @@ func (r *run) testTime(d model.Value) error {
 		text = "time offset -" + string(appendDuration(nil, -d.Int()))
 	}
 	st, err := t.d.Advance(r.ctx, d.Duration())
-	return r.testStep(text, st, err)
+	return r.testStep(text, "", st, err)
 }
 
 // argsMatch compares the written site arguments (after fixed) with arguments args.
@@ -502,7 +530,7 @@ func (r *run) expectError(s *bytecode.Site, regs []model.Value) {
 		actual[i] = r.errorText(&t.errors[i])
 	}
 	exp := bare(r.callText(name, s, 0, regs))
-	t.fail(Failure{Kind: FailMissingError, Step: "error " + exp, Expected: exp, Actual: actual})
+	t.fail(Failure{Kind: FailMissingError, Step: "error " + exp, Expected: exp, Actual: actual, Says: t.whenSays})
 }
 
 // expectNotify is then: a notification of the when step; argument 0 is the recipient or NoReg.
@@ -523,7 +551,7 @@ func (r *run) expectNotify(s *bytecode.Site, regs []model.Value) {
 		}
 		actual[i] = r.notificationText(n)
 	}
-	t.fail(Failure{Kind: FailMissingNotification, Step: "notification " + exp, Expected: exp, Actual: actual})
+	t.fail(Failure{Kind: FailMissingNotification, Step: "notification " + exp, Expected: exp, Actual: actual, Says: t.whenSays})
 }
 
 // expectRequest is then: an external request of the when step.
@@ -726,6 +754,42 @@ func (r *run) errorText(be *model.BusinessError) string {
 		}
 	}
 	return r.argsText(be.Name, params, be.Args)
+}
+
+// errorSays is an error as people read it: its @title with the arguments;
+// "" for an error without one.
+func (r *run) errorSays(be *model.BusinessError) string {
+	ti := r.m.schema.Type(be.Owner)
+	if ti == nil {
+		return ""
+	}
+	for i := range ti.Methods {
+		if mi := &ti.Methods[i]; mi.Kind == model.MethodError && mi.Name == be.Name && mi.Title != "" {
+			return r.fill(mi.Title, mi.Params, be.Args)
+		}
+	}
+	return ""
+}
+
+// fill is a @title with the arguments: strings without quotes,
+// identifiers by the names of test variables.
+func (r *run) fill(title string, params []model.FieldInfo, args model.Record) string {
+	vals := r.a.Fields(args)
+	return Fill(title, func(name string) (string, bool) {
+		for i := range params {
+			if params[i].Name == name && i < len(vals) {
+				v := vals[i]
+				if v.Kind == model.KindString {
+					return r.a.Text(v), true
+				}
+				if v.Kind == model.KindNone {
+					return "", true
+				}
+				return r.show(v), true
+			}
+		}
+		return "", false
+	})
 }
 
 func (r *run) notificationText(n *model.Notification) string {

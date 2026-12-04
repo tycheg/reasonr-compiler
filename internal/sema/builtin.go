@@ -400,6 +400,7 @@ func joinTypes(names []string) string {
 // historyFields are the fields a history row may have (plan 0028).
 var historyFields = map[string]types.Type{
 	"name": tString,
+	"text": tString, // the event's @title with its arguments, or its name in words
 	"at":   tTimestamp,
 	"args": &types.Map{Key: tString, Elem: tString},
 }

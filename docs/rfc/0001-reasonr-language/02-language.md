@@ -70,7 +70,7 @@ A mark of a declaration is an **annotation**: `@name` or `@name(arguments)`. It 
 | `@was(oldName)` | fields, parameters, enum values, commands, queries | The old name for clients of earlier API versions (§31.3.1) |
 | `@unique(error)` | indexes | A unique index and the error on a violation (§10.2) |
 | `@create` | commands | A create command (§10.3) |
-| `@title("…")` | apps, screens | The title (§22) |
+| `@title("…")` | apps, screens, commands, events, errors, notifications | The title (§22); of a command, an event, an error or a notification — its text for people with its parameters in braces (§14) |
 | `@language(code)`, `@platforms(…)`, `@auto` | apps | The base language, the platforms, the automatic UI (§22.2) |
 | `@feature(name, …)` | tests | Feature flags turned on in the test (§23.4) |
 
@@ -610,6 +610,33 @@ error offerNoLongerValid
 error cannotCancel(currentStatus OrderStatus)
 ```
 
+**Texts for people.** `@title("…")` above an error, a notification, an event or a command is what people read, its parameters in braces; a placeholder that is not a parameter is E0714:
+
+```rr
+aggregate Driver
+  id uuid
+  callSign string
+
+  @title("Approve the driver as {withCallSign}")
+  command(admin) Approve(withCallSign string)
+    if !withCallSign.matches("[0-9]{{1,5}}")
+      badCallSign(callSign: withCallSign)
+      return
+    approved(withCallSign: withCallSign)
+
+  @title("Approved as {withCallSign}")
+  event approved(withCallSign string)
+    callSign = withCallSign
+
+  @title("{callSign} is not a call sign: one to five digits")
+  error badCallSign(callSign string)
+```
+
+- An error's or a notification's title is its text in the interface, in the apps' base language; `texts` blocks translate it (§22.11).
+- An event's title is the `text` of its row in the aggregate's history (§11).
+- A command's title reads its call in a test report: `admin: Approve the driver as 120` above the step as written (§27). The command's label in the interface stays its layout string or text.
+- Without a title, the name reads in words: `noRates` — "No rates".
+
 **Built-in errors:**
 
 | Error | When |
@@ -736,6 +763,7 @@ aggregate Ride
 
 - The row is a value type with any of these fields:
   - `name`, the event;
+  - `text`, the event's `@title` with its arguments, or its name in words (§14);
   - `at`, the time of the unit of work;
   - `args`, the arguments as text: a string as it is, other values in canonical JSON.
 

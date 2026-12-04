@@ -125,6 +125,14 @@ func (p *printer) traitsDecl(kw doc, name *ast.Ident, params []*ast.Ident, trait
 	return cat(head, p.trailing(end), members(p, ms, p.member))
 }
 
+// title is @title("…") on its own line above a member, or nothing.
+func (p *printer) title(x ast.Expr) doc {
+	if x == nil {
+		return nil
+	}
+	return cat(text("@title("), p.expr(x), text(")"), hardline)
+}
+
 func (p *printer) typeDecl(kw string, name *ast.Ident, ms []ast.Member) doc {
 	return cat(text(kw), p.ident(name), p.trailing(name.End()), members(p, ms, p.member))
 }
@@ -160,6 +168,7 @@ func (p *printer) member(m ast.Member) doc {
 		if m.Was != nil {
 			anns = cat(anns, text("@was("), p.ident(m.Was), text(")"), hardline)
 		}
+		anns = cat(anns, p.title(m.Title))
 		head := cat(anns, text("command"), p.access(m.Access), text(" "), p.ident(m.Name), p.params(m.Params))
 		return cat(head, p.trailing(m.Params.End()), p.stmts(m.Body))
 	case *ast.NativeFunc:
@@ -167,15 +176,15 @@ func (p *printer) member(m ast.Member) doc {
 	case *ast.NativeType:
 		return cat(text("type "), p.ident(m.Name))
 	case *ast.EventDecl:
-		d := cat(text("event "), p.ident(m.Name), p.params(m.Params))
+		d := cat(p.title(m.Title), text("event "), p.ident(m.Name), p.params(m.Params))
 		if m.Body != nil {
 			d = cat(d, p.trailing(m.Params.End()), p.stmts(m.Body))
 		}
 		return d
 	case *ast.NotificationDecl:
-		return cat(text("notification "), p.ident(m.Name), p.params(m.Params))
+		return cat(p.title(m.Title), text("notification "), p.ident(m.Name), p.params(m.Params))
 	case *ast.ErrorDecl:
-		d := cat(text("error "), p.ident(m.Name))
+		d := cat(p.title(m.Title), text("error "), p.ident(m.Name))
 		if m.Params != nil {
 			d = cat(d, p.params(m.Params))
 		}

@@ -31,6 +31,7 @@ var (
 func (c *checker) checkUI() {
 	u := &UI{
 		Texts:   map[string]map[string]*Text{},
+		Titles:  map[string]string{},
 		Nodes:   map[ast.UINode]*Node{},
 		apps:    map[string]*App{},
 		screens: map[string]*Screen{},

@@ -89,6 +89,9 @@ func Generate(info *sema.Info) *model.UI {
 		}
 		out.Apps = append(out.Apps, ua)
 	}
+	if len(u.Titles) > 0 {
+		out.Titles = u.Titles
+	}
 	if len(u.Texts) > 0 {
 		out.Texts = map[string]map[string]string{}
 		for lang, m := range u.Texts {

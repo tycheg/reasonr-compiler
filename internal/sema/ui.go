@@ -20,6 +20,10 @@ type UI struct {
 	Defaults []*Default
 	// Texts are texts by language and key.
 	Texts map[string]map[string]*Text
+	// Titles are the @title texts of errors, notifications and events by
+	// full key (Booking.Ride.noRates): the base text when no texts block
+	// gives one.
+	Titles map[string]string
 	// Nodes are the resolved layout lines.
 	Nodes map[ast.UINode]*Node
 

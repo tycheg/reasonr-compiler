@@ -558,6 +558,10 @@ type MethodInfo struct {
 	Extension string `json:"extension,omitempty"` // an extension method
 	// Doc is the description of a public method from a ## comment (MCP, OpenAPI).
 	Doc string `json:"doc,omitempty"`
+	// Title is the @title of a command, an event, an error or a
+	// notification: the text people read, its parameters in braces
+	// ("Approved as {callSign}"); "" when none.
+	Title string `json:"title,omitempty"`
 	// Destructive: the command forgets a subject (forget) or deletes
 	// (delete), so an agent asks the user (MCP, RFC §31.3.2).
 	Destructive bool `json:"destructive,omitempty"`

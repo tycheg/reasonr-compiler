@@ -21,6 +21,10 @@ type UI struct {
 	// Texts are texts by language and key (RFC §22.11): layout strings in the
 	// app's base language and texts blocks.
 	Texts map[string]map[string]string `json:"texts,omitempty"`
+	// Titles are the @title texts of errors, notifications and events by
+	// full key (Booking.Ride.noRates): the text when no texts block gives
+	// one in the user's or the app's language.
+	Titles map[string]string `json:"titles,omitempty"`
 }
 
 // UIType is an enum (Values) or a value object (Fields).

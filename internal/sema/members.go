@@ -183,16 +183,20 @@ func (c *checker) typeMembers(d *types.Decl, members []ast.Member) {
 				d.Indexes = append(d.Indexes, &types.Index{Name: m.Name.Name, Node: m})
 			}
 		case *ast.CommandDecl:
-			c.method(d, declare(methods, m.Name, methodKinds[types.Command]), types.Command, m, m.Params, nil)
+			md := c.method(d, declare(methods, m.Name, methodKinds[types.Command]), types.Command, m, m.Params, nil)
+			c.checkTitle(m, md.Params, d.Short+"."+m.Name.Name)
 		case *ast.EventDecl:
 			c.lowerName(m.Name, kindEvent)
-			c.method(d, declare(methods, m.Name, methodKinds[types.Event]), types.Event, m, m.Params, nil)
+			md := c.method(d, declare(methods, m.Name, methodKinds[types.Event]), types.Event, m, m.Params, nil)
+			c.checkTitle(m, md.Params, d.Short+"."+m.Name.Name)
 		case *ast.NotificationDecl:
 			c.lowerName(m.Name, kindNotif)
-			c.method(d, declare(methods, m.Name, methodKinds[types.Notification]), types.Notification, m, m.Params, nil)
+			md := c.method(d, declare(methods, m.Name, methodKinds[types.Notification]), types.Notification, m, m.Params, nil)
+			c.checkTitle(m, md.Params, d.Short+"."+m.Name.Name)
 		case *ast.ErrorDecl:
 			c.lowerName(m.Name, kindError)
-			c.method(d, declare(methods, m.Name, methodKinds[types.Error]), types.Error, m, m.Params, nil)
+			md := c.method(d, declare(methods, m.Name, methodKinds[types.Error]), types.Error, m, m.Params, nil)
+			c.checkTitle(m, md.Params, d.Short+"."+m.Name.Name)
 		case *ast.QueryDecl:
 			c.method(d, declare(methods, m.Name, methodKinds[types.Query]), types.Query, m, m.Params, m.Result)
 		case *ast.RuleDecl:

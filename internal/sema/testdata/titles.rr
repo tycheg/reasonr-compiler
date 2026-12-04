@@ -1,0 +1,38 @@
+role admin
+
+value Row
+  name string
+  text string
+  at timestamp
+
+aggregate Ride
+  id uuid
+
+  @title("Book a ride for {riderName}")
+  command(admin) Book(riderName string)
+    booked(rider: riderName)
+
+  @title("Cancel for {why}")  # want "E0714"
+  command(admin) Cancel(reason string)
+    cancelled()
+
+  @title("Booked for {rider}")
+  event booked(rider string)
+
+  @title("Cancelled at {at}")  # want "E0714"
+  event cancelled()
+
+  @title("No rates for the class {vehicleClass}")
+  error noRates(vehicleClass string)
+
+  @title("Unknown {address.street}")  # want "E0714"
+  error unknownPickup(address string)
+
+  @title(42)  # want "E0012"
+  error notFound
+
+  @title("The driver is on the way")
+  notification driverOnTheWay()
+
+  query(admin) History(rideId Ride.Id, pageReq PageRequest) page<Row>
+    return history(rideId, pageReq)

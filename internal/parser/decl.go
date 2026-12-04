@@ -262,16 +262,18 @@ func (p *parser) parseEntityMember() ast.Member {
 	case token.COMMAND:
 		return p.parseCommand(doc, anns)
 	case token.EVENT:
-		return p.parseEvent(doc)
+		m := p.parseEvent(doc)
+		m.Title = p.memberTitle(anns)
+		return m
 	case token.NOTIFICATION:
-		m := &ast.NotificationDecl{Doc: doc, Notification: p.tok.Pos}
+		m := &ast.NotificationDecl{Doc: doc, Title: p.memberTitle(anns), Notification: p.tok.Pos}
 		p.next()
 		m.Name = p.parseIdent()
 		m.Params = p.parseParams()
 		p.expectNewline()
 		return m
 	case token.ERROR:
-		m := &ast.ErrorDecl{Doc: doc, Error: p.tok.Pos}
+		m := &ast.ErrorDecl{Doc: doc, Title: p.memberTitle(anns), Error: p.tok.Pos}
 		p.next()
 		m.Name = p.parseIdent()
 		if p.at(token.LPAREN) {
@@ -529,6 +531,7 @@ func (p *parser) parseCommand(doc *ast.CommentGroup, anns *annotations) *ast.Com
 		m.Create = c.Name.Pos()
 	}
 	m.When = anns.take("when")
+	m.Title = p.memberTitle(anns)
 	if p.atWord("create") && p.peek(1).Kind == token.IDENT {
 		p.error(p.tokRange(), diag.E0022, "command create", "@create above the command")
 		p.next()
