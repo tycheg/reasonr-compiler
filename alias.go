@@ -564,6 +564,9 @@ type FakeError = vm.FakeError
 // get the place of the failure and the model call stack.
 type Fault = vm.Fault
 
+// ClockDriver is a driver that knows the scenario clock: a test's now.
+type ClockDriver = vm.ClockDriver
+
 // FeatureDriver is a driver that turns on a test's feature flags (the
 // feature line at the start of a test, RFC §23.4, decision 8): a flag
 // is turned on for the whole system before the first step. In a test

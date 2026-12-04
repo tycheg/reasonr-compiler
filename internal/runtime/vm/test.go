@@ -42,6 +42,13 @@ type Step struct {
 	Arena         *model.Arena
 }
 
+// ClockDriver is a driver that knows the scenario clock: a test's now is its
+// time at the start and after every clock(…) step, so a test books a ride
+// for now + 2h (RFC §27.1).
+type ClockDriver interface {
+	Now() time.Time
+}
+
 // FeatureDriver is a driver that turns on a test's feature flags (the
 // feature line at the start of a test, RFC §23.4, decision 8): a flag
 // is turned on for the whole system before the first step. In a test
@@ -207,7 +214,11 @@ func (m *Machine) RunTestWith(ctx context.Context, name string, d Driver, o Test
 	if fi == bytecode.NoFunc {
 		return nil, fmt.Errorf("%w: test %q", ErrNotFound, name)
 	}
-	r := m.start(ctx, testEnv{d}, model.Caller{Kind: model.CallerTest}, nil, time.Time{})
+	var now time.Time
+	if cd, ok := d.(ClockDriver); ok {
+		now = cd.Now()
+	}
+	r := m.start(ctx, testEnv{d}, model.Caller{Kind: model.CallerTest}, nil, now)
 	defer func() {
 		model.PutArena(r.a)
 		r.test = nil
@@ -485,6 +496,9 @@ func (r *run) testTime(d model.Value) error {
 		text = "time offset -" + string(appendDuration(nil, -d.Int()))
 	}
 	st, err := t.d.Advance(r.ctx, d.Duration())
+	if cd, ok := t.d.(ClockDriver); ok {
+		r.now = model.Timestamp(cd.Now())
+	}
 	return r.testStep(text, "", st, err)
 }
 
