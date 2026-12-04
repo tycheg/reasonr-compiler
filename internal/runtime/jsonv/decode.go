@@ -1,6 +1,7 @@
 package jsonv
 
 import (
+	"net/url"
 	"encoding/base64"
 	"math"
 	"strconv"
@@ -241,8 +242,18 @@ func (d *decoder) value(t *model.Type, depth int) (model.Value, error) {
 // query gives it, into its token; a file is also its token as a string.
 func (d *decoder) file() (model.Value, error) {
 	var f model.File
+	sig := ""
 	err := d.s.object(func(key string) error {
 		switch key {
+		case "url":
+			// A file read from a link the engine signed passes the link's
+			// signature on with its id (id~signature): the engine takes a
+			// file the caller was shown, as it takes one the caller uploaded.
+			v, err := d.s.string()
+			if u, perr := url.Parse(string(v)); err == nil && perr == nil {
+				sig = u.Query().Get("t")
+			}
+			return err
 		case "id", "name", "media":
 			v, err := d.s.string()
 			switch key {
@@ -266,6 +277,9 @@ func (d *decoder) file() (model.Value, error) {
 	}
 	if f.ID == "" || f.Media == "" {
 		return model.None, ruleErr("file", "a file has an id and a media type")
+	}
+	if sig != "" {
+		f.ID += model.FileSigned + sig
 	}
 	return d.a.String(model.FileValue(f.ID, f.Media, f.Size, f.Name)), nil
 }

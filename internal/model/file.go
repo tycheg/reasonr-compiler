@@ -15,6 +15,11 @@ type File struct {
 	Name  string
 }
 
+// FileSigned separates a file's id from the signature of the link it was
+// shown with (id~signature): a client passes a shown file back that way,
+// and the engine checks the signature and keeps the id (plan 0028).
+const FileSigned = "~"
+
 // FileValue is the string of a file value.
 func FileValue(id, media string, size int64, name string) string {
 	return id + "|" + media + "|" + strconv.FormatInt(size, 10) + "|" + name

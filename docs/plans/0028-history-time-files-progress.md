@@ -29,6 +29,14 @@
   - `TestStores`: memory and a directory, path traversal;
   - the test model `testdata/files`.
 
-## Files: deviation
+## Files: access (2026-12-04)
 
-**Any authenticated caller of the tenant may download a file.** A download needs only that; per-file access is not checked yet.
+The deviation is closed: a file is read by the link a query gave, not by its id.
+
+- A query's file is `{id, name, media, size, url}`. `url` is `/api/files/{id}?tenant=…&t=<expiry>.<mac>`, signed by the engine (package `internal/filelink`, HMAC-SHA256 over the tenant, the id and the expiry, an hour by default) with a key of `integrations.auth`, so every process of a deployment checks it; without that key, a random key of the process. The codecs write it through `FileURL` (`codec.Options`, `jsonv.Codec`) for a response to a tenant.
+- `GET /api/files/{id}` serves the content only with a valid link, credentials or not: an `<img>` loads it, and the scopes and permissions of the query decide who reads a file.
+- `kind.FileStore` keeps who uploaded a file (`kind.FileOwner`: the subject and the roles). A command takes a file the caller uploaded, or a shown one passed back as `id~signature` (`model.FileSigned`): the JSON decoder adds the signature of a file object's `url`, and the web runtime's `fileToken` does the same. Another caller's upload by its token is `invalidArgument(path, "file")`.
+- The store marks a file a command took (`Attach`); the api role sweeps every hour the uploads no command took within a day (`Sweep`).
+- Engine tests: `TestFiles` (the link, a download by id refused, another caller's upload refused, a shown file passed back), `TestStores` (owner, attach, sweep), `TestLinks`; compiler: `jsonv.TestFiles` (the link written, its signature read back).
+
+Personal files (`@personal file`, encrypted with the subject's key and gone with `forget`) wait for T5, when call recordings come.

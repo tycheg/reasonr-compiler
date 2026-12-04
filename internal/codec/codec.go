@@ -115,6 +115,9 @@ type Options struct {
 	// IgnoreUnknown: a record field the schema does not have is skipped
 	// (a newer writer), not an error.
 	IgnoreUnknown bool
+	// FileURL, when set, gives a file the address of its content for the
+	// caller, written as its url: the engine signs it (plan 0028).
+	FileURL func(id string) string
 }
 
 // Encode writes value v of type t to w.
@@ -196,7 +199,11 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 			if !ok {
 				return errorf("invalid file")
 			}
-			e.w.Object(4)
+			n := 4
+			if e.o.FileURL != nil {
+				n = 5
+			}
+			e.w.Object(n)
 			e.w.Field("id", 1)
 			e.w.String(f.ID)
 			e.w.Field("name", 2)
@@ -205,6 +212,10 @@ func (e *encoder) value(t *model.Type, v model.Value, depth int) error {
 			e.w.String(f.Media)
 			e.w.Field("size", 4)
 			e.w.Int(f.Size)
+			if e.o.FileURL != nil {
+				e.w.Field("url", 5)
+				e.w.String(e.o.FileURL(f.ID))
+			}
 			e.w.End()
 			return nil
 		}

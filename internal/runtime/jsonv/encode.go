@@ -55,6 +55,9 @@ type Codec struct {
 	// non-optional type: the store keeps a record without them and their
 	// ciphertexts separately (RFC §20).
 	SealedPersonal bool
+	// FileURL, when set, gives a file the address of its content for the
+	// caller, written as its url: the engine signs it (plan 0028).
+	FileURL func(id string) string
 }
 
 // New returns a codec of schema s.
@@ -441,6 +444,10 @@ func (e *encoder) file(token []byte) error {
 	e.buf = appendString(e.buf, f.Media)
 	e.buf = append(e.buf, `,"size":`...)
 	e.buf = strconv.AppendInt(e.buf, f.Size, 10)
+	if e.c.FileURL != nil {
+		e.buf = append(e.buf, `,"url":`...)
+		e.buf = appendString(e.buf, e.c.FileURL(f.ID))
+	}
 	e.buf = append(e.buf, '}')
 	return nil
 }

@@ -687,6 +687,10 @@ func FileValue(id, media string, size int64, name string) string {
 	return model.FileValue(id, media, size, name)
 }
 
+// FileSigned separates a file's id from the signature of the link it was
+// shown with: id~signature (plan 0028).
+const FileSigned = model.FileSigned
+
 // ParseFile reads the string of a file value.
 func ParseFile(s string) (File, bool) { return model.ParseFile(s) }
 

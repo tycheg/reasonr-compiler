@@ -773,8 +773,9 @@ aggregate Ride
 
 **Files** (plan 0028). The type `file` is an uploaded file. It has `id`, `name`, `media` and `size bigint`.
 - A client uploads the content with `POST /api/files?name=…`, giving `Content-Type`, and gets the file's token. A command takes the token as a `file` argument.
-- The engine checks that the tenant has the file and replaces the token's name, type and size with the stored ones. An unknown file is `invalidArgument(path, "file")`.
-- A query returns a file. The API gives it as `{id, name, media, size}`, and the content is at `GET /api/files/{id}`.
+- The engine checks that the tenant has the file and replaces the token's name, type and size with the stored ones. A command takes a file the caller uploaded, or one a query showed them, passed back with its link's signature (`id~signature`, which a client sending the file object it got does by itself); an unknown file or another caller's upload is `invalidArgument(path, "file")`.
+- A query returns a file. The API gives it as `{id, name, media, size, url}`: `url` is the link to its content, `/api/files/{id}?tenant=…&t=…`, which the engine signs for an hour. So whoever may read the query may read the file, scopes and permissions included; the id alone reads nothing, credentials or not. The processes of a deployment sign with a key of `integrations.auth`.
+- An upload no command took within a day is deleted.
 - `files:` in `engine.yaml` names a directory for the content; without it, the content stays in memory.
 - In tests, `file(name: …, media: …, size: …)` makes a file without content.
 

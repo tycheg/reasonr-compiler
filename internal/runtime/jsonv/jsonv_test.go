@@ -602,4 +602,15 @@ func TestFiles(t *testing.T) {
 			t.Fatalf("%s reads as %q, %v; want %q", in, a.Text(v), err, tok)
 		}
 	}
+	// With FileURL a file carries the link to its content, and the link's
+	// signature comes back with the id.
+	c.FileURL = func(id string) string { return "/api/files/" + id + "?t=1.sig" }
+	got, err = c.Append(nil, a, file, a.String(tok))
+	if want := `{"id":"f1","name":"a \"b\".png","media":"image/png","size":12,"url":"/api/files/f1?t=1.sig"}`; err != nil || string(got) != want {
+		t.Fatalf("a file with its link: %s, %v; want %s", got, err, want)
+	}
+	v, err := c.Decode(a, file, got)
+	if want := model.FileValue("f1~1.sig", "image/png", 12, `a "b".png`); err != nil || a.Text(v) != want {
+		t.Fatalf("a shown file reads as %q, %v; want %q", a.Text(v), err, want)
+	}
 }
