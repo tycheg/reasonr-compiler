@@ -845,6 +845,6 @@ texts de
 | `App`, `Screen` | The app title, the screen title |
 | `Screen:binding` | A layout node: `AdminOrder:Order.Edit`, `AdminOrders:AdminNewOrder`; a node without a binding — `Screen:Primitive` (`AdminOrders:Toolbar`), a part — `Screen:Part`, a field line — `Screen:field`; a second node with the same key on a screen — `#2` |
 
-A label in the user's language is looked up as: `texts` of that language → the layout string or `texts` of the base language → the name split into words (`placedAt` → "Placed at"). So the automatic UI works without texts too.
+A label in the user's language is looked up as: `texts` of that language → the layout string or `texts` of the base language → the name split into words (`placedAt` → "Placed at"). So the automatic UI works without texts too. Errors and notifications are looked up the same way (`noRates` → "No rates"), and the runtime has its own texts for the built-in errors: `forbidden`, `invalidArgument`, `wrongState`, `wrongTransition`, `unavailable`.
 
 The compiler checks that a key refers to an existing name or node and that `{…}` substitutions refer to error or notification parameters, and warns about base-language texts missing from another language of the model.

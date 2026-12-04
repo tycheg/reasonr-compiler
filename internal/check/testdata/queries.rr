@@ -46,6 +46,14 @@ aggregate Order
       .page(pageReq)
       .select(Row(orderId: id))
 
+  ## A sort key an equality fixes orders nothing: byCustomer covers it
+  query(admin) FixedKey(c Customer.Id, pageReq PageRequest) page<Row>
+    return [Order]
+      .where(customer == c)
+      .sort(customer, desc(placedAt))
+      .page(pageReq)
+      .select(Row(orderId: id))
+
   query(admin) NoIndex(pageReq PageRequest) page<Row>
     return [Order]
       .where(total == 1)  # want "W1240"

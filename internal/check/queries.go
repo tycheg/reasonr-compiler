@@ -359,9 +359,11 @@ func keysOf(ix *ast.IndexDecl) []indexKey {
 
 // matchIndex picks an index: equalities cover a prefix of the keys, at most
 // one range is on the next key, and sorting continues the keys in the same
-// or in fully reversed directions.
+// or in fully reversed directions. A sort key an equality fixes orders
+// nothing: [status, desc(at)] with status == s is sorting by desc(at).
 func matchIndex(pass *Pass, d *types.Decl, s *ast.SearchExpr, conds []cond) *types.Index {
 	eq := map[string]bool{}
+	fixed := map[string]bool{} // equal to one value, not in a list
 	var eqOrder []string
 	rng := ""
 	for _, c := range conds {
@@ -370,6 +372,9 @@ func matchIndex(pass *Pass, d *types.Decl, s *ast.SearchExpr, conds []cond) *typ
 		}
 		switch c.op {
 		case token.EQ, token.IN:
+			if c.op == token.EQ {
+				fixed[c.path] = true
+			}
 			if !eq[c.path] {
 				eq[c.path] = true
 				eqOrder = append(eqOrder, c.path)
@@ -384,7 +389,9 @@ func matchIndex(pass *Pass, d *types.Decl, s *ast.SearchExpr, conds []cond) *typ
 	}
 	var sortKeys []indexKey
 	for _, k := range s.Sort {
-		sortKeys = append(sortKeys, indexKey{k.Path.String(), k.Desc()})
+		if !fixed[k.Path.String()] {
+			sortKeys = append(sortKeys, indexKey{k.Path.String(), k.Desc()})
+		}
 	}
 	var best *types.Index
 	bestScore := -1
@@ -476,7 +483,7 @@ func suggestIndex(keys []indexKey) string {
 		}
 		parts[i] = k.path
 		if k.desc {
-			parts[i] += " desc"
+			parts[i] = "desc(" + k.path + ")"
 		}
 	}
 	return "index " + name.String() + "(" + strings.Join(parts, ", ") + ")"

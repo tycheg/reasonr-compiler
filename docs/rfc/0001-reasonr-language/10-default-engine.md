@@ -284,7 +284,7 @@ From each app, the compiler builds a platform-independent description of the scr
 | `GET /app/{App}/screens/{Screen}.{hash}.json` | A screen description: nodes, links, labels, only the types used; cached forever |
 | `GET /app/{App}/{Screen}?parameters` | The screen data in one response: node query results, row visibility, hidden nodes, the read position |
 | `GET /app/{App}/{Screen}/{node}?args=…` | A place query: filters, the next page, an `EntityPicker` search |
-| `POST /app/{App}/{Screen}/{node}` | A place command: the body is the target and the inputs; the response is as in the model API (§31.3) |
+| `POST /app/{App}/{Screen}/{node}` | A place command: the body is the target and the inputs; the response is as in the model API (§31.3), but a rejected command is 200 with `"status": "rejected"`: the form shows the errors, and the browser logs no failed request |
 | `GET /app/{App}/openapi.json` | The app contract — for its own clients |
 | `GET /ui/…` | The web runtime: the built-in build or `ingress[].ui.dir` |
 
