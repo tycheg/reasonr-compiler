@@ -504,12 +504,10 @@ func command Dispatch.Trip.searchTimedOut()
     ret
 
 func command Dispatch.Trip.giveUp()
-  slots: r0 id Dispatch.Trip.Id, r1 now timestamp
+  slots: r0 now timestamp
   b0:
-    r0 = id
-    r1 = now
-    event Dispatch.Trip.searchFailed(at: r1)
-    cmd [r0] Dispatch.Trip._stageMoved()
+    r0 = now
+    event Dispatch.Trip.searchFailed(at: r0)
     react
     ret
 
@@ -519,7 +517,6 @@ func command Dispatch.Trip.searchAgain(skipped Dispatch.Driver.Id)
     r1 = id
     event Dispatch.Trip.driverSkipped(driverId: r0)
     cmd [r1] Dispatch.Trip.findDriver()
-    cmd [r1] Dispatch.Trip._stageMoved()
     react
     ret
 
@@ -567,31 +564,29 @@ func command Dispatch.Trip.driverDeclined(driverId Dispatch.Driver.Id)
     ret
 
 func command Dispatch.Trip.closeOffer(result Dispatch.OfferOutcome)
-  slots: r0 result Dispatch.OfferOutcome, r1 id Dispatch.Trip.Id, r2 list<Dispatch.Trip.Offer>, r3 int, r4 int, r5 bool, r6 o Dispatch.Trip.Offer, r7 Dispatch.OfferOutcome, r8 bool, r9 Dispatch.Trip.Offer.Id
+  slots: r0 result Dispatch.OfferOutcome, r1 list<Dispatch.Trip.Offer>, r2 int, r3 int, r4 bool, r5 o Dispatch.Trip.Offer, r6 Dispatch.OfferOutcome, r7 bool, r8 Dispatch.Trip.Offer.Id
   b0:
-    r1 = id
-    r2 = inner.all Dispatch.Trip.Offer
-    r3 = coll.len r2
-    r4 = move 0
+    r1 = inner.all Dispatch.Trip.Offer
+    r2 = coll.len r1
+    r3 = move 0
     jmp b1
   b1:
     loop.guard
-    r5 = lt.i64 r4, r3
-    br r5, b2, b5
+    r4 = lt.i64 r3, r2
+    br r4, b2, b5
   b2:
-    r6 = coll.get r2, r4
-    r7 = rec.get r6, outcome
-    r8 = eq.enum r7, Dispatch.OfferOutcome.pending
-    br r8, b3, b4
+    r5 = coll.get r1, r3
+    r6 = rec.get r5, outcome
+    r7 = eq.enum r6, Dispatch.OfferOutcome.pending
+    br r7, b3, b4
   b3:
-    r9 = rec.get r6, id
-    cmd [r9] Dispatch.Trip.Offer.close(result: r0)
+    r8 = rec.get r5, id
+    cmd [r8] Dispatch.Trip.Offer.close(result: r0)
     jmp b4
   b4:
-    r4 = add.i64 r4, 1
+    r3 = add.i64 r3, 1
     jmp b1
   b5:
-    cmd [r1] Dispatch.Trip._stageMoved()
     ret
 
 func command Dispatch.Trip.assignDriver(driverId Dispatch.Driver.Id, assignedName string, assignedPlate string)
@@ -726,80 +721,90 @@ func apply Dispatch.Trip._stageEntered(from Dispatch.TripStage?, next Dispatch.T
     ret
 
 func command Dispatch.Trip._stageMoved()
-  slots: r0 bool, r1 Dispatch.TripStage?, r2 Dispatch.TripStage, r3 bool, r4 Dispatch.TripStage, r5 list<Dispatch.TripStage>, r6 bool, r7 bool, r8 Dispatch.TripStage, r9 bool, r10 Dispatch.TripStage, r11 list<Dispatch.TripStage>, r12 bool, r13 bool, r14 Dispatch.TripStage, r15 bool, r16 Dispatch.TripStage, r17 list<Dispatch.TripStage>, r18 bool, r19 bool, r20 Dispatch.TripStage, r21 bool, r22 Dispatch.TripStage, r23 bool, r24 Dispatch.TripStage, r25 list<Dispatch.TripStage>, r26 bool, r27 bool, r28 Dispatch.TripStage, r29 bool, r30 Dispatch.TripStage, r31 string, r32 Dispatch.TripStage, r33 string
+  slots: r0 id Dispatch.Trip.Id, r1 bool, r2 Dispatch.TripStage?, r3 Dispatch.TripStage, r4 bool, r5 Dispatch.TripStage, r6 list<Dispatch.TripStage>, r7 bool, r8 bool, r9 Dispatch.TripStage, r10 bool, r11 Dispatch.TripStage, r12 list<Dispatch.TripStage>, r13 bool, r14 bool, r15 Dispatch.TripStage, r16 bool, r17 Dispatch.TripStage, r18 list<Dispatch.TripStage>, r19 bool, r20 bool, r21 Dispatch.TripStage, r22 bool, r23 Dispatch.TripStage, r24 bool, r25 Dispatch.TripStage, r26 list<Dispatch.TripStage>, r27 bool, r28 bool, r29 Dispatch.TripStage, r30 bool, r31 Dispatch.TripStage, r32 string, r33 Dispatch.TripStage, r34 string
   b0:
-    r0 = haserrors
-    br r0, b2, b1
+    r0 = id
+    r1 = haserrors
+    br r1, b2, b1
   b1:
-    r1 = field _stageLast
-    r2 = field stage
-    r3 = eq.enum r1, r2
-    br r3, b2, b3
+    r2 = field _stageLast
+    r3 = field stage
+    r4 = eq.enum r2, r3
+    br r4, b2, b3
   b2:
     ret
   b3:
-    r1 = field _stageLast
-    r3 = opt.isnone r1
-    br r3, b15, b4
-  b4:
     r2 = field _stageLast
-    r0 = eq.enum r2, Dispatch.TripStage.searching
-    br r0, b5, b6
+    r4 = opt.isnone r2
+    br r4, b4, b6
+  b4:
+    r1 = ref.exists Dispatch.Trip r0
+    br r1, b6, b5
   b5:
-    r4 = field stage
-    r5 = coll.list Dispatch.TripStage.cancelled, Dispatch.TripStage.noDrivers, Dispatch.TripStage.offered
-    r6 = in.list r4, r5
-    r7 = not r6
-    br r7, b14, b6
-  b6:
-    r8 = field _stageLast
-    r9 = eq.enum r8, Dispatch.TripStage.offered
-    br r9, b7, b8
-  b7:
-    r10 = field stage
-    r11 = coll.list Dispatch.TripStage.assigned, Dispatch.TripStage.cancelled, Dispatch.TripStage.searching
-    r12 = in.list r10, r11
-    r13 = not r12
-    br r13, b14, b8
-  b8:
-    r14 = field _stageLast
-    r15 = eq.enum r14, Dispatch.TripStage.assigned
-    br r15, b9, b10
-  b9:
-    r16 = field stage
-    r17 = coll.list Dispatch.TripStage.cancelled, Dispatch.TripStage.completed
-    r18 = in.list r16, r17
-    r19 = not r18
-    br r19, b14, b10
-  b10:
-    r20 = field _stageLast
-    r21 = eq.enum r20, Dispatch.TripStage.completed
-    br r21, b14, b11
-  b11:
-    r22 = field _stageLast
-    r23 = eq.enum r22, Dispatch.TripStage.noDrivers
-    br r23, b12, b13
-  b12:
-    r24 = field stage
-    r25 = coll.list Dispatch.TripStage.cancelled
-    r26 = in.list r24, r25
-    r27 = not r26
-    br r27, b14, b13
-  b13:
-    r28 = field _stageLast
-    r29 = eq.enum r28, Dispatch.TripStage.cancelled
-    br r29, b14, b15
-  b14:
-    r30 = field _stageLast
-    r31 = intrinsic string(r30)
-    r32 = field stage
-    r33 = intrinsic string(r32)
-    error Dispatch.Trip.wrongTransition(machine: "stage", from: r31, next: r33)
     ret
+  b6:
+    r2 = field _stageLast
+    r1 = opt.isnone r2
+    br r1, b18, b7
+  b7:
+    r3 = field _stageLast
+    r4 = eq.enum r3, Dispatch.TripStage.searching
+    br r4, b8, b9
+  b8:
+    r5 = field stage
+    r6 = coll.list Dispatch.TripStage.cancelled, Dispatch.TripStage.noDrivers, Dispatch.TripStage.offered
+    r7 = in.list r5, r6
+    r8 = not r7
+    br r8, b17, b9
+  b9:
+    r9 = field _stageLast
+    r10 = eq.enum r9, Dispatch.TripStage.offered
+    br r10, b10, b11
+  b10:
+    r11 = field stage
+    r12 = coll.list Dispatch.TripStage.assigned, Dispatch.TripStage.cancelled, Dispatch.TripStage.searching
+    r13 = in.list r11, r12
+    r14 = not r13
+    br r14, b17, b11
+  b11:
+    r15 = field _stageLast
+    r16 = eq.enum r15, Dispatch.TripStage.assigned
+    br r16, b12, b13
+  b12:
+    r17 = field stage
+    r18 = coll.list Dispatch.TripStage.cancelled, Dispatch.TripStage.completed
+    r19 = in.list r17, r18
+    r20 = not r19
+    br r20, b17, b13
+  b13:
+    r21 = field _stageLast
+    r22 = eq.enum r21, Dispatch.TripStage.completed
+    br r22, b17, b14
+  b14:
+    r23 = field _stageLast
+    r24 = eq.enum r23, Dispatch.TripStage.noDrivers
+    br r24, b15, b16
   b15:
-    r1 = field _stageLast
-    r28 = field stage
-    event Dispatch.Trip._stageEntered(from: r1, next: r28)
+    r25 = field stage
+    r26 = coll.list Dispatch.TripStage.cancelled
+    r27 = in.list r25, r26
+    r28 = not r27
+    br r28, b17, b16
+  b16:
+    r29 = field _stageLast
+    r30 = eq.enum r29, Dispatch.TripStage.cancelled
+    br r30, b17, b18
+  b17:
+    r31 = field _stageLast
+    r32 = intrinsic string(r31)
+    r33 = field stage
+    r34 = intrinsic string(r33)
+    error Dispatch.Trip.wrongTransition(machine: "stage", from: r32, next: r34)
+    ret
+  b18:
+    r2 = field _stageLast
+    r29 = field stage
+    event Dispatch.Trip._stageEntered(from: r2, next: r29)
     ret
 
 func query Ordering.OrderMart.Board(wanted Ordering.OrderStatus, pageReq PageRequest) page<Ordering.BoardRow> access=[role dispatcher]

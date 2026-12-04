@@ -708,8 +708,8 @@ aggregate Job
     finished()
 ```
 
-1. **`machine(field, transitions)`** — `transitions` is a map: a state and the states it may go to. A state that is not a key is final. A type may have several machines, one per enumeration field (a ride's life cycle and its payment). An unreachable state is warning W1270; a field that is not an enumeration field of the type is E1270; an unknown state is E1271.
-2. **A transition** is the change of the field that a command makes: its state at the end of the command against the state the machine last handled. A transition the map does not allow is the built-in error `wrongTransition(machine, from, next)`, and the unit of work is cancelled.
+1. **`machine(field, transitions)`** — `transitions` is a map: a state and the states it may go to. A state that is not a key is final. A type may have several machines, one per enumeration field (a ride's life cycle and its payment). `start: [states]` after the map names the states a record may be created in (`machine(payment, [authorizing: [authorized, declined]], start: [cash, account, authorizing])`): a record created in another is `wrongTransition(machine, from: "", next)`; without it a record may be created in any state. A state no transition leads to from the start states (or from the first state, without `start:`) is warning W1270; a field that is not an enumeration field of the type is E1270; an unknown state is E1271.
+2. **A transition** is the change of the field that a command makes: its state at the end of the command against the state the machine last handled. A transition the map does not allow is the built-in error `wrongTransition(machine, from, next)`, and the unit of work is cancelled. A private command that only the type's own commands call by name does not end a transition: its caller does, at its own end; one that a timer, a fan-out, a reaction or another record calls does. A command that raises no event on a record not created yet creates nothing.
 3. **`@when(state)`** above a command runs it only in the listed states: `@when(confirmed)`, `@when(status: [booked, assigned])` or `@when(booked, assigned)` (the states of one machine are alternatives), `@when(status: confirmed, payment: authorized)` for several machines. In another state the command gives the built-in error `wrongState(machine, current)` before its body.
 4. **`timeout(state, when, what)`** — entering the state sets the timer, leaving it cancels it, so no timer identifiers are kept by hand (E1273 for wrong arguments):
    - when: `after: duration` from entering the state, `at: timestamp` from the fields, `every: duration` while in the state;
@@ -935,7 +935,7 @@ aggregate Ride
 ```
 
 1. **When it runs.** The engine runs `prepare` in its admission phase: after authentication and the caller's scopes, before the unit of work. It runs for a call from the API, a test or a timer. Another command cannot call a command with `prepare` inside its unit of work (E1231).
-2. **What it may do.** Whatever a query does: read by identifier and call the queries of its own bounded context, and the ACL queries (§23.2) for other contexts. It sees the command's parameters and `me`.
+2. **What it may do.** Whatever a query does: read by identifier and call the queries of its own bounded context, and the ACL queries (§23.2) for other contexts. It sees the command's parameters and `me`: the command's actor, as in its body — a caller who acts as it through an ACL (`actor Rider = Auth.User`) is that actor with the same identifier.
 3. **The values.** Each top-level `let` of `prepare` declares its type (E1231). The command's body sees these values, read-only. The engine passes them to the command as the parameter `_prepared`, which clients do not pass. So a retry and a replay run the same unit of work.
 4. **Snapshots, not locks.** Prepared values are read before the unit of work. Invariants stay with the aggregate that owns the data.
 5. **Errors.** An error `prepare` raises is the command's error, and nothing runs.
@@ -971,7 +971,7 @@ aggregate Booking
 1. **Where.** An external query is called from queries and `prepare` (§15.5), never from a command body, a reaction, a rule or an event (E0303).
 2. **The call.** The engine sends `POST {url}/queries/{System}/{query}` to the system's integration, with the arguments in JSON and the engine's JWT. The deadline is 2 seconds. A timeout, a non-2xx status or an answer that does not fit the declared type is the built-in error `unavailable(system)`, which the calling query raises.
 3. **`@cache(duration)`** keeps the answer per tenant and arguments in the engine process.
-4. **Fakes.** A fake implements a query with a body, like a query's. Tests run the fake.
+4. **Fakes.** A fake implements a query with a body, like a query's; it reads the fake's fields, which the test's setup commands set (zero before them). Tests run the fake.
 5. **In layouts.** A primitive's query parameter may bind an external query: `address(SuggestInput(suggest: Geocoder.suggest(text: text), key: label))`. The app API answers it through the integration, and only for a binding of the caller's screen; the model API never does.
 
 ### 15.7. Native modules

@@ -245,7 +245,7 @@ What the example shows:
 - **A command may**: raise its events, call its own commands (`searchAgain()`), call another entity's command by id (`[driverId].take(…)`, `[x]?.cmd(…)` only if it exists), create an entity by calling a command on a new id, check existence (`if [x]`, `if ![x]`), notify (`rideBooked(…)`, `to: actorId`, `to: role(dispatcher)`), raise errors, `schedule`/`cancel` timers, send external requests, write or `delete` a projection row, `forget(id)`, `fanout(…)`. **It may not**: read another entity's fields, call a query, wait for an answer, return a value.
 - **Access** in parentheses, any one passes: a role, an actor type (`me` is its id), `self`, a field holding the caller (`customer`); none — any authenticated caller.
 - **A query** returns a value object, `list<V>` or `page<V>`, reads its own type (`[id]` is the record, `[Ride]` the search source) and calls other types' queries; no effects. Every path ends with `return value` or an error and a bare `return`.
-- **A state machine** (§15.1): `machine(field, [state: [next…]])`, `timeout(state, after:|at:|every:, go: state|run: cmd())`, `on enter(state)`, `on leave(state)`, `group(name, [states])`, `@when`; a wrong move is `wrongTransition`, a guarded command in another state `wrongState`. `match value` with arms of values and `else`.
+- **A state machine** (§15.1): `machine(field, [state: [next…]])` (`, start: [states]` — the states a record is created in), `timeout(state, after:|at:|every:, go: state|run: cmd())`, `on enter(state)`, `on leave(state)`, `group(name, [states])`, `@when`; a wrong move is `wrongTransition`, a guarded command in another state `wrongState`; the change is checked at the end of a command called from outside the type. `match value` with arms of values and `else`.
 - **History** (§15.2): a query returning rows with `name`, `text` (the event's `@title`), `at`, `args` from `history(id, pageReq)` or `history(id, n)`.
 
 ## 4. Searching
@@ -292,7 +292,7 @@ command(clerk) Book(tariff Tariff.Id)
   priced(amount: p.amount)
 ```
 
-- **External system** (§18): `external(role) System` with `request name(params[, timeout Timer.Id])` (fire after commit, the answer is a public command of that role) and `query name(params) Result` (synchronous, only from queries and `prepare`, `@cache`). **Fake** in `*.fake.rr`: `fake System` with fields, events, setup commands and request bodies that call model commands.
+- **External system** (§18): `external(role) System` with `request name(params[, timeout Timer.Id])` (fire after commit, the answer is a public command of that role) and `query name(params) Result` (synchronous, only from queries and `prepare`, `@cache`). **Fake** in `*.fake.rr`: `fake System` with fields, events, setup commands, request bodies that call model commands and query bodies that read the fields.
 - **Native module** (§15.7): `native H3` with `type Cell` and `cell(lat float, lon float, res int) Cell`; called as `H3.cell(…)`.
 - **Fan-out** (§15.8): `fanout(over: Unit.offline(atBase: base), run: deliver(text: body))`.
 - **Timers**: `let t = schedule(at: now + 20s, run: expire())`, keep `t` in a field through an event, `cancel(t)`.

@@ -72,6 +72,7 @@ type machine struct {
 	field    string
 	enum     string // the type name of the field as written
 	states   []string
+	starts   []string            // the states a record is created in (start:); none — any
 	targets  map[string][]string // a key state → the states it may go to
 	timeouts []*ast.TimeoutDecl
 	enters   map[string][]*ast.OnDecl
@@ -178,6 +179,13 @@ func (p *Program) expandEntity(e *ast.EntityDecl, enums map[string]*ast.EnumDecl
 				mc.targets[from] = append(mc.targets[from], to...)
 			}
 		}
+		if mc.decl.Start != nil {
+			for _, x := range mc.decl.Start.Elems {
+				if id, ok := x.(*ast.Ident); ok {
+					mc.starts = append(mc.starts, expand(mc, id)...)
+				}
+			}
+		}
 		reachable(mc, bag)
 	}
 	for _, m := range e.Members {
@@ -259,6 +267,7 @@ func (p *Program) expandEntity(e *ast.EntityDecl, enums map[string]*ast.EnumDecl
 	out := *e
 	out.Members = nil
 	whenN := 0
+	nested := p.ownCallsOnly(e)
 	for _, m := range rest {
 		c, ok := m.(*ast.CommandDecl)
 		if !ok || c.Body == nil {
@@ -271,7 +280,14 @@ func (p *Program) expandEntity(e *ast.EntityDecl, enums map[string]*ast.EnumDecl
 			whenN++
 			guard = gen.guardStmts(c, whenN)
 		}
-		cp.Body = withEpilogue(c.Body, moved, c.Name.Pos())
+		if nested[c.Name.Name] {
+			// Only the type's own commands call it: the caller's end checks
+			// the machines, so a step before the creating event does not
+			// create the record in its first state.
+			cp.Body = c.Body
+		} else {
+			cp.Body = withEpilogue(c.Body, moved, c.Name.Pos())
+		}
 		if guard != nil {
 			b := *cp.Body
 			b.List = append(guard, b.List...)
@@ -323,13 +339,24 @@ func expandOne(mc *machine, name string, at *ast.Ident, bag *diag.Bag) []string 
 	return nil
 }
 
-// reachable reports the states no transition leads to from the first state (W1270).
+// reachable reports the states no transition leads to from the start
+// states, or from the first state when the machine names none (W1270).
 func reachable(mc *machine, bag *diag.Bag) {
 	if len(mc.states) == 0 {
 		return
 	}
-	seen := map[string]bool{mc.states[0]: true}
-	queue := []string{mc.states[0]}
+	starts := mc.starts
+	if len(starts) == 0 {
+		starts = mc.states[:1]
+	}
+	seen := map[string]bool{}
+	queue := []string{}
+	for _, s := range starts {
+		if !seen[s] {
+			seen[s] = true
+			queue = append(queue, s)
+		}
+	}
 	for len(queue) > 0 {
 		s := queue[0]
 		queue = queue[1:]
@@ -342,7 +369,7 @@ func reachable(mc *machine, bag *diag.Bag) {
 	}
 	for _, s := range mc.states {
 		if !seen[s] {
-			bag.Add(diag.W1270, source.Range{Start: mc.decl.Pos(), End: mc.decl.End()}, s, mc.field, mc.states[0])
+			bag.Add(diag.W1270, source.Range{Start: mc.decl.Pos(), End: mc.decl.End()}, s, mc.field, strings.Join(starts, ", "))
 		}
 	}
 }
@@ -562,19 +589,29 @@ func (g *genText) text(machines []*machine, fields map[string]*ast.FieldDecl) (s
 		g.line("  command _%sMoved()", f)
 		g.line("    if hasErrors || _%sLast == %s", f, f)
 		g.line("      return")
+		// Nothing has happened to the record yet (a private command called
+		// before the creating event): it is not created in its first state.
+		g.line("    if _%sLast == none && ![id]", f)
+		g.line("      return")
 		var bad []string
 		for _, s := range mc.states {
 			to := uniq(mc.targets[s])
 			if len(to) == 0 {
-				bad = append(bad, fmt.Sprintf("_%sLast == %s", f, s))
+				bad = append(bad, fmt.Sprintf("_%sLast == %s", f, mc.q(s)))
 			} else {
-				bad = append(bad, fmt.Sprintf("_%sLast == %s && %s !in [%s]", f, s, f, strings.Join(to, ", ")))
+				bad = append(bad, fmt.Sprintf("_%sLast == %s && %s !in [%s]", f, mc.q(s), f, mc.qs(to)))
 			}
 		}
 		g.line("    if _%sLast != none", f)
 		g.line("      if %s", strings.Join(bad, " || "))
 		g.line("        wrongTransition(machine: %q, from: string(_%sLast), next: string(%s))", f, f, f)
 		g.line("        return")
+		if len(mc.starts) > 0 {
+			// Created: the record begins in one of the start states.
+			g.line("    if _%sLast == none && %s !in [%s]", f, f, mc.qs(mc.starts))
+			g.line("      wrongTransition(machine: %q, from: \"\", next: string(%s))", f, f)
+			g.line("      return")
+		}
 		for i := range mc.timeouts {
 			g.line("    cancel(_%sT%d)", f, i)
 		}
@@ -586,7 +623,7 @@ func (g *genText) text(machines []*machine, fields map[string]*ast.FieldDecl) (s
 			if len(states) == 0 {
 				continue
 			}
-			g.line("    if %s in [%s]", f, strings.Join(states, ", "))
+			g.line("    if %s in [%s]", f, mc.qs(states))
 			g.line("      t%d = schedule(at: %s, run: %s)", i, g.when(t, i), g.action(mc, t, i))
 		}
 		var targs []string
@@ -600,14 +637,14 @@ func (g *genText) text(machines []*machine, fields map[string]*ast.FieldDecl) (s
 		for _, s := range mc.states {
 			for k := range mc.leaves[s] {
 				name := fmt.Sprintf("_%sLeave%s%d", f, upper(s), k)
-				react = append(react, fmt.Sprintf("    if from == %s\n      %s()", s, name))
+				react = append(react, fmt.Sprintf("    if from == %s\n      %s()", mc.q(s), name))
 				spliced[name] = mc.leaves[s][k]
 			}
 		}
 		for _, s := range mc.states {
 			for k := range mc.enters[s] {
 				name := fmt.Sprintf("_%sEnter%s%d", f, upper(s), k)
-				react = append(react, fmt.Sprintf("    if next == %s\n      %s()", s, name))
+				react = append(react, fmt.Sprintf("    if next == %s\n      %s()", mc.q(s), name))
 				spliced[name] = mc.enters[s][k]
 			}
 		}
@@ -628,12 +665,12 @@ func (g *genText) text(machines []*machine, fields map[string]*ast.FieldDecl) (s
 			switch {
 			case t.Arg("go") != nil:
 				g.line("  command _%sTimeout%d()", f, i)
-				g.line("    if %s in [%s]", f, strings.Join(states, ", "))
-				g.line("      %sTimedOut(from: %s, next: %s)", f, f, g.src(t.Arg("go").Value))
+				g.line("    if %s in [%s]", f, mc.qs(states))
+				g.line("      %sTimedOut(from: %s, next: %s)", f, f, mc.q(g.src(t.Arg("go").Value)))
 				g.line("    _%sMoved()", f)
 			case t.Arg("every") != nil:
 				g.line("  command _%sEvery%d()", f, i)
-				g.line("    if %s !in [%s]", f, strings.Join(states, ", "))
+				g.line("    if %s !in [%s]", f, mc.qs(states))
 				g.line("      return")
 				g.line("    %s", g.src(t.Arg("run").Value))
 				g.line("    let t = schedule(at: now + %s, run: _%sEvery%d())", g.src(t.Arg("every").Value), f, i)
@@ -748,7 +785,7 @@ func (g *genText) guardStmts(c *ast.CommandDecl, k int) []ast.Stmt {
 		g.whenOf[cd.mc.field] = append(g.whenOf[cd.mc.field], model.Guard{Command: c.Name.Name, States: cd.states})
 		params = append(params, fmt.Sprintf("v%d %s", i, cd.mc.enum))
 		args = append(args, fmt.Sprintf("v%d: %s", i, cd.mc.field))
-		tests = append(tests, fmt.Sprintf("v%d in [%s]", i, strings.Join(cd.states, ", ")))
+		tests = append(tests, fmt.Sprintf("v%d in [%s]", i, cd.mc.qs(cd.states)))
 	}
 	rule := fmt.Sprintf("_when%d", k)
 	wrong := fmt.Sprintf("_wrong%d", k)
@@ -756,7 +793,7 @@ func (g *genText) guardStmts(c *ast.CommandDecl, k int) []ast.Stmt {
 	fmt.Fprintf(&w, "  rule %s(%s) bool\n    return %s\n", rule, strings.Join(params, ", "), strings.Join(tests, " && "))
 	fmt.Fprintf(&w, "  command %s()\n", wrong)
 	for i, cd := range conds {
-		fmt.Fprintf(&w, "    if %s !in [%s]\n      wrongState(machine: %q, current: string(%s))\n", cd.mc.field, strings.Join(cd.states, ", "), cd.mc.field, cd.mc.field)
+		fmt.Fprintf(&w, "    if %s !in [%s]\n      wrongState(machine: %q, current: string(%s))\n", cd.mc.field, cd.mc.qs(cd.states), cd.mc.field, cd.mc.field)
 		_ = i
 	}
 	g.guards = append(g.guards, w.String())
@@ -780,6 +817,19 @@ func (g *genText) guardStmts(c *ast.CommandDecl, k int) []ast.Stmt {
 }
 
 func (g *genText) machines() []*machine { return g.all }
+
+// q is a state as the generated code writes it: qualified by its enum, so
+// a field of the same name does not hide it (E0105).
+func (mc *machine) q(state string) string { return mc.enum + "." + state }
+
+// qs is states as the generated code writes them, comma-separated.
+func (mc *machine) qs(states []string) string {
+	out := make([]string, len(states))
+	for i, s := range states {
+		out[i] = mc.q(s)
+	}
+	return strings.Join(out, ", ")
+}
 
 func (g *genText) guardText() string {
 	return "# Generated from the @when guards of " + g.e.Name.Name + " (plan 0031).\n" + g.head() + "\n" + strings.Join(g.guards, "")
@@ -817,4 +867,69 @@ var _ = strconv.Itoa
 func isOptional(f *ast.FieldDecl) bool {
 	_, ok := f.Type.(*ast.OptionalType)
 	return ok
+}
+
+// ownCallsOnly is the private commands of e that only e's own commands
+// call, by name (check(…)): a timer or a fan-out of e (schedule(run: …),
+// timeout(run: …), fanout(run: …)) and a call by an identifier ([x].check)
+// anywhere in the program — another entity, an ACL, a fake — call them
+// from outside. Their callers check the machines at their own end.
+func (p *Program) ownCallsOnly(e *ast.EntityDecl) map[string]bool {
+	private := map[string]bool{}
+	for _, m := range e.Members {
+		if c, ok := m.(*ast.CommandDecl); ok && c.Name.Name != "" && c.Name.Name[0] >= 'a' && c.Name.Name[0] <= 'z' {
+			private[c.Name.Name] = false
+		}
+	}
+	if len(private) == 0 {
+		return nil
+	}
+	outside := map[string]bool{}
+	// runs marks the commands a run: argument names.
+	runs := func(args *ast.ArgList) {
+		if args == nil {
+			return
+		}
+		for _, a := range args.Args {
+			if a.Name != nil && a.Name.Name == "run" {
+				if x, ok := a.Value.(*ast.CallExpr); ok {
+					if id, ok := x.Fun.(*ast.Ident); ok {
+						outside[id.Name] = true
+					}
+				}
+			}
+		}
+	}
+	for _, d := range p.Decls {
+		mine := d == ast.Decl(e)
+		ast.Inspect(d, func(n ast.Node) bool {
+			switch x := n.(type) {
+			case *ast.TimeoutDecl:
+				if mine {
+					runs(&ast.ArgList{Args: x.Args})
+				}
+			case *ast.CallExpr:
+				switch f := x.Fun.(type) {
+				case *ast.SelectorExpr:
+					outside[f.Sel.Name] = true
+				case *ast.Ident:
+					if mine && (f.Name == "schedule" || f.Name == "fanout") {
+						runs(x.Args)
+					} else if mine {
+						if _, ok := private[f.Name]; ok {
+							private[f.Name] = true
+						}
+					}
+				}
+			}
+			return true
+		})
+	}
+	out := map[string]bool{}
+	for name, called := range private {
+		if called && !outside[name] {
+			out[name] = true
+		}
+	}
+	return out
 }

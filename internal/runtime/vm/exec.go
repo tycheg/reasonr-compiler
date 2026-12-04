@@ -192,6 +192,11 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 				regs[in.A] = res
 				break
 			}
+			if in.Op == bytecode.OpQueryCall {
+				if callee.self, err = r.fakeState(s.Func); err != nil {
+					break
+				}
+			}
 			if res, err = r.call(s.Func, vals, callee); err != nil {
 				break
 			}

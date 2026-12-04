@@ -113,6 +113,8 @@ func (b *body) fieldsVisible() bool {
 	switch b.kind {
 	case ctxCommand, ctxEvent, ctxRule, ctxMethod, ctxCheck, ctxOn:
 		return b.owner != nil && !b.acl
+	case ctxQuery:
+		return b.fake() // a fake's query reads the fields its setup commands set
 	}
 	return false
 }

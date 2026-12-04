@@ -32,3 +32,35 @@ aggregate Job
 
   event touched()
     count = count + 1
+
+enum PayState
+  cash
+  held
+  paid
+
+## A machine names the states a record is created in; a field may share a
+## state's name
+aggregate Bill
+  id uuid
+  pay PayState
+  paid bool
+
+  machine(pay, [held: [paid]], start: [cash, held])
+
+  command(admin) Hold()
+    holding()
+
+  event holding()
+    pay = PayState.held
+
+aggregate Tab
+  id uuid
+  pay PayState
+
+  machine(pay, [held: [paid]])  # want "W1270" "W1270"
+
+aggregate Slip
+  id uuid
+  pay PayState
+
+  machine(pay, [held: [paid]], start: [cash, nowhere])  # want "E1271" "W1270" "W1270"

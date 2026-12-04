@@ -222,7 +222,11 @@ func (p *printer) member(m ast.Member) doc {
 	case *ast.MachineDecl:
 		// "##" at the end of a one-line machine stays on its line: the map does too.
 		inline := p.line(m.Machine) == p.line(m.Rparen) && p.docAfter(m.Rparen)
-		return cat(text("machine("), p.ident(m.Field), text(", "), p.machineMap(m.Map, inline), text(")"))
+		d := cat(text("machine("), p.ident(m.Field), text(", "), p.machineMap(m.Map, inline))
+		if m.Start != nil {
+			d = cat(d, text(", start: "), p.expr(m.Start))
+		}
+		return cat(d, text(")"))
 	case *ast.GroupDecl:
 		return cat(text("group("), p.ident(m.Name), text(", "), p.expr(m.States), text(")"))
 	case *ast.TimeoutDecl:

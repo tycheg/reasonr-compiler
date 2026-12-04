@@ -288,6 +288,7 @@ type MachineDecl struct {
 	Machine source.Pos
 	Field   *Ident
 	Map     *MapLit
+	Start   *BracketExpr // start: [states] — the states a record is created in; none — the first
 	Rparen  source.Pos
 }
 

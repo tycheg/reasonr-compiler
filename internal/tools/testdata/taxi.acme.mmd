@@ -151,7 +151,6 @@ flowchart LR
   Dispatch_Trip_close --> Dispatch_Trip_closeOffer
   Dispatch_Trip_close --> Dispatch_Trip_dispatchClosed
   Dispatch_Trip_closeOffer --> Dispatch_Trip_Offer_close
-  Dispatch_Trip_closeOffer --> Dispatch_Trip__stageMoved
   Dispatch_Trip_driverAssigned -.-> Ordering_Dispatch_Trip_on_driverAssigned
   Dispatch_Trip_driverDeclined --> Dispatch_Trip__stageMoved
   Dispatch_Trip_driverDeclined --> Dispatch_Trip_closeOffer
@@ -167,14 +166,12 @@ flowchart LR
   Dispatch_Trip_findDriver -. timer .-> Dispatch_Trip_searchTimedOut
   Dispatch_Trip_finishRide --> Dispatch_Trip__stageMoved
   Dispatch_Trip_finishRide --> Dispatch_Trip_rideCompleted
-  Dispatch_Trip_giveUp --> Dispatch_Trip__stageMoved
   Dispatch_Trip_giveUp --> Dispatch_Trip_searchFailed
   Dispatch_Trip_offerSent -.-> Ordering_Dispatch_Trip_on_offerSent
   Dispatch_Trip_open --> Dispatch_Trip__stageMoved
   Dispatch_Trip_open --> Dispatch_Trip_findDriver
   Dispatch_Trip_open --> Dispatch_Trip_searchOpened
   Dispatch_Trip_rideCompleted -.-> Ordering_Dispatch_Trip_on_rideCompleted
-  Dispatch_Trip_searchAgain --> Dispatch_Trip__stageMoved
   Dispatch_Trip_searchAgain --> Dispatch_Trip_driverSkipped
   Dispatch_Trip_searchAgain --> Dispatch_Trip_findDriver
   Dispatch_Trip_searchFailed -.-> Ordering_Dispatch_Trip_on_searchFailed

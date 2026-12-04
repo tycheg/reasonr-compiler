@@ -737,6 +737,19 @@ func (p *parser) parseMachine(doc *ast.CommentGroup) *ast.MachineDecl {
 	} else {
 		p.error(source.Range{Start: m.Machine, End: p.prevEnd}, diag.E0012, "the transitions: a map [state: [states], …]", "an expression")
 	}
+	if p.tok.Kind == token.COMMA {
+		p.next()
+		if p.tok.Kind != token.RPAREN {
+			name := p.parseIdent()
+			p.expect(token.COLON)
+			x, ok := p.parseExpr().(*ast.BracketExpr)
+			if name.Name != "start" || !ok {
+				p.error(source.Range{Start: name.Pos(), End: p.prevEnd}, diag.E0012, "start: [states], the states a record is created in", "an argument")
+			} else {
+				m.Start = x
+			}
+		}
+	}
 	m.Rparen = p.expectClose(token.RPAREN)
 	p.expectNewline()
 	return m
