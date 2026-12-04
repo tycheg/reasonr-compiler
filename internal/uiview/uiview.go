@@ -113,6 +113,10 @@ type Manifest struct {
 	Types     map[string]Type    `json:"types,omitempty"`
 	Messages  map[string]Message `json:"messages,omitempty"`
 	Test      bool               `json:"test,omitempty"` // the engine's test mode: "sign in as"
+	// Receipts: the runtime sends what reached the user (an error or a
+	// notification shown, a screen opened) to POST /app/{App}/_receipts;
+	// the engine's configuration sets it.
+	Receipts bool `json:"receipts,omitempty"`
 	// Features are the feature flags switched on for the caller (RFC §23.4).
 	Features []string `json:"features,omitempty"`
 	// States are the visibility of the app layout nodes for the caller:
