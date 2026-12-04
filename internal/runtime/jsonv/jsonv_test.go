@@ -613,4 +613,8 @@ func TestFiles(t *testing.T) {
 	if want := model.FileValue("f1~1.sig", "image/png", 12, `a "b".png`); err != nil || a.Text(v) != want {
 		t.Fatalf("a shown file reads as %q, %v; want %q", a.Text(v), err, want)
 	}
+	// A codec that writes no links (a client's) keeps the id as it is.
+	if v, err := New(allKinds()).Decode(a, file, got); err != nil || a.Text(v) != tok {
+		t.Fatalf("a client reads a shown file as %q, %v; want %q", a.Text(v), err, tok)
+	}
 }

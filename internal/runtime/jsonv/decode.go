@@ -246,9 +246,10 @@ func (d *decoder) file() (model.Value, error) {
 	err := d.s.object(func(key string) error {
 		switch key {
 		case "url":
-			// A file read from a link the engine signed passes the link's
-			// signature on with its id (id~signature): the engine takes a
-			// file the caller was shown, as it takes one the caller uploaded.
+			// A codec that writes the links (the engine's) reads a file
+			// object back with its link's signature (id~signature): the
+			// engine takes a file the caller was shown, as it takes one the
+			// caller uploaded. Another codec keeps the id as it is.
 			v, err := d.s.string()
 			if u, perr := url.Parse(string(v)); err == nil && perr == nil {
 				sig = u.Query().Get("t")
@@ -278,7 +279,7 @@ func (d *decoder) file() (model.Value, error) {
 	if f.ID == "" || f.Media == "" {
 		return model.None, ruleErr("file", "a file has an id and a media type")
 	}
-	if sig != "" {
+	if sig != "" && d.c.FileURL != nil {
 		f.ID += model.FileSigned + sig
 	}
 	return d.a.String(model.FileValue(f.ID, f.Media, f.Size, f.Name)), nil

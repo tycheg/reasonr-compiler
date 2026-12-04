@@ -56,7 +56,8 @@ type Codec struct {
 	// ciphertexts separately (RFC §20).
 	SealedPersonal bool
 	// FileURL, when set, gives a file the address of its content for the
-	// caller, written as its url: the engine signs it (plan 0028).
+	// caller, written as its url: the engine signs it (plan 0028). A file
+	// object read back then carries its link's signature with its id.
 	FileURL func(id string) string
 }
 
