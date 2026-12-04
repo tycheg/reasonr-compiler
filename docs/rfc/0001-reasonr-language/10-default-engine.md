@@ -291,7 +291,7 @@ From each app, the compiler builds a platform-independent description of the scr
 The schema does not grow with the model: the client loads the manifest and the descriptions of open screens only.
 
 - **Screen data in one request.** The server runs the node queries over the tree in one read snapshot and evaluates `visible:` conditions (the bytecode of layout expressions). Hidden nodes are not returned and their nested queries do not run; for nodes in list rows, the response gives per-row visibility. The runtime does not evaluate `visible:` itself: conditions may read fields that are not in the response.
-- **Only the app's places.** The app API calls only queries and commands that have a place in its screens, on behalf of the caller and with their access (§19). The model API (`/api/…`) stays for external systems and tests; the engine may close it to browsers.
+- **Only the app's places.** The app API calls only queries and commands that have a place in its screens, on behalf of the caller and with their access (§19). A primitive's query of a place (an `EntityPicker`'s search) runs for a caller whose permissions hold the place's method, even without the search's own permission; the search's access and scopes still apply. The model API (`/api/…`) stays for external systems and tests; the engine may close it to browsers.
 - **Notifications** — the same WebSocket `/api/ws`; the credentials go in the subprotocol (`reasonr`, `bearer.<token>`), since a browser sends no headers when opening a WebSocket.
 - **Sign-in.** In test mode (`reasonrd --test`) the runtime shows a "sign in as" form: actor, identifier, roles, tenant. Otherwise — OIDC (`ingress[].ui.auth.oidc`): authorization code with PKCE; `me` is the token's `sub`.
 
