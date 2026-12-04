@@ -450,7 +450,9 @@ func (l *layout) bindCommand(x *uiCtx, node *Node, b *ast.Binding) {
 	if b.Target != nil {
 		e := b.Target.Elems[0]
 		t := l.body(x).expr(e, nil)
-		id, ok := t.(*types.ID)
+		// An optional id is a target too: the node's visible condition
+		// keeps the command away while it is none.
+		id, ok := types.Unwrap(t).(*types.ID)
 		if !ok || id.Owner.Kind == types.ProjectionDecl {
 			if !types.IsInvalid(t) {
 				l.c.bag.Add(diag.E0703, rangeOf(e), textUITargetType)

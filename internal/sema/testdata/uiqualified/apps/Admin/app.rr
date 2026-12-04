@@ -4,3 +4,4 @@ app(admin) Admin
   default(Sales.Order.Id, EntityPicker(search: Stock.Nope.Find(text: text)))  # want "E0703"
   Menu
     Orders
+    Current

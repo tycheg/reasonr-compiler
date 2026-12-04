@@ -11,9 +11,18 @@ aggregate Item
   query(admin) Find(text string?) list<ItemRow>
     return [Item].limit(10).select(ItemRow(itemId: id, name: name))
 
+## Two orders of the same type: the target of a command is set explicitly,
+## and an optional one is a target too
+value Pair
+  first Order.Id?
+  second Order.Id?
+
 aggregate Order
   id uuid
   item Item.Id?
+
+  query(admin) Current() Pair
+    return Pair(first: none, second: none)
 
   command(admin) Pick(chosen Item.Id)
     picked(chosen: chosen)
@@ -24,3 +33,9 @@ aggregate Order
 screen Orders
   Toolbar
     Edit([new Order.Id].Pick, label: "Pick")
+
+screen Current
+  Card(Order.Current)
+    Actions
+      Edit([first].Pick, label: "Pick first", visible: first != none)
+      Edit([second].Pick, label: "Pick second", visible: second != none)
