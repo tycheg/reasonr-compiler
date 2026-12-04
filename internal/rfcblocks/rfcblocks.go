@@ -165,6 +165,13 @@ func RFC() string {
 	return filepath.Join(filepath.Dir(file), "..", "..", "testdata", "rfc")
 }
 
+// Cheatsheet is the path to the language cheat sheet: the link
+// compiler/testdata/cheatsheet.md to docs/cheatsheet.md, read the same way.
+func Cheatsheet() string {
+	_, file, _, _ := runtime.Caller(0)
+	return filepath.Join(filepath.Dir(file), "..", "..", "testdata", "cheatsheet.md")
+}
+
 // layout is the version of the example directory layout, part of its key.
 const layout = "4"
 

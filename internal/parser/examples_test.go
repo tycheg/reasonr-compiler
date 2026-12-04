@@ -48,16 +48,22 @@ func TestExamples(t *testing.T) {
 	}
 }
 
-// TestRFCBlocks: every ```rr block of the RFC parses without errors — as a
-// file, as entity members or as a command body. "..." lines in blocks are omitted.
+// TestRFCBlocks: every ```rr block of the RFC and of the cheat sheet parses
+// without errors — as a file, as entity members or as a command body. "..."
+// lines in blocks are omitted.
 func TestRFCBlocks(t *testing.T) {
 	blocks, err := rfcblocks.Load(rfcblocks.RFC())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(blocks) == 0 {
-		t.Fatal("the RFC has no rr blocks")
+	cheat, err := rfcblocks.Load(rfcblocks.Cheatsheet())
+	if err != nil {
+		t.Fatal(err)
 	}
+	if len(blocks) == 0 || len(cheat) == 0 {
+		t.Fatal("the RFC or the cheat sheet has no rr blocks")
+	}
+	blocks = append(blocks, cheat...)
 	for _, b := range blocks {
 		if b.IsIllustrative() {
 			continue
