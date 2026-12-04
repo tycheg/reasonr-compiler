@@ -780,7 +780,10 @@ func (r *run) fill(title string, params []model.FieldInfo, args model.Record) st
 			if params[i].Name == name && i < len(vals) {
 				v := vals[i]
 				if v.Kind == model.KindString {
-					return r.a.Text(v), true
+					if t := r.a.Text(v); t != "" {
+						return t, true
+					}
+					return `""`, true // an empty string shows in a test report
 				}
 				if v.Kind == model.KindNone {
 					return "", true
