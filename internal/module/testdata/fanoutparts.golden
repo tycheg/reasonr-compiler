@@ -1,0 +1,27 @@
+== (base)
+  Role admin
+  Value UnitRow
+  Entity Unit
+    ID id
+    Field base
+    Command Join
+    Event joined
+    Field notices
+    Index byBase
+    Command deliver
+    Event delivered
+    Query offline
+    Command _fanoutNotice1Arm
+  Entity Notice
+    ID id
+    Field text
+    Command Publish
+    Event published
+    Field _fanout1Run
+    Event _fanout1Started
+    Event _fanout1Ended
+    Command _fanout1Start
+    Command _fanout1Step
+    Command _fanoutCancel
+    Query _prepare_fanout1Step
+  Value PreparedNotice_fanout1Step

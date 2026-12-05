@@ -278,7 +278,6 @@ func (f *fanouts) lower(call *ast.CallExpr, let string) bool {
 	}
 	f.n++
 	n := f.n
-	tfile := f.p.FileAt(t.Pos())
 	// The step's parameters: the cursor, the query's arguments, the command's.
 	var params, passed, again []string
 	qargs := map[string]ast.Expr{}
@@ -301,8 +300,8 @@ func (f *fanouts) lower(call *ast.CallExpr, let string) bool {
 			return fail(over, "the argument "+prm.Name.Name+" of "+typ.Name+"."+q.Name.Name+" is not passed")
 		}
 		name := "_q" + prm.Name.Name
-		params = append(params, name+" "+text(tfile, prm.Type))
-		passed = append(passed, name+": "+text(f.file, v))
+		params = append(params, name+" "+f.textOf(prm.Type))
+		passed = append(passed, name+": "+f.textOf(v))
 		again = append(again, name+": "+name)
 		call1 = append(call1, prm.Name.Name+": "+name)
 	}
@@ -322,9 +321,9 @@ func (f *fanouts) lower(call *ast.CallExpr, let string) bool {
 			return fail(run, "the argument "+prm.Name.Name+" of "+runName.Name+" is not passed")
 		}
 		name := "_r" + prm.Name.Name
-		typeText := text(tfile, prm.Type)
+		typeText := f.textOf(prm.Type)
 		params = append(params, name+" "+typeText)
-		passed = append(passed, name+": "+text(f.file, v))
+		passed = append(passed, name+": "+f.textOf(v))
 		again = append(again, name+": "+name)
 		armParams = append(armParams, prm.Name.Name+" "+typeText)
 		armPass = append(armPass, prm.Name.Name+": "+name)
@@ -344,7 +343,7 @@ func (f *fanouts) lower(call *ast.CallExpr, let string) bool {
 	fmt.Fprintf(w, "    _fanout%dStarted(_r: _run)\n", n)
 	fmt.Fprintf(w, "    schedule(at: now, run: %s(%s))\n\n", step, strings.Join(append([]string{"_run: _run", "_done: 0", "_cursor: none"}, again...), ", "))
 	fmt.Fprintf(w, "  command %s(%s)\n", step, strings.Join(stepParams, ", "))
-	fmt.Fprintf(w, "    prepare\n      let _rows page<%s> = %s.%s(%s)\n", text(tfile, row), typ.Name, q.Name.Name, strings.Join(call1, ", "))
+	fmt.Fprintf(w, "    prepare\n      let _rows page<%s> = %s.%s(%s)\n", f.textOf(row), typ.Name, q.Name.Name, strings.Join(call1, ", "))
 	fmt.Fprintf(w, "    if _fanout%dRun != _run\n      return\n", n)
 	fmt.Fprintf(w, "    for _row in _rows.items\n      [_row.%s].%s(%s)\n", idField, arm, strings.Join(armPass, ", "))
 	fmt.Fprintf(w, "    let _n = _done + _rows.items.count\n")
@@ -427,6 +426,15 @@ func pageRow(q *ast.QueryDecl) (ast.TypeExpr, string, bool) {
 		}
 	}
 	return nil, "", false
+}
+
+// textOf is the source text of a node in the file that holds it: a type
+// declared in parts has its members, and the statements, in several files.
+func (f *fanouts) textOf(n ast.Node) string {
+	if n == nil {
+		return ""
+	}
+	return text(f.p.FileAt(n.Pos()), n)
 }
 
 // text is the source text of a node in its file.

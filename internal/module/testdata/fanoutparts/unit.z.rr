@@ -1,0 +1,18 @@
+# The second part of Unit: the query a fan-out reads and the command it runs.
+
+aggregate Unit
+  notices int
+
+  index byBase(base)
+
+  command deliver(text string)
+    delivered()
+
+  event delivered()
+    notices = notices + 1
+
+  query offline(atBase string, pageReq PageRequest) page<UnitRow>
+    return [Unit]
+      .where(base == atBase)
+      .page(pageReq)
+      .select(UnitRow(unitId: id))

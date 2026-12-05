@@ -1,0 +1,28 @@
+# A fan-out over a type declared in two files: the query and the command it
+# runs are in the second part, so the generated text of their types comes
+# from there.
+role admin
+
+value UnitRow
+  unitId Unit.Id
+
+aggregate Unit
+  id uuid
+  base string
+
+  command(admin) Join(at string)
+    joined(at: at)
+
+  event joined(at string)
+    base = at
+
+aggregate Notice
+  id uuid
+  text string
+
+  command(admin) Publish(body string, atBase string)
+    published(body: body)
+    fanout(over: Unit.offline(atBase: atBase), run: deliver(text: body))
+
+  event published(body string)
+    text = body
