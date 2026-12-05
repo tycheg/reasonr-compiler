@@ -3529,6 +3529,12 @@
           "kind": "value",
           "type": "bool",
           "optional": true
+        },
+        {
+          "name": "fill",
+          "kind": "value",
+          "type": "bool",
+          "optional": true
         }
       ],
       "events": [

@@ -247,6 +247,7 @@ export interface MapProps<Row> {
   label: (row: Row) => string;
   live: boolean;
   cluster: boolean;
+  fill: boolean;
   onOpen(row: Row): void;
   rr: RR;
 }
