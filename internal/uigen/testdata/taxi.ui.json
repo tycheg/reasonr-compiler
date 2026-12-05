@@ -3489,6 +3489,12 @@
           "kind": "value",
           "type": "bool",
           "optional": true
+        },
+        {
+          "name": "size",
+          "kind": "value",
+          "type": "int",
+          "optional": true
         }
       ],
       "events": [
