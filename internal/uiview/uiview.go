@@ -113,6 +113,9 @@ type Manifest struct {
 	Types     map[string]Type    `json:"types,omitempty"`
 	Messages  map[string]Message `json:"messages,omitempty"`
 	Test      bool               `json:"test,omitempty"` // the engine's test mode: "sign in as"
+	// Actor is the caller's actor type, which the engine fills: a runtime
+	// acting as someone names them by it (X-Reasonr-Act-As: Type:id).
+	Actor string `json:"actor,omitempty"`
 	// Receipts: the runtime sends what reached the user (an error or a
 	// notification shown, a screen opened) to POST /app/{App}/_receipts;
 	// the engine's configuration sets it.

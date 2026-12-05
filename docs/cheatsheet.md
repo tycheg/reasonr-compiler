@@ -378,10 +378,10 @@ app(dispatcher, admin) Dispatch
 | Group | Primitives |
 |---|---|
 | Navigation | `Menu` (search and pins by the runtime), `MenuGroup(collapsed)`, `Tabs`, `Link`, `Toolbar`, `Row`, `Stack`, `Section` |
-| Data | `Table<Row>(size, live, tone, pages)`, `List<Row>`, `Card<V>`, `Timeline<Row>`, `Chart<Row>(label, amount)`, `Map`, `RouteMap`, `ZoneMap`, `CellMap`, `PolygonEditor` |
+| Data | `Table<Row>(size, live, tone, pages)`, `List<Row>`, `Card<V>`, `Timeline<Row>`, `Chart<Row>(label, amount)`, `Map(…, fill)` (fill: the rest of the screen), `RouteMap`, `ZoneMap`, `CellMap`, `PolygonEditor`, `With<V>` (a query's data for the nodes inside, shown nowhere: a form inside starts from it), `OpenAs<V>(inApp, user, label)` (opens the app in a new tab acting as that user) |
 | Field display | `Text`, `Tag`, `DateTime`, `StateBadge`, `Stepper`, `Countdown`, `KpiTile`, `Color`, `FileLink`, `Gallery`, `AudioPlayer`, `Fields`, `Items` |
 | Commands | `Form`, `Edit` (button + dialog), `Confirm`, `Button` |
-| Input | `TextInput`, `NumberInput`, `Checkbox`, `Select`, `MultiSelect`, `DateInput`, `TimeInput`, `DateTimeInput`, `DurationInput`, `ZoneInput`, `CountryInput`, `PhoneInput`, `ColorInput`, `MoneyInput`, `FileInput`, `FilesInput`, `PermissionTree`, `ScopeInput`, `WeekScheduleInput`, `Group`, `ListInput`, `EntityPicker<R, K>(search, key, label)` (opens on click; a key may be a code), `SuggestInput<R, K>(suggest, key, label)` (free text with suggestions) |
+| Input | `TextInput`, `NumberInput`, `Checkbox`, `Select`, `MultiSelect`, `DateInput`, `TimeInput`, `DateTimeInput`, `WhenInput` (now, or a later day and time; empty is now), `DurationInput`, `ZoneInput`, `CountryInput`, `PhoneInput`, `ColorInput`, `MoneyInput`, `FileInput`, `FilesInput`, `PermissionTree`, `ScopeInput`, `WeekScheduleInput`, `Group`, `ListInput`, `EntityPicker<R, K>(search, key, label)` (opens on click; a key may be a code), `SuggestInput<R, K>(suggest, key, label)` (free text with suggestions) |
 
 - An identifier input needs a picker: `default(Type.Id, EntityPicker(search: Type.Find(text: text), label: name))` in the app or `src/primitives/`; `label`/`key` default to the first string field / the only field of the key type.
 - **Texts** (§22.11): `@title` and layout strings are the base language; `texts de` blocks translate (`Ride.cancelled "Storniert: {why}"`, `RideRow.rider "Fahrgast"`); without a text a name reads in words.

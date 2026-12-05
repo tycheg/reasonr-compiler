@@ -73,6 +73,8 @@ auth:
   type: jwt
   jwks: https://idp/.well-known/jwks.json
   tenant: { claim: tid, any: "*" } # an external system token for every tenant: the tenant from X-Reasonr-Tenant
+impersonation:                    # who may act as an actor (X-Reasonr-Act-As, §31.3); without it — no one (anyone in --test)
+  roles: [admin]
 tenants:                          # data tenant → extension (without extension — the base model, §21.1)
   default:      {}
   acme-prod:    { extension: acme }
@@ -184,6 +186,8 @@ One transaction per unit of work: entity state with version checks, synchronous 
 | `GET` | `/openapi.json` | The OpenAPI of the model with the caller's extension |
 
 The tenant is determined by the token. External systems answer through the same endpoints with a token of their role. OpenAPI is generated from the model, separately for each tenant.
+
+**Acting as an actor.** A caller with a role from `impersonation.roles` adds `X-Reasonr-Act-As: Type:id` to any request (a WebSocket: the subprotocol `actas.<base64url of Type:id>`): the request runs as that actor of the model, in the caller's tenant and **without roles**, so acting as someone never gives more than that person has. In the app API (§31.4) a bare id is the app's actor (`X-Reasonr-Act-As: <id>`), and the manifest names the actor type (`actor`). An administrator tests the apps as their users: each browser tab of an app acts as its own person. Every command made this way is written to the engine's log with the caller who made it (`a command acting as another actor`, `by`). A caller without the role gets 403; an actor that is not one of the model, 401.
 
 ```http
 POST /api/Order/0192b6c1-.../Cancel

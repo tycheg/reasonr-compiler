@@ -33,6 +33,12 @@ primitive Stack
 ## A section
 primitive Section
 
+## The data of a query for the nodes inside, shown by them alone: their
+## arguments come from it by name, and a form inside starts from its values
+## (§22.4), as a booking form starts from the rider's last choices
+primitive With<V value>
+  binds(V)
+
 # Data
 
 ## A table: a page of a query result with filters and pagination; live:
@@ -61,6 +67,13 @@ primitive Card<V value>(live bool = false)
   children(V)
   part Actions
 
+## A link that opens an app in a new browser tab acting as the user a
+## query gives (X-Reasonr-Act-As): an administrator works in app inApp as
+## that person. user is the field with the user's id, label the one with
+## their name; the engine admits only the callers it lets act as others
+primitive OpenAs<V value>(inApp string, user field<V>, label field<V> = auto)
+  binds(V)
+
 ## A timeline: a page or a list of rows in time order, such as an
 ## aggregate's history (plan 0028); the children are row fields
 primitive Timeline<Row>(live bool = false)
@@ -68,8 +81,16 @@ primitive Timeline<Row>(live bool = false)
   children(Row)
 
 ## A map of a query's rows (plan 0033): a marker per row at lat and lon,
-## captioned by label; live: rereads it when records change
-primitive Map<Row>(lat field<Row>, lon field<Row>, label field<Row> = auto, live bool = false, cluster bool = false)
+## captioned by label; live: rereads it when records change; fill: the map
+## takes the rest of the screen, as a dispatch map does
+primitive Map<Row>(
+  lat field<Row>,
+  lon field<Row>,
+  label field<Row> = auto,
+  live bool = false,
+  cluster bool = false,
+  fill bool = false,
+)
   binds(page<Row> | list<Row>)
   event open(row Row)
 
@@ -212,6 +233,11 @@ primitive TimeInput
 
 ## A date and time
 primitive DateTimeInput
+  binds(input timestamp)
+
+## Now or at a later time: empty is now; later picks a day and a time,
+## not in the past
+primitive WhenInput
   binds(input timestamp)
 
 ## A duration

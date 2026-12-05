@@ -167,6 +167,13 @@ export interface SectionProps {
   rr: RR;
 }
 
+export interface WithProps<V> {
+  data: V;
+  loading: boolean;
+  caption?: string;
+  rr: RR;
+}
+
 export interface TableProps<Row> {
   data: Page<Row>;
   loadMore(): void;
@@ -205,6 +212,16 @@ export interface CardProps<V> {
   live: boolean;
   children: Item[];
   actions: Item[];
+  rr: RR;
+}
+
+export interface OpenAsProps<V> {
+  data: V;
+  loading: boolean;
+  caption?: string;
+  inApp: string;
+  user: (row: V) => string;
+  label: (row: V) => string;
   rr: RR;
 }
 
@@ -465,6 +482,14 @@ export interface TimeInputProps {
 }
 
 export interface DateTimeInputProps {
+  value: string;
+  onChange(value: string): void;
+  error?: string;
+  caption?: string;
+  rr: RR;
+}
+
+export interface WhenInputProps {
   value: string;
   onChange(value: string): void;
   error?: string;
