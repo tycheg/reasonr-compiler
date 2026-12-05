@@ -508,12 +508,18 @@ type genText struct {
 	whenOf map[string][]model.Guard
 }
 
+// src is the text of n in the file it is in: the parts of an aggregate
+// declared across files (§10.8) are in different files.
 func (g *genText) src(n ast.Node) string {
-	if g.file == nil {
+	f := g.p.FileAt(n.Pos())
+	if f == nil {
+		f = g.file
+	}
+	if f == nil || !f.Src.Contains(n.Pos()) {
 		return ""
 	}
-	s := g.file.Src.Source()
-	return string(s[g.file.Src.Offset(n.Pos()):g.file.Src.Offset(n.End())])
+	s := f.Src.Source()
+	return string(s[f.Src.Offset(n.Pos()):f.Src.Offset(n.End())])
 }
 
 func (g *genText) line(format string, args ...any) {

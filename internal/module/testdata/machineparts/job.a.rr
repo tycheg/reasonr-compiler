@@ -1,0 +1,10 @@
+# The first part of Job in file order, without the machine: the machine's
+# timeouts are in job.rr, and their generated text comes from there.
+
+aggregate Job
+  @when(open)
+  command(admin) Finish()
+    finished()
+
+  event finished()
+    status = JobStatus.done

@@ -1,0 +1,20 @@
+== (base)
+  Entity Job
+    Command Finish
+    Event finished
+    ID id
+    Field status
+    Command Open
+    Event opened
+    Error wrongState
+    Error wrongTransition
+    Field _statusLast
+    Field _statusT0
+    Event _statusEntered
+    Event statusTimedOut
+    Command _statusMoved
+    Command _statusTimeout0
+    Rule _when1 (1 instr.)
+    Command _wrong1
+  Role admin
+  Enum JobStatus

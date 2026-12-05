@@ -1,0 +1,23 @@
+# An aggregate declared in two files, the machine and its timeout in the
+# second.
+role admin
+
+enum JobStatus
+  open
+  done
+
+aggregate Job
+  id uuid
+  status JobStatus
+
+  machine(status, [
+    open: [done],
+  ])
+  timeout(open, after: 1h, go: done)
+
+  @create
+  command(admin) Open()
+    opened()
+
+  event opened()
+    status = JobStatus.open
