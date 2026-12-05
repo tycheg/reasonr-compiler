@@ -78,7 +78,9 @@ func runLint(pass *Pass) any {
 		}
 		for _, m := range d.Methods {
 			kind, ok := unusedKinds[m.Kind]
-			if !ok || used[m] || m.Kind == types.Command && m.Public() {
+			// A member the compiler generated (a fan-out's cancel, a
+			// machine's steps) starts with "_" and is the author's to use or not.
+			if !ok || used[m] || m.Kind == types.Command && m.Public() || strings.HasPrefix(m.Name, "_") {
 				continue
 			}
 			pass.Report(diag.W1001, rangeOf(memberIdent(m)), kind, m.Name)

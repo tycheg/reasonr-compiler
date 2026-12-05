@@ -1,0 +1,42 @@
+# A fan-out that is never cancelled: the cancel command the compiler
+# generates is not reported unused.
+role admin
+
+value UnitRow
+  unitId Unit.Id
+
+aggregate Unit
+  id uuid
+  base string
+  notices int
+
+  index byBase(base)
+
+  command(admin) Join(at string)
+    joined(at: at)
+
+  command deliver(text string)
+    delivered()
+
+  event joined(at string)
+    base = at
+
+  event delivered()
+    notices = notices + 1
+
+  query offline(atBase string, pageReq PageRequest) page<UnitRow>
+    return [Unit]
+      .where(base == atBase)
+      .page(pageReq)
+      .select(UnitRow(unitId: id))
+
+aggregate Notice
+  id uuid
+  text string
+
+  command(admin) Publish(body string, atBase string)
+    published(body: body)
+    fanout(over: Unit.offline(atBase: atBase), run: deliver(text: body))
+
+  event published(body string)
+    text = body

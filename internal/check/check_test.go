@@ -105,3 +105,29 @@ func FuzzAnalyzers(f *testing.F) {
 		Run(p, info, All)
 	})
 }
+
+// TestGeneratedMembers: a member the compiler generates is not reported
+// unused — a fan-out never cancelled leaves its cancel command alone.
+func TestGeneratedMembers(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("testdata", "generated", "fanout.rr"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fset := source.NewFileSet()
+	m, diags, err := module.LoadFS(fset, fstest.MapFS{"fanout.rr": {Data: src}}, "testdata")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, _, err := m.Program("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, d := sema.Check(p)
+	diags = append(diags, d...)
+	diags = append(diags, Run(p, info, All)...)
+	for _, x := range diags {
+		if x.Code() == "W1001" {
+			t.Errorf("a generated member reported: %s", x.Message())
+		}
+	}
+}
