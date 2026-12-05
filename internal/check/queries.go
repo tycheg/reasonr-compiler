@@ -167,6 +167,9 @@ func search(pass *Pass, owner *types.Decl, s *ast.SearchExpr) *Search {
 		for _, a := range s.Filter.Args {
 			f := d.Field(a.Name.Name)
 			if f == nil {
+				// The identifier is not a field an index keeps: a search
+				// by ids is a list of loads, not an index scan.
+				pass.Report(diag.E0501, rangeOf(a.Name), "a filter on "+a.Name.Name+", not a stored field,")
 				ok = false
 				continue
 			}

@@ -39,6 +39,13 @@ aggregate Order
       .page(pageReq)
       .select(Row(orderId: id))
 
+  ## A filter takes stored fields: the identifier is none
+  query(admin) Picked(orders set<Order.Id>) list<Row>
+    return [Order]
+      .filter(id: orders)  # want "E0501"
+      .limit(10)
+      .select(Row(orderId: id))
+
   query(admin) Reversed(c Customer.Id, pageReq PageRequest) page<Row>
     return [Order]
       .where(customer == c)
