@@ -281,3 +281,16 @@ func TestRequestKeyOfStringID(t *testing.T) {
 		t.Errorf("the key depends on where the caller keeps the identifier: %s, %s", k0, k1)
 	}
 }
+
+// TestOptionalDestination: a result written into a variable of an optional
+// type (x = !b, n = a + 1) builds and runs.
+func TestOptionalDestination(t *testing.T) {
+	f := load(t, filepath.Join("testdata", "optdst"), "")
+	out, err := f.query("A", "Q", role("admin"), model.Bool(true), model.Int(41))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := f.show(out); !strings.Contains(got, "flip: false") || !strings.Contains(got, "next: 42") {
+		t.Errorf("got %s", got)
+	}
+}

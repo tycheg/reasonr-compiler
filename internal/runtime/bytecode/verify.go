@@ -506,7 +506,8 @@ func (v *verifier) types(in Instr) error {
 		if err := want(in.B, model.KindBool, false); err != nil {
 			return err
 		}
-		return want(in.A, model.KindBool, false)
+		// A result may go into an optional register: x = !b for x bool?.
+		return want(in.A, model.KindBool, true)
 	case OpIsNone, OpHasErrors, OpFeature, OpRefExists, OpInList, OpInSet, OpInMap:
 		return want(in.A, model.KindBool, true)
 	case OpRetVal:
@@ -554,7 +555,7 @@ func (v *verifier) types(in Instr) error {
 			return err
 		}
 	}
-	return want(in.A, dst, false)
+	return want(in.A, dst, true)
 }
 
 func typeText(t model.Type) string {

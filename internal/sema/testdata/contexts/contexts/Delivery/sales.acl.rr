@@ -13,6 +13,9 @@ acl Sales
   on Billing.Invoice.billed  # want "E1416"
     [Order.Id(id)].Ship()
 
+  on Sales.Order.placed  # want "E0101"
+    return
+
   actor Courier = Sales.Order   # want "E1417"
 
 aggregate Inline  # want "E1413"

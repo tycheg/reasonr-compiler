@@ -7,6 +7,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 	"slices"
+	"strings"
 )
 
 // Anti-corruption layer (docs/plans/0011-contexts-acl-aggregates.md,
@@ -48,9 +49,17 @@ func (c *checker) checkACLs() {
 		}
 		seen[key] = a
 		c.info.ACLs = append(c.info.ACLs, &ACL{Context: ctx, Source: src, Node: a})
+		reacts := map[string]*ast.OnDecl{}
 		for _, m := range a.Members {
 			switch m := m.(type) {
 			case *ast.OnDecl:
+				event := strings.Join(append(names(m.Path), m.Event.Name), ".")
+				if prev := reacts[event]; prev != nil && len(m.Path) > 0 {
+					c.bag.Add(diag.E0101, rangeOf(m.Event), "on "+event, "an ACL reacts to an event once: put the reactions in one").
+						Note(rangeOf(prev.Event), noteDeclared)
+					continue
+				}
+				reacts[event] = m
 				c.aclOn(a, m)
 			case *ast.ActorAsDecl:
 				c.actorAs(ctx, src, m)

@@ -1,0 +1,19 @@
+# A result written into an optional variable: x = !b, n = a + 1 for
+# variables of optional types.
+role admin
+
+value V
+  flip bool?
+  next int?
+
+aggregate A
+  id uuid
+
+  query(admin) Q(b bool?, a int?) V
+    let x bool? = none
+    let n int? = none
+    if b != none
+      x = !b
+    if a != none
+      n = a + 1
+    return V(flip: x, next: n)
