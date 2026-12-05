@@ -1,0 +1,18 @@
+# A line keyed by a string sends a request: the request's key formats the
+# line's identifier.
+role admin
+role pbx
+
+external(pbx) Pbx
+  request ring(number string)
+
+aggregate Line
+  id string
+  rung int
+
+  command(admin) Ring()
+    rang()
+    Pbx.ring(number: "+15125550100")
+
+  event rang()
+    rung = rung + 1

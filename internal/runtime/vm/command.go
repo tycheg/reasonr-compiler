@@ -388,7 +388,13 @@ func (r *run) requestKey() model.Value {
 	b = binary.BigEndian.AppendUint64(b, r.now.Lo)
 	b = binary.BigEndian.AppendUint64(b, r.now.Hi)
 	b = binary.BigEndian.AppendUint32(b, uint32(len(r.requests)))
-	b = r.a.AppendFormat(b, r.root.ID)
+	// The root's identifier is in the caller's arena (a string or a
+	// composite one is not inline).
+	src := r.root.Arena
+	if src == nil {
+		src = r.a
+	}
+	b = src.AppendFormat(b, r.root.ID)
 	r.kbuf = b
 	sum := sha256.Sum256(b)
 	var u [16]byte

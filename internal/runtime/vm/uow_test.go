@@ -255,3 +255,29 @@ func TestDeterminism(t *testing.T) {
 		t.Errorf("a repeat gave a different unit of work:\n%s\n---\n%s", dumps[0], dumps[1])
 	}
 }
+
+// TestRequestKeyOfStringID: a command on an entity with a string identifier
+// sends a request; the key formats the identifier from the caller's arena,
+// wherever the caller keeps it.
+func TestRequestKeyOfStringID(t *testing.T) {
+	f := load(t, filepath.Join("testdata", "strkey"), "")
+	key := func(pad int) string {
+		a := f.env.a
+		for i := range pad {
+			a.ID(f.typ("Line"), a.String(fmt.Sprintf("padding %d", i)))
+		}
+		id := a.ID(f.typ("Line"), a.String("line-1"))
+		out, err := f.exec("Line", id, "Ring", role("admin"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer out.Release()
+		if out.Work == nil || len(out.Work.Requests) != 1 {
+			t.Fatalf("expected one request:\n%s", f.dump(out))
+		}
+		return fmt.Sprintf("%v", out.Work.Requests[0].Key)
+	}
+	if k0, k1 := key(0), key(5000); k0 != k1 {
+		t.Errorf("the key depends on where the caller keeps the identifier: %s, %s", k0, k1)
+	}
+}
