@@ -1,0 +1,18 @@
+# contexts/People/person.rr
+
+value PersonName
+  name string
+
+actor Person
+  id uuid
+  name string
+
+  @create
+  command(admin) Add(personName string)
+    added(personName: personName)
+
+  event added(personName string)
+    name = personName
+
+  query nameOf(personId Person.Id) PersonName
+    return PersonName(name: [personId]?.name ?? "")

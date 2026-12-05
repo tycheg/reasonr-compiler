@@ -1,0 +1,10 @@
+# contexts/Office/people.acl.rr
+
+acl People
+  actor Staff = People.Person
+
+  query nameOf(staff Staff.Id) Name
+    let p People.Person.Id? = People.Person.Id(staff)
+    if p == none
+      return Name(name: "", missing: true)
+    return Name(name: People.Person.nameOf(personId: p).name, missing: false)

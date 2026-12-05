@@ -125,6 +125,11 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 			regs[in.A] = model.Bool(!regs[in.B].Bool())
 		case bytecode.OpIDConv:
 			v := regs[in.B]
+			if v.Kind == model.KindNone {
+				// No identifier: me of a caller who passed by a role.
+				regs[in.A] = model.None
+				break
+			}
 			if v.Kind != model.KindID {
 				// The key of a type keyed by its caller: a string or a record.
 				regs[in.A] = a.ID(model.TypeRef(in.C), v)

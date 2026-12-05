@@ -1,0 +1,18 @@
+# contexts/Office/office.rr
+# An identifier converted from none is none: an admin, who passes by a
+# role, has no actor; the person an ACL converts it to is none, and its
+# name is empty.
+role admin
+
+value Name
+  name string
+  missing bool
+
+actor Staff
+  id uuid
+
+aggregate A
+  id uuid
+
+  query(Staff, admin) Q() Name
+    return nameOf(staff: me)

@@ -294,3 +294,16 @@ func TestOptionalDestination(t *testing.T) {
 		t.Errorf("got %s", got)
 	}
 }
+
+// TestIDOfNone: an identifier converted from none is none, not a boxed
+// key: me of a caller who passed by a role reads no record.
+func TestIDOfNone(t *testing.T) {
+	f := load(t, filepath.Join("testdata", "noneid"), "")
+	out, err := f.query("A", "Q", role("admin"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := f.show(out); !strings.Contains(got, "missing: true") {
+		t.Errorf("got %s", got)
+	}
+}
