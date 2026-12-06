@@ -2,7 +2,6 @@ package lsp
 
 import (
 	"encoding/json"
-	"path/filepath"
 	"sort"
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
@@ -108,8 +107,9 @@ func location(fset *source.FileSet, id *ast.Ident) (Location, bool) {
 	if f == nil {
 		return Location{}, false
 	}
-	return Location{
-		URI:   uriFromPath(filepath.FromSlash(f.Name())),
-		Range: lspRange(f, source.Range{Start: id.Pos(), End: id.End()}),
-	}, true
+	uri, ok := fileURI(f)
+	if !ok {
+		return Location{}, false
+	}
+	return Location{URI: uri, Range: lspRange(f, source.Range{Start: id.Pos(), End: id.End()})}, true
 }

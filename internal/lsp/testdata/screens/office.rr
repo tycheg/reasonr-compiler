@@ -14,3 +14,5 @@ screen ItemCard(itemId Item.Id)
     archived
     Actions
       Button(Item.Archive, label: "Archive", visible: !archived)
+      Form(Item.TagWith, label: "Tag")
+        tagId(SuggestInput(suggest: Tag.Find(text: text), key: tagId, label: name))

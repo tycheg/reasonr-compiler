@@ -209,7 +209,7 @@ func (s *server) didOpen(params json.RawMessage) (any, *rpcError) {
 		return nil, err
 	}
 	path := pathFromURI(p.TextDocument.URI)
-	if path == "" {
+	if path == "" || isStdCopy(path) {
 		return nil, nil
 	}
 	s.ws.docs[path] = &document{path: path, version: p.TextDocument.Version, text: []byte(p.TextDocument.Text)}
@@ -274,6 +274,9 @@ func (s *server) didChangeWatchedFiles(params json.RawMessage) (any, *rpcError) 
 
 // changed marks the file's module stale and defers the check.
 func (s *server) changed(path string) {
+	if isStdCopy(path) {
+		return // a standard file is not a module file
+	}
 	s.ws.module(path).dirty = true
 	if s.opts.Delay < 0 {
 		s.refresh()
@@ -352,7 +355,7 @@ func (s *server) snapshot(path string) *snapshot {
 // file returns the snapshot and the file of a document by URI; nil if the file is not in the module.
 func (s *server) file(uri string) (*snapshot, *fileRef) {
 	path := pathFromURI(uri)
-	if path == "" || !strings.HasSuffix(path, ".rr") {
+	if path == "" || !strings.HasSuffix(path, ".rr") || isStdCopy(path) {
 		return nil, nil
 	}
 	snap := s.snapshot(path)

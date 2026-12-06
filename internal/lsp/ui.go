@@ -31,6 +31,9 @@ func (r *resolver) uiTarget(path []ast.Node, id *ast.Ident) (*target, bool) {
 	if u == nil {
 		return nil, false
 	}
+	if t, ok := r.uiQuery(path, id); ok {
+		return t, true
+	}
 	switch p := parent(path, 1).(type) {
 	case *ast.PrimNode:
 		if p.Name != id {
@@ -82,6 +85,52 @@ func (r *resolver) uiTarget(path []ast.Node, id *ast.Ident) (*target, bool) {
 			}
 		}
 		return nil, true
+	}
+	return nil, false
+}
+
+// uiQuery resolves a name in a primitive's query parameter
+// (places: Ride.Places(text: text)): the query, its type or bounded
+// context, the name of a query argument; ok == false means the name is not
+// one of them.
+func (r *resolver) uiQuery(path []ast.Node, id *ast.Ident) (*target, bool) {
+	n := r.uiNode(path)
+	if n == nil {
+		return nil, false
+	}
+	for _, v := range n.Params {
+		if v.Method == nil || v.Expr == nil || id.Pos() < v.Expr.Pos() || id.Pos() >= v.Expr.End() {
+			continue
+		}
+		var sel *ast.SelectorExpr
+		var args *ast.ArgList
+		switch e := v.Expr.(type) {
+		case *ast.CallExpr:
+			sel, _ = e.Fun.(*ast.SelectorExpr)
+			args = e.Args
+		case *ast.SelectorExpr:
+			sel = e
+		}
+		if sel == nil {
+			return nil, false
+		}
+		if id == sel.Sel {
+			return r.method(v.Owner, v.Method), true
+		}
+		if elems := identPath(sel.X); identIndex(elems, id) >= 0 {
+			if id == elems[len(elems)-1] {
+				return r.decl(v.Owner), true
+			}
+			return r.pathPart(sel, elems, id), true
+		}
+		if args != nil {
+			for _, a := range args.Args {
+				if a.Name == id {
+					return r.paramByName(v.Method, id.Name), true
+				}
+			}
+		}
+		return nil, false
 	}
 	return nil, false
 }

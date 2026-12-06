@@ -29,12 +29,16 @@ func (s *server) lspDiagnostic(snap *snapshot, f *source.File, d *diag.Diagnosti
 	fset := snap.mod.FileSet
 	for _, n := range d.Notes {
 		nf := fset.File(n.Range.Start)
-		if nf == nil {
+		uri := ""
+		if nf != nil {
+			uri, _ = fileURI(nf)
+		}
+		if uri == "" {
 			out.Message += "\n" + n.Msg.String()
 			continue
 		}
 		out.RelatedInformation = append(out.RelatedInformation, relatedInformation{
-			Location: Location{URI: uriFromPath(filepath.FromSlash(nf.Name())), Range: lspRange(nf, n.Range)},
+			Location: Location{URI: uri, Range: lspRange(nf, n.Range)},
 			Message:  n.Msg.String(),
 		})
 	}

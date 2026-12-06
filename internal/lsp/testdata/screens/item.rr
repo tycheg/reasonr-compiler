@@ -22,6 +22,9 @@ aggregate Tag
 
   index byArchived(archived, name)
 
+  query(admin) Find(text string?) list<TagRow>
+    return [Tag].filter(archived: false).sort(name).select(TagRow(tagId: id, name: name, archived: archived))
+
   query(admin) Tags(pageReq PageRequest) page<TagRow>
     return [Tag]
       .filter(archived: false)
@@ -41,6 +44,11 @@ aggregate Item
 
   event archivedSet()
     archived = true
+
+  command(admin) TagWith(tagId Tag.Id)
+    tagged(tagId: tagId)
+
+  event tagged(tagId Tag.Id)
 
   query(admin) Items(showArchived bool?, pageReq PageRequest) page<ItemRow>
     return [Item]
