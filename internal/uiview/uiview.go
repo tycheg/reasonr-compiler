@@ -140,8 +140,12 @@ type Manifest struct {
 // MapTiles is a raster tile source: a URL template with {z}, {x} and {y},
 // and the attribution the map shows.
 type MapTiles struct {
-	Tiles       string `json:"tiles"`
+	Tiles       string `json:"tiles,omitempty"`
 	Attribution string `json:"attribution,omitempty"`
+	// Style is a MapLibre style (a URL, absolute or of the UI) in place of
+	// the raster tiles; StyleDark the one for the dark theme.
+	Style     string `json:"style,omitempty"`
+	StyleDark string `json:"styleDark,omitempty"`
 }
 
 // Builder builds the descriptions of one app.
