@@ -243,7 +243,8 @@
         {
           "ref": 2,
           "name": "_stageMoved",
-          "kind": "command"
+          "kind": "command",
+          "generated": true
         },
         {
           "ref": 3,
@@ -468,7 +469,8 @@
                 "ref": 31
               }
             }
-          ]
+          ],
+          "generated": true
         },
         {
           "ref": 17,
@@ -742,7 +744,8 @@
                 "kind": "string"
               }
             }
-          ]
+          ],
+          "generated": true
         },
         {
           "ref": 32,

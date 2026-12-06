@@ -5,6 +5,8 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/apicontract"
 	"slices"
 	"sort"
+	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
@@ -166,6 +168,40 @@ func (p *Program) key(d ast.Node, name string) string { return p.Context(d) + "\
 
 // FromExtension reports whether a declaration or member came from an extension.
 func (p *Program) FromExtension(n ast.Node) bool { return p.origin[n] }
+
+// MemberOrigin reports where a member of a type comes from: generated —
+// the compiler wrote it (a generated file other than a trait copy); trait —
+// the file and line of the trait member it was copied from.
+func (p *Program) MemberOrigin(n ast.Node) (generated bool, trait string) {
+	m, ok := n.(ast.Member)
+	if !ok || p.mod == nil || p.mod.fset == nil {
+		return false, ""
+	}
+	id := memberIdent(m)
+	if id == nil {
+		return false, ""
+	}
+	f := p.mod.fset.File(id.Pos())
+	if f == nil || !strings.Contains(f.Name(), "#") {
+		return false, ""
+	}
+	if p.traitLines[f.Name()] == nil {
+		return true, ""
+	}
+	origin := p.TraitOrigin(id.Pos(), id.Name)
+	tf := p.mod.fset.File(origin)
+	if tf == nil || origin == id.Pos() {
+		return true, ""
+	}
+	name := tf.Name()
+	if rf := p.FileAt(origin); rf != nil {
+		name = rf.Rel
+	}
+	if strings.HasPrefix(name, "std/") {
+		return true, "" // a trait of the standard library: the framework wrote it
+	}
+	return false, name + ":" + strconv.Itoa(tf.Line(origin))
+}
 
 // FromFake reports whether an external system member came from its fake.
 func (p *Program) FromFake(n ast.Node) bool { return p.fakes[n] }

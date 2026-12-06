@@ -556,6 +556,14 @@ type MethodInfo struct {
 	// program): the engine runs it as a command of the fake instance (FakeID).
 	Fake      bool   `json:"fake,omitempty"`
 	Extension string `json:"extension,omitempty"` // an extension method
+	// Generated: the framework wrote the member, not the model: a state
+	// machine's checks and timeouts, a fan-out's commands, the members of a
+	// standard library trait.
+	Generated bool `json:"generated,omitempty"`
+	// Trait is where the member is declared when a trait gave it: the
+	// trait's file and line ("traits/archivable.rr:12"); every type with
+	// the trait has a copy.
+	Trait string `json:"trait,omitempty"`
 	// Doc is the description of a public method from a ## comment (MCP, OpenAPI).
 	Doc string `json:"doc,omitempty"`
 	// Title is the @title of a command, an event, an error or a

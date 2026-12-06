@@ -438,6 +438,7 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 		mi := model.MethodInfo{
 			Ref: model.MethodRef(i), Name: m.Name, Kind: methodKinds[m.Kind], Public: m.Public(), Extension: g.extension(m.Node),
 		}
+		mi.Generated, mi.Trait = g.p.MemberOrigin(m.Node)
 		for j, p := range m.Params {
 			mi.Params = append(mi.Params, g.param(d, j, p))
 		}
