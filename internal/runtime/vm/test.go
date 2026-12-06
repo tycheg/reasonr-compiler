@@ -183,6 +183,9 @@ type testRun struct {
 	unavailableOK bool
 	faker         *faker // the scenario's range and faker
 	phase         Phase
+	// given is filled at when (PhaseGiven); resume is the state a when
+	// path starts from (PhaseWhen).
+	given, resume *GivenState
 	// stat is the run statistics for perf.stat (performance test checks).
 	stat func(key string) (model.Value, error)
 }
@@ -225,6 +228,12 @@ func (m *Machine) RunTestWith(ctx context.Context, name string, d Driver, o Test
 		r.finish()
 	}()
 	t := &testRun{d: d, f: &m.prog.Funcs[fi], prog: m.prog, res: &TestResult{Name: name}, faker: newFaker(name, o), phase: o.Phase}
+	switch {
+	case o.Phase == PhaseGiven:
+		t.given = o.Given
+	case o.Phase == PhaseWhen && o.Given != nil && o.Given.a != nil:
+		t.resume = o.Given
+	}
 	r.test = t
 	_, err := r.callSafe(fi)
 	switch {

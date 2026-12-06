@@ -24,6 +24,19 @@ type TestOptions struct {
 	// Phase is the part of the test: all of it, only given or only the when
 	// path (performance tests, RFC §27.6).
 	Phase Phase
+	// Given is the test's state after given: a PhaseGiven run fills it, a
+	// PhaseWhen run starts at when with it — the variables of given (the
+	// identifiers it issued, the lists it built) as given left them. Without
+	// it a PhaseWhen run computes given again, skipping its steps.
+	Given *GivenState
+}
+
+// GivenState is the variables of a test at its when step (TestOptions.Given).
+// A filled state is read only: paths share it.
+type GivenState struct {
+	a    *model.Arena
+	regs []model.Value
+	pc   int
 }
 
 // Phase is the part of a test a run executes.

@@ -595,6 +595,9 @@ type StepLog = vm.StepLog
 // TestOptions are the settings of a test run.
 type TestOptions = vm.TestOptions
 
+// GivenState is the variables of a test at its when step (TestOptions.Given).
+type GivenState = vm.GivenState
+
 // TestResult is the outcome of a test.
 type TestResult = vm.TestResult
 

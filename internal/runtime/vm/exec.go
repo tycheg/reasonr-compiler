@@ -19,7 +19,15 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 	self := fr.self
 	emitStart := len(r.emitted)
 	refresh := func() { regs = r.stack[base : base+n : base+n] }
-	for pc := 0; ; {
+	start := 0
+	if t := r.test; t != nil && t.resume != nil && f == t.f {
+		// The when path from the state of given (TestOptions.Given).
+		for i, v := range t.resume.regs {
+			regs[i] = a.Copy(t.resume.a, v)
+		}
+		start, t.resume = t.resume.pc, nil
+	}
+	for pc := start; ; {
 		in := &code[pc]
 		next := pc + int(in.Size)
 		var err error
@@ -320,6 +328,14 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 				break
 			}
 			if r.test.phase == PhaseGiven && in.Op == bytecode.OpTestWhen {
+				if g := r.test.given; g != nil && f == r.test.f {
+					g.a, g.pc = model.NewArena(), pc
+					g.a.SetStatic(a.Static())
+					g.regs = make([]model.Value, len(f.Regs))
+					for i := range g.regs {
+						g.regs[i] = g.a.Copy(a, regs[i])
+					}
+				}
 				return model.None, errStop // given is done
 			}
 			switch in.Op {
