@@ -265,6 +265,9 @@ type PrimitiveUse struct {
 	Name string
 	// Std: the standard catalog declares it (std/ui.rr).
 	Std bool
+	// Apps are the apps that draw it, in name order: a runtime build may
+	// give an app a catalog of its own.
+	Apps []string
 }
 
 // Primitives are the primitives the apps of platform draw (their nodes and
@@ -277,30 +280,38 @@ func (m *Model) Primitives(platform string) []PrimitiveUse {
 			std[p.Name] = true
 		}
 	}
-	seen := map[string]bool{}
-	var walk func([]UINode)
-	walk = func(nodes []UINode) {
+	seen := map[string]map[string]bool{} // primitive → apps
+	var walk func(app string, nodes []UINode)
+	walk = func(app string, nodes []UINode) {
 		for _, n := range nodes {
 			if n.Primitive != "" {
-				seen[n.Primitive] = true
+				if seen[n.Primitive] == nil {
+					seen[n.Primitive] = map[string]bool{}
+				}
+				seen[n.Primitive][app] = true
 			}
-			walk(n.Children)
+			walk(app, n.Children)
 		}
 	}
 	for _, app := range ui.Apps {
 		if !slices.Contains(app.Platforms, platform) {
 			continue
 		}
-		walk(app.Nodes)
+		walk(app.Name, app.Nodes)
 		for _, s := range app.Screens {
 			if sc := ui.Screen(s); sc != nil {
-				walk(sc.Nodes)
+				walk(app.Name, sc.Nodes)
 			}
 		}
 	}
 	out := make([]PrimitiveUse, 0, len(seen))
-	for n := range seen {
-		out = append(out, PrimitiveUse{Name: n, Std: std[n]})
+	for n, apps := range seen {
+		names := make([]string, 0, len(apps))
+		for a := range apps {
+			names = append(names, a)
+		}
+		sort.Strings(names)
+		out = append(out, PrimitiveUse{Name: n, Std: std[n], Apps: names})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
