@@ -672,6 +672,8 @@ primitive EntityPicker<R, K>(
 
 `T` is a language type (`Money`, `string`) or a type variable; `A | B` is one of them. Type variants (`|`) exist only in primitive declarations.
 
+A primitive made for one type of the model names it instead of a variable: `primitive RideMap binds(Booking.Trip)` draws a ride and reads its fields (its status, its car), so it fits only a query that returns `Booking.Trip`, and its implementation gets that type (`reasonr build --ui-types`: `data?: Trip`). A type variable is for a primitive that does not read the fields itself (`Card`, `Table`).
+
 **Parameters** are what a primitive needs besides the binding. `EntityPicker` is bound to an input (what we choose), and its `search` parameter says where to look for candidates. Parameters are declared and passed as for a command; with a default they are optional, `= auto` means the compiler chooses if exactly one option fits.
 
 | Parameter type | What is passed | Example |

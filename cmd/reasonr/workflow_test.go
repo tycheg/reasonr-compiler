@@ -108,7 +108,7 @@ func TestProjectWorkflow(t *testing.T) {
 	must(reasonr("mod", "verify"))
 	must(reasonr("check"))
 	must(reasonr("fmt", "--check", "src"))
-	if out := must(reasonr("build", "--ui-types")); !strings.Contains(out, "export interface TagProps<E>") {
+	if out := must(reasonr("build", "--ui-types")); !strings.Contains(out, "export interface TagProps<E extends string>") {
 		t.Fatalf("--ui-types: no TagProps:\n%.400s", out)
 	}
 	if out := must(reasonr("api", "openapi")); !strings.Contains(out, `"openapi": "3.1`) {
