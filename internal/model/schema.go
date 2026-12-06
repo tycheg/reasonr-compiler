@@ -355,6 +355,9 @@ type TypeInfo struct {
 	Ref  TypeRef  `json:"ref"`
 	Name string   `json:"name"`
 	Kind TypeKind `json:"kind"`
+	// Module is the dependency module the type comes from (its path, M5);
+	// "" for the project's own types.
+	Module string `json:"module,omitempty"`
 	// Virtual: a generated type that holds code and no records, such as the
 	// holder of an ACL's queries (plan 0026); no store keeps it.
 	Virtual bool `json:"virtual,omitempty"`
