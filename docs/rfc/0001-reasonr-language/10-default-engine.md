@@ -154,7 +154,8 @@ create table rt_outbox (
   tenant   text  not null,
   txid     xid8  not null,               -- the reader does not skip uncommitted transactions
   payload  jsonb not null,               -- events, projection operations, external requests, forget
-  trace    text
+  trace    text,
+  at       timestamptz not null default now()  -- written: the trim keeps the last hour
 );
 
 create table rt_idempotency (
@@ -174,6 +175,8 @@ create table rt_schema_versions (
 ```
 
 One transaction per unit of work: entity state with version checks, synchronous projections, timers, deleting the fired timer, forget (destroying keys and erasing the subjects' rows), the outbox and the response by idempotency key. Personal values in rows, timers, the outbox and responses by key are stored as ciphertexts. The event store and asynchronous projections in other stores are encrypted with the main store's keys, so forget makes them unreadable too. A unique index violation becomes the business error from the model. Entities that do not exist are not stored.
+
+The outbox is the transport of the effect stream, not a journal. The dispatcher deletes, once a minute and under a lease, the entries at positions up to the smallest cursor of its consumers that are older than an hour; the units of dead letters stay for a retry. History is in the event store, and a new projection for existing data is a fill migration (§32), so nothing reads the outbox from the beginning.
 
 ### 31.3. HTTP API (generated)
 
