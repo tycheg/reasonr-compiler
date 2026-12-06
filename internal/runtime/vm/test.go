@@ -151,6 +151,22 @@ type TestResult struct {
 	Name     string
 	Failures []Failure
 	Steps    []StepLog
+	// Touched are the members of the model the test touched, for the
+	// coverage of the model (reasonrd test --coverage model): the commands
+	// and queries its steps called and the errors it expected and got.
+	Touched []Touch
+}
+
+// Touch is a member of the model a test touched: a command, a query or an
+// error of a type, by name.
+type Touch struct {
+	Type model.TypeRef
+	Name string
+}
+
+// touch records a member the test touched.
+func (t *testRun) touch(typ model.TypeRef, name string) {
+	t.res.Touched = append(t.res.Touched, Touch{Type: typ, Name: name})
 }
 
 // Passed reports whether the test passed.
@@ -471,6 +487,7 @@ func (r *run) testCmd(s *bytecode.Site, regs []model.Value) error {
 			says = as + ": " + says
 		}
 	}
+	t.touch(s.Type, r.methodName(s.Type, s.Method))
 	st, err := t.d.Command(r.ctx, model.CommandCall{
 		Entity: s.Type, ID: id, Command: s.Method, Args: args, Arena: r.a, Caller: caller,
 	})
@@ -485,6 +502,7 @@ func (r *run) testQuery(s *bytecode.Site, regs []model.Value) (model.Value, erro
 	caller, as := r.testCaller(s, s.Args[0], regs)
 	text := r.typeName(s.Type) + "." + r.callText(r.methodName(s.Type, s.Method), s, 1, regs) + " as " + as
 	t.query = text
+	t.touch(s.Type, r.methodName(s.Type, s.Method))
 	st, err := t.d.Query(r.ctx, model.QueryCall{
 		Type: s.Type, Query: s.Method, Args: r.stepArgs(s, 1, regs), Arena: r.a, Caller: caller,
 	})
@@ -545,6 +563,7 @@ func (r *run) expectError(s *bytecode.Site, regs []model.Value) {
 		be := &t.errors[i]
 		if be.Name == name && r.argsMatch(be.Args, s, 0, regs) {
 			t.expected[i] = true
+			t.touch(be.Owner, be.Name)
 			return
 		}
 	}

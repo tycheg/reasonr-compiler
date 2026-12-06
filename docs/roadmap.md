@@ -4,7 +4,7 @@
 |---|---|
 | **Purpose** | The top-level plan of the framework: what is done and what comes next. The language is described in [RFC-0001](rfc/0001-reasonr-language/README.md) |
 | **How it is kept** | An item is taken into work with its own plan `docs/plans/NNNN-*.md` in the repository it concerns (decisions, stages, progress); here — a link to the plan and the status. New directions are added to §2. The pilot's roadmap is in the pilot platform repository (`pilot-platform/docs/roadmap.md`) |
-| **Updated** | 2026-11-29 |
+| **Updated** | 2026-12-06 |
 
 Completed plans are kept as a record of the decisions and the progress; their normative decisions are in the RFC sections named below.
 
@@ -110,3 +110,4 @@ The order is the priority. The former RFC stages 7–10: 7 is done (customizatio
 39. **State machines** — [plan 0031](plans/0031-state-machines.md), *in progress*.
 40. **Counters in the unit of work** — [plan 0032](plans/0032-counters.md), *in progress*: commutative events and blind writes.
 41. **The platform UI** — [plan 0033](https://github.com/tycheg/reasonr-web/blob/main/docs/plans/0033-platform-ui.md) in `reasonr-web`, *in progress*: a theme, mobile-first apps, languages, maps, the new primitives.
+42. **The coverage of code** — `reasonrd test --coverage branches`: every branch of the model's code went through (each arm of `if` and `match`, each loop entered and skipped, each `&&`/`||` short-circuit), counted by the VM on the memory driver and listed by file and line, as the other reports of `--coverage` (`ui`, `transitions`, `model`) list theirs.

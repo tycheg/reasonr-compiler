@@ -601,6 +601,9 @@ type GivenState = vm.GivenState
 // TestResult is the outcome of a test.
 type TestResult = vm.TestResult
 
+// Touch is a member of the model a test touched (TestResult.Touched).
+type Touch = vm.Touch
+
 const FailFake = vm.FailFake
 
 const FailRows = vm.FailRows
