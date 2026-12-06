@@ -104,7 +104,7 @@ func (g *tsGen) primitive(b *strings.Builder, p model.UIPrimitive) {
 		}
 		b.WriteString("  loading: boolean;\n")
 	case "command":
-		b.WriteString("  submit(): Promise<boolean>;\n  busy: boolean;\n  errors: string[];\n")
+		b.WriteString("  submit(): Promise<boolean>;\n  busy: boolean;\n  errors: string[];\n  values: Record<string, unknown>;\n  setValue(field: string, value: unknown): void;\n")
 	case "field":
 		fmt.Fprintf(b, "  value: %s;\n", g.ts(p.BindType))
 	case "input":

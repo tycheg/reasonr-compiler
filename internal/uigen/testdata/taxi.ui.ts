@@ -392,6 +392,8 @@ export interface FormProps {
   submit(): Promise<boolean>;
   busy: boolean;
   errors: string[];
+  values: Record<string, unknown>;
+  setValue(field: string, value: unknown): void;
   caption?: string;
   children: Item[];
   onDone(): void;
@@ -402,6 +404,8 @@ export interface EditProps {
   submit(): Promise<boolean>;
   busy: boolean;
   errors: string[];
+  values: Record<string, unknown>;
+  setValue(field: string, value: unknown): void;
   caption?: string;
   children: Item[];
   onDone(): void;
@@ -412,6 +416,8 @@ export interface ConfirmProps {
   submit(): Promise<boolean>;
   busy: boolean;
   errors: string[];
+  values: Record<string, unknown>;
+  setValue(field: string, value: unknown): void;
   caption?: string;
   children: Item[];
   onDone(): void;
@@ -422,6 +428,8 @@ export interface ButtonProps {
   submit(): Promise<boolean>;
   busy: boolean;
   errors: string[];
+  values: Record<string, unknown>;
+  setValue(field: string, value: unknown): void;
   caption?: string;
   onDone(): void;
   rr: RR;
