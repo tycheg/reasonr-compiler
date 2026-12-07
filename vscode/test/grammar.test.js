@@ -126,6 +126,9 @@ async function main() {
     "  Order.Cancel \"Cancel\"",
     "demo \"A week of orders\"",
     "  clock(-7d)",
+    "test \"The last use\"",
+    "  when",
+    "    meanwhile",
   ].join("\n");
   const lines = tokenize(grammar, sample);
   // [line start, fragment, scope]
@@ -184,6 +187,7 @@ async function main() {
     ["texts", "texts", "storage.type.reasonr"],
     ["  Order.Cancel", "Order", "entity.name.type.reasonr"],
     ["demo", "demo", "keyword.other.test.reasonr"],
+    ["    meanwhile", "meanwhile", "keyword.other.reasonr"],
   ];
   const source = sample.split("\n");
   const errors = [];

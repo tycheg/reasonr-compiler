@@ -310,7 +310,7 @@
         },
         {
           "comment": "A field: name Type",
-          "match": "^(\\s+(?:@[\\p{L}_][\\p{L}\\p{N}_.]*(?:\\([^)]*\\))?\\s+)*)(?!(?:let|if|else|for|while|return|delete|forget|cancel|break|continue|given|when|then|check|in|default|binds|part|children)\\b)([\\p{Ll}_][\\p{L}\\p{N}_]*)(?=\\s+[\\p{L}_][\\p{L}\\p{N}_.<>, ?]*(?:\\s*=.*)?$)",
+          "match": "^(\\s+(?:@[\\p{L}_][\\p{L}\\p{N}_.]*(?:\\([^)]*\\))?\\s+)*)(?!(?:let|if|else|for|while|return|delete|forget|cancel|break|continue|given|when|then|meanwhile|check|in|default|binds|part|children)\\b)([\\p{Ll}_][\\p{L}\\p{N}_]*)(?=\\s+[\\p{L}_][\\p{L}\\p{N}_.<>, ?]*(?:\\s*=.*)?$)",
           "captures": {
             "1": {
               "patterns": [
@@ -364,7 +364,7 @@
         },
         {
           "name": "keyword.other.reasonr",
-          "match": "\\b(new|desc|all|check|timeout|given|when|then|clock|sequence|binds|children|params|inputs|screens|field|input|auto|back|default|exclude)\\b"
+          "match": "\\b(new|desc|all|check|timeout|given|when|then|meanwhile|clock|sequence|binds|children|params|inputs|screens|field|input|auto|back|default|exclude)\\b"
         },
         {
           "name": "variable.language.reasonr",

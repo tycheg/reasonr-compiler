@@ -44,7 +44,23 @@ func (l *lowerer) test(d *ast.TestDecl, fixtures []*ast.LetStmt) {
 	}
 	f.emit(ir.Instr{Op: ir.OpTestWhen})
 	if d.When != nil {
-		for _, s := range d.When.Steps {
+		for i, s := range d.When.Steps {
+			if mw, ok := s.(*ast.Meanwhile); ok {
+				// The held when command runs its unit of work after
+				// meanwhile's steps (RFC §27.1).
+				for _, ms := range mw.Steps {
+					f.testStep(ms)
+				}
+				f.at(mw.End())
+				f.emit(ir.Instr{Op: ir.OpTestRelease})
+				continue
+			}
+			if i+1 < len(d.When.Steps) {
+				if _, ok := d.When.Steps[i+1].(*ast.Meanwhile); ok {
+					f.at(s.Pos())
+					f.emit(ir.Instr{Op: ir.OpTestHold})
+				}
+			}
 			if r := f.testStep(s); r != ir.NoOperand {
 				whenResult = r
 			}

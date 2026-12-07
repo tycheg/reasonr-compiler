@@ -584,6 +584,14 @@ type Section = vm.Section
 // places (RFC §27.3). Section is called before every step.
 type SectionDriver = vm.SectionDriver
 
+// HoldDriver is a driver that stops a command after its prepare: the steps
+// of the when step's meanwhile run between its checks and its unit of work
+// (RFC §27.1).
+type HoldDriver = vm.HoldDriver
+
+// Held is a command a HoldDriver stopped after its prepare.
+type Held = vm.Held
+
 // Step is the outcome of a step: errors, delivered notifications (To is the
 // recipient) and external requests, the query result, the errors of
 // commands external system fakes called in the step's cascade.

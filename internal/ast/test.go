@@ -38,6 +38,16 @@ type TimeOffset struct {
 	Duration Expr
 }
 
+// Meanwhile is the steps that run between the checks of the when command
+// and its unit of work (RFC §27.1): the command runs its prepare, the
+// steps run as given steps, then its unit of work runs on what prepare
+// read. It stands right after the when command.
+type Meanwhile struct {
+	Meanwhile source.Pos
+	Steps     []TestStep
+	EndPos    source.Pos
+}
+
 // TestStmt is a statement in a test section: let, assignment, for, while,
 // if (RFC §27.5). Steps inside its blocks are TestCall
 // and TimeOffset as statements.
@@ -111,6 +121,8 @@ func (s *TestCall) End() source.Pos {
 func (s *TimeOffset) Pos() source.Pos { return s.Time }
 func (s *TimeOffset) End() source.Pos { return s.Duration.End() }
 func (s *TestStmt) Pos() source.Pos   { return s.Stmt.Pos() }
+func (m *Meanwhile) Pos() source.Pos  { return m.Meanwhile }
+func (m *Meanwhile) End() source.Pos  { return m.EndPos }
 func (s *TestStmt) End() source.Pos   { return s.Stmt.End() }
 
 func (t *ThenNotification) Pos() source.Pos { return t.Notification }
@@ -148,6 +160,7 @@ func (t *ThenMatches) End() source.Pos { return t.Fields.End() }
 func (*TestCall) testStepNode()   {}
 func (*TimeOffset) testStepNode() {}
 func (*TestStmt) testStepNode()   {}
+func (*Meanwhile) testStepNode()  {}
 
 // Steps in blocks of test statements (a for body, if branches) are statements.
 func (*TestCall) stmtNode()   {}

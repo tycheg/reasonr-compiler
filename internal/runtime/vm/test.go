@@ -64,6 +64,20 @@ type SectionDriver interface {
 	Section(s Section)
 }
 
+// HoldDriver is a driver that stops a command after its prepare: the
+// steps of the when step's meanwhile run between the command's checks
+// and its unit of work, which then runs on what prepare read (RFC §27.1).
+type HoldDriver interface {
+	Hold(ctx context.Context, call model.CommandCall) (Held, error)
+}
+
+// Held is a command stopped after its prepare (HoldDriver). A command
+// whose prepare raised errors, or that has none, has already finished:
+// Release gives its outcome.
+type Held interface {
+	Release(ctx context.Context) (*Step, error)
+}
+
 // FakeError is the errors of a model command a fake called (RFC §18,
 // decision 11).
 type FakeError struct {
@@ -144,6 +158,9 @@ type StepLog struct {
 	ErrorSays     []string
 	Notifications []string
 	Requests      []string
+	// Meanwhile: the step ran between the checks of the when command and
+	// its unit of work (RFC §27.1).
+	Meanwhile bool
 }
 
 // TestResult is the outcome of a test.
@@ -204,6 +221,12 @@ type testRun struct {
 	given, resume *GivenState
 	// stat is the run statistics for perf.stat (performance test checks).
 	stat func(key string) (model.Value, error)
+	// hold: the next command is the when step with meanwhile, stopped
+	// after its prepare (held); meanwhile's steps run as given steps.
+	hold     bool
+	held     Held
+	heldText string
+	heldSays string
 }
 
 // errStop: the test stopped after a step failed.
@@ -252,6 +275,12 @@ func (m *Machine) RunTestWith(ctx context.Context, name string, d Driver, o Test
 	}
 	r.test = t
 	_, err := r.callSafe(fi)
+	if t.held != nil {
+		// A meanwhile step failed: the held command still finishes, so the
+		// engine does not keep it waiting.
+		t.held.Release(ctx)
+		t.held = nil
+	}
 	switch {
 	case errors.Is(err, errStop):
 	case err != nil:
@@ -416,7 +445,7 @@ func (r *run) testStep(text, says string, st *Step, err error) error {
 		t.errors, t.expected, t.notifications, t.requests = nil, nil, nil, nil
 		return nil
 	}
-	log := StepLog{Section: t.section, Text: text, Says: says}
+	log := StepLog{Section: t.section, Text: text, Says: says, Meanwhile: t.held != nil}
 	errs := make([]model.BusinessError, len(st.Errors))
 	for i, be := range st.Errors {
 		errs[i] = model.BusinessError{Owner: be.Owner, Name: be.Name, Args: r.a.Copy(st.Arena, be.Args.Value()).Record()}
@@ -488,10 +517,48 @@ func (r *run) testCmd(s *bytecode.Site, regs []model.Value) error {
 		}
 	}
 	t.touch(s.Type, r.methodName(s.Type, s.Method))
-	st, err := t.d.Command(r.ctx, model.CommandCall{
-		Entity: s.Type, ID: id, Command: s.Method, Args: args, Arena: r.a, Caller: caller,
-	})
+	call := model.CommandCall{Entity: s.Type, ID: id, Command: s.Method, Args: args, Arena: r.a, Caller: caller}
+	if t.hold {
+		return r.testHold(call, text, says)
+	}
+	st, err := t.d.Command(r.ctx, call)
 	return r.testStep(text, says, st, err)
+}
+
+// testHold starts the when command with meanwhile: the driver stops it
+// after its prepare, and the meanwhile steps that follow run as given
+// steps (RFC §27.1).
+func (r *run) testHold(call model.CommandCall, text, says string) error {
+	t := r.test
+	t.hold = false
+	hd, ok := t.d.(HoldDriver)
+	if !ok {
+		t.fail(Failure{Kind: FailFault, Step: text, Message: "the driver cannot stop a command after its prepare (meanwhile)"})
+		return errStop
+	}
+	held, err := hd.Hold(r.ctx, call)
+	if err != nil {
+		t.fail(Failure{Kind: FailFault, Step: text, Message: err.Error()})
+		return errStop
+	}
+	t.held, t.heldText, t.heldSays = held, text, says
+	t.section = Given
+	return nil
+}
+
+// testRelease finishes the held when command after meanwhile: its unit of
+// work runs, and its outcome is the when step's.
+func (r *run) testRelease() error {
+	t := r.test
+	held := t.held
+	t.held = nil
+	t.section = When
+	t.enter()
+	if held == nil {
+		return nil
+	}
+	st, err := held.Release(r.ctx)
+	return r.testStep(t.heldText, t.heldSays, st, err)
 }
 
 // testQuery is a step: a query; the result is copied into the test arena.

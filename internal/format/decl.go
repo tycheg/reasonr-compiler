@@ -413,6 +413,8 @@ func (p *printer) testStep(s ast.TestStep) doc {
 		return p.timeOffset(s)
 	case *ast.TestStmt:
 		return p.stmt(s.Stmt)
+	case *ast.Meanwhile:
+		return p.section("meanwhile", s.Meanwhile, s.Steps)
 	}
 	panic("format: unexpected test step")
 }

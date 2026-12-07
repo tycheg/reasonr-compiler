@@ -135,6 +135,14 @@ func (p *parser) parseSteps(header source.Range) []ast.TestStep {
 			steps = append(steps, p.parseTimeOffset())
 		case p.atClock():
 			steps = append(steps, p.parseClock())
+		case p.atWord("meanwhile") && p.peek(1).Kind == token.NEWLINE:
+			m := &ast.Meanwhile{Meanwhile: p.tok.Pos}
+			header := p.tokRange()
+			p.next()
+			p.next()
+			m.Steps = p.parseSteps(header)
+			m.EndPos = p.prevEnd
+			steps = append(steps, m)
 		case p.at(token.LET), p.at(token.FOR), p.at(token.WHILE), p.at(token.IF):
 			steps = append(steps, &ast.TestStmt{Stmt: p.parseStmt()})
 		case p.at(token.IDENT) && p.peek(1).Kind == token.ASSIGN:

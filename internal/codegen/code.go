@@ -295,9 +295,10 @@ func (fg *fgen) instr(in ir.Instr) error {
 		}
 		op := map[ir.Op]bytecode.Op{ir.OpAll: bytecode.OpAll, ir.OpInnerAll: bytecode.OpInnerAll, ir.OpNewID: bytecode.OpNewID}[in.Op]
 		return fg.emit(op, dst, 0, t)
-	case ir.OpRet, ir.OpLoopGuard, ir.OpReact, ir.OpTestWhen:
+	case ir.OpRet, ir.OpLoopGuard, ir.OpReact, ir.OpTestWhen, ir.OpTestHold, ir.OpTestRelease:
 		op := map[ir.Op]bytecode.Op{ir.OpRet: bytecode.OpRet, ir.OpLoopGuard: bytecode.OpLoopGuard,
-			ir.OpReact: bytecode.OpReact, ir.OpTestWhen: bytecode.OpTestWhen}[in.Op]
+			ir.OpReact: bytecode.OpReact, ir.OpTestWhen: bytecode.OpTestWhen,
+			ir.OpTestHold: bytecode.OpTestHold, ir.OpTestRelease: bytecode.OpTestRelease}[in.Op]
 		return fg.emit(op, 0, 0, 0)
 	case ir.OpFeature, ir.OpTestFeature:
 		i := fg.g.feature(in.Sym)

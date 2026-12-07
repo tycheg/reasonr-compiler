@@ -9,7 +9,7 @@ Tests are written in the same language, in `*.test.rr` files. They check the sys
 | Section | What is allowed |
 |---|---|
 | `given` | **Public commands** (on behalf of an actor or role), `clock(±<duration>)` and the statements `let`, assignment, `for`, `while`, `if` with steps in their blocks |
-| `when` | One **public command**, one **public query** or `clock(±<duration>)`; `let` before it |
+| `when` | One **public command**, one **public query** or `clock(±<duration>)`; `let` before it; after a command with `prepare`, `meanwhile` with steps that run between its checks and its unit of work |
 | `then` | Expected errors (`error(…)`), notifications (`notification(…)`), the query result (`matches(…)`), sent external requests (`request(…)`), results of other public queries (`Query(…).as(who).matches(…)`) |
 
 - `.as(actor or role)` — on whose behalf the call is made: `[o1].Cancel(reason: "").as(c1)`.
@@ -24,6 +24,19 @@ Tests are written in the same language, in `*.test.rr` files. They check the sys
 - **Errors are checked exactly:** the errors of the `when` step must equal those listed in `then` as a set. An unexpected error fails the test: an error cancels all the effects, and it is almost always a bug.
 - **Notifications and external requests — "contains":** each expected one must be among those sent by the `when` step; extra ones are fine. Only the written arguments are compared.
 - An error in a `given` step fails the test, naming the step.
+- **A race, deterministic: `meanwhile`.** A command checks in its `prepare` (§15.5) and acts in its unit of work; another caller may change the state in between. `meanwhile` right after the `when` command holds it there: the command runs its `prepare`, the steps of `meanwhile` run as `given` steps, then the command's unit of work runs on what `prepare` read. `then` checks the `when` command, so a guard of the unit of work — a second check that only a race reaches — is tested like any error. The command needs a `prepare` (E0806). Every driver holds the command: memory in process, api and web by the test API (`Reasonr-Test-Hold`).
+
+```rr
+test "The last use of a promo code goes to one booking"
+  given
+    [spring].Create(codeLimit: 1).as(admin)
+  when
+    [r2].Request(promoCode: "SPRING").as(r2)
+    meanwhile
+      [r1].Request(promoCode: "SPRING").as(r1)
+  then
+    error(usedUp())
+```
 - **A report people read.** A step whose command has a `@title` (§14) reads by it, with the caller: `admin: Book a ride for Emma Wilson from Capitol to Airport`, the step as written below it; an error reads with its title, `badPhone: Write the phone in the international format`. A failure names the step the same way.
 - Shared fixtures are declared with `let` at the top level of a test file.
 - `feature tips[, …]` — the first line of a test: flags switched on for everyone (§23.4). Without it all flags are off: old tests check the behavior before the rollout.

@@ -1,0 +1,30 @@
+let spring = Code.Id("SPRING")
+
+test "The last use of a code goes to one order"
+  let o1 = new Order.Id
+  let o2 = new Order.Id
+  given
+    [spring].Open(codeLimit: 1).as(clerk)
+  when
+    [o2].Place(withCode: spring).as(clerk)
+    meanwhile
+      [o1].Place(withCode: spring).as(clerk)
+  then
+    error(usedUp())
+
+test "Meanwhile needs a command with prepare"
+  given
+    [spring].Open(codeLimit: 1).as(clerk)
+  when
+    [spring].Open(codeLimit: 2).as(clerk)
+    meanwhile  # want "E0806"
+      [spring].Open(codeLimit: 3).as(clerk)
+
+test "Meanwhile is not a given step"
+  let o1 = new Order.Id
+  given
+    [spring].Open(codeLimit: 1).as(clerk)
+    meanwhile  # want "E0806"
+      [o1].Place(withCode: spring).as(clerk)
+  when
+    clock(+1m)

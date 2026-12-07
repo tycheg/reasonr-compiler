@@ -5,22 +5,25 @@ import (
 
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/module"
 	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
 
 var (
-	textWhenCount    = "when must contain exactly one action, got %d"
-	textWhenAction   = "when allows a public command, a public query or time offset"
-	textNoError      = "error %q is not declared anywhere"
-	textNoNotif      = "notification %q is not declared anywhere"
-	textAmbiguous    = "%q is declared in several types: %s"
-	textNoRequest    = "external system %q has no request %q"
-	textNoSystem     = "no external system %q"
-	textMatchesQuery = "matches compares a query result, but when has no query call"
-	textMatchesValue = "matches compares value fields, but the query returns %s"
-	textMatchesRows  = "%s checks the rows of a page or a list of value objects, but the query returns %s"
-	textMatchesField = "%s has no field %q"
+	textWhenCount        = "when must contain exactly one action, got %d"
+	textWhenAction       = "when allows a public command, a public query or time offset"
+	textMeanwhilePlace   = "meanwhile follows the when command right away: its steps run between the command's checks and its unit of work"
+	textMeanwhilePrepare = "%s has no prepare: nothing it checks can go out of date, so meanwhile's steps would just run before it — write them in given"
+	textNoError          = "error %q is not declared anywhere"
+	textNoNotif          = "notification %q is not declared anywhere"
+	textAmbiguous        = "%q is declared in several types: %s"
+	textNoRequest        = "external system %q has no request %q"
+	textNoSystem         = "no external system %q"
+	textMatchesQuery     = "matches compares a query result, but when has no query call"
+	textMatchesValue     = "matches compares value fields, but the query returns %s"
+	textMatchesRows      = "%s checks the rows of a page or a list of value objects, but the query returns %s"
+	textMatchesField     = "%s has no field %q"
 )
 
 // builtinErrors are the built-in errors (RFC §14).
@@ -68,20 +71,29 @@ func (c *checker) checkTest(d *ast.TestDecl) {
 	if d.When != nil {
 		n := 0
 		for _, s := range d.When.Steps {
-			if _, ok := s.(*ast.TestStmt); !ok {
+			switch s.(type) {
+			case *ast.TestStmt, *ast.Meanwhile:
+			default:
 				n++
 			}
 		}
 		if n != 1 {
 			c.bag.Add(diag.E0802, rangeOf(d.When), diag.Message{Format: textWhenCount, Args: []any{n}})
 		}
-		for _, s := range d.When.Steps {
+		var prev *types.Method // the action before a meanwhile
+		for i, s := range d.When.Steps {
+			if mw, ok := s.(*ast.Meanwhile); ok {
+				b.meanwhile(mw, prev, i > 0 && isCall(d.When.Steps[i-1]))
+				continue
+			}
 			call, ok := s.(*ast.TestCall)
 			if !ok {
 				b.testStep(s)
+				prev = nil
 				continue
 			}
 			m := b.testCall(call)
+			prev = m
 			if m != nil && !m.Public() {
 				c.bag.Add(diag.E0802, rangeOf(call.Call), textWhenAction)
 			}
@@ -109,7 +121,37 @@ func (b *body) testStep(s ast.TestStep) {
 		b.check(s.Duration, tDuration)
 	case *ast.TestStmt:
 		b.stmt(s.Stmt)
+	case *ast.Meanwhile:
+		b.c.bag.Add(diag.E0806, source.Range{Start: s.Meanwhile, End: s.Meanwhile + source.Pos(len("meanwhile"))}, textMeanwhilePlace)
 	}
+}
+
+func isCall(s ast.TestStep) bool {
+	_, ok := s.(*ast.TestCall)
+	return ok
+}
+
+// meanwhile checks the steps between the checks of the when command and
+// its unit of work (RFC §27.1): it follows the when command right away,
+// the command has a prepare — the checks a change may outdate — and the
+// steps are given steps.
+func (b *body) meanwhile(mw *ast.Meanwhile, cmd *types.Method, afterCall bool) {
+	at := source.Range{Start: mw.Meanwhile, End: mw.Meanwhile + source.Pos(len("meanwhile"))}
+	switch {
+	case !afterCall || cmd == nil || cmd.Kind != types.Command:
+		b.c.bag.Add(diag.E0806, at, textMeanwhilePlace)
+	case !hasPrepare(cmd):
+		b.c.bag.Add(diag.E0806, at, diag.Message{Format: textMeanwhilePrepare, Args: []any{cmd.Name}})
+	}
+	for _, s := range mw.Steps {
+		b.testStep(s)
+	}
+}
+
+// hasPrepare reports whether a command has a prepare block: its last
+// parameter carries the prepared values.
+func hasPrepare(m *types.Method) bool {
+	return len(m.Params) > 0 && m.Params[len(m.Params)-1].Name == module.PreparedParam
 }
 
 // testCall checks a command or query call in a test and resolves as and via.

@@ -136,6 +136,8 @@ const (
 	OpExpectError  // an error by site Bx is expected
 	OpExpectReq    // an external request by site Bx is expected
 	OpExpectMatch  // the value of argument 0 of site Bx matches in the fields Site.Fields
+	OpTestHold     // the next command, the when step, stops after its prepare: meanwhile's steps follow
+	OpTestRelease  // the held when command runs its unit of work
 
 	numFixedOps
 )
@@ -211,6 +213,8 @@ var ops = []OpInfo{
 	OpExpectError:  op("expect.error", "_s"),
 	OpExpectReq:    op("expect.request", "_s"),
 	OpExpectMatch:  op("expect.matches", "_s"),
+	OpTestHold:     op("test.hold", ""),
+	OpTestRelease:  op("test.release", ""),
 }
 
 // Typed operations: A = B op C (unary ones A = op B). Operand kinds: i32

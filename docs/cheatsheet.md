@@ -429,6 +429,7 @@ test "A ride nobody takes is cancelled after 10 minutes"
 - `.as(role | actorIdVariable)`; a fake is set up without `.as`: `Matching.Setup(…)`. A create command's id is the test's: `[r1].Book(…)`.
 - Top-level `let`s are shared by the module's test files, which load in path order: a fixture can use only lets of earlier files (E0201) — put shared ones in an early file.
 - Helpers: `file(name: "a.jpg", media: "image/jpeg", size: 1000)`, `faker.name()`, `.phone()`, `.pick(list)`, `.int(a, b)`, `.date(from, to)`; `range(n)`.
+- A race between a command's `prepare` and its unit of work: `meanwhile` right after the `when` command (one with `prepare`, E0806) — its steps run as given steps in between, then the command's unit of work runs on what `prepare` read; `then` checks the guard it hits.
 - Runs: `reasonrd test [--driver memory,api,web] [--coverage] [-v] [--run regex] <module>`; `-v` prints each step by its command's `@title`. Demos are `demo "Name"` with the steps as the body in `*.demo.rr`, load tests `*.perf.rr`.
 
 ## 9. What the language does not have

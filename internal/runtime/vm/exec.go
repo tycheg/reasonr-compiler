@@ -314,13 +314,13 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 		case bytecode.OpAll:
 			regs[in.A], err = r.all(model.TypeRef(in.C))
 		case bytecode.OpTestCmd, bytecode.OpTestQuery, bytecode.OpTestTime, bytecode.OpTestWhen, bytecode.OpTestFeature,
-			bytecode.OpExpectNotify, bytecode.OpExpectError, bytecode.OpExpectReq, bytecode.OpExpectMatch:
+			bytecode.OpTestHold, bytecode.OpTestRelease, bytecode.OpExpectNotify, bytecode.OpExpectError, bytecode.OpExpectReq, bytecode.OpExpectMatch:
 			if r.test == nil {
 				err = ErrUnsupported
 				break
 			}
 			r.test.pc = pc
-			if r.test.phase == PhaseWhen && r.test.section == Given && in.Op != bytecode.OpTestWhen {
+			if r.test.phase == PhaseWhen && r.test.section == Given && in.Op != bytecode.OpTestWhen && r.test.held == nil {
 				// The when path: the PhaseGiven run already executed the given steps.
 				if in.Op == bytecode.OpTestQuery {
 					regs[in.A] = model.None
@@ -347,6 +347,10 @@ func (r *run) exec(f *bytecode.Func, code []instr, base int, fr *frame) (model.V
 				err = r.testTime(regs[in.A])
 			case bytecode.OpTestWhen:
 				r.test.section, r.test.steps = When, 0
+			case bytecode.OpTestHold:
+				r.test.hold = true
+			case bytecode.OpTestRelease:
+				err = r.testRelease()
 			case bytecode.OpTestFeature:
 				err = r.testFeature(int(in.B))
 			case bytecode.OpExpectNotify:

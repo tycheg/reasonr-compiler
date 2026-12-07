@@ -22,7 +22,7 @@ import (
 )
 
 // FormatVersion is the serialization format version.
-const FormatVersion = 6
+const FormatVersion = 7
 
 // Program is a model program: the base one or one with an extension.
 type Program struct {

@@ -689,6 +689,10 @@ func walkChildren(v Visitor, node Node) {
 		walkExpr(v, n.Duration)
 	case *TestStmt:
 		Walk(v, n.Stmt)
+	case *Meanwhile:
+		for _, s := range n.Steps {
+			Walk(v, s)
+		}
 	case *ThenExpr:
 		walkExpr(v, n.X)
 	case *ThenNotification:

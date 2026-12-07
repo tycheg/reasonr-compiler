@@ -316,6 +316,9 @@ var (
 	E0805 = errorSpec("E0805",
 		"invalid demo scenario",
 		"%s")
+	E0806 = errorSpec("E0806",
+		"invalid meanwhile",
+		"%s")
 )
 
 // W1xxx — warnings.

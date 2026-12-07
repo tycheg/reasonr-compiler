@@ -91,6 +91,8 @@ const (
 	OpExpectError  // expect.error Type.error(…)
 	OpExpectReq    // expect.request System.request(…)
 	OpExpectMatch  // expect.matches x Type(field: y, …)
+	OpTestHold     // test.hold: the next command, the when step, stops after its prepare (meanwhile)
+	OpTestRelease  // test.release: the held when command runs its unit of work
 	numFixedOps
 )
 
@@ -167,6 +169,8 @@ var ops = []OpInfo{
 	OpExpectError:  {Name: "expect.error", Named: true},
 	OpExpectReq:    {Name: "expect.request", Named: true},
 	OpExpectMatch:  {Name: "expect.matches", Fixed: 1, Named: true},
+	OpTestHold:     {Name: "test.hold"},
+	OpTestRelease:  {Name: "test.release"},
 }
 
 // Suffixes of typed operations.
