@@ -34,6 +34,11 @@ var builtinErrors = map[string]*types.Method{
 	"unavailable": {Kind: types.Error, Name: "unavailable", Result: tVoid, Params: []*types.Var{{Name: "system", Type: tString}}},
 }
 
+var (
+	textDemoFile = "a demo scenario lies in a *.demo.rr file"
+	textDemoTest = "a *.demo.rr file holds demo scenarios: demo \"Name\" with its steps, without given, when and then — checks belong to *.test.rr tests"
+)
+
 // checkTest checks a test (plan, §12.6): lets, given and when steps, then checks.
 func (c *checker) checkTest(d *ast.TestDecl) {
 	c.checkTestFeatures(d)
@@ -42,14 +47,13 @@ func (c *checker) checkTest(d *ast.TestDecl) {
 		c.checkPerfTest(d)
 		return
 	}
-	if f != nil && f.demo {
-		// A demo scenario fills a tenant: given only (RFC §27.5).
-		if d.When != nil {
-			c.bag.Add(diag.E0805, rangeOf(d.When), "when")
-		}
-		if d.Then != nil {
-			c.bag.Add(diag.E0805, rangeOf(d.Then), "then")
-		}
+	// A demo scenario fills a tenant (RFC §27.5): demo "Name" with its
+	// steps, in a *.demo.rr file, which holds only such scenarios.
+	switch {
+	case d.Demo && (f == nil || !f.demo):
+		c.bag.Add(diag.E0805, rangeOf(d.Name), textDemoFile)
+	case !d.Demo && f != nil && f.demo:
+		c.bag.Add(diag.E0805, rangeOf(d.Name), textDemoTest)
 	}
 	b := c.newBody(ctxTest, nil, nil)
 	for _, s := range d.Setup {

@@ -32,7 +32,28 @@ func TestTaxi(t *testing.T) {
 		}
 		golden.Check(t, filepath.Join("testdata", name), append(data, '\n'))
 		if ext == "" {
-			golden.Check(t, filepath.Join("testdata", "taxi.ui.ts"), []byte(uigen.TypeScript(uigen.Generate(m.Info))))
+			for name, text := range uigen.TypeScript(uigen.Generate(m.Info)) {
+				golden.Check(t, filepath.Join("testdata", "taxi.ui", name), []byte(text))
+			}
 		}
+	}
+}
+
+// TestContexts: a file per bounded context, its types and primitives under
+// short names, two contexts with a Card and a Badge each.
+func TestContexts(t *testing.T) {
+	m, err := pipeline.Load(source.NewFileSet(), filepath.Join("testdata", "contexts"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.HasErrors() {
+		t.Fatal(m.Diagnostics)
+	}
+	files := uigen.TypeScript(uigen.Generate(m.Info))
+	for name, text := range files {
+		golden.Check(t, filepath.Join("testdata", "contexts.ui", name), []byte(text))
+	}
+	if len(files) != 3 {
+		t.Errorf("%d files, expected index.ts, Sales.ts, Billing.ts", len(files))
 	}
 }

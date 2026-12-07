@@ -266,6 +266,30 @@ func rrFiles(fsys fs.FS, dir string) ([]string, error) {
 	return out, nil
 }
 
+// rrTree returns the sorted paths of *.rr files in a directory and in its
+// nested directories, except hidden ones: a bounded context groups its
+// files in folders (model/, screens/, tests/ …), which only group them.
+func rrTree(fsys fs.FS, dir string) ([]string, error) {
+	var out []string
+	err := fs.WalkDir(fsys, dir, func(p string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if e.IsDir() {
+			if p != dir && strings.HasPrefix(e.Name(), ".") {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if strings.HasSuffix(e.Name(), ".rr") {
+			out = append(out, p)
+		}
+		return nil
+	})
+	sort.Strings(out)
+	return out, err
+}
+
 // Cache holds parsed module files by name for LoadCached.
 type Cache struct {
 	files map[string]*cached
@@ -574,6 +598,14 @@ func FileModule(file string) (dir, ext string) {
 			d = filepath.Dir(d)
 		}
 		return d
+	}
+	// A file in a folder of a bounded context: contexts/<C>/model/… is in
+	// contexts/<C>/.
+	for d := dir; filepath.Dir(d) != d && filepath.Base(d) != ContextsDir; d = filepath.Dir(d) {
+		if filepath.Base(filepath.Dir(d)) == ContextsDir {
+			dir = d
+			break
+		}
 	}
 	// A project part: a file in contexts/<C>/, apps/<A>/, primitives/, traits/ or directly in contexts/, apps/.
 	switch {

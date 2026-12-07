@@ -289,6 +289,21 @@ func (c *checker) primitiveDecl(d *types.Decl, n *ast.PrimitiveDecl, std bool) *
 	return p
 }
 
+// sharedPrimitive checks that a primitive of primitives/ names no type of a
+// bounded context: such a primitive is that context's own (E1425).
+func (c *checker) sharedPrimitive(n *ast.PrimitiveDecl) {
+	ast.Inspect(n, func(x ast.Node) bool {
+		t, ok := x.(*ast.NamedType)
+		if !ok {
+			return true
+		}
+		if d, _ := c.find(t, names(t.Path)); d != nil && d.Context != "" {
+			c.bag.Add(diag.E1425, rangeOf(t), n.Name.Name, t.String(), d.Context)
+		}
+		return false
+	})
+}
+
 func (c *checker) primBinds(p *Primitive, it *ast.BindsItem, vars map[string]*types.TypeVar, used map[*types.TypeVar]bool) {
 	switch it.Kind {
 	case ast.BindCommand:

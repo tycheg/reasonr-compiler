@@ -23,7 +23,7 @@ const placeholder = "_"
 // Keywords by place (RFC §6.4).
 var (
 	topKeywords = []string{"entity", "actor", "value", "enum", "projection", "external", "role", "app",
-		"screen", "primitive", "default", "texts", "migration", "test", "extend", "exclude", "let"}
+		"screen", "primitive", "default", "texts", "migration", "test", "demo", "extend", "exclude", "let"}
 	memberKeywords = []string{"id", "index", "command", "event", "notification", "error", "query", "rule",
 		"request", "on", "check"}
 	stmtKeywords = []string{"let", "if", "else", "for", "while", "break", "continue", "return", "delete", "forget", "cancel"}

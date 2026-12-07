@@ -4,6 +4,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/constant"
 	"github.com/tycheg/reasonr-compiler/internal/types"
+	"strings"
 )
 
 // The model UI (RFC §22; RFC §22): apps, screens,
@@ -32,7 +33,31 @@ type UI struct {
 	// find looks up a screen by name from the place it is written (namespaces, scope.go).
 	find  func(at ast.Node, name string) *Screen
 	prims map[string]*Primitive
+	// prim looks up a primitive by name from the place it is written: the
+	// bounded context's own, then a shared or the catalog's one.
+	prim  func(at ast.Node, name string) *Primitive
+	ctxOf func(at ast.Node) string
 }
+
+// PrimitiveAt returns the primitive a name means where it is written: the
+// bounded context's own, then a shared or the catalog's one; or nil.
+func (u *UI) PrimitiveAt(at ast.Node, name string) *Primitive { return u.prim(at, name) }
+
+// Visible returns the primitives a layout written at at may use by their
+// short names: the catalog's, the shared ones and its context's own.
+func (u *UI) Visible(at ast.Node) []*Primitive {
+	ctx := u.ctxOf(at)
+	var out []*Primitive
+	for _, p := range u.Primitives {
+		if p.Decl == nil || p.Decl.Context == "" || p.Decl.Context == ctx {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// Short is a primitive's name as layouts write it: RideMap for Booking.RideMap.
+func (p *Primitive) Short() string { return p.Name[strings.LastIndex(p.Name, ".")+1:] }
 
 // App returns an app by name or nil.
 func (u *UI) App(name string) *App { return u.apps[name] }
@@ -40,7 +65,8 @@ func (u *UI) App(name string) *App { return u.apps[name] }
 // Screen returns a screen by name or nil.
 func (u *UI) Screen(name string) *Screen { return u.screens[name] }
 
-// Primitive returns a primitive by name or nil.
+// Primitive returns a primitive by its full name (Booking.RideMap for a
+// bounded context's own) or nil.
 func (u *UI) Primitive(name string) *Primitive { return u.prims[name] }
 
 // App is an app: who enters, the base language, platforms, the menu and screens.

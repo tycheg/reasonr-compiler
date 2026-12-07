@@ -9,3 +9,7 @@ test "Visits are counted"
     [c].Visit().as(c)
   then
     Customer.Visits(customerId: c).as(admin).matches(visits: 3)  # want "E0804"
+
+demo "A demo among tests"  # want "E0805"
+  let c = new Customer.Id
+  [c].SignUp(customerName: "Ann").as(c)

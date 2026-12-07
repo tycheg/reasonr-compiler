@@ -332,7 +332,7 @@ func (l *layout) field(x *uiCtx, n *ast.FieldNode, parent *Node) *Node {
 	}
 	s := subst{}
 	if n.Prim != nil {
-		p := l.ui.prims[n.Prim.Name]
+		p := l.ui.prim(n.Prim, n.Prim.Name)
 		if p == nil {
 			l.c.bag.Add(diag.E0704, rangeOf(n.Prim), diag.Message{Format: textUIUnknown, Args: []any{n.Prim.Name}})
 			return node

@@ -40,6 +40,22 @@ func (p *parser) parseTest(doc *ast.CommentGroup, anns *annotations) *ast.TestDe
 	return d
 }
 
+// parseDemo parses a demo scenario: demo "Name" and its steps as the body
+// — the given of a test without the word (RFC §27.5).
+func (p *parser) parseDemo(doc *ast.CommentGroup, anns *annotations) *ast.TestDecl {
+	d := &ast.TestDecl{AnnPos: anns.pos(), Doc: doc, Test: p.tok.Pos, Demo: true}
+	anns.done()
+	p.next()
+	d.Name = p.parseStringLit()
+	p.expectNewline()
+	b := &ast.GivenBlock{Given: d.Name.End()} // no word given: the block starts after the name
+	b.Steps = p.parseSteps(source.Range{Start: d.Test, End: d.Name.End()})
+	b.EndPos = p.prevEnd
+	d.Given = b
+	d.EndPos = p.prevEnd
+	return d
+}
+
 // testOrder is the order of test parts.
 var testOrder = map[string]int{"let": 0, "given": 1, "when": 2, "then": 3}
 

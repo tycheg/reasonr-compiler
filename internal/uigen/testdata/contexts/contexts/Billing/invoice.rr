@@ -1,0 +1,16 @@
+value Card
+  total string
+
+aggregate Invoice
+  id uuid
+
+  query(admin) Last() Card
+    return Card(total: "2")
+
+## An invoice's badge: the same name as Sales' one
+primitive Badge
+  binds(Card)
+
+@title("Invoice")
+screen LastInvoice
+  Badge(Invoice.Last)

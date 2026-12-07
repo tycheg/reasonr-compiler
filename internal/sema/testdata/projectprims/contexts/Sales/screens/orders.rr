@@ -1,0 +1,4 @@
+@title("Order")
+screen LastOrder
+  Badge(Order.Last)
+    number(Plate)

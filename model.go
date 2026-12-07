@@ -81,7 +81,7 @@ func (m *Model) index() {
 		s := Scenario{Name: t.Name.Value, File: pos.Filename, Line: pos.Line, End: end}
 		if f := p.FileAt(t.Pos()); f != nil {
 			switch {
-			case f.Demo:
+			case t.Demo:
 				s.Kind = ScenarioDemo
 			case f.Perf:
 				s.Kind = ScenarioPerf
@@ -161,7 +161,7 @@ type ScenarioKind uint8
 
 const (
 	ScenarioTest ScenarioKind = iota // an acceptance test (*.test.rr)
-	ScenarioDemo                     // a demo scenario (*.demo.rr, RFC §27.5)
+	ScenarioDemo                     // a demo scenario (demo "Name" in *.demo.rr, RFC §27.5)
 	ScenarioPerf                     // a performance test (*.perf.rr, RFC §27.6)
 )
 

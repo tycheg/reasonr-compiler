@@ -80,7 +80,7 @@ func (r *resolver) uiTarget(path []ast.Node, id *ast.Ident) (*target, bool) {
 		return nil, true
 	case *ast.DefaultDecl:
 		if p.Prim == id {
-			if pr := u.Primitive(id.Name); pr != nil {
+			if pr := u.PrimitiveAt(id, id.Name); pr != nil {
 				return r.decl(pr.Decl), true
 			}
 		}
@@ -215,8 +215,12 @@ func (c *completer) layout(path []ast.Node, line int) {
 			}
 		}
 	}
-	for _, p := range u.Primitives {
-		c.add(CompletionItem{Label: p.Name, Kind: kindClass, Detail: "primitive", SortText: "5" + p.Name})
+	var at ast.Node
+	if len(path) > 0 {
+		at = path[len(path)-1]
+	}
+	for _, p := range u.Visible(at) {
+		c.add(CompletionItem{Label: p.Short(), Kind: kindClass, Detail: "primitive", SortText: "5" + p.Short()})
 	}
 	for _, s := range u.Screens {
 		c.add(CompletionItem{Label: s.Name, Kind: kindStruct, Detail: "screen", SortText: "6" + s.Name})

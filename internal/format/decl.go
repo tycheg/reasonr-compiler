@@ -356,6 +356,13 @@ func (p *printer) test(d *ast.TestDecl) doc {
 		}
 		anns = cat(text("@feature("), names, text(")"), hardline)
 	}
+	if d.Demo {
+		var steps []ast.TestStep
+		if d.Given != nil {
+			steps = d.Given.Steps
+		}
+		return cat(text("demo "), p.lit(d.Name), p.trailing(d.Name.End()), body(p, steps, p.testStep))
+	}
 	for _, s := range d.Setup {
 		items = append(items, s)
 	}

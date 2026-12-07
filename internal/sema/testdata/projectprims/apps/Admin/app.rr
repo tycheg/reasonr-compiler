@@ -1,0 +1,5 @@
+@title("Admin")
+app(admin) Admin
+  Menu
+    LastOrder
+    LastInvoice

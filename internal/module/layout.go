@@ -79,7 +79,8 @@ func (m *Module) loadStructured(fsys fs.FS, dir string, bag *diag.Bag) error {
 }
 
 // loadParts loads project parts from directory root (the source root or an
-// extension directory): contexts/<Context>/, apps/<App>/, primitives/, traits/;
+// extension directory): contexts/<Context>/ with its nested folders,
+// apps/<App>/, primitives/, traits/;
 // files directly in root, contexts/ and apps/ are error E1401. File names
 // are collected in order first, then the files are read and parsed in
 // parallel (docs/plans/0015), then marked.
@@ -97,7 +98,7 @@ func (m *Module) loadParts(fsys fs.FS, dir, root string, bag *diag.Bag) ([]*File
 		return nil, err
 	}
 	for _, c := range contexts {
-		names, err := rrFiles(fsys, path.Join(contextsDir, c))
+		names, err := rrTree(fsys, path.Join(contextsDir, c))
 		if err != nil {
 			return nil, err
 		}
@@ -212,9 +213,9 @@ func checkApp(dir string, files []*File, bag *diag.Bag) {
 }
 
 // checkPlace checks that a file's declarations stand in their project part:
-// an app in apps/, primitives and default for all apps in primitives/,
-// traits in traits/ or a bounded context, everything else in bounded
-// contexts; texts anywhere.
+// an app in apps/, primitives and defaults in primitives/ (shared) or a
+// bounded context (its own), traits in traits/ or a bounded context,
+// everything else in bounded contexts; texts anywhere.
 func checkPlace(f *File, bag *diag.Bag) {
 	for _, d := range f.AST.Decls {
 		var want, where string
@@ -224,7 +225,12 @@ func checkPlace(f *File, bag *diag.Bag) {
 		case *ast.AppDecl:
 			want, where = AppsDir, AppsDir+"/"
 		case *ast.PrimitiveDecl, *ast.DefaultDecl:
-			want, where = PrimitivesDir, PrimitivesDir+"/"
+			// A bounded context's own primitives sit in it (its primitives/
+			// folder by convention): its screens only see them.
+			if f.part() == ContextsDir {
+				continue
+			}
+			want, where = PrimitivesDir, PrimitivesDir+"/ or "+ContextsDir+"/"
 		case *ast.TraitDecl:
 			if f.part() == ContextsDir {
 				continue

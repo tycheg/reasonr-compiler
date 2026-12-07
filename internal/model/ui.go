@@ -29,9 +29,10 @@ type UI struct {
 
 // UIType is an enum (Values) or a value object (Fields).
 type UIType struct {
-	Name   string    `json:"name"`
-	Values []string  `json:"values,omitempty"`
-	Fields []UIParam `json:"fields,omitempty"`
+	Name    string    `json:"name"`
+	Context string    `json:"context,omitempty"` // the bounded context, "" outside contexts
+	Values  []string  `json:"values,omitempty"`
+	Fields  []UIParam `json:"fields,omitempty"`
 }
 
 // Type returns a type by name, or nil.
@@ -197,8 +198,9 @@ type UIPrimValue struct {
 // UIPrimitive is a primitive declaration: platform implementation
 // interfaces are generated from it (reasonr build --ui-types).
 type UIPrimitive struct {
-	Name     string        `json:"name"`
-	Std      bool          `json:"std,omitempty"` // the standard catalog
+	Name     string        `json:"name"`              // Booking.RideMap for a bounded context's own
+	Context  string        `json:"context,omitempty"` // the bounded context of its own primitive
+	Std      bool          `json:"std,omitempty"`     // the standard catalog
 	Vars     []UITypeVar   `json:"vars,omitempty"`
 	Binds    string        `json:"binds,omitempty"` // "", query, command, screen, field, input
 	BindType string        `json:"bindType,omitempty"`

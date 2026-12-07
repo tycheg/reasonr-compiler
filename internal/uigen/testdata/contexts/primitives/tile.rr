@@ -1,0 +1,3 @@
+## A shared tile: any value
+primitive Tile<V value>
+  binds(V)

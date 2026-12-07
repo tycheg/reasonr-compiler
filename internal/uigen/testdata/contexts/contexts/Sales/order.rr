@@ -1,0 +1,19 @@
+role admin
+
+enum OrderState
+  open
+  paid
+
+value Card
+  number string
+  state OrderState
+
+aggregate Order
+  id uuid
+
+  query(admin) Last() Card
+    return Card(number: "1", state: OrderState.open)
+
+@title("Order")
+screen LastOrder
+  Badge(Order.Last)

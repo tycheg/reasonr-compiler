@@ -315,7 +315,8 @@ scope EmployeeDrivers(me Employee) Driver
 
 ## 6. Bounded contexts and ACLs
 
-- Layout: `src/contexts/<Context>/` (model, `*.acl.rr`, screens, tests, fakes, `texts.*.rr`), `src/apps/<App>/app.rr`, `src/primitives/`, `src/traits/`, `src/extensions/<name>/`.
+- Layout: `src/contexts/<Context>/` (model, `*.acl.rr`, screens, its own primitives, tests, fakes, `texts.*.rr`), `src/apps/<App>/app.rr`, `src/primitives/` (shared), `src/traits/`, `src/extensions/<name>/`. Folders inside a context only group files (the suffix is the kind); convention: `context.rr`, `model/`, `screens/`, `primitives/`, `acl/`, `tests/`, `demo/`, `perf/`, `i18n/`.
+- A primitive that names a context's type is that context's own (`contexts/Booking/primitives/ride.rr`: `primitive RideMap binds(Trip)`, full name `Booking.RideMap`), seen only by its screens; a shared one in `src/primitives/` names no context type (E1425).
 - A context's names are `Context.Type`; another context's model is visible **only in this context's ACL** (E1407). Roles are shared by the project.
 
 ```rr
@@ -383,7 +384,7 @@ app(dispatcher, admin) Dispatch
 | Commands | `Form`, `Edit` (button + dialog), `Confirm`, `Button` |
 | Input | `TextInput`, `NumberInput`, `Checkbox`, `Select`, `MultiSelect`, `DateInput`, `TimeInput`, `DateTimeInput`, `WhenInput` (now, or a later day and time; empty is now), `DurationInput`, `ZoneInput`, `CountryInput`, `PhoneInput`, `ColorInput`, `MoneyInput`, `FileInput`, `FilesInput`, `PermissionTree`, `ScopeInput`, `WeekScheduleInput`, `Group`, `ListInput`, `EntityPicker<R, K>(search, key, label)` (opens on click; a key may be a code), `SuggestInput<R, K>(suggest, key, label)` (free text with suggestions) |
 
-- An identifier input needs a picker: `default(Type.Id, EntityPicker(search: Type.Find(text: text), label: name))` in the app or `src/primitives/`; `label`/`key` default to the first string field / the only field of the key type.
+- An identifier input needs a picker: `default(Type.Id, EntityPicker(search: Type.Find(text: text), label: name))` in the app, the context or `src/primitives/`; `label`/`key` default to the first string field / the only field of the key type.
 - **Texts** (§22.11): `@title` and layout strings are the base language; `texts de` blocks translate (`Ride.cancelled "Storniert: {why}"`, `RideRow.rider "Fahrgast"`); without a text a name reads in words.
 
 ```rr
@@ -428,7 +429,7 @@ test "A ride nobody takes is cancelled after 10 minutes"
 - `.as(role | actorIdVariable)`; a fake is set up without `.as`: `Matching.Setup(…)`. A create command's id is the test's: `[r1].Book(…)`.
 - Top-level `let`s are shared by the module's test files, which load in path order: a fixture can use only lets of earlier files (E0201) — put shared ones in an early file.
 - Helpers: `file(name: "a.jpg", media: "image/jpeg", size: 1000)`, `faker.name()`, `.phone()`, `.pick(list)`, `.int(a, b)`, `.date(from, to)`; `range(n)`.
-- Runs: `reasonrd test [--driver memory,api,web] [--coverage] [-v] [--run regex] <module>`; `-v` prints each step by its command's `@title`. Demos are `*.demo.rr` (one `given`), load tests `*.perf.rr`.
+- Runs: `reasonrd test [--driver memory,api,web] [--coverage] [-v] [--run regex] <module>`; `-v` prints each step by its command's `@title`. Demos are `demo "Name"` with the steps as the body in `*.demo.rr`, load tests `*.perf.rr`.
 
 ## 9. What the language does not have
 

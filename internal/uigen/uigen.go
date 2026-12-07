@@ -36,13 +36,13 @@ func Generate(info *sema.Info) *model.UI {
 	for _, d := range info.DeclList {
 		switch d.Kind {
 		case types.EnumDecl:
-			t := model.UIType{Name: d.Name}
+			t := model.UIType{Name: d.Name, Context: d.Context}
 			for _, v := range d.Values {
 				t.Values = append(t.Values, v.Name)
 			}
 			out.Types = append(out.Types, t)
 		case types.ValueDecl:
-			t := model.UIType{Name: d.Name}
+			t := model.UIType{Name: d.Name, Context: d.Context}
 			for _, f := range d.Fields {
 				t.Fields = append(t.Fields, model.UIParam{Name: f.Name, Type: f.Type.String()})
 			}
@@ -433,6 +433,9 @@ func decimals(r *big.Rat) int {
 
 func primitive(p *sema.Primitive) model.UIPrimitive {
 	out := model.UIPrimitive{Name: p.Name, Std: p.Std, Binds: bindNames[p.Binds]}
+	if p.Decl != nil {
+		out.Context = p.Decl.Context
+	}
 	if p.BindType != nil {
 		out.BindType = p.BindType.String()
 	}

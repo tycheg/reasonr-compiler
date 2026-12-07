@@ -23,7 +23,7 @@ const usage = `Usage:
   reasonr fmt [-w] [-l] [--check] [path ...]
   reasonr test [reasonrd test flags] [path[:line] ...]
   reasonr dev [reasonrd dev flags] [path]
-  reasonr build [--extension name] [--dump-ir] [--dump-schema] [--dump-bytecode] [--dump-ui] [--dump-impact] [--ui-types [--platform web]] [-o file] [path]
+  reasonr build [--extension name] [--dump-ir] [--dump-schema] [--dump-bytecode] [--dump-ui] [--dump-impact] [--ui-types [--platform web] [--ui-dir dir]] [-o file] [path]
   reasonr ui eject [--extension name] App [path]
   reasonr explain [--extension name] Type[.method] [path]
   reasonr graph [--extension name] [--entity Type | --app App | --contexts] [--format mermaid|dot] [path]

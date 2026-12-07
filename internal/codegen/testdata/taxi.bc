@@ -2374,9 +2374,9 @@ func test A week of rides in Moscow
     14  val.new        r14, Ordering.GeoPoint(lat: r39, lon: r40) → Ordering.GeoPoint.check
         # contexts/Ordering/ui.test.rr:7
     15  val.new        r15, Ordering.Route(from: r14, to: r14, distanceKm: r53)
-        # contexts/Ordering/moscow.demo.rr:11
+        # contexts/Ordering/moscow.demo.rr:10
     16  test.time      r54
-        # contexts/Ordering/moscow.demo.rr:12
+        # contexts/Ordering/moscow.demo.rr:11
     17  intrinsic      r16, range(r55)
     18  coll.len       r17, r16
     19  move           r18, r56
@@ -2384,7 +2384,7 @@ func test A week of rides in Moscow
     21  lt.i32         r19, r18, r17
     22  br.false       r19, 68
     23  coll.get       r20, r16, r18
-        # contexts/Ordering/moscow.demo.rr:13
+        # contexts/Ordering/moscow.demo.rr:12
     24  intrinsic      r21, range(r57)
     25  coll.len       r22, r21
     26  move           r23, r56
@@ -2392,57 +2392,57 @@ func test A week of rides in Moscow
     28  lt.i32         r24, r23, r22
     29  br.false       r24, 65
     30  coll.get       r25, r21, r23
-        # contexts/Ordering/moscow.demo.rr:14
+        # contexts/Ordering/moscow.demo.rr:13
     31  newid          r26, Ordering.Customer
-        # contexts/Ordering/moscow.demo.rr:15
+        # contexts/Ordering/moscow.demo.rr:14
     32  newid          r27, Ordering.Order
-        # contexts/Ordering/moscow.demo.rr:16
+        # contexts/Ordering/moscow.demo.rr:15
     33  intrinsic      r28, faker.phone()
     34  test.cmd       [r26].Ordering.Customer.SignUp(phoneNumber: r28) as r26
-        # contexts/Ordering/moscow.demo.rr:17
+        # contexts/Ordering/moscow.demo.rr:16
     35  intrinsic      r29, faker.float(r58, r59)
     36  val.new        r30, Ordering.Route(from: r3, to: r3, distanceKm: r29)
     37  test.cmd       [r26].Ordering.Customer.OrderTaxi(orderId: r27, orderRoute: r30, requestedClass: r60) as r26
-        # contexts/Ordering/moscow.demo.rr:22
+        # contexts/Ordering/moscow.demo.rr:21
     38  intrinsic      r31, faker.chance(r61)
     39  br.false       r31, 57
-        # contexts/Ordering/moscow.demo.rr:23
+        # contexts/Ordering/moscow.demo.rr:22
     40  newid          r32, Dispatch.Driver
-        # contexts/Ordering/moscow.demo.rr:24
+        # contexts/Ordering/moscow.demo.rr:23
     41  intrinsic      r28, faker.name()
     42  intrinsic      r33, faker.pattern(r62)
     43  coll.list      r34, [r45, r51, r63]
     44  intrinsic      r35, faker.pick(r34)
     45  val.new        r36, Dispatch.Car(plate: r33, model: r35, carClass: r46)
     46  test.cmd       [r32].Dispatch.Driver.Register(driverName: r28, driverCar: r36) as admin
-        # contexts/Ordering/moscow.demo.rr:32
+        # contexts/Ordering/moscow.demo.rr:31
     47  test.cmd       [r32].Dispatch.Driver.GoOnline() as r32
-        # contexts/Ordering/moscow.demo.rr:33
+        # contexts/Ordering/moscow.demo.rr:32
     48  id.conv        r37, r27, Dispatch.Trip
     49  test.cmd       [r37].Dispatch.Trip.DriverFound(driverId: r32) as matching
-        # contexts/Ordering/moscow.demo.rr:34
+        # contexts/Ordering/moscow.demo.rr:33
     50  test.cmd       [r32].Dispatch.Driver.Accept() as r32
-        # contexts/Ordering/moscow.demo.rr:35
+        # contexts/Ordering/moscow.demo.rr:34
     51  intrinsic      r38, faker.chance(r64)
     52  br.false       r38, 62
-        # contexts/Ordering/moscow.demo.rr:36
+        # contexts/Ordering/moscow.demo.rr:35
     53  test.cmd       [r32].Dispatch.Driver.FinishRide() as r32
-        # contexts/Ordering/moscow.demo.rr:37
+        # contexts/Ordering/moscow.demo.rr:36
     54  intrinsic      r35, faker.pattern(r65)
     55  test.cmd       [r27].Ordering.Order.PaymentCaptured(transactionId: r35) as payments
     56  jmp            62
-        # contexts/Ordering/moscow.demo.rr:38
+        # contexts/Ordering/moscow.demo.rr:37
     57  intrinsic      r38, faker.chance(r66)
     58  br.false       r38, 62
-        # contexts/Ordering/moscow.demo.rr:39
+        # contexts/Ordering/moscow.demo.rr:38
     59  coll.list      r34, [r67, r68, r69]
     60  intrinsic      r35, faker.pick(r34)
     61  test.cmd       [r27].Ordering.Order.Cancel(reason: r35) as r26
-        # contexts/Ordering/moscow.demo.rr:40
+        # contexts/Ordering/moscow.demo.rr:39
     62  test.time      r70
     63  add.i32        r23, r23, r71
     64  jmp            27
-        # contexts/Ordering/moscow.demo.rr:41
+        # contexts/Ordering/moscow.demo.rr:40
     65  test.time      r72
     66  add.i32        r18, r18, r71
     67  jmp            20

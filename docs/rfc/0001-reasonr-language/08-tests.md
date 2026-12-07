@@ -502,7 +502,7 @@ Here the check in `SetOverdraft` has changed: the tests that set no overdraft (j
 
 ### 27.5. Demo scenarios
 
-A demo scenario fills a tenant with plausible data **only with public commands**, like a test: the data is consistent — events, projections, uniqueness, personal data, timers. A scenario is a `test` in a `*.demo.rr` file with a single `given` section (`when` and `then` — E0805); loops, `faker` and `clock(…)` work as in tests. `reasonrd test` runs demos in memory together with the tests: a step error is a failure.
+A demo scenario fills a tenant with plausible data **only with public commands**, like a test: the data is consistent — events, projections, uniqueness, personal data, timers. A scenario is `demo "Name"` in a `*.demo.rr` file: its body is the steps — what the `given` of a test holds, without the word; such a file holds only scenarios, and `when` and `then` checks belong to tests (E0805). Loops, `faker` and `clock(…)` work as in tests. `reasonrd test` runs demos in memory together with the tests: a step error is a failure.
 
 ```rr
 # taxi/contexts/Ordering/moscow.demo.rr
@@ -513,39 +513,38 @@ A demo scenario fills a tenant with plausible data **only with public commands**
 
 let moscow = GeoPoint(lat: 55.75, lon: 37.62)
 
-test "A week of rides in Moscow"
-  given
-    clock(-7d)
-    for day in range(7)
-      for k in range(12)
-        let c = new Customer.Id
-        let o = new Order.Id
-        [c].SignUp(phoneNumber: faker.phone()).as(c)
-        [c].OrderTaxi(
-          orderId: o,
-          orderRoute: Route(from: moscow, to: moscow, distanceKm: faker.float(1, 30)),
-          requestedClass: economy,
-        ).as(c)
-        if faker.chance(0.75)
-          let d = new Driver.Id
-          [d].Register(
-            driverName: faker.name(),
-            driverCar: Car(
-              plate: faker.pattern("?###??77"),
-              model: faker.pick(["Kia Rio", "Lada Vesta", "Hyundai Solaris"]),
-              carClass: economy,
-            ),
-          ).as(admin)
-          [d].GoOnline().as(d)
-          [Trip.Id(o)].DriverFound(driverId: d).as(matching)
-          [d].Accept().as(d)
-          if faker.chance(0.8)
-            [d].FinishRide().as(d)
-            [o].PaymentCaptured(transactionId: faker.pattern("tx-########")).as(payments)
-        else if faker.chance(0.5)
-          [o].Cancel(reason: faker.pick(["changed my mind", "the wait is too long", "plans changed"])).as(c)
-        clock(+40m)
-      clock(+16h)
+demo "A week of rides in Moscow"
+  clock(-7d)
+  for day in range(7)
+    for k in range(12)
+      let c = new Customer.Id
+      let o = new Order.Id
+      [c].SignUp(phoneNumber: faker.phone()).as(c)
+      [c].OrderTaxi(
+        orderId: o,
+        orderRoute: Route(from: moscow, to: moscow, distanceKm: faker.float(1, 30)),
+        requestedClass: economy,
+      ).as(c)
+      if faker.chance(0.75)
+        let d = new Driver.Id
+        [d].Register(
+          driverName: faker.name(),
+          driverCar: Car(
+            plate: faker.pattern("?###??77"),
+            model: faker.pick(["Kia Rio", "Lada Vesta", "Hyundai Solaris"]),
+            carClass: economy,
+          ),
+        ).as(admin)
+        [d].GoOnline().as(d)
+        [Trip.Id(o)].DriverFound(driverId: d).as(matching)
+        [d].Accept().as(d)
+        if faker.chance(0.8)
+          [d].FinishRide().as(d)
+          [o].PaymentCaptured(transactionId: faker.pattern("tx-########")).as(payments)
+      else if faker.chance(0.5)
+        [o].Cancel(reason: faker.pick(["changed my mind", "the wait is too long", "plans changed"])).as(c)
+      clock(+40m)
+    clock(+16h)
 ```
 
 The bank demo is a month of transfers between accounts with an overdraft:
@@ -556,20 +555,19 @@ The bank demo is a month of transfers between accounts with an overdraft:
 # overdraft, transfers between them.
 # reasonrd demo load "A month of transfers" --tenant demo --config engine.yaml
 
-test "A month of transfers"
-  given
-    clock(-30d)
-    for i in range(10)
-      let c = new Client.Id
-      let main = new Account.Id
-      let savings = new Account.Id
-      [c].Join(clientName: faker.name()).as(c)
-      [main].Open().as(c)
-      [savings].Open().as(c)
-      [main].SetOverdraft(limit: faker.decimal(3000, 5000)).as(compliance)
-      for day in range(faker.int(3, 6))
-        [main].Transfer(target: savings, sum: faker.decimal(10, 500), comment: faker.text(3)).as(c)
-        clock(+1d)
+demo "A month of transfers"
+  clock(-30d)
+  for i in range(10)
+    let c = new Client.Id
+    let main = new Account.Id
+    let savings = new Account.Id
+    [c].Join(clientName: faker.name()).as(c)
+    [main].Open().as(c)
+    [savings].Open().as(c)
+    [main].SetOverdraft(limit: faker.decimal(3000, 5000)).as(compliance)
+    for day in range(faker.int(3, 6))
+      [main].Transfer(target: savings, sum: faker.decimal(10, 500), comment: faker.text(3)).as(c)
+      clock(+1d)
 ```
 
 **The offset belongs to the scenario, not to the tenant.** The runner passes it in every request with the header `Reasonr-Time-Offset: -7d`: for the unit of work of that request, `now` = the current time + the offset. A timer remembers the offset of the unit that set it and is stored by the real moment: a 60-second timer set "a week ago" fires after 60 real seconds. Moving forward is `POST /_test/{tenant}/clock` with the same header: the engine at once runs the tenant's timers whose moment has come by the scenario clock. Two scenarios in one tenant each live in their own time. The header is accepted by a test mode server and by tenants with `demo: true` in `engine.yaml`; others answer 400: time is not shifted in production.

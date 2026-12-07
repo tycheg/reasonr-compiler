@@ -1,6 +1,7 @@
 == (base)
   Entity Invoice
     ID id
+  Texts
   Role admin
   Entity Order
     ID id
@@ -13,12 +14,12 @@
   Screen Orders
   Screen OrderPage
   Test "An order is placed"
-  Texts
   App Admin
   Primitive OrderNumber
 == acme
   Entity Invoice
     ID id
+  Texts
   Role admin
   Entity Order
     ID id
@@ -34,6 +35,5 @@
   Screen Orders
   Screen OrderPage
   Test "An order is placed"
-  Texts
   App Admin
   Primitive OrderNumber

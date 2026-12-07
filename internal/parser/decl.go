@@ -43,6 +43,9 @@ func (p *parser) parseDecl() ast.Decl {
 	case token.TEST:
 		return p.parseTest(doc, anns)
 	}
+	if p.atWord("demo") && p.peek(1).Kind == token.STRING {
+		return p.parseDemo(doc, anns)
+	}
 	if p.atWord("scope") && p.peek(1).Kind == token.IDENT {
 		return p.parseScope(doc, anns)
 	}

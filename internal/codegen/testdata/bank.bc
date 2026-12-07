@@ -383,9 +383,9 @@ func test A transfer within the antifraud limit does not freeze the account
 func test A month of transfers
   regs: r0 list<int>, r1 int, r2 int, r3 bool, r4 i int, r5 c Accounts.Client.Id, r6 main Accounts.Account.Id, r7 savings Accounts.Account.Id, r8 string, r9 decimal, r10 int, r11 list<int>, r12 int, r13 int, r14 bool, r15 day int
   consts: r16 = k17, r17 = k18, r18 = k3, r19 = k19, r20 = k9, r21 = k20, r22 = k21, r23 = k22, r24 = k23, r25 = k24, r26 = k4
-        # contexts/Accounts/bank.demo.rr:8
+        # contexts/Accounts/bank.demo.rr:7
      0  test.time      r16
-        # contexts/Accounts/bank.demo.rr:9
+        # contexts/Accounts/bank.demo.rr:8
      1  intrinsic      r0, range(r17)
      2  coll.len       r1, r0
      3  move           r2, r18
@@ -393,23 +393,23 @@ func test A month of transfers
      5  lt.i32         r3, r2, r1
      6  br.false       r3, 33
      7  coll.get       r4, r0, r2
-        # contexts/Accounts/bank.demo.rr:10
+        # contexts/Accounts/bank.demo.rr:9
      8  newid          r5, Accounts.Client
-        # contexts/Accounts/bank.demo.rr:11
+        # contexts/Accounts/bank.demo.rr:10
      9  newid          r6, Accounts.Account
-        # contexts/Accounts/bank.demo.rr:12
+        # contexts/Accounts/bank.demo.rr:11
     10  newid          r7, Accounts.Account
-        # contexts/Accounts/bank.demo.rr:13
+        # contexts/Accounts/bank.demo.rr:12
     11  intrinsic      r8, faker.name()
     12  test.cmd       [r5].Accounts.Client.Join(clientName: r8) as r5
-        # contexts/Accounts/bank.demo.rr:14
+        # contexts/Accounts/bank.demo.rr:13
     13  test.cmd       [r6].Accounts.Account.Open() as r5
-        # contexts/Accounts/bank.demo.rr:15
+        # contexts/Accounts/bank.demo.rr:14
     14  test.cmd       [r7].Accounts.Account.Open() as r5
-        # contexts/Accounts/bank.demo.rr:16
+        # contexts/Accounts/bank.demo.rr:15
     15  intrinsic      r9, faker.decimal(r19, r20)
     16  test.cmd       [r6].Accounts.Account.SetOverdraft(limit: r9) as compliance
-        # contexts/Accounts/bank.demo.rr:17
+        # contexts/Accounts/bank.demo.rr:16
     17  intrinsic      r10, faker.int(r21, r22)
     18  intrinsic      r11, range(r10)
     19  coll.len       r12, r11
@@ -418,11 +418,11 @@ func test A month of transfers
     22  lt.i32         r14, r13, r12
     23  br.false       r14, 31
     24  coll.get       r15, r11, r13
-        # contexts/Accounts/bank.demo.rr:18
+        # contexts/Accounts/bank.demo.rr:17
     25  intrinsic      r9, faker.decimal(r23, r24)
     26  intrinsic      r8, faker.text(r21)
     27  test.cmd       [r6].Accounts.Account.Transfer(target: r7, sum: r9, comment: r8) as r5
-        # contexts/Accounts/bank.demo.rr:19
+        # contexts/Accounts/bank.demo.rr:18
     28  test.time      r25
     29  add.i32        r13, r13, r26
     30  jmp            21

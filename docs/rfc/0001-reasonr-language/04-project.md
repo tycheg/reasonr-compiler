@@ -5,7 +5,15 @@ A software product in ReasonR is a **project**: `reasonr.yaml` and the model sou
 ```
 src/
   contexts/
-    Ordering/        order.rr order.test.rr dispatch.acl.rr payments.fake.rr texts.en.rr ui.rr
+    Ordering/        context.rr
+      model/         order.rr money.rr
+      screens/       office.rr taxi.app.rr
+      primitives/    order.rr
+      acl/           dispatch.acl.rr payments.fake.rr
+      tests/         order.test.rr
+      demo/          moscow.demo.rr
+      perf/          peak.perf.rr
+      i18n/          texts.en.rr
     Dispatch/        trip.rr driver.rr ordering.acl.rr matching.fake.rr ui.rr
   apps/
     Admin/           app.rr
@@ -18,14 +26,15 @@ src/
 
 | Part | Directory | What is in it |
 |---|---|---|
-| **Bounded context** | `contexts/<Context>/` | The model: roles, enumerations, values, entities, projections, external systems, migrations; ACLs of other bounded contexts (`*.acl.rr`); screens; tests (`*.test.rr`), fakes of external systems (`*.fake.rr`), texts |
+| **Bounded context** | `contexts/<Context>/` and its folders | The model: roles, enumerations, values, entities, projections, external systems, migrations; ACLs of other bounded contexts (`*.acl.rr`); screens; its own primitives and `default`s; tests (`*.test.rr`), demo scenarios (`*.demo.rr`), performance tests (`*.perf.rr`), fakes of external systems (`*.fake.rr`), texts |
 | **App** | `apps/<App>/` | One `app` named after the directory, and its texts |
-| **Primitives** | `primitives/` | Primitives (`primitive`) and `default`s for every app of the project |
+| **Primitives** | `primitives/` | Shared primitives (`primitive`) and `default`s for every bounded context and app of the project |
 | **Traits** | `traits/` | Traits (§15.4) every bounded context of the project includes by name |
 | **Extension** | `extensions/<name>/` | A customization for a customer (§21.2) |
 
 - **A bounded context** is named by its directory, one capitalized word: `Ordering` (E1402). Bounded context names are unique in the project, the contexts of modules included.
-- **A declaration goes in its part** (E1404): an app in `apps/`, a primitive and a top-level `default` in `primitives/`, a trait in `traits/` or a bounded context, everything else in a bounded context; texts in any part. A file outside the parts is an error (E1401).
+- **A declaration goes in its part** (E1404): an app in `apps/`, a primitive and a top-level `default` in `primitives/` (shared) or a bounded context (its own, §22.7), a trait in `traits/` or a bounded context, everything else in a bounded context; texts in any part. A file outside the parts is an error (E1401).
+- **Folders of a bounded context only group its files**: the compiler reads `contexts/<Context>/` with every nested folder, and a file's kind is its suffix (`*.acl.rr`, `*.test.rr`, `*.demo.rr` …), not its folder. The convention: `context.rr` at the top (roles, the context's common types), `model/` (aggregates, values, enums, external systems), `screens/` (screens and `*.app.rr` layouts), `primitives/` (the context's own primitives), `acl/` (ACLs and fakes), `tests/`, `demo/`, `perf/`, `i18n/` (texts). A small context may keep its files at the top.
 - **A project's trait** is included as if it were declared in the including type's bounded context: its names (roles, errors, `Self`, types) are resolved there. A bounded context's own trait may not take a project trait's name (E0101).
 - **A module without `contexts/`, `apps/`, `primitives/` and `traits/`** is flat: its `*.rr` files lie at the root and form one unnamed bounded context. The short examples of this RFC are written that way.
 
@@ -33,7 +42,7 @@ src/
 
 **A bounded context is where a model lives.** Inside it, each name means one thing: `Order`, its `Id`, statuses, money. A bounded context is a one-level namespace: its declaration has the full name `Ordering.Order`, `Ordering.Money`. A short name is looked up in its own context; another context is named at the start of the path: `Dispatch.Trip`. A type is not named like a bounded context (E1406). Roles are shared by the project (`admin`): authentication issues them, not a bounded context. A feature flag belongs to a bounded context (`Ordering.tips`).
 
-**A bounded context owns its model.** An identifier, type or method of a bounded context works only inside it: a `Dispatch.Trip.Id` field in `Ordering`, a foreign value or a call of a foreign command is an error (E1407). Another bounded context sees the model only in its ACL (§23.2). Apps and primitives are outside bounded contexts, and tests call the whole project: they see everything, and a short name is looked up in the whole project and must be unique.
+**A bounded context owns its model.** An identifier, type or method of a bounded context works only inside it: a `Dispatch.Trip.Id` field in `Ordering`, a foreign value or a call of a foreign command is an error (E1407). Another bounded context sees the model only in its ACL (§23.2). Apps and shared primitives are outside bounded contexts, and tests call the whole project: they see everything, and a short name is looked up in the whole project and must be unique.
 
 Same-named entities of different bounded contexts are different entities. Each bounded context declares its own common types (money, a point on the map): a change in one does not break another.
 

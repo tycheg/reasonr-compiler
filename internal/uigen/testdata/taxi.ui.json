@@ -4095,6 +4095,7 @@
   "types": [
     {
       "name": "Dispatch.TripStage",
+      "context": "Dispatch",
       "values": [
         "searching",
         "offered",
@@ -4106,6 +4107,7 @@
     },
     {
       "name": "Dispatch.DriverStatus",
+      "context": "Dispatch",
       "values": [
         "offline",
         "free",
@@ -4115,6 +4117,7 @@
     },
     {
       "name": "Dispatch.OfferOutcome",
+      "context": "Dispatch",
       "values": [
         "pending",
         "accepted",
@@ -4125,6 +4128,7 @@
     },
     {
       "name": "Dispatch.CarClass",
+      "context": "Dispatch",
       "values": [
         "economy",
         "comfort"
@@ -4132,12 +4136,14 @@
     },
     {
       "name": "Dispatch.Currency",
+      "context": "Dispatch",
       "values": [
         "rub"
       ]
     },
     {
       "name": "Dispatch.Money",
+      "context": "Dispatch",
       "fields": [
         {
           "name": "amount",
@@ -4151,6 +4157,7 @@
     },
     {
       "name": "Dispatch.GeoPoint",
+      "context": "Dispatch",
       "fields": [
         {
           "name": "lat",
@@ -4164,6 +4171,7 @@
     },
     {
       "name": "Dispatch.Car",
+      "context": "Dispatch",
       "fields": [
         {
           "name": "plate",
@@ -4181,6 +4189,7 @@
     },
     {
       "name": "Dispatch.DriverInfo",
+      "context": "Dispatch",
       "fields": [
         {
           "name": "driverId",
@@ -4198,6 +4207,7 @@
     },
     {
       "name": "Dispatch.DriverState",
+      "context": "Dispatch",
       "fields": [
         {
           "name": "status",
@@ -4211,6 +4221,7 @@
     },
     {
       "name": "Ordering.OrderStatus",
+      "context": "Ordering",
       "values": [
         "searching",
         "offered",
@@ -4224,6 +4235,7 @@
     },
     {
       "name": "Ordering.CarClass",
+      "context": "Ordering",
       "values": [
         "economy",
         "comfort"
@@ -4231,12 +4243,14 @@
     },
     {
       "name": "Ordering.Currency",
+      "context": "Ordering",
       "values": [
         "rub"
       ]
     },
     {
       "name": "Ordering.Money",
+      "context": "Ordering",
       "fields": [
         {
           "name": "amount",
@@ -4250,6 +4264,7 @@
     },
     {
       "name": "Ordering.GeoPoint",
+      "context": "Ordering",
       "fields": [
         {
           "name": "lat",
@@ -4263,6 +4278,7 @@
     },
     {
       "name": "Ordering.Route",
+      "context": "Ordering",
       "fields": [
         {
           "name": "from",
@@ -4280,6 +4296,7 @@
     },
     {
       "name": "Ordering.OrderRow",
+      "context": "Ordering",
       "fields": [
         {
           "name": "orderId",
@@ -4301,6 +4318,7 @@
     },
     {
       "name": "Ordering.OrderCard",
+      "context": "Ordering",
       "fields": [
         {
           "name": "status",
@@ -4322,6 +4340,7 @@
     },
     {
       "name": "Ordering.AssignedDriver",
+      "context": "Ordering",
       "fields": [
         {
           "name": "name",
@@ -4335,6 +4354,7 @@
     },
     {
       "name": "Ordering.BoardRow",
+      "context": "Ordering",
       "fields": [
         {
           "name": "orderId",
@@ -4356,6 +4376,7 @@
     },
     {
       "name": "Ordering.CustomerProfile",
+      "context": "Ordering",
       "fields": [
         {
           "name": "phone",
@@ -4369,6 +4390,7 @@
     },
     {
       "name": "Ordering.HomeAddress",
+      "context": "Ordering",
       "fields": [
         {
           "name": "address",
@@ -4378,6 +4400,7 @@
     },
     {
       "name": "Ordering.StaffProfile",
+      "context": "Ordering",
       "fields": [
         {
           "name": "name",
@@ -4391,6 +4414,7 @@
     },
     {
       "name": "Ordering.OrderDetails",
+      "context": "Ordering",
       "fields": [
         {
           "name": "orderId",
@@ -4424,6 +4448,7 @@
     },
     {
       "name": "Ordering.CustomerRow",
+      "context": "Ordering",
       "fields": [
         {
           "name": "customerId",
@@ -4437,6 +4462,7 @@
     },
     {
       "name": "Auth.Account",
+      "context": "Auth",
       "fields": [
         {
           "name": "name",

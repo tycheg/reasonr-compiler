@@ -205,7 +205,7 @@ func (l *layout) prim(x *uiCtx, n *ast.PrimNode, parent *Node) *Node {
 			return l.part(x, n, parent, pt)
 		}
 	}
-	if p := l.ui.prims[name]; p != nil {
+	if p := l.ui.prim(n.Name, name); p != nil {
 		return l.primitive(x, n, parent, p)
 	}
 	if s := l.ui.find(n.Name, name); s != nil {
@@ -213,8 +213,8 @@ func (l *layout) prim(x *uiCtx, n *ast.PrimNode, parent *Node) *Node {
 	}
 	d := l.c.bag.Add(diag.E0704, rangeOf(n.Name), diag.Message{Format: textUIUnknown, Args: []any{name}})
 	var cands []string
-	for _, p := range l.ui.Primitives {
-		cands = append(cands, p.Name)
+	for _, p := range l.ui.Visible(n.Name) {
+		cands = append(cands, p.Short())
 	}
 	for _, s := range l.ui.Screens {
 		cands = append(cands, s.Name)

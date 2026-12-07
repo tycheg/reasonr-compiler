@@ -1,0 +1,7 @@
+## The context's own primitive: it binds the context's type by its short name
+primitive Badge
+  binds(Card)
+  children(Card)
+
+primitive Plate
+  binds(field string)

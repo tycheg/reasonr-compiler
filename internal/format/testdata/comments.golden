@@ -54,5 +54,13 @@ test "Test"   # after the test name
     [c1].Order().as(c1)
   then
     error(failed)  # after a check
+
 # At the end of the file
 # indented at the end of the file
+
+demo "Demo"   # after the demo name
+  # before a step
+  let c1 = new Customer.Id
+  for i in range(2)
+    [c1].SignUp().as(c1)  # after a step
+  clock(+1h)

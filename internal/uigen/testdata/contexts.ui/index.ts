@@ -2,124 +2,8 @@
 // Do not edit by hand.
 
 import type { EnumFilter, Item, Page, Paging, QueryError, RowItem, RR, Sorting } from "@tycheg/reasonr-runtime";
-
-export type TripStage = "searching" | "offered" | "assigned" | "completed" | "noDrivers" | "cancelled";
-
-export type DriverStatus = "offline" | "free" | "offered" | "busy";
-
-export type OfferOutcome = "pending" | "accepted" | "declined" | "expired" | "withdrawn";
-
-export type Dispatch_CarClass = "economy" | "comfort";
-
-export type Dispatch_Currency = "rub";
-
-export interface Dispatch_Money {
-  amount: string;
-  currency: Dispatch_Currency;
-}
-
-export interface Dispatch_GeoPoint {
-  lat: number;
-  lon: number;
-}
-
-export interface Car {
-  plate: string;
-  model: string;
-  carClass: Dispatch_CarClass;
-}
-
-export interface DriverInfo {
-  driverId: string;
-  name: string;
-  plate: string;
-}
-
-export interface DriverState {
-  status: DriverStatus;
-  currentTrip: string | null;
-}
-
-export type OrderStatus = "searching" | "offered" | "assigned" | "completed" | "paid" | "unpaid" | "cancelled" | "noDrivers";
-
-export type Ordering_CarClass = "economy" | "comfort";
-
-export type Ordering_Currency = "rub";
-
-export interface Ordering_Money {
-  amount: string;
-  currency: Ordering_Currency;
-}
-
-export interface Ordering_GeoPoint {
-  lat: number;
-  lon: number;
-}
-
-export interface Route {
-  from: Ordering_GeoPoint;
-  to: Ordering_GeoPoint;
-  distanceKm: number;
-}
-
-export interface OrderRow {
-  orderId: string;
-  status: OrderStatus;
-  price: Ordering_Money;
-  placedAt: string;
-}
-
-export interface OrderCard {
-  status: OrderStatus;
-  price: Ordering_Money;
-  driver: AssignedDriver | null;
-  tip: Ordering_Money | null;
-}
-
-export interface AssignedDriver {
-  name: string;
-  plate: string;
-}
-
-export interface BoardRow {
-  orderId: string;
-  status: OrderStatus;
-  driverName: string | null;
-  plate: string | null;
-}
-
-export interface CustomerProfile {
-  phone: string | null;
-  blocked: boolean;
-}
-
-export interface HomeAddress {
-  address: string | null;
-}
-
-export interface StaffProfile {
-  name: string;
-  email: string | null;
-}
-
-export interface OrderDetails {
-  orderId: string;
-  status: OrderStatus;
-  orderRoute: Route;
-  requestedClass: Ordering_CarClass;
-  price: Ordering_Money;
-  placedAt: string;
-  driverName: string | null;
-}
-
-export interface CustomerRow {
-  customerId: string;
-  phone: string | null;
-}
-
-export interface Account {
-  name: string | null;
-}
+import type * as Billing from "./Billing";
+import type * as Sales from "./Sales";
 
 export interface MenuProps {
   caption?: string;
@@ -763,7 +647,17 @@ export interface ListInputProps<T> {
   rr: RR;
 }
 
-/** The props of every primitive by name. */
+export interface TileProps<V> {
+  data?: V;
+  loading: boolean;
+  errors?: QueryError[];
+  filter?: EnumFilter;
+  caption?: string;
+  children?: Item[];
+  rr: RR;
+}
+
+/** The props of every primitive by its full name. */
 export interface PrimitiveProps {
   Menu: MenuProps;
   MenuGroup: MenuGroupProps;
@@ -826,4 +720,7 @@ export interface PrimitiveProps {
   EntityPicker: EntityPickerProps<any, any>;
   Group: GroupProps<any>;
   ListInput: ListInputProps<any>;
+  "Billing.Badge": Billing.BadgeProps;
+  "Sales.Badge": Sales.BadgeProps;
+  Tile: TileProps<any>;
 }

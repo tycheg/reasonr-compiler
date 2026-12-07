@@ -44,6 +44,15 @@ func (c *checker) checkUI() {
 		}
 		return nil
 	}
+	u.ctxOf = c.ctxOf
+	u.prim = func(at ast.Node, name string) *Primitive {
+		if ctx := c.ctxOf(at); ctx != "" {
+			if p := u.prims[qualify(ctx, name)]; p != nil {
+				return p
+			}
+		}
+		return u.prims[name]
+	}
 	for _, d := range c.stdPrims {
 		p := c.primitiveDecl(d, d.Node.(*ast.PrimitiveDecl), true)
 		u.Primitives = append(u.Primitives, p)
@@ -53,6 +62,9 @@ func (c *checker) checkUI() {
 		switch n := d.Node.(type) {
 		case *ast.PrimitiveDecl:
 			p := c.primitiveDecl(d, n, false)
+			if d.Context == "" {
+				c.sharedPrimitive(n)
+			}
 			u.Primitives = append(u.Primitives, p)
 			u.prims[p.Name] = p
 		case *ast.ScreenDecl:
@@ -194,7 +206,7 @@ func (c *checker) uiDefault(u *UI, n *ast.DefaultDecl, app *App, std bool) {
 	if types.IsInvalid(pat) {
 		return
 	}
-	p := u.prims[n.Prim.Name]
+	p := u.prim(n.Prim, n.Prim.Name)
 	if p == nil {
 		c.bag.Add(diag.E0712, rangeOf(n.Prim), diag.Message{Format: textUIDefNoPrim, Args: []any{n.Prim.Name}})
 		return
@@ -288,18 +300,18 @@ func (u *UI) refs(nodes []ast.UINode, parent *Primitive) []*Screen {
 			switch {
 			case parent != nil && parent.Part(name) != nil:
 				out = append(out, u.refs(n.Children, nil)...)
-			case u.prims[name] != nil:
+			case u.prim(n.Name, name) != nil:
 				if b := n.Binding; b != nil && b.IsScreen() && b.Target == nil {
 					out = append(out, u.find(b.Type, b.Type.Name))
 				}
-				out = append(out, u.refs(n.Children, u.prims[name])...)
+				out = append(out, u.refs(n.Children, u.prim(n.Name, name))...)
 			case u.find(n.Name, name) != nil:
 				out = append(out, u.find(n.Name, name))
 			}
 		case *ast.FieldNode:
 			var p *Primitive
 			if n.Prim != nil {
-				p = u.prims[n.Prim.Name]
+				p = u.prim(n.Prim, n.Prim.Name)
 			}
 			out = append(out, u.refs(n.Children, p)...)
 		case *ast.OnNode:

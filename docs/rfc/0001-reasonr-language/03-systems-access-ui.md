@@ -304,7 +304,7 @@ app(Staff, admin, support) Admin
 - The parentheses say who signs in, like command access (§19): roles, an actor type. The actor type sets `me` in the app's screens; an actor may have roles too, so `app(Staff, admin, support)` admits staff and callers with roles `admin` and `support`. `@title("…")` above the app is its title.
 - `language` is the base language: the app's layout strings are written in it (§22.11); `en` by default.
 - `platforms` are the app's platforms (`web`, `mobile`); `web` by default. At build time the engine checks that every primitive of the app is implemented on each of its platforms.
-- `default(Type, Primitive(…))` is the default primitive for a type in this app. Top-level `default` declarations (in `primitives/`, §23) apply in every app of the project; the standard ones are in the catalog (§22.8).
+- `default(Type, Primitive(…))` is the default primitive for a type in this app. Top-level `default` declarations (in `primitives/` or a bounded context, §23) apply in every app of the project; the standard ones are in the catalog (§22.8).
 - Next comes the layout of the app root, usually the menu. A screen belongs to every app from which it can be reached (menu, transitions, embedding).
 
 ### 22.3. Screen
@@ -672,7 +672,9 @@ primitive EntityPicker<R, K>(
 
 `T` is a language type (`Money`, `string`) or a type variable; `A | B` is one of them. Type variants (`|`) exist only in primitive declarations.
 
-A primitive made for one type of the model names it instead of a variable: `primitive RideMap binds(Booking.Trip)` draws a ride and reads its fields (its status, its car), so it fits only a query that returns `Booking.Trip`, and its implementation gets that type (`reasonr build --ui-types`: `data?: Trip`). A type variable is for a primitive that does not read the fields itself (`Card`, `Table`).
+A primitive made for one type of the model names it instead of a variable: `primitive RideMap binds(Trip)` draws a ride and reads its fields (its status, its car), so it fits only a query that returns `Trip`, and its implementation gets that type (`reasonr build --ui-types`: `data?: Trip` in `Booking.ts`). A type variable is for a primitive that does not read the fields itself (`Card`, `Table`).
+
+**A primitive belongs to a bounded context or is shared.** A primitive that names a context's type is that context's own: it is declared in `contexts/<Context>/` (its `primitives/` folder by convention), its full name is `Booking.RideMap`, and only the context's screens see it — by its short name, before the shared ones. Another context may have a primitive of the same name, as it may have a type of the same name. A shared primitive (`primitives/`, §23) serves every context, so it names no context's type (E1425): it binds a type variable or basic types.
 
 **Parameters** are what a primitive needs besides the binding. `EntityPicker` is bound to an input (what we choose), and its `search` parameter says where to look for candidates. Parameters are declared and passed as for a command; with a default they are optional, `= auto` means the compiler chooses if exactly one option fits.
 

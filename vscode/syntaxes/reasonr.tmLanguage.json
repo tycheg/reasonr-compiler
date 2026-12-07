@@ -159,7 +159,7 @@
           }
         },
         {
-          "match": "^(test|exclude\\s+test)\\b",
+          "match": "^(test|demo|exclude\\s+test)\\b",
           "name": "keyword.other.test.reasonr"
         }
       ]

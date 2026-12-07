@@ -221,9 +221,12 @@ type PermissionsDecl struct {
 
 // TestDecl is an acceptance test.
 type TestDecl struct {
-	AnnPos   source.Pos // the first annotation above it, or NoPos
-	Doc      *CommentGroup
-	Test     source.Pos
+	AnnPos source.Pos // the first annotation above it, or NoPos
+	Doc    *CommentGroup
+	Test   source.Pos // the keyword test or demo
+	// Demo: a demo scenario (demo "Name", RFC §27.5): its steps are the
+	// body, kept as Given; it has no Setup, When or Then.
+	Demo     bool
 	Name     *BasicLit     // a string
 	Features *TestFeatures // the feature line at the start of the test, or nil
 	Setup    []Stmt        // let before the sections

@@ -314,8 +314,8 @@ var (
 		"invalid then check",
 		"%s")
 	E0805 = errorSpec("E0805",
-		"a demo scenario has only given",
-		"%s in a demo scenario (*.demo.rr): a scenario fills a tenant and checks nothing — write checks in *.test.rr tests")
+		"invalid demo scenario",
+		"%s")
 )
 
 // W1xxx — warnings.
@@ -636,6 +636,9 @@ var (
 	E1424 = errorSpec("E1424",
 		"invalid create command",
 		"create %s: %s")
+	E1425 = errorSpec("E1425",
+		"shared primitive with a context's type",
+		"shared primitive %s uses %s of context %[3]s: declare it in contexts/%[3]s/ as the context's own, or make it generic")
 )
 
 // E15xx — feature flags (RFC §23.4).
