@@ -87,11 +87,15 @@ type NotificationDecl struct {
 
 // ErrorDecl is an error; the parameters are optional.
 type ErrorDecl struct {
-	Doc    *CommentGroup
-	Title  Expr // @title("…"), the text people get; or nil
-	Error  source.Pos
-	Name   *Ident
-	Params *ParamList // or nil
+	Doc   *CommentGroup
+	Title Expr // @title("…"), the text people get; or nil
+	// Invariant is @invariant: the error guards an invariant no sequence
+	// of public calls breaks, so no test can expect it and the coverage
+	// of the model does not ask for one; NoPos when none.
+	Invariant source.Pos
+	Error     source.Pos
+	Name      *Ident
+	Params    *ParamList // or nil
 }
 
 // QueryDecl is a query.

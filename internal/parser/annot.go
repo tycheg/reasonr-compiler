@@ -100,7 +100,7 @@ func (a *annotations) take(name string) *ast.Annotation {
 // language are the annotations of the language: misplaced, they are
 // E0023, never the semantic marks of a type or an index.
 var language = map[string]bool{
-	"auto": true, "cache": true, "configurable": true, "create": true, "default": true, "feature": true, "language": true,
+	"auto": true, "cache": true, "configurable": true, "create": true, "default": true, "feature": true, "invariant": true, "language": true,
 	"personal": true, "platforms": true, "sorts": true, "text": true, "title": true, "unique": true, "was": true, "when": true,
 }
 

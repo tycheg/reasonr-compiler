@@ -184,7 +184,11 @@ func (p *printer) member(m ast.Member) doc {
 	case *ast.NotificationDecl:
 		return cat(p.title(m.Title), text("notification "), p.ident(m.Name), p.params(m.Params))
 	case *ast.ErrorDecl:
-		d := cat(p.title(m.Title), text("error "), p.ident(m.Name))
+		var inv doc
+		if m.Invariant.IsValid() {
+			inv = cat(text("@invariant"), hardline)
+		}
+		d := cat(inv, p.title(m.Title), text("error "), p.ident(m.Name))
 		if m.Params != nil {
 			d = cat(d, p.params(m.Params))
 		}

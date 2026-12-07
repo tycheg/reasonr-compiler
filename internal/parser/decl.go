@@ -276,7 +276,11 @@ func (p *parser) parseEntityMember() ast.Member {
 		p.expectNewline()
 		return m
 	case token.ERROR:
-		m := &ast.ErrorDecl{Doc: doc, Title: p.memberTitle(anns), Error: p.tok.Pos}
+		m := &ast.ErrorDecl{Doc: doc}
+		if inv := anns.take("invariant"); inv != nil {
+			m.Invariant = inv.Name.Pos()
+		}
+		m.Title, m.Error = p.memberTitle(anns), p.tok.Pos
 		p.next()
 		m.Name = p.parseIdent()
 		if p.at(token.LPAREN) {

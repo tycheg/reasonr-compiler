@@ -53,6 +53,9 @@ entity Order
 
   error cannotCancel
   error failed(code int)
+  @invariant
+  @title("Cannot happen")
+  error broken
   notification sent(text string)
 
   query(admin) All(q PageRequest) page<Order>

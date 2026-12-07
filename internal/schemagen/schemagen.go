@@ -453,6 +453,8 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 		}
 		mi.Title = sema.Title(m)
 		switch n := m.Node.(type) {
+		case *ast.ErrorDecl:
+			mi.Invariant = n.Invariant.IsValid()
 		case *ast.CommandDecl:
 			mi.Access = g.access(n.Access, mi.Public)
 			mi.Create = n.Create.IsValid()

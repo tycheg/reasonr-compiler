@@ -573,6 +573,9 @@ type MethodInfo struct {
 	// notification: the text people read, its parameters in braces
 	// ("Approved as {callSign}"); "" when none.
 	Title string `json:"title,omitempty"`
+	// Invariant: the error guards an invariant no sequence of public calls
+	// breaks (@invariant): the coverage of the model asks no test for it.
+	Invariant bool `json:"invariant,omitempty"`
 	// Destructive: the command forgets a subject (forget) or deletes
 	// (delete), so an agent asks the user (MCP, RFC §31.3.2).
 	Destructive bool `json:"destructive,omitempty"`
