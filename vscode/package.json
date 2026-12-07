@@ -2,7 +2,7 @@
   "name": "reasonr",
   "displayName": "ReasonR",
   "description": "The ReasonR business logic language: highlighting, diagnostics, formatting, hover, completion and symbol search",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "publisher": "tycheg",
   "license": "Apache-2.0",
   "repository": {
