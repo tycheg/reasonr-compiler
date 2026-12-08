@@ -67,12 +67,17 @@ ingress:
     codec: json
     ui:                           # §22 apps on this ingress: the API /app/… and the runtime /ui/… (§31.4)
       dir: ./src/ui/dist          # an own runtime build; without dir — the built-in one (the standard catalog)
-      auth: { oidc: { issuer: https://idp, client_id: taxi-web, scopes: [openid, profile] } }
+      auth:                       # people's sign-in: the engine keeps the session (BFF, reasonr-auth plan 0035)
+        session: { public: https://taxi.example.com, key_env: REASONR_SESSION_KEY }  # /auth/login, /auth/callback, /auth/me, /auth/logout, /auth/backchannel-logout
+        # oidc: { issuer: https://idp, client_id: taxi-web }    # or the runtime signs in itself (PKCE in the browser)
       map: { tiles: "https://tiles.internal/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors" }  # Map; without it — OpenStreetMap's
 auth:
-  type: jwt
-  jwks: https://idp/.well-known/jwks.json
-  tenant: { claim: tid, any: "*" } # an external system token for every tenant: the tenant from X-Reasonr-Tenant
+  - type: oidc                    # people: the OpenID Connect provider's tokens (a Keycloak realm per tenant)
+    issuer: https://sso/realms/{tenant}   # the issuer names the tenant; the keys by its discovery
+    actor: { type: Auth.User }    # the caller: Auth.User with the id from sub; the roles from the roles claim
+  - type: jwt                     # external systems: one Bearer scheme, the first authentication that accepts wins
+    jwks: https://idp/.well-known/jwks.json
+    tenant: { claim: tid, any: "*" } # an external system token for every tenant: the tenant from X-Reasonr-Tenant
 impersonation:                    # who may act as an actor (X-Reasonr-Act-As, §31.3); without it — no one (anyone in --test)
   roles: [admin]
 tenants:                          # data tenant → extension (without extension — the base model, §21.1)
@@ -305,7 +310,16 @@ The schema does not grow with the model: the client loads the manifest and the d
   - in test mode (`reasonrd --test`) and in demo tenants: anyone;
   - elsewhere: a caller with an impersonation role, who acts as the person chosen.
 
-  The engine gives `GET /app/_portal`: the apps, their actor types and the identity actor each signs in as through an ACL (`actor Rider = Auth.User`), static roles, and the tenant's configurable roles. It also gives `GET /app/_portal/actors?type=&role=&text=&after=`: the people of a type, each with a label (the first string field), a detail (the second one), the state of its first state machine and its configurable roles. The runtime shows the authentication module's portal component. Otherwise — OIDC (`ingress[].ui.auth.oidc`): authorization code with PKCE; `me` is the token's `sub`.
+  The engine gives `GET /app/_portal`: the apps, their actor types and the identity actor each signs in as through an ACL (`actor Rider = Auth.User`), static roles, and the tenant's configurable roles. It also gives `GET /app/_portal/actors?type=&role=&text=&after=`: the people of a type, each with a label (the first string field), a detail (the second one), the state of its first state machine and its configurable roles. The runtime shows the authentication module's portal component.
+
+  Outside the portal, people sign in through the identity provider, and the engine keeps the session (`ingress[].ui.auth.session`, the BFF):
+  - The runtime goes to `/auth/login?app=…&back=…`.
+  - The engine signs in with the authorization code and PKCE as the app's client. It authenticates with its own key (`private_key_jwt`; Keycloak reads the engine's `/.well-known/jwks.json`).
+  - It keeps the refresh and ID tokens in an encrypted httpOnly cookie, so every instance serves the session, and it caches the access token per instance.
+  - A request riding the cookie gets the access token as `Authorization`. A request that changes something must carry `X-Reasonr-Session` (CSRF); a WebSocket must come from the engine's own pages.
+  - `/auth/me` says who is signed in. `/auth/logout` ends the session at the provider too. The provider's back-channel logout (`/auth/backchannel-logout`) stops the session at once.
+
+  Without a session the runtime may sign in itself (`ingress[].ui.auth.oidc`: PKCE in the browser, the access token only). `me` is the token's `sub`.
 
 **Texts** are layout strings and `texts` blocks (§22.11); the screen description and the manifest hold the texts in the user's language (`Accept-Language`, otherwise the app's base language).
 
