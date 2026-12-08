@@ -47,17 +47,20 @@ func (u *UI) Type(name string) *UIType {
 
 // UIApp is an app.
 type UIApp struct {
-	Name      string    `json:"name"`
-	Title     string    `json:"title,omitempty"`
-	Language  string    `json:"language"`
-	Platforms []string  `json:"platforms"`
-	Roles     []string  `json:"roles,omitempty"`  // the roles that enter
-	Actors    []string  `json:"actors,omitempty"` // the actor types that enter
-	Me        string    `json:"me,omitempty"`     // the actor type of me
-	Auto      bool      `json:"auto,omitempty"`   // the automatic UI built the layout
-	Nodes     []UINode  `json:"nodes,omitempty"`  // the root: usually a menu
-	Screens   []string  `json:"screens"`          // the screens that can be reached
-	Places    []UIPlace `json:"places,omitempty"`
+	Name      string   `json:"name"`
+	Title     string   `json:"title,omitempty"`
+	Language  string   `json:"language"`
+	Platforms []string `json:"platforms"`
+	Roles     []string `json:"roles,omitempty"`  // the roles that enter
+	Actors    []string `json:"actors,omitempty"` // the actor types that enter
+	Me        string   `json:"me,omitempty"`     // the actor type of me
+	Auto      bool     `json:"auto,omitempty"`   // the automatic UI built the layout
+	// Module is the dependency module the app comes from (its path); ""
+	// for the project's own apps. Its tests cover its places.
+	Module  string    `json:"module,omitempty"`
+	Nodes   []UINode  `json:"nodes,omitempty"` // the root: usually a menu
+	Screens []string  `json:"screens"`         // the screens that can be reached
+	Places  []UIPlace `json:"places,omitempty"`
 }
 
 // UIPlace is a place: a node bound to a command or a query (RFC §22.10).

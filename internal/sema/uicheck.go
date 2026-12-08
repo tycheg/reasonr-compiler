@@ -145,6 +145,9 @@ func appNodes(n *ast.AppDecl) []ast.UINode {
 // appHeader collects the app heading: who enters, the language, platforms.
 func (c *checker) appHeader(d *types.Decl, n *ast.AppDecl) *App {
 	a := &App{Name: d.Name, Decl: d, Node: n, Language: "en", Auto: n.IsAuto()}
+	if f := c.prog.FileAt(n.Pos()); f != nil {
+		a.Module = f.Dep
+	}
 	if n.Title != nil {
 		a.Title = n.Title.Value
 	}

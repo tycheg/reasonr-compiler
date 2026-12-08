@@ -78,8 +78,11 @@ type App struct {
 	Language  string   // the base language of layout strings; en by default
 	Platforms []string // web by default
 	Auto      bool
-	Roles     []string      // the roles that enter
-	Actors    []*types.Decl // the actor types that enter
+	// Module is the dependency module the app comes from (its path); "" for
+	// the project's own apps.
+	Module string
+	Roles  []string      // the roles that enter
+	Actors []*types.Decl // the actor types that enter
 	// Me is the app's actor type (the identifier for me) or nil.
 	Me       *types.Decl
 	Defaults []*Default

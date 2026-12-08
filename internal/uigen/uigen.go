@@ -68,7 +68,7 @@ func Generate(info *sema.Info) *model.UI {
 	for _, a := range u.Apps {
 		b := &builder{info: info, u: u, apps: []*sema.App{a}, ids: map[*sema.Node]int{}}
 		ua := model.UIApp{Name: a.Name, Title: a.Title, Language: a.Language, Platforms: a.Platforms,
-			Roles: a.Roles, Auto: a.Auto, Nodes: b.nodes(a.Nodes), Screens: []string{}}
+			Roles: a.Roles, Auto: a.Auto, Module: a.Module, Nodes: b.nodes(a.Nodes), Screens: []string{}}
 		for _, x := range a.Actors {
 			ua.Actors = append(ua.Actors, x.Name)
 		}
