@@ -431,7 +431,7 @@ test "A ride nobody takes is cancelled after 10 minutes"
 - Helpers: `file(name: "a.jpg", media: "image/jpeg", size: 1000)`, `faker.name()`, `.phone()`, `.pick(list)`, `.int(a, b)`, `.date(from, to)`; `range(n)`.
 - `@invariant` above an error: it guards an invariant no public calls break; `--coverage model` asks no test for it (and lists it if a test gets it).
 - A race between a command's `prepare` and its unit of work: `meanwhile` right after the `when` command (one with `prepare`, E0806) — its steps run as given steps in between, then the command's unit of work runs on what `prepare` read; `then` checks the guard it hits.
-- Runs: `reasonrd test [--driver memory,api,web] [--coverage] [-v] [--run regex] <module>`; `--driver manual [--mode given|steps]` serves a checklist where a person clicks each step through the apps (plan 0036); `-v` prints each step by its command's `@title`. Demos are `demo "Name"` with the steps as the body in `*.demo.rr`, load tests `*.perf.rr`.
+- Runs: `reasonrd test [--driver memory,api,web] [--coverage] [-v] [--run regex] <module>`; `--driver manual [--mode given|steps] [--ui build] [--notes run.md]` serves a checklist where a person picks any test and clicks each step through the apps (plan 0036); `--ui` serves the apps' own UI build; `-v` prints each step by its command's `@title`. Demos are `demo "Name"` with the steps as the body in `*.demo.rr`, load tests `*.perf.rr`.
 
 ## 9. What the language does not have
 
