@@ -4,7 +4,7 @@
 |---|---|
 | **Purpose** | The top-level plan of the framework: what is done and what comes next. The language is described in [RFC-0001](rfc/0001-reasonr-language/README.md) |
 | **How it is kept** | An item is taken into work with its own plan `docs/plans/NNNN-*.md` in the repository it concerns (decisions, stages, progress); here — a link to the plan and the status. New directions are added to §2. The pilot's roadmap is in the pilot platform repository (`pilot-platform/docs/roadmap.md`) |
-| **Updated** | 2026-12-06 |
+| **Updated** | 2026-12-08 |
 
 Completed plans are kept as a record of the decisions and the progress; their normative decisions are in the RFC sections named below.
 
@@ -111,3 +111,9 @@ The order is the priority. The former RFC stages 7–10: 7 is done (customizatio
 40. **Counters in the unit of work** — [plan 0032](plans/0032-counters.md), *in progress*: commutative events and blind writes.
 41. **The platform UI** — [plan 0033](https://github.com/tycheg/reasonr-web/blob/main/docs/plans/0033-platform-ui.md) in `reasonr-web`, *in progress*: a theme, mobile-first apps, languages, maps, the new primitives.
 42. **The coverage of code** — `reasonrd test --coverage branches`: every branch of the model's code went through (each arm of `if` and `match`, each loop entered and skipped, each `&&`/`||` short-circuit), counted by the VM on the memory driver and listed by file and line, as the other reports of `--coverage` (`ui`, `transitions`, `model`) list theirs.
+43. **Manual test runs** — [plan 0036](https://github.com/tycheg/reasonr-engine/blob/main/docs/plans/0036-manual-tests.md) in `reasonr-engine`, after plan 0035. The `manual` driver: a person clicks a test through the real UI to check the experience. It works as follows:
+    - a checklist tab lists the run's tests, chosen by hand or by `--affected`;
+    - the steps of the chosen test are shown with hints: who acts, where, with which values;
+    - the app opens in another tab as the step's actor;
+    - each step is ticked live as the engine sees its command done, and the `then` checks run by themselves.
+44. **Native modules leave the framework.** `reasonr-geo` and `reasonr-h3` move to the pilot. The standard `reasonrd` no longer links them, and the RFC and the native-module skill get an example of their own.
