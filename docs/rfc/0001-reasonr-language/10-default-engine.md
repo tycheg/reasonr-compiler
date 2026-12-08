@@ -68,7 +68,11 @@ ingress:
     ui:                           # §22 apps on this ingress: the API /app/… and the runtime /ui/… (§31.4)
       dir: ./src/ui/dist          # an own runtime build; without dir — the built-in one (the standard catalog)
       auth:                       # people's sign-in: the engine keeps the session (BFF, reasonr-auth plan 0035)
-        session: { public: https://taxi.example.com, key_env: REASONR_SESSION_KEY }  # /auth/login, /auth/callback, /auth/me, /auth/logout, /auth/backchannel-logout
+        session:
+          public: https://taxi.example.com   # /auth/login, /auth/callback, /auth/me, /auth/logout, /auth/backchannel-logout
+          key_env: REASONR_SESSION_KEY
+          phone:                             # customers sign in by phone on the app's screens: /auth/phone/… (the provider brokers to it)
+            verify: { type: twilio, account_env: TWILIO_ACCOUNT, token_env: TWILIO_TOKEN, service: VA… }  # test mode: none, the code is 000000
         # oidc: { issuer: https://idp, client_id: taxi-web }    # or the runtime signs in itself (PKCE in the browser)
       map: { tiles: "https://tiles.internal/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors" }  # Map; without it — OpenStreetMap's
 auth:
@@ -318,6 +322,14 @@ The schema does not grow with the model: the client loads the manifest and the d
   - It keeps the refresh and ID tokens in an encrypted httpOnly cookie, so every instance serves the session, and it caches the access token per instance.
   - A request riding the cookie gets the access token as `Authorization`. A request that changes something must carry `X-Reasonr-Session` (CSRF); a WebSocket must come from the engine's own pages.
   - `/auth/me` says who is signed in. `/auth/logout` ends the session at the provider too. The provider's back-channel logout (`/auth/backchannel-logout`) stops the session at once.
+
+  **By phone, on the app's own screens** (`session.phone`): the engine is a small OpenID Connect provider of verified phones (`/auth/phone/…`), which the identity provider brokers a customer app's sign-in to.
+  1. The app asks the phone and goes to `/auth/login` with it as the hint.
+  2. The provider passes the person to `/auth/phone/authorize`.
+  3. The engine sends a code through the SMS verification service (Twilio Verify) and returns the person to the app (`?_phone=1`). The app asks the code (`/auth/phone/state`, `/start`, `/verify`).
+  4. The provider exchanges the engine's code for an ID token of the verified phone (`/auth/phone/token`). It authenticates with its own key (`private_key_jwt`), and the ID token is signed by the engine's key.
+
+  The provider's pages never show.
 
   Without a session the runtime may sign in itself (`ingress[].ui.auth.oidc`: PKCE in the browser, the access token only). `me` is the token's `sub`.
 
