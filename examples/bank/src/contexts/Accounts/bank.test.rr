@@ -13,6 +13,17 @@ test "All validation errors come at once"
     error(invalidSum(sum: -5))
     error(accountNotFound(accountId: a2))
 
+test "An account opens once"
+  let c1 = new Client.Id
+  let a1 = new Account.Id
+  given
+    [c1].Join(clientName: "Anna").as(c1)
+    [a1].Open().as(c1)
+  when
+    [a1].Open().as(c1)
+  then
+    error(alreadyExists())
+
 test "A transfer within the overdraft"
   let c1 = new Client.Id
   let c2 = new Client.Id
