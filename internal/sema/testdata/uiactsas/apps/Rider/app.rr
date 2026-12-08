@@ -1,0 +1,6 @@
+## The user and the rider the user acts as: one caller
+app(Auth.User, Rides.Rider) Rider
+  Menu
+    Home
+    MyAccount
+    DeskAccount

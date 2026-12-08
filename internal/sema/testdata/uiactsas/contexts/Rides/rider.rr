@@ -1,0 +1,15 @@
+actor Rider
+  id uuid
+  name string
+
+  query(Rider) Me() Profile
+    return Profile(name: [me]?.name ?? "")
+
+actor Clerk
+  id uuid
+
+value Profile
+  name string
+
+screen Home
+  Card(Rider.Me)

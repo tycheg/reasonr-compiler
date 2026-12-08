@@ -1,0 +1,5 @@
+## The rider and a clerk of the context: two callers, and the clerk is not
+## the user
+app(Rides.Rider, Rides.Clerk) Desk
+  Menu
+    DeskAccount

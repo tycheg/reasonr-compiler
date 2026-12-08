@@ -521,7 +521,7 @@ func (l *layout) target(x *uiCtx, node *Node, b *ast.Binding) *Arg {
 	if owner.Kind == types.ActorDecl && len(l.apps) > 0 {
 		var other *App
 		for _, a := range l.apps {
-			if a.Me == nil || !sameEntity(a.Me, owner) {
+			if !appMe(a, owner) {
 				other = a
 			}
 		}
@@ -539,11 +539,36 @@ func (l *layout) target(x *uiCtx, node *Node, b *ast.Binding) *Arg {
 
 func (l *layout) anyMe(d *types.Decl) bool {
 	for _, a := range l.apps {
-		if a.Me != nil && sameEntity(a.Me, d) {
+		if appMe(a, d) {
 			return true
 		}
 	}
 	return false
+}
+
+// meIs reports whether the caller of an app whose actor is me is an actor of
+// type d, so me is the target of d's commands: the same actor, one that d
+// acts as, or the actor d's caller comes in as (actor Rider = Auth.User: in
+// the rider's app the caller is the user too, with the same id).
+func meIs(me, d *types.Decl) bool { return sameEntity(me, d) || actsAs(d, me) }
+
+// appMe reports whether the caller of app a is an actor of type d. An app
+// entered by several actors that are one caller — the user and the rider
+// the user acts as (app(Auth.User, Riders.Rider)) — has no single me type,
+// yet its caller is d when every one of them is d or d acts as it.
+func appMe(a *App, d *types.Decl) bool {
+	if a.Me != nil {
+		return meIs(a.Me, d)
+	}
+	if len(a.Actors) == 0 || len(a.Roles) > 0 {
+		return false
+	}
+	for _, x := range a.Actors {
+		if x != d && !actsAs(d, x) {
+			return false
+		}
+	}
+	return true
 }
 
 // methodArgs binds the arguments of a query or command (RFC §22.4, item 1):

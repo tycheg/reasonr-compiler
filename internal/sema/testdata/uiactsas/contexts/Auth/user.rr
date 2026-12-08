@@ -1,0 +1,17 @@
+# A user of the identity provider; a context's actor the user acts as is
+# the same caller, so on the context's screens me is the user too.
+actor User
+  id uuid
+
+  command(self) Leave()
+    left()
+
+  event left()
+
+@title("Account")
+screen MyAccount
+  Button(User.Leave)
+
+@title("Desk account")
+screen DeskAccount
+  Button(User.Leave)  # want "E0711" "W1301"
