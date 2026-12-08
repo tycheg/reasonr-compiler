@@ -994,7 +994,21 @@ native H3
 - The engine checks at start that every declared function is linked. A binary links a module's package as one of its plugins (plan 0022) or as a binary plugin (plan 0024).
 - Nearby search is an ordinary `in` over an index: `.where(cell in H3.ring(origin: here, k: 2))`.
 
-The first modules are `github.com/tycheg/reasonr-h3`, over Uber's H3 with cgo, and `github.com/tycheg/reasonr-geo`, with distances, bearings and polygons. Each is a ReasonR module with its declarations and a Go package `native` to link.
+A module with native code is a ReasonR module with its declarations and a Go package that registers the bodies:
+
+```go
+package native
+
+import reasonr "github.com/tycheg/reasonr-compiler"
+
+func init() {
+	reasonr.RegisterNative("Earth.distanceKm", func(_ *reasonr.Arena, x []reasonr.Value) (reasonr.Value, error) {
+		return reasonr.Float(distanceKm(x[0].Float(), x[1].Float(), x[2].Float(), x[3].Float())), nil
+	})
+}
+```
+
+The standard `reasonrd` links no native module: the binary of the project's platform does, or an official `reasonrd` loads the package as a binary plugin.
 
 ### 15.8. Fan-out
 
