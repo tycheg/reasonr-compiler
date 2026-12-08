@@ -35,8 +35,8 @@
     "declarations": {
       "patterns": [
         {
-          "comment": "entity Order, actor Customer, value Money, enum Status, projection OrderMart, fake Matching",
-          "match": "^(entity|actor|value|enum|projection|fake)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "comment": "entity Order, actor Customer, value Money, enum Status, projection OrderMart, fake Matching, native Earth",
+          "match": "^(entity|actor|value|enum|projection|fake|native)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
           "captures": {
             "1": {
               "name": "storage.type.reasonr"

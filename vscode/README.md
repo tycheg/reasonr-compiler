@@ -28,7 +28,7 @@ Support for the [ReasonR](https://github.com/tycheg/reasonr-compiler) business l
    cd vscode
    npm install
    npm run package
-   code --install-extension reasonr-0.1.5.vsix
+   code --install-extension reasonr-0.1.6.vsix
    ```
 
    VS Code does not reread a package with the same version until a full restart: after changing the extension, bump `version` in `package.json`.
