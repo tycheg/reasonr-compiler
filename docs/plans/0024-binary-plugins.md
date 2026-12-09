@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 32; [plan 0022](0022-plugins.md) §7; the author's requirements of 2026-11-28: a closed-source engine kind or adapter is shipped as a binary and loaded by the public `reasonrd`, not linked from its source; the plugins are named by `plugins:` in `engine.yaml`; the host is an official build of `reasonrd`, its image is published to `ghcr.io/tycheg/reasonrd` from CI; every dependency is raised to its latest version (Go, Node.js, Go modules, npm packages, CI actions, service images) |
+| **Basis** | [Roadmap](../roadmap.md), item 34; [plan 0022](0022-plugins.md) §7; the author's requirements of 2026-11-28: a closed-source engine kind or adapter is shipped as a binary and loaded by the public `reasonrd`, not linked from its source; the plugins are named by `plugins:` in `engine.yaml`; the host is an official build of `reasonrd`, its image is published to `ghcr.io/tycheg/reasonrd` from CI; every dependency is raised to its latest version (Go, Node.js, Go modules, npm packages, CI actions, service images) |
 | **Status** | Approved 2026-11-28; [progress](0024-binary-plugins-progress.md) |
 | **Branch** | `plan-0024` |
 
@@ -75,7 +75,7 @@ reasonrd --config engine.yaml --model model/
 | B1 | engine | **The loader**: `plugins:` and `--plugin` in `server.Main`, decision 3 with its errors, the duplicate registration as an error; `plugins` in the configuration reference and the engine README ("Plugins": linked and binary) | the builder's test builds a host from a manifest and the test adapter as a plugin for it; the host loads it and runs `migrate` with the adapter; a plugin for another host and a duplicate are refused with the messages of decision 3 |
 | B2 | engine | **The builder for a host**: `--host` (decision 4), the `reasonr-builder` image builds a plugin for a linux host | a plugin built by `--host` loads; a plugin that raises a shared module is refused before the build |
 | B3 | dist | **Official builds**: `toolchain go1.27.4`, the release workflow (decision 5), the `reasonrd` image (decision 7), the README: download, verify, plugins | a tag gives a release with three archives and sums; the downloaded binary runs `reasonrd dev` and loads the test plugin built for it |
-| B4 | compiler | The roadmap (item 32 done), plan 0020 §8 (the release order ends with the binaries of `reasonr-dist`) | — |
+| B4 | compiler | The roadmap (item 34 done), plan 0020 §8 (the release order ends with the binaries of `reasonr-dist`) | — |
 
 Releases: every repository gets v0.2.0 (decision 8), in the order of plan 0020 §6. Each stage is its own commit on the branch `plan-0024` of its repository; `make check` of each touched repository, and before the report the documented commands as a user: the downloaded official `reasonrd`, a plugin built for it, `reasonrd dev`, `reasonrd test --config` with `plugins:`.
 

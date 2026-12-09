@@ -26,7 +26,7 @@ Framework (owner `github.com/tycheg` for now; open source — §8.2):
 | 8 | `reasonr-web` | React: `runtime`, `std-ui`, `vite` (`reasonr-ui`); Go plugins: the embeddable bundle (`registry.RegisterUIBundle` of `port/registry`) and the web test driver (`kind.RegisterDriver`, `reasonrd test --driver web`) |
 | 9 | `reasonr-dist` | the standard `reasonrd` (§4.2): its manifest and the generated binary, configuration examples, the end-to-end tests and the tests that need several modules (plan 0022, decision 6) |
 | 10 | `reasonr-auth` | authentication module: Auth model and Account app; no Go code (Keycloak tokens go through the engine's `jwt` settings) |
-| — | `reasonr-mobile` | React Native — created when roadmap item 15 starts, not in this stage |
+| — | `reasonr-mobile` | React Native — created when roadmap item 16 starts, not in this stage |
 
 Pilot (open source like the framework — §8.2; split by access — §2.1, decision 5):
 

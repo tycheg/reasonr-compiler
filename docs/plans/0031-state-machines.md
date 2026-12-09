@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 39. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>telephony is a must: a call has about 40 states, and the same message is handled differently in each;</li><li>a ride, a job, a driver's work state, a payment and a review are state machines;</li><li>an entity may have several states at once;</li><li>a state's timeout may run a command, move to a state, or repeat;</li><li>the timeout argument is `go:`.</li></ul> |
+| **Basis** | [Roadmap](../roadmap.md), item 41. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>telephony is a must: a call has about 40 states, and the same message is handled differently in each;</li><li>a ride, a job, a driver's work state, a payment and a review are state machines;</li><li>an entity may have several states at once;</li><li>a state's timeout may run a command, move to a state, or repeat;</li><li>the timeout argument is `go:`.</li></ul> |
 | **Status** | Approved 2026-11-29; [progress](0031-state-machines-progress.md) |
 | **Syntax** | Plan [0025](0025-syntax.md) |
 | **Branch** | `pilot-features` |

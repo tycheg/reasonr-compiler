@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 40. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>statistics are computed in the command's transaction at O(1), with no aggregation in the database;</li><li>a counter is an aggregate, not a new construct.</li></ul> |
+| **Basis** | [Roadmap](../roadmap.md), item 42. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>statistics are computed in the command's transaction at O(1), with no aggregation in the database;</li><li>a counter is an aggregate, not a new construct.</li></ul> |
 | **Status** | Approved 2026-11-29; [progress](0032-counters-progress.md) |
 | **Branch** | `pilot-features` |
 
