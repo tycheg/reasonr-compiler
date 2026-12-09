@@ -371,6 +371,18 @@ func test "All validation errors come at once"
     expect.error Accounts.Account.accountNotFound(accountId: r2)
     ret
 
+func test "An account opens once"
+  slots: r0 c1 Accounts.Client.Id, r1 a1 Accounts.Account.Id
+  b0:
+    r0 = newid Accounts.Client
+    r1 = newid Accounts.Account
+    test.cmd [r0] Accounts.Client.Join(clientName: "Anna") as r0
+    test.cmd [r1] Accounts.Account.Open() as r0
+    test.when
+    test.cmd [r1] Accounts.Account.Open() as r0
+    expect.error alreadyExists()
+    ret
+
 func test "A transfer within the overdraft"
   slots: r0 c1 Accounts.Client.Id, r1 c2 Accounts.Client.Id, r2 a1 Accounts.Account.Id, r3 a2 Accounts.Account.Id, r4 Accounts.AccountRow, r5 Accounts.AccountRow
   b0:

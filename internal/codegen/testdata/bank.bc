@@ -454,37 +454,56 @@ func test All validation errors come at once
      8  expect.error   Accounts.Account.accountNotFound(accountId: r2)
      9  ret
 
-func test A transfer within the overdraft
-  regs: r0 c1 Accounts.Client.Id, r1 c2 Accounts.Client.Id, r2 a1 Accounts.Account.Id, r3 a2 Accounts.Account.Id, r4 Accounts.AccountRow, r5 Accounts.AccountRow
-  consts: r6 = k7, r7 = k8, r8 = k23, r9 = k26, r10 = k27, r11 = k28
+func test An account opens once
+  regs: r0 c1 Accounts.Client.Id, r1 a1 Accounts.Account.Id
+  consts: r2 = k7
         # contexts/Accounts/bank.test.rr:17
      0  newid          r0, Accounts.Client
         # contexts/Accounts/bank.test.rr:18
-     1  newid          r1, Accounts.Client
-        # contexts/Accounts/bank.test.rr:19
-     2  newid          r2, Accounts.Account
+     1  newid          r1, Accounts.Account
         # contexts/Accounts/bank.test.rr:20
-     3  newid          r3, Accounts.Account
+     2  test.cmd       [r0].Accounts.Client.Join(clientName: r2) as r0
+        # contexts/Accounts/bank.test.rr:21
+     3  test.cmd       [r1].Accounts.Account.Open() as r0
         # contexts/Accounts/bank.test.rr:22
-     4  test.cmd       [r0].Accounts.Client.Join(clientName: r6) as r0
+     4  test.when
         # contexts/Accounts/bank.test.rr:23
-     5  test.cmd       [r1].Accounts.Client.Join(clientName: r7) as r1
-        # contexts/Accounts/bank.test.rr:24
-     6  test.cmd       [r2].Accounts.Account.Open() as r0
+     5  test.cmd       [r1].Accounts.Account.Open() as r0
         # contexts/Accounts/bank.test.rr:25
-     7  test.cmd       [r3].Accounts.Account.Open() as r1
-        # contexts/Accounts/bank.test.rr:26
-     8  test.cmd       [r2].Accounts.Account.SetOverdraft(limit: r8) as compliance
-        # contexts/Accounts/bank.test.rr:27
-     9  test.when
+     6  expect.error   alreadyExists()
+     7  ret
+
+func test A transfer within the overdraft
+  regs: r0 c1 Accounts.Client.Id, r1 c2 Accounts.Client.Id, r2 a1 Accounts.Account.Id, r3 a2 Accounts.Account.Id, r4 Accounts.AccountRow, r5 Accounts.AccountRow
+  consts: r6 = k7, r7 = k8, r8 = k23, r9 = k26, r10 = k27, r11 = k28
         # contexts/Accounts/bank.test.rr:28
-    10  test.cmd       [r2].Accounts.Account.Transfer(target: r3, sum: r9, comment: r10) as r0
+     0  newid          r0, Accounts.Client
+        # contexts/Accounts/bank.test.rr:29
+     1  newid          r1, Accounts.Client
         # contexts/Accounts/bank.test.rr:30
-    11  expect.notify  Accounts.Account.transferDone(newBalance: r11) to r0
+     2  newid          r2, Accounts.Account
         # contexts/Accounts/bank.test.rr:31
+     3  newid          r3, Accounts.Account
+        # contexts/Accounts/bank.test.rr:33
+     4  test.cmd       [r0].Accounts.Client.Join(clientName: r6) as r0
+        # contexts/Accounts/bank.test.rr:34
+     5  test.cmd       [r1].Accounts.Client.Join(clientName: r7) as r1
+        # contexts/Accounts/bank.test.rr:35
+     6  test.cmd       [r2].Accounts.Account.Open() as r0
+        # contexts/Accounts/bank.test.rr:36
+     7  test.cmd       [r3].Accounts.Account.Open() as r1
+        # contexts/Accounts/bank.test.rr:37
+     8  test.cmd       [r2].Accounts.Account.SetOverdraft(limit: r8) as compliance
+        # contexts/Accounts/bank.test.rr:38
+     9  test.when
+        # contexts/Accounts/bank.test.rr:39
+    10  test.cmd       [r2].Accounts.Account.Transfer(target: r3, sum: r9, comment: r10) as r0
+        # contexts/Accounts/bank.test.rr:41
+    11  expect.notify  Accounts.Account.transferDone(newBalance: r11) to r0
+        # contexts/Accounts/bank.test.rr:42
     12  test.query     r4, Accounts.Account.Details(accountId: r2) as r0
     13  expect.matches r4 matches Accounts.AccountRow(balance: r11)
-        # contexts/Accounts/bank.test.rr:32
+        # contexts/Accounts/bank.test.rr:43
     14  test.query     r5, Accounts.Account.Details(accountId: r3) as r1
     15  expect.matches r5 matches Accounts.AccountRow(balance: r9)
     16  ret
@@ -492,31 +511,31 @@ func test A transfer within the overdraft
 func test A transfer beyond the overdraft is rejected as a whole
   regs: r0 c1 Accounts.Client.Id, r1 c2 Accounts.Client.Id, r2 a1 Accounts.Account.Id, r3 a2 Accounts.Account.Id, r4 Accounts.AccountRow
   consts: r5 = k7, r6 = k8, r7 = k29, r8 = k30, r9 = k14, r10 = k0
-        # contexts/Accounts/bank.test.rr:35
-     0  newid          r0, Accounts.Client
-        # contexts/Accounts/bank.test.rr:36
-     1  newid          r1, Accounts.Client
-        # contexts/Accounts/bank.test.rr:37
-     2  newid          r2, Accounts.Account
-        # contexts/Accounts/bank.test.rr:38
-     3  newid          r3, Accounts.Account
-        # contexts/Accounts/bank.test.rr:40
-     4  test.cmd       [r0].Accounts.Client.Join(clientName: r5) as r0
-        # contexts/Accounts/bank.test.rr:41
-     5  test.cmd       [r1].Accounts.Client.Join(clientName: r6) as r1
-        # contexts/Accounts/bank.test.rr:42
-     6  test.cmd       [r2].Accounts.Account.Open() as r0
-        # contexts/Accounts/bank.test.rr:43
-     7  test.cmd       [r3].Accounts.Account.Open() as r1
-        # contexts/Accounts/bank.test.rr:44
-     8  test.cmd       [r2].Accounts.Account.SetOverdraft(limit: r7) as compliance
-        # contexts/Accounts/bank.test.rr:45
-     9  test.when
         # contexts/Accounts/bank.test.rr:46
-    10  test.cmd       [r2].Accounts.Account.Transfer(target: r3, sum: r8, comment: r9) as r0
+     0  newid          r0, Accounts.Client
+        # contexts/Accounts/bank.test.rr:47
+     1  newid          r1, Accounts.Client
         # contexts/Accounts/bank.test.rr:48
-    11  expect.error   Accounts.Account.insufficientFunds(available: r7)
+     2  newid          r2, Accounts.Account
         # contexts/Accounts/bank.test.rr:49
+     3  newid          r3, Accounts.Account
+        # contexts/Accounts/bank.test.rr:51
+     4  test.cmd       [r0].Accounts.Client.Join(clientName: r5) as r0
+        # contexts/Accounts/bank.test.rr:52
+     5  test.cmd       [r1].Accounts.Client.Join(clientName: r6) as r1
+        # contexts/Accounts/bank.test.rr:53
+     6  test.cmd       [r2].Accounts.Account.Open() as r0
+        # contexts/Accounts/bank.test.rr:54
+     7  test.cmd       [r3].Accounts.Account.Open() as r1
+        # contexts/Accounts/bank.test.rr:55
+     8  test.cmd       [r2].Accounts.Account.SetOverdraft(limit: r7) as compliance
+        # contexts/Accounts/bank.test.rr:56
+     9  test.when
+        # contexts/Accounts/bank.test.rr:57
+    10  test.cmd       [r2].Accounts.Account.Transfer(target: r3, sum: r8, comment: r9) as r0
+        # contexts/Accounts/bank.test.rr:59
+    11  expect.error   Accounts.Account.insufficientFunds(available: r7)
+        # contexts/Accounts/bank.test.rr:60
     12  test.query     r4, Accounts.Account.Details(accountId: r2) as r0
     13  expect.matches r4 matches Accounts.AccountRow(balance: r10)
     14  ret
@@ -524,33 +543,33 @@ func test A transfer beyond the overdraft is rejected as a whole
 func test An error of the target cancels the transfer
   regs: r0 c1 Accounts.Client.Id, r1 c2 Accounts.Client.Id, r2 a1 Accounts.Account.Id, r3 a2 Accounts.Account.Id, r4 Accounts.AccountRow
   consts: r5 = k7, r6 = k8, r7 = k23, r8 = k31, r9 = k29, r10 = k14, r11 = k0
-        # contexts/Accounts/bank.test.rr:52
-     0  newid          r0, Accounts.Client
-        # contexts/Accounts/bank.test.rr:53
-     1  newid          r1, Accounts.Client
-        # contexts/Accounts/bank.test.rr:54
-     2  newid          r2, Accounts.Account
-        # contexts/Accounts/bank.test.rr:55
-     3  newid          r3, Accounts.Account
-        # contexts/Accounts/bank.test.rr:57
-     4  test.cmd       [r0].Accounts.Client.Join(clientName: r5) as r0
-        # contexts/Accounts/bank.test.rr:58
-     5  test.cmd       [r1].Accounts.Client.Join(clientName: r6) as r1
-        # contexts/Accounts/bank.test.rr:59
-     6  test.cmd       [r2].Accounts.Account.Open() as r0
-        # contexts/Accounts/bank.test.rr:60
-     7  test.cmd       [r3].Accounts.Account.Open() as r1
-        # contexts/Accounts/bank.test.rr:61
-     8  test.cmd       [r2].Accounts.Account.SetOverdraft(limit: r7) as compliance
-        # contexts/Accounts/bank.test.rr:62
-     9  test.cmd       [r3].Accounts.Account.Freeze(reason: r8) as compliance
         # contexts/Accounts/bank.test.rr:63
-    10  test.when
+     0  newid          r0, Accounts.Client
         # contexts/Accounts/bank.test.rr:64
-    11  test.cmd       [r2].Accounts.Account.Transfer(target: r3, sum: r9, comment: r10) as r0
+     1  newid          r1, Accounts.Client
+        # contexts/Accounts/bank.test.rr:65
+     2  newid          r2, Accounts.Account
         # contexts/Accounts/bank.test.rr:66
+     3  newid          r3, Accounts.Account
+        # contexts/Accounts/bank.test.rr:68
+     4  test.cmd       [r0].Accounts.Client.Join(clientName: r5) as r0
+        # contexts/Accounts/bank.test.rr:69
+     5  test.cmd       [r1].Accounts.Client.Join(clientName: r6) as r1
+        # contexts/Accounts/bank.test.rr:70
+     6  test.cmd       [r2].Accounts.Account.Open() as r0
+        # contexts/Accounts/bank.test.rr:71
+     7  test.cmd       [r3].Accounts.Account.Open() as r1
+        # contexts/Accounts/bank.test.rr:72
+     8  test.cmd       [r2].Accounts.Account.SetOverdraft(limit: r7) as compliance
+        # contexts/Accounts/bank.test.rr:73
+     9  test.cmd       [r3].Accounts.Account.Freeze(reason: r8) as compliance
+        # contexts/Accounts/bank.test.rr:74
+    10  test.when
+        # contexts/Accounts/bank.test.rr:75
+    11  test.cmd       [r2].Accounts.Account.Transfer(target: r3, sum: r9, comment: r10) as r0
+        # contexts/Accounts/bank.test.rr:77
     12  expect.error   Accounts.Account.accountFrozen(accountId: r3)
-        # contexts/Accounts/bank.test.rr:67
+        # contexts/Accounts/bank.test.rr:78
     13  test.query     r4, Accounts.Account.Details(accountId: r2) as r0
     14  expect.matches r4 matches Accounts.AccountRow(balance: r11)
     15  ret
@@ -558,72 +577,72 @@ func test An error of the target cancels the transfer
 func test Another client's account is not accessible
   regs: r0 c1 Accounts.Client.Id, r1 c2 Accounts.Client.Id, r2 a1 Accounts.Account.Id, r3 a2 Accounts.Account.Id
   consts: r4 = k7, r5 = k8, r6 = k32, r7 = k14
-        # contexts/Accounts/bank.test.rr:70
+        # contexts/Accounts/bank.test.rr:81
      0  newid          r0, Accounts.Client
-        # contexts/Accounts/bank.test.rr:71
-     1  newid          r1, Accounts.Client
-        # contexts/Accounts/bank.test.rr:72
-     2  newid          r2, Accounts.Account
-        # contexts/Accounts/bank.test.rr:73
-     3  newid          r3, Accounts.Account
-        # contexts/Accounts/bank.test.rr:75
-     4  test.cmd       [r0].Accounts.Client.Join(clientName: r4) as r0
-        # contexts/Accounts/bank.test.rr:76
-     5  test.cmd       [r1].Accounts.Client.Join(clientName: r5) as r1
-        # contexts/Accounts/bank.test.rr:77
-     6  test.cmd       [r2].Accounts.Account.Open() as r0
-        # contexts/Accounts/bank.test.rr:78
-     7  test.cmd       [r3].Accounts.Account.Open() as r1
-        # contexts/Accounts/bank.test.rr:79
-     8  test.when
-        # contexts/Accounts/bank.test.rr:80
-     9  test.cmd       [r2].Accounts.Account.Transfer(target: r3, sum: r6, comment: r7) as r1
         # contexts/Accounts/bank.test.rr:82
+     1  newid          r1, Accounts.Client
+        # contexts/Accounts/bank.test.rr:83
+     2  newid          r2, Accounts.Account
+        # contexts/Accounts/bank.test.rr:84
+     3  newid          r3, Accounts.Account
+        # contexts/Accounts/bank.test.rr:86
+     4  test.cmd       [r0].Accounts.Client.Join(clientName: r4) as r0
+        # contexts/Accounts/bank.test.rr:87
+     5  test.cmd       [r1].Accounts.Client.Join(clientName: r5) as r1
+        # contexts/Accounts/bank.test.rr:88
+     6  test.cmd       [r2].Accounts.Account.Open() as r0
+        # contexts/Accounts/bank.test.rr:89
+     7  test.cmd       [r3].Accounts.Account.Open() as r1
+        # contexts/Accounts/bank.test.rr:90
+     8  test.when
+        # contexts/Accounts/bank.test.rr:91
+     9  test.cmd       [r2].Accounts.Account.Transfer(target: r3, sum: r6, comment: r7) as r1
+        # contexts/Accounts/bank.test.rr:93
     10  expect.error   forbidden()
     11  ret
 
 func test Another client's account is not visible
   regs: r0 c1 Accounts.Client.Id, r1 c2 Accounts.Client.Id, r2 a1 Accounts.Account.Id, r3 Accounts.AccountRow
   consts: r4 = k7, r5 = k8
-        # contexts/Accounts/bank.test.rr:85
+        # contexts/Accounts/bank.test.rr:96
      0  newid          r0, Accounts.Client
-        # contexts/Accounts/bank.test.rr:86
+        # contexts/Accounts/bank.test.rr:97
      1  newid          r1, Accounts.Client
-        # contexts/Accounts/bank.test.rr:87
+        # contexts/Accounts/bank.test.rr:98
      2  newid          r2, Accounts.Account
-        # contexts/Accounts/bank.test.rr:89
+        # contexts/Accounts/bank.test.rr:100
      3  test.cmd       [r0].Accounts.Client.Join(clientName: r4) as r0
-        # contexts/Accounts/bank.test.rr:90
+        # contexts/Accounts/bank.test.rr:101
      4  test.cmd       [r1].Accounts.Client.Join(clientName: r5) as r1
-        # contexts/Accounts/bank.test.rr:91
+        # contexts/Accounts/bank.test.rr:102
      5  test.cmd       [r2].Accounts.Account.Open() as r0
-        # contexts/Accounts/bank.test.rr:92
+        # contexts/Accounts/bank.test.rr:103
      6  test.when
-        # contexts/Accounts/bank.test.rr:93
+        # contexts/Accounts/bank.test.rr:104
      7  test.query     r3, Accounts.Account.Details(accountId: r2) as r1
-        # contexts/Accounts/bank.test.rr:95
+        # contexts/Accounts/bank.test.rr:106
      8  expect.error   Accounts.Account.accountNotFound(accountId: r2)
      9  ret
 
 func test After forgetting, the client name is unreadable and the accounts stay
   regs: r0 c1 Accounts.Client.Id, r1 a1 Accounts.Account.Id, r2 Accounts.ClientProfile, r3 Accounts.AccountRow
   consts: r4 = k7, r5 = k33, r6 = k0
-        # contexts/Accounts/bank.test.rr:98
+        # contexts/Accounts/bank.test.rr:109
      0  newid          r0, Accounts.Client
-        # contexts/Accounts/bank.test.rr:99
+        # contexts/Accounts/bank.test.rr:110
      1  newid          r1, Accounts.Account
-        # contexts/Accounts/bank.test.rr:101
+        # contexts/Accounts/bank.test.rr:112
      2  test.cmd       [r0].Accounts.Client.Join(clientName: r4) as r0
-        # contexts/Accounts/bank.test.rr:102
+        # contexts/Accounts/bank.test.rr:113
      3  test.cmd       [r1].Accounts.Account.Open() as r0
-        # contexts/Accounts/bank.test.rr:103
+        # contexts/Accounts/bank.test.rr:114
      4  test.when
-        # contexts/Accounts/bank.test.rr:104
+        # contexts/Accounts/bank.test.rr:115
      5  test.cmd       [r0].Accounts.Client.Forget() as compliance
-        # contexts/Accounts/bank.test.rr:106
+        # contexts/Accounts/bank.test.rr:117
      6  test.query     r2, Accounts.Client.Profile() as r0
      7  expect.matches r2 matches Accounts.ClientProfile(fullName: r5)
-        # contexts/Accounts/bank.test.rr:107
+        # contexts/Accounts/bank.test.rr:118
      8  test.query     r3, Accounts.Account.Details(accountId: r1) as r0
      9  expect.matches r3 matches Accounts.AccountRow(balance: r6)
     10  ret
@@ -631,17 +650,17 @@ func test After forgetting, the client name is unreadable and the accounts stay
 func test After forgetting, the client gives their name again
   regs: r0 c1 Accounts.Client.Id, r1 Accounts.ClientProfile
   consts: r2 = k7, r3 = k34
-        # contexts/Accounts/bank.test.rr:110
+        # contexts/Accounts/bank.test.rr:121
      0  newid          r0, Accounts.Client
-        # contexts/Accounts/bank.test.rr:112
+        # contexts/Accounts/bank.test.rr:123
      1  test.cmd       [r0].Accounts.Client.Join(clientName: r2) as r0
-        # contexts/Accounts/bank.test.rr:113
+        # contexts/Accounts/bank.test.rr:124
      2  test.cmd       [r0].Accounts.Client.Forget() as r0
-        # contexts/Accounts/bank.test.rr:114
+        # contexts/Accounts/bank.test.rr:125
      3  test.when
-        # contexts/Accounts/bank.test.rr:115
+        # contexts/Accounts/bank.test.rr:126
      4  test.cmd       [r0].Accounts.Client.Rename(clientName: r3) as r0
-        # contexts/Accounts/bank.test.rr:117
+        # contexts/Accounts/bank.test.rr:128
      5  test.query     r1, Accounts.Client.Profile() as r0
      6  expect.matches r1 matches Accounts.ClientProfile(fullName: r3)
      7  ret
