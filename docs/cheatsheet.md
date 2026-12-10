@@ -1,6 +1,6 @@
 # ReasonR in brief
 
-A cheat sheet of the language for writing a model: the syntax, the catalog and what the language does not have. The full description is the [RFC](rfc/0001-reasonr-language/README.md) (§ numbers below); the work loop and the tools are in [AGENTS.md](../AGENTS.md). Every `rr` block here parses (`go test ./internal/parser`), and the example in §3 passes `reasonr check` and its tests.
+A cheat sheet of the language for writing a model: the syntax, the catalog and what the language does not have. The full description is the [RFC](https://github.com/tycheg/reasonr-docs/blob/main/06-specification/rfc/README.md) (§ numbers below); the work loop and the tools are in [AGENTS.md](../AGENTS.md). Every `rr` block here parses (`go test ./internal/parser`), and the example in §3 passes `reasonr check` and its tests.
 
 ## 1. Lexis
 

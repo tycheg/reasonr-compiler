@@ -1,9 +1,9 @@
 GO ?= go
 FUZZTIME ?= 20s
-# Two Go modules: the compiler (the root) and docs (the RFC, the roadmap,
-# plans; its test writes the RFC blocks into examples/). The example models
-# require the auth module by version: make modules puts it into the module
-# cache before the tests.
+# The example models (examples/) are the source of the specification's
+# models: the documentation (reasonr-docs) checks its RFC blocks against
+# them. They require the auth module by version: make modules puts it into
+# the module cache before the tests.
 EXAMPLES = examples/taxi examples/bank
 
 .PHONY: all check modules fmt-check vet lint test test-race examples bench fuzz scale update build install vscode
@@ -20,19 +20,15 @@ fmt-check:
 
 vet:
 	$(GO) vet ./...
-	cd docs && $(GO) vet ./...
 
 lint:
 	staticcheck ./...
-	cd docs && staticcheck ./...
 
 test: modules
 	$(GO) test ./...
-	cd docs && $(GO) test ./...
 
 test-race: modules
 	$(GO) test -race ./...
-	cd docs && $(GO) test -race ./...
 
 # The examples check with the compiler of this commit. Their acceptance
 # tests run in the engine's tests (internal/testrun, TestExamples), which read
@@ -76,11 +72,10 @@ scale:
 	$(GO) run ./internal/scale --lines $(SCALE) --model $(SCALE_DIR)/model-$(SCALE) --profile $(SCALE_DIR)/pprof-$(SCALE) --budget \
 		$$([ -f $(SCALE_DIR)/compiler-$(SCALE).prev.json ] && echo --baseline $(SCALE_DIR)/compiler-$(SCALE).prev.json) -o $(SCALE_DIR)/compiler-$(SCALE).json
 
-# Update the golden files: the examples from the RFC, then the golden files
-# of the packages whose tests import golden (the others have no -update flag).
+# Update the golden files of the packages whose tests import golden (the
+# others have no -update flag).
 GOLDEN = $(GO) list -f '{{.ImportPath}} {{join .Imports " "}} {{join .TestImports " "}} {{join .XTestImports " "}}'
 update: modules
-	cd docs && $(GO) test . -update
 	$(GO) test $$($(GOLDEN) ./... | grep /internal/golden | cut -d" " -f1) -update
 
 build:

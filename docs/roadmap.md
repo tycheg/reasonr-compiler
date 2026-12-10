@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Purpose** | The top-level plan of the framework: what is done and what comes next. The language is described in [RFC-0001](rfc/0001-reasonr-language/README.md) |
+| **Purpose** | The top-level plan of the framework: what is done and what comes next. The language is described in [RFC-0001](https://github.com/tycheg/reasonr-docs/blob/main/06-specification/rfc/README.md) |
 | **How it is kept** | An item is taken into work with its own plan `docs/plans/NNNN-*.md` in the repository it concerns (decisions, stages, progress); here — a link to the plan and the status. New directions are added to §2. The pilot's roadmap is in the pilot platform repository (`pilot-platform/docs/roadmap.md`) |
 | **Updated** | 2026-12-09 |
 
@@ -14,7 +14,7 @@ Completed plans are kept as a record of the decisions and the progress; their no
 
 | Stage | Result | Done when | Where |
 |---|---|---|---|
-| **0. RFC** | The language specification, the grammar, examples | The RFC is accepted | [RFC-0001](rfc/0001-reasonr-language/README.md) |
+| **0. RFC** | The language specification, the grammar, examples | The RFC is accepted | [RFC-0001](https://github.com/tycheg/reasonr-docs/blob/main/06-specification/rfc/README.md) |
 | **1. Compiler** | The lexer, the parser, semantic analysis, diagnostics, `fmt`, a basic LSP, the module and extensions (`extend`, `on`, `rule`) | The examples compile; negative tests for each error | RFC §28; [plan 0001](plans/0001-compiler.md) |
 | **2. Interpreter + in-memory engine** | Bytecode, the VM, the test runner `--driver memory` | The taxi tests pass; 0 allocations per command | RFC §29; [plan 0002](plans/0002-interpreter.md) |
 | **3. Stateless engine, PostgreSQL, HTTP API, composable infrastructure** | The engine ports and kernel, the memory and PostgreSQL adapters, storage, uniqueness, timers, the outbox, migrations, the HTTP API, notifications, `engine.yaml`, `--driver api` | The same tests through the API; port conformance tests; a load test | RFC §30–31; [plan 0003](https://github.com/tycheg/reasonr-engine/blob/main/docs/plans/0003-engine.md) |

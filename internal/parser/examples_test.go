@@ -48,22 +48,18 @@ func TestExamples(t *testing.T) {
 	}
 }
 
-// TestRFCBlocks: every ```rr block of the RFC and of the cheat sheet parses
-// without errors — as a file, as entity members or as a command body. "..."
-// lines in blocks are omitted.
-func TestRFCBlocks(t *testing.T) {
-	blocks, err := rfcblocks.Load(rfcblocks.RFC())
+// TestCheatsheetBlocks: every ```rr block of the cheat sheet parses without
+// errors — as a file, as entity members or as a command body. "..." lines
+// in blocks are omitted. The specification's blocks are checked by the
+// documentation (reasonr-docs) with reasonr fmt.
+func TestCheatsheetBlocks(t *testing.T) {
+	blocks, err := rfcblocks.Load(rfcblocks.Cheatsheet())
 	if err != nil {
 		t.Fatal(err)
 	}
-	cheat, err := rfcblocks.Load(rfcblocks.Cheatsheet())
-	if err != nil {
-		t.Fatal(err)
+	if len(blocks) == 0 {
+		t.Fatal("the cheat sheet has no rr blocks")
 	}
-	if len(blocks) == 0 || len(cheat) == 0 {
-		t.Fatal("the RFC or the cheat sheet has no rr blocks")
-	}
-	blocks = append(blocks, cheat...)
 	for _, b := range blocks {
 		if b.IsIllustrative() {
 			continue

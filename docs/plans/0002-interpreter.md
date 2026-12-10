@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [RFC-0001](../rfc/0001-reasonr-language/README.md), stage 2 of the implementation plan (§38): "Interpreter + in-memory engine"; [the compiler plan](0001-compiler.md), stage 10 (bytecode) |
+| **Basis** | [RFC-0001](https://github.com/tycheg/reasonr-docs/blob/main/06-specification/rfc/README.md), stage 2 of the implementation plan (§38): "Interpreter + in-memory engine"; [the compiler plan](0001-compiler.md), stage 10 (bytecode) |
 | **Status** | Approved 2026-10-03 with all the decisions of [§2](#2-decisions-to-approve). Done; progress and deviations from the plan — [0002-interpreter-progress.md](0002-interpreter-progress.md) |
 | **Date** | 2026-10-03 |
 | **Implementation language** | Go 1.23+ |

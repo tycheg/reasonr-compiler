@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [RFC-0001](../rfc/0001-reasonr-language/README.md), stages 1 and 2 of the implementation plan (§38) |
+| **Basis** | [RFC-0001](https://github.com/tycheg/reasonr-docs/blob/main/06-specification/rfc/README.md), stages 1 and 2 of the implementation plan (§38) |
 | **Status** | Approved; the decisions of §2 are in RFC-0001 (revision 5). Done — the plan is kept as a record of the decisions and the progress |
 | **Date** | 2026-10-02 |
 | **Implementation language** | Go 1.23+ |

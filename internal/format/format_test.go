@@ -57,29 +57,6 @@ func TestExamples(t *testing.T) {
 	}
 }
 
-// TestRFCBlocks: the RFC code blocks are already formatted.
-func TestRFCBlocks(t *testing.T) {
-	blocks, err := rfcblocks.Load(rfcblocks.RFC())
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, b := range blocks {
-		if b.IsIllustrative() {
-			continue
-		}
-		for _, v := range b.Variants() {
-			fset := source.NewFileSet()
-			if _, diags := parser.ParseFile(fset, "rfc.rr", []byte(v)); len(diags) > 0 {
-				continue
-			}
-			if out := format(t, "rfc.rr", []byte(v)); string(out) != v {
-				t.Errorf("%s: the block is not formatted; reasonr fmt gives:\n%s", b.Pos(), out)
-			}
-			break
-		}
-	}
-}
-
 // TestProperties checks the formatter properties on all error-free files
 // of the parser tests and the examples.
 func TestProperties(t *testing.T) {

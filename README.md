@@ -4,7 +4,7 @@ ReasonR is a language for business logic in the spirit of DDD, CQRS and Event So
 
 This repository is the language: the specification, the `reasonr` compiler and its tools, the language server and the VS Code extension, the bytecode interpreter, the standard UI catalog declarations and the example models.
 
-- The language specification — [RFC-0001](docs/rfc/0001-reasonr-language/README.md).
+- The language specification — [RFC-0001](https://github.com/tycheg/reasonr-docs/blob/main/06-specification/rfc/README.md).
 - The roadmap — [docs/roadmap.md](docs/roadmap.md); active plans — [docs/plans](docs/plans).
 - Example models — [examples/](examples/): taxi (with the `acme` extension) and a bank transfer.
 - Rules for AI agents working on a model, the JSON formats of diagnostics and test reports — [AGENTS.md](AGENTS.md).
@@ -88,14 +88,14 @@ Go 1.27.4+; Node.js 26+ for the VS Code extension.
 make modules                          # the modules the example models require (reasonr mod download): before the tests
 make check                            # gofmt, vet, staticcheck, the tests of the compiler and of docs, reasonr check of the examples
 make examples                         # reasonr check of the examples (their acceptance tests run in the engine's tests)
-make update                           # rewrite the example models from the RFC blocks (the RFC is the source of truth), then the golden files
+make update                           # rewrite the golden files
 make fuzz FUZZTIME=1m                 # fuzz tests
 make bench                            # interpreter benchmarks
 make vscode                           # build the VS Code extension (.vsix)
 make install                          # reasonr into $(go env GOPATH)/bin
 ```
 
-A release is a tag `vX.Y.Z` (and `docs/vX.Y.Z` for the `docs` module).
+A release is a tag `vX.Y.Z`. The specification (RFC-0001) is in the documentation, `reasonr-docs`: a change of the language changes its section there, and its example models here (`examples/`), against which the documentation checks its blocks.
 
 ## Contracts
 
@@ -131,8 +131,8 @@ The only Go contract is the module root, package `reasonr` (`TestOnePublicPackag
 | `internal/uigen`, `internal/uiview` | The interface program from the model, the automatic UI, TypeScript types (`--ui-types`); screen descriptions and app manifests for platform runtimes |
 | `internal/tools` | `explain`, `graph`, `pii`, `extract` |
 | `internal/lsp` | The language server: its own JSON-RPC layer, a workspace with open documents and a parse cache |
-| `internal/golden`, `internal/wanttest`, `internal/rfcblocks`, `internal/genmodel`, `internal/scale` | Test helpers: golden files, `# want "CODE"` expectations, RFC blocks and the example models from them, synthetic models and scale measurements |
+| `internal/golden`, `internal/wanttest`, `internal/rfcblocks`, `internal/genmodel`, `internal/scale` | Test helpers: golden files, `# want "CODE"` expectations, the cheat sheet's blocks and the example models laid out for the tests, synthetic models and scale measurements |
 | `cmd/reasonr` | The compiler CLI |
 | `vscode` | The VS Code extension: a TextMate grammar, an LSP client, the Format and Explain command commands |
-| `docs` | The RFC, the roadmap and plans (Go module: its test writes the RFC blocks into `examples/`) |
-| `examples` | The RFC example models: taxi and bank |
+| `docs` | The cheat sheet, the roadmap and plans |
+| `examples` | The example models of the specification: taxi and bank; the source the documentation's RFC blocks are checked against |

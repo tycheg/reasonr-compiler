@@ -1,6 +1,6 @@
 # Plan 0037: progress
 
-The decisions of §6 were taken as recommended (the author's request of 2026-12-10, "implement 0037"): D1 Markdown rendered by GitHub, D2 the RFC stays in the compiler and the documentation copies it, D3 an agent drafts the Russian and a person reviews it, D4 `pilot-docs` its own repository, D5 the decisions written from the plans once.
+The decisions of §6 were taken as recommended (the author's request of 2026-12-10, "implement 0037"): D1 Markdown rendered by GitHub, D2 the RFC stays in the compiler and the documentation copies it (changed the same day, below), D3 an agent drafts the Russian and a person reviews it, D4 `pilot-docs` its own repository, D5 the decisions written from the plans once.
 
 | Stage | State |
 |---|---|
@@ -13,11 +13,15 @@ The decisions of §6 were taken as recommended (the author's request of 2026-12-
 | W6 | Done 2026-12-10. `pilot-docs`: the domain, 18 pages of features in depth with 33 excerpts checked against `pilot-model` at its tag and pinned to their lines, how the pilot is built and run. The legacy system is not named |
 | W7 | Partly. The release step is in CONTRIBUTING and the generated pages follow `COMPILER`/`REASONR`; the version tags come with 0.7.4; the skills do not point to the documentation yet (deviation 5) |
 
+## D2 changed: the RFC moves into the documentation
+
+The author's request of 2026-12-10: the RFC moves into `reasonr-docs`, a file per section, and is translated into Russian. The compiler keeps the example models (`examples/`), which its tests build and the engine's tests run; they are now the source of the RFC's model blocks, and the documentation checks each block against them (`rr from=compiler:examples/…`). The checks the compiler made of the RFC moved with it: every other block parses and is formatted, checked with the release's `reasonr fmt` (`rr fragment`); the compiler checks the cheat sheet's blocks. The docs Go module of the compiler, its sync and `make update`'s RFC step are gone. The compiler, the engine's plans and the skills link the specification in `reasonr-docs`, which is private until D1's site.
+
 ## Deviations
 
 1. **The `engine.yaml` reference is checked, not generated.** The engine has no schema of its configuration: each part accepts its keys with `Node.Only`. `refgen -check` reads the engine of the release and fails when a key it accepts is named on no page of part 3, so the pages cannot fall behind the engine; the reference itself is written by hand. A schema in the engine would let it be generated.
 2. **Shell samples are not run.** Commands with a marked output (§2) need a running engine and its stores; the samples of the language are built and tested instead, and the commands are the tools' own examples.
 3. **The modules' READMEs do not link their pages.** The documentation is private and the modules are open source: a link would be broken for every reader outside. They link when the documentation becomes public (D1).
-4. **The specification and the references stay English in Russian.** The RFC (44 000 words), the diagnostics and the commands' usage are the tools' output: the Russian repository generates them as the English one does. Translating the RFC is a stage of its own, after the RFC is stable for a release.
+4. **The references stay English in Russian.** The diagnostics and the commands' usage are the tools' output: the Russian repository generates them as the English one does. The RFC is translated since it moved here (D2 changed).
 5. **The skills do not point to the documentation yet**, for the same reason as deviation 3: `reasonr-skills` is public.
 6. **Not pushed.** The three repositories are local (`docs` branches); creating them on GitHub as private and the first push wait for the author. The CI of `reasonr-docs-ru` and `pilot-docs` reads the private `reasonr-docs` with a secret `DOCS_TOKEN`.

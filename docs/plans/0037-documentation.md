@@ -77,7 +77,7 @@ The legacy system the pilot replaced is not named.
 | # | Question | Recommendation | Alternative |
 |---|---|---|---|
 | D1 | How the documentation is read while the repositories are private | **Markdown rendered by GitHub**, with a table of contents per part. A site comes when the documentation becomes public | A static site (Astro Starlight, MkDocs Material) hosted privately: it needs hosting with sign-in |
-| D2 | Where the specification lives | **The RFC stays in the compiler** as the normative source the compiler checks; the docs repositories take a copy at each release | The RFC moves into `reasonr-docs`, and the compiler checks the docs repository's examples |
+| D2 | Where the specification lives | The RFC stays in the compiler as the normative source the compiler checks; the docs repositories take a copy at each release | **Decided 2026-12-10: the RFC moves into `reasonr-docs`**, a file per section; the compiler keeps the example models, against which the documentation checks the RFC's blocks |
 | D3 | The Russian translation | **An agent drafts it, a person reviews it,** through the glossary | Written by people only |
 | D4 | The pilot's documentation | **Its own repository `pilot-docs`** | `pilot-model/docs` |
 | D5 | The decisions' part | **Written from the plans once, then kept by the plans:** a new plan's decisions go into part 7 with its stage | Links to the plans only |

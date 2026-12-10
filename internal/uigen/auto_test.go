@@ -92,7 +92,7 @@ func taxiWith(t *testing.T, ui string, screenCtx map[string]string) fstest.MapFS
 	}
 	// The auth module (system Auth): its bounded contexts, without tests;
 	// the taxi example requires it (reasonr mod download in examples/taxi).
-	taxi := filepath.Join(filepath.Dir(rfcblocks.RFC()), "..", "examples", "taxi")
+	taxi := filepath.Join("..", "..", "examples", "taxi")
 	pf, err := project.Read(taxi)
 	if err != nil {
 		t.Fatal(err)

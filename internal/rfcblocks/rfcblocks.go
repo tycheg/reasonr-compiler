@@ -1,4 +1,5 @@
-// Package rfcblocks extracts ```rr code blocks from the RFC.
+// Package rfcblocks extracts ```rr code blocks from Markdown (the cheat
+// sheet) and lays out the example models for the tests.
 package rfcblocks
 
 import (
@@ -7,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -156,13 +158,12 @@ func (b Block) Variants() []string {
 	}
 }
 
-// RFC is the path to the RFC-0001 chapters: the link compiler/testdata/rfc
-// to docs/rfc/0001-reasonr-language. The tests read the RFC through a path
-// inside the module, otherwise go test would not notice an RFC edit and
-// would return a cached result.
-func RFC() string {
+// source is the compiler's example models, examples/<name>/src: the
+// specification (reasonr-docs) shows them and checks its blocks against
+// them.
+func source() string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "testdata", "rfc")
+	return filepath.Join(filepath.Dir(file), "..", "..", "examples")
 }
 
 // Cheatsheet is the path to the language cheat sheet: the link
@@ -173,55 +174,74 @@ func Cheatsheet() string {
 }
 
 // layout is the version of the example directory layout, part of its key.
-const layout = "4"
+const layout = "5"
 
 var examples = sync.OnceValue(func() string {
 	dir, err := writeExamples()
 	if err != nil {
-		panic("rfcblocks: RFC examples: " + err.Error())
+		panic("rfcblocks: examples: " + err.Error())
 	}
 	return dir
 })
 
-// Examples returns the directory with the modules of RFC examples: a block
-// with the heading "# taxi/order.rr" is the file taxi/order.rr. The
-// directory is shared by processes with the same RFC text; tests only read it.
+// Examples returns the directory with the example modules: the *.rr files
+// of examples/<name>/src at <name>/, with the project files of the example.
+// The directory is shared by processes with the same examples; tests only
+// read it.
 func Examples() string { return examples() }
 
 func writeExamples() (string, error) {
-	files, err := Files(RFC())
+	files := map[string][]byte{} // name/rel → content
+	var keys []string
+	err := filepath.WalkDir(source(), func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() && d.Name() == "node_modules" {
+			return filepath.SkipDir
+		}
+		rel, _ := filepath.Rel(source(), p)
+		name, inner, _ := strings.Cut(filepath.ToSlash(rel), "/")
+		src, ok := strings.CutPrefix(inner, "src/")
+		if d.IsDir() || !ok || !strings.HasSuffix(p, ".rr") {
+			return nil
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		key := name + "/" + src
+		files[key] = data
+		keys = append(keys, key)
+		return nil
+	})
 	if err != nil {
 		return "", err
 	}
-	var md []byte
-	for _, f := range files {
-		data, err := os.ReadFile(f)
-		if err != nil {
-			return "", err
-		}
-		md = append(md, data...)
+	sort.Strings(keys)
+	h := sha256.New()
+	for _, k := range keys {
+		h.Write([]byte(k + "\n"))
+		h.Write(files[k])
 	}
 	// The key includes the repository path (reasonr.yaml of the examples
 	// holds absolute replace paths, so a moved checkout needs a new
 	// directory) and the layout version: bump it when writeExamples changes.
-	sum := sha256.Sum256(append(append(md, RFC()...), layout...))
-	dir := filepath.Join(os.TempDir(), "reasonr-rfc-"+hex.EncodeToString(sum[:8]))
+	h.Write([]byte(source() + layout))
+	dir := filepath.Join(os.TempDir(), "reasonr-examples-"+hex.EncodeToString(h.Sum(nil)[:8]))
 	if _, err := os.Stat(dir); err == nil {
 		return dir, nil
 	}
-	tmp, err := os.MkdirTemp(os.TempDir(), "reasonr-rfc-")
+	tmp, err := os.MkdirTemp(os.TempDir(), "reasonr-examples-")
 	if err != nil {
 		return "", err
 	}
-	for _, b := range Parse(md) {
-		if b.File == "" {
-			continue
-		}
-		p := filepath.Join(tmp, filepath.FromSlash(b.File))
+	for _, k := range keys {
+		p := filepath.Join(tmp, filepath.FromSlash(k))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			return "", err
 		}
-		if err := os.WriteFile(p, []byte(b.Text), 0o644); err != nil {
+		if err := os.WriteFile(p, files[k], 0o644); err != nil {
 			return "", err
 		}
 	}
@@ -247,7 +267,7 @@ func projectFiles(dir string) error {
 		return err
 	}
 	for _, e := range entries {
-		src := filepath.Join(filepath.Dir(RFC()), "..", "examples", e.Name())
+		src := filepath.Join(source(), e.Name())
 		data, err := os.ReadFile(filepath.Join(src, "reasonr.yaml"))
 		if errors.Is(err, os.ErrNotExist) {
 			continue
@@ -260,7 +280,7 @@ func projectFiles(dir string) error {
 		for i, l := range lines {
 			switch {
 			case strings.HasPrefix(l, "src:"):
-				// The RFC blocks are written at the root of the example.
+				// The sources are written at the root of the example.
 				lines[i] = "src: ."
 			case strings.HasPrefix(l, "replace:"):
 				replace = true
