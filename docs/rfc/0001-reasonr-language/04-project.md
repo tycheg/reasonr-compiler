@@ -189,7 +189,7 @@ aggregate Order
 
 `reasonrd feature off Ordering.tips` switches the flag off at every level; with a level (`--actor`, `--role`, `--tenant`, `--all`) — only at that one. The engine keeps the flag state (`features` in `engine.yaml`, the main store by default), not the configuration: switching on needs no restart, engine instances learn about the change through the notification hub, and every change is written to a journal. There is one program, and the code under the flag is always in it: the fields, events and commands of new functionality are in the store schema, so switching a flag on needs no migration. `reasonrd feature list` shows the code's flags with date, age, description and rollout; flags left in the store but removed from the code are marked.
 
-**Tests.** A line `feature tips[, …]` at the very start of a test switches the flags on for everyone in this test; in a test without it every flag is off. A flag that no test switches on is warning W1501.
+**Tests.** `@feature(tips[, …])` above a test switches the flags on for everyone in this test; in a test without it every flag is off. A flag that no test switches on is warning W1501.
 
 ```rr
 @feature(tips)

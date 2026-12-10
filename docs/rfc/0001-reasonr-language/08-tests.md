@@ -40,7 +40,7 @@ test "The last use of a promo code goes to one booking"
 ```
 - **A report people read.** A step whose command has a `@title` (§14) reads by it, with the caller: `admin: Book a ride for Emma Wilson from Capitol to Airport`, the step as written below it; an error reads with its title, `badPhone: Write the phone in the international format`. A failure names the step the same way.
 - Shared fixtures are declared with `let` at the top level of a test file.
-- `feature tips[, …]` — the first line of a test: flags switched on for everyone (§23.4). Without it all flags are off: old tests check the behavior before the rollout.
+- `@feature(tips[, …])` above a test: flags switched on for everyone (§23.4). Without it all flags are off: old tests check the behavior before the rollout.
 
 ### 27.2. Examples
 

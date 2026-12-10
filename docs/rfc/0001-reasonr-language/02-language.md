@@ -146,7 +146,7 @@ An identifier type is formed from the entity name with a dot: `Order.Id`, `Drive
 
 ### 7.5. Rules
 
-- **No implicit conversions** except lifting `T` → `T?`. `int + decimal` is a compile error. Conversions are explicit: `decimal(x)`, `int(x)`, `string(x)`, and between an identifier type and its base identifier: `OrderMart.Id(orderId)`, `Order.Id(martId)` (see [§16](#16-projections)).
+- **No implicit conversions** except lifting `T` → `T?`. `int + decimal` is a compile error. Conversions are explicit: `decimal(x)`, `int(x)`, `string(x)`, and between an identifier type and its base identifier: `OrderMart.Id(orderId)`, `Order.Id(martId)` (see [§16](02-language-queries.md#16-projections)).
 - **No `null`.** Only `T?` can have no value, written as `none`.
 - **Flow typing (smart cast).** After `if x == none` that exits with `return`, and inside an `if x != none` branch, the variable `x` has type `T`. Narrowing works for entity fields too, because fields do not change within a command.
 - **Structural equality** for value objects, collections and identifiers.
@@ -385,7 +385,7 @@ command(customer, support) Cancel(reason string)
 
 ### 10.5. Indexes
 
-Indexes are declared in entities and projections. Queries search only by them ([§17](#17-queries)). An index field may be a path into a value object.
+Indexes are declared in entities and projections. Queries search only by them ([§17](02-language-queries.md#17-queries)). An index field may be a path into a value object.
 
 ```rr
 index byCustomer(customer, desc(placedAt))
