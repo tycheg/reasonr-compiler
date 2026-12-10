@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Basis** | [Roadmap](../roadmap.md), item 14. The author's requirements of 2026-12-09:<ul><li>the language specification;</li><li>every feature of the language and the engine described;</li><li>why each decision was made;</li><li>English and Russian, in separate repositories, private for now;</li><li>every standard module;</li><li>the pilot's own documentation, in English only: the domain in brief, the language's features in depth.</li></ul> |
-| **Status** | Draft 2026-12-09: the decisions of §6 are the author's |
+| **Status** | W0-W6 done 2026-12-10, W7 partly: [progress](0037-documentation-progress.md); the decisions of §6 taken as recommended |
 | **Repositories** | `reasonr-docs` (English), `reasonr-docs-ru` (Russian), `pilot-docs` (the pilot, English); all private |
 
 ---
