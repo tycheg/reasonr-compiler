@@ -475,7 +475,7 @@ What remains are **logic** errors in business rules. Against them — readabilit
 | Entity access | `[x]` → `T?`; `[x]?.cmd()` is safe; `[Type]` is a search |
 | Entity existence | It exists if at least one event has happened to it |
 | Zero identifiers | There are none: id types have no default, id fields are optional |
-| Uniqueness | `index ... unique <error>`, enforced by the engine |
+| Uniqueness | `@unique(<error>)` on an index, enforced by the engine |
 | Timers | `schedule` returns a `Timer.Id`, deletion by id |
 | Bulk projection updates | Not done |
 | Incoming events of other bounded contexts | A public command call with a role |
@@ -488,8 +488,8 @@ What remains are **logic** errors in business rules. Against them — readabilit
 | Typing primitives | Type variables with constraints (`<R, K id>`) and variants `A \| B` — only in primitive declarations; the compiler infers them in a layout (§22.7) |
 | Interface texts | A layout string is a label in the app's base language; model texts and translations are `texts` blocks checked by the compiler; `##` is documentation only |
 | Restricting access to individual records in the model (besides `public(<field>)` and checks in queries) | Maybe later |
-| Localization | In external files |
-| API versioning | Not done for now |
+| Localization | `texts` blocks of the model, by language (§22.11) |
+| API versioning | Versions by date in the API contract next to the sources, translated by `@was` (§31.3.1) |
 | Extending the standard library | Only through a PR to the language code |
 | Storage, GC, journals, retention, keys | Decided entirely by the engine |
 | Personal data | `personal` + `forget`, leak control at compile time |
