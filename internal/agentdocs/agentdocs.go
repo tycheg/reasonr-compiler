@@ -1,7 +1,8 @@
-// Package docs holds the documentation the compiler carries with it: the
-// language's cheat sheet and the pack for agents, which reasonr docs prints
+// Package agentdocs holds the documentation the compiler carries with it:
+// the pack for agents and a copy of the language's cheat sheet
+// (docs/cheatsheet.md, which a test keeps equal), printed by reasonr docs
 // for the version installed (plan 0039, §7).
-package docs
+package agentdocs
 
 import (
 	"embed"
@@ -9,7 +10,8 @@ import (
 	"strings"
 )
 
-//go:embed cheatsheet.md agents/*.md
+//go:generate cp ../../docs/cheatsheet.md cheatsheet.md
+//go:embed *.md
 var files embed.FS
 
 // Topic is a page of the pack.
@@ -22,10 +24,10 @@ type Topic struct {
 
 // order is the reading order of the pack.
 var order = []struct{ name, file string }{
-	{"loop", "agents/loop.md"},
-	{"rules", "agents/rules.md"},
-	{"recipes", "agents/recipes.md"},
-	{"process", "agents/process.md"},
+	{"loop", "loop.md"},
+	{"rules", "rules.md"},
+	{"recipes", "recipes.md"},
+	{"process", "process.md"},
 	{"cheatsheet", "cheatsheet.md"},
 }
 

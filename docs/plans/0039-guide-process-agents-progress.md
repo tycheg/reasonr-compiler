@@ -10,7 +10,7 @@ The author approved the plan on 2026-12-10 with the decisions of §8 as recommen
 | R3 | Done 2026-12-10. Parts 2–4 |
 | R4 | Done 2026-12-10. Parts 5–8; the clinic complete |
 | R5 | Done 2026-12-10. Appendices A–E; every page of part 2 links its lessons under "In the guide" (native modules link the platform change) |
-| R6 | Done 2026-12-10 but for the first measured run. `reasonr docs` in the compiler (`docs/agents/`: the loop, the rules, the recipes, the process, and the cheat sheet; the compiler's tests build every recipe); the skills read it (`reasonr-skills`, branch `rfc-in-docs`); five evaluation tasks in `reasonr-docs/evals` with hidden tests and reference solutions, which `make check` runs (each solution passes, the clinic alone fails) |
+| R6 | Done 2026-12-10 but for the first measured run. `reasonr docs` in the compiler (`internal/agentdocs/`: the loop, the rules, the recipes, the process, and the cheat sheet; the compiler's tests build every recipe, and keep its copy of the cheat sheet equal to `docs/cheatsheet.md`); the skills read it (`reasonr-skills`, branch `rfc-in-docs`); five evaluation tasks in `reasonr-docs/evals` with hidden tests and reference solutions, which `make check` runs (each solution passes, the clinic alone fails) |
 | R7 | Done 2026-12-10. `reasonr-docs-ru`: the guide, the evaluations, the language pages' links; `make check` there: no stale page, none untranslated, no banned term |
 
 ## Decided on the way

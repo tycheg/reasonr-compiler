@@ -10,7 +10,7 @@ import (
 	"testing/fstest"
 
 	reasonr "github.com/tycheg/reasonr-compiler"
-	"github.com/tycheg/reasonr-compiler/docs"
+	"github.com/tycheg/reasonr-compiler/internal/agentdocs"
 )
 
 func TestDocsIndexAndTopics(t *testing.T) {
@@ -18,7 +18,7 @@ func TestDocsIndexAndTopics(t *testing.T) {
 	if code := run([]string{"docs"}, &out, &errOut); code != 0 {
 		t.Fatalf("docs: %d %s", code, errOut.String())
 	}
-	for _, tp := range docs.Topics() {
+	for _, tp := range agentdocs.Topics() {
 		if tp.Title == "" || tp.Summary == "" {
 			t.Errorf("topic %s: no title or summary", tp.Name)
 		}
@@ -34,7 +34,7 @@ func TestDocsIndexAndTopics(t *testing.T) {
 	if code := run([]string{"docs", "--all"}, &out, &errOut); code != 0 {
 		t.Fatalf("docs --all: %d", code)
 	}
-	for _, tp := range docs.Topics() {
+	for _, tp := range agentdocs.Topics() {
 		if !strings.Contains(out.String(), tp.Text) {
 			t.Errorf("--all lacks %s", tp.Name)
 		}
@@ -51,7 +51,7 @@ var rrBlock = regexp.MustCompile("(?ms)^```rr\\n(.*?)^```$")
 // split into files by "# file:" lines.
 func TestDocsSamplesBuild(t *testing.T) {
 	n := 0
-	for _, tp := range docs.Topics() {
+	for _, tp := range agentdocs.Topics() {
 		if tp.Name == "cheatsheet" {
 			continue
 		}

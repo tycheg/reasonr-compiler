@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/tycheg/reasonr-compiler/docs"
+	"github.com/tycheg/reasonr-compiler/internal/agentdocs"
 )
 
 // docsCmd is reasonr docs: the pack for agents of this version (plan 0039).
@@ -18,7 +18,7 @@ func docsCmd(args []string, stdout, stderr io.Writer) int {
 	if err := fl.Parse(args); err != nil {
 		return 2
 	}
-	topics := docs.Topics()
+	topics := agentdocs.Topics()
 	switch {
 	case *all:
 		for i, t := range topics {
@@ -36,7 +36,7 @@ func docsCmd(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	for i, name := range fl.Args() {
-		t, ok := docs.Lookup(name)
+		t, ok := agentdocs.Lookup(name)
 		if !ok {
 			fmt.Fprintf(stderr, "reasonr: no topic %q: reasonr docs lists them\n", name)
 			return 2
