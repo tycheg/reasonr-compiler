@@ -41,6 +41,7 @@ const usage = `Usage:
   reasonr feature remove [--off] flag [path]
   reasonr diag explain CODE...
   reasonr diag list
+  reasonr docs [--all] [topic ...]
   reasonr mod download | verify
   reasonr lsp
 
@@ -89,6 +90,10 @@ the feature lines of tests.
 
 diag explain explains a diagnostic code with an example error and a fix,
 diag list lists all codes.
+
+docs prints the documentation for agents of this version: without a topic,
+the index (the llms.txt form); a topic (loop, rules, recipes, process,
+cheatsheet) prints its page; --all prints every page.
 
 lsp starts the Language Server Protocol server for editors (stdin and
 stdout): diagnostics, formatting, hover, go to definition,
@@ -158,6 +163,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return featureCmd(args[1:], stdout, stderr)
 	case "diag":
 		return diagCmd(args[1:], stdout, stderr)
+	case "docs":
+		return docsCmd(args[1:], stdout, stderr)
 	case "lsp":
 		return lspCmd(args[1:], stdout, stderr)
 	case "ui":

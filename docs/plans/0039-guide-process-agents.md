@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Basis** | [Roadmap](../roadmap.md), item 14, after [plan 0037](0037-documentation.md). The author's request of 2026-12-10: analysts and product managers become product engineers; the documentation of plan 0037 suits programmers, but for them it is "a nightmare". They need a simple guide built on examples, from the simple to the complex, that explains every feature of the language with its limits and their reasons; and the way of working: who answers for what, the order of steps, what happens when the platform, an integration or a new interface element is needed. The author also asked whether agents need documentation of their own |
-| **Status** | Draft 2026-12-10; the decisions of §8 are the author's |
+| **Status** | Approved 2026-12-10: the decisions of §8 as recommended, but G6 (no playground); [progress](0039-guide-process-agents-progress.md) |
 | **Repositories** | `reasonr-docs`, `reasonr-docs-ru` (plan 0037); the compiler for `reasonr docs` (§7) |
 
 ---
@@ -227,7 +227,7 @@ Most of it exists: the cheat sheet, `AGENTS.md`, the skills, `reasonr check --fo
 | G3 | Which language is the source | **English, as for the rest**; the Russian follows at once, since the first readers are Russian-speaking | Russian first for the guide: faster for the first readers, but the freshness check runs the other way |
 | G4 | The documentation for agents | **Generated from the guide and the engineering documentation, embedded in the compiler (`reasonr docs`)** | A third hand-written documentation: it would drift from the other two |
 | G5 | Is the pack for agents public | **Yes, inside the open compiler**: it holds the cheat sheet and the recipes, which are about the open language; nothing of the private modules | Private until the documentation is public: then agents outside cannot use it |
-| G6 | A playground in the browser | **Later, with the public site** (D1 of plan 0037): the compiler in WebAssembly, the lesson's exercise checked in the page | Now: the strongest help for a beginner, but a site and hosting before the documentation is public |
+| G6 | A playground in the browser | Later, with the public site (D1 of plan 0037): the compiler in WebAssembly, the lesson's exercise checked in the page | **Decided 2026-12-10: not needed**; the reader runs `reasonr` and `reasonrd` |
 | G7 | Trying it on real readers | **Two or three analysts take parts 0–2 before the rest is written**; where they stop, the lessons change | Write everything, then try |
 
 ## 9. Stages
