@@ -1,8 +1,8 @@
 {
   "name": "reasonr",
   "displayName": "ReasonR",
-  "description": "The ReasonR business logic language: highlighting, diagnostics, formatting, hover, completion and symbol search",
-  "version": "0.1.6",
+  "description": "The ReasonR business logic language: highlighting (the Markdown preview too), diagnostics, formatting, hover, completion and symbol search",
+  "version": "0.1.7",
   "publisher": "tycheg",
   "license": "Apache-2.0",
   "repository": {
@@ -19,7 +19,8 @@
   ],
   "main": "./out/extension.js",
   "activationEvents": [
-    "workspaceContains:**/reasonr.yaml"
+    "workspaceContains:**/reasonr.yaml",
+    "onLanguage:reasonr"
   ],
   "contributes": {
     "languages": [
@@ -41,6 +42,7 @@
         "path": "./syntaxes/reasonr.tmLanguage.json"
       }
     ],
+    "markdown.markdownItPlugins": true,
     "commands": [
       {
         "command": "reasonr.format",
@@ -146,17 +148,17 @@
     "watch": "tsc -watch -p ./",
     "package": "vsce package",
     "vscode:prepublish": "npm run compile",
-    "test": "node test/grammar.test.js"
+    "test": "tsc -p ./ && node test/grammar.test.js && node test/highlight.test.js"
   },
   "dependencies": {
-    "vscode-languageclient": "^12.0.0"
+    "vscode-languageclient": "^12.0.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/vscode": "~1.146.0",
     "typescript": "^7.0.2",
-    "vscode-oniguruma": "^2.0.1",
-    "vscode-textmate": "^9.3.2",
     "@vscode/vsce": "^4.1.1"
   },
   "allowScripts": {

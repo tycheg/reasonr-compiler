@@ -35,8 +35,8 @@
     "declarations": {
       "patterns": [
         {
-          "comment": "entity Order, actor Customer, value Money, enum Status, projection OrderMart, fake Matching, native Earth",
-          "match": "^(entity|actor|value|enum|projection|fake|native)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "comment": "aggregate Order, actor Customer, value Money, enum Status, projection OrderMart, scope Own(me Staff) Order, trait Archivable<Who>, acl Billing, fake Matching, native Earth",
+          "match": "^(aggregate|entity|actor|scope|trait|acl|value|enum|projection|fake|native)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
           "captures": {
             "1": {
               "name": "storage.type.reasonr"
@@ -358,13 +358,21 @@
           "match": "\\b(if|else|for|in|while|break|continue|return|delete|forget|cancel|let)\\b"
         },
         {
-          "comment": "An annotation: @personal, @unique(phoneTaken), @geo.near",
-          "name": "storage.modifier.annotation.reasonr",
-          "match": "@[\\p{L}_][\\p{L}\\p{N}_]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_]*)?"
+          "comment": "An annotation: @personal, @unique(phoneTaken), @geo.near; a color of its own, apart from the keywords",
+          "match": "(@)([\\p{L}_][\\p{L}\\p{N}_]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_]*)?)",
+          "name": "meta.decorator.reasonr",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.decorator.reasonr"
+            },
+            "2": {
+              "name": "entity.name.function.decorator.reasonr"
+            }
+          }
         },
         {
           "name": "keyword.other.reasonr",
-          "match": "\\b(new|desc|all|check|timeout|given|when|then|meanwhile|clock|sequence|binds|children|params|inputs|screens|field|input|auto|back|default|exclude)\\b"
+          "match": "\\b(new|machine|permissions|prepare|desc|all|check|timeout|given|when|then|meanwhile|clock|sequence|binds|children|params|inputs|screens|field|input|auto|back|default|exclude)\\b"
         },
         {
           "name": "variable.language.reasonr",
@@ -372,7 +380,7 @@
         },
         {
           "name": "support.function.builtin.reasonr",
-          "match": "\\b(schedule|round|abs|floor|ceil|min|max)(?=\\s*\\()"
+          "match": "\\b(schedule|fanout|round|abs|floor|ceil|min|max)(?=\\s*\\()"
         },
         {
           "name": "support.type.primitive.reasonr",

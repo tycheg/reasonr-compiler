@@ -3,6 +3,7 @@
 Support for the [ReasonR](https://github.com/tycheg/reasonr-compiler) business logic language (`*.rr` files).
 
 - **Highlighting**: the TextMate grammar works without the server too; with the server, semantic highlighting is added: fields, parameters, events, errors, notifications, public and private commands, personal data.
+- **The Markdown preview**: ```` ```rr ```` blocks are highlighted with the same grammar, in the preview theme's colors; annotations (`@title`, `@personal`) have a color of their own, apart from the keywords.
 - **Diagnostics**: compiler errors and warnings as you type, with notes and declaration places.
 - **Quick fixes**: compiler hints with edits ("add an index" and others).
 - **Formatting**: the same as `reasonr fmt`; the **ReasonR: Format** command or regular document formatting.
@@ -28,7 +29,7 @@ Support for the [ReasonR](https://github.com/tycheg/reasonr-compiler) business l
    cd vscode
    npm install
    npm run package
-   code --install-extension reasonr-0.1.6.vsix
+   code --install-extension reasonr-0.1.7.vsix
    ```
 
    VS Code does not reread a package with the same version until a full restart: after changing the extension, bump `version` in `package.json`.

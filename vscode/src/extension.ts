@@ -1,6 +1,8 @@
 // The VS Code extension for ReasonR: it starts the language server
-// "reasonr lsp" and adds the commands "ReasonR: Format" and "ReasonR: Explain command".
+// "reasonr lsp", adds the commands "ReasonR: Format" and "ReasonR: Explain command",
+// and highlights ```rr blocks in the Markdown preview.
 import * as vscode from "vscode";
+import * as highlight from "./highlight";
 import {
   ExecuteCommandRequest,
   LanguageClient,
@@ -10,7 +12,7 @@ import {
 
 let client: LanguageClient | undefined;
 
-export async function activate(context: vscode.ExtensionContext): Promise<void> {
+export async function activate(context: vscode.ExtensionContext): Promise<{ extendMarkdownIt: typeof highlight.extendMarkdownIt }> {
   context.subscriptions.push(
     vscode.commands.registerCommand("reasonr.format", () =>
       vscode.commands.executeCommand("editor.action.formatDocument"),
@@ -27,7 +29,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
     }),
   );
-  await start(context);
+  await highlight.load(context.extensionPath);
+  // The Markdown preview activates the extension in any workspace; the
+  // server starts where there is a model or once a *.rr file is opened.
+  if ((await vscode.workspace.findFiles("**/reasonr.yaml", "**/node_modules/**", 1)).length > 0) {
+    await start(context);
+  } else {
+    const opened = vscode.workspace.onDidOpenTextDocument(async (doc) => {
+      if (doc.languageId === "reasonr" && !client) {
+        opened.dispose();
+        await start(context);
+      }
+    });
+    context.subscriptions.push(opened);
+  }
+  return { extendMarkdownIt: highlight.extendMarkdownIt };
 }
 
 export function deactivate(): Thenable<void> | undefined {

@@ -45,14 +45,24 @@ function scopeOf(lines, source, prefix, word) {
   return undefined;
 }
 
-// rfcBlocks are the ```rr blocks of the RFC-0001 chapters in dir:
-// ["chapter:line", text].
+// rfcBlocks are the ```rr blocks of the RFC chapters in dir (the
+// documentation's checkout beside the compiler's, if any): ["chapter:line", text].
 function rfcBlocks(dir) {
   const out = [];
+  if (!fs.existsSync(dir)) return out;
   for (const name of fs.readdirSync(dir).filter((n) => n.endsWith(".md")).sort()) {
     out.push(...chapterBlocks(path.join(dir, name), name));
   }
   return out;
+}
+
+// exampleFiles are the *.rr files of the compiler's examples: [name, text].
+function exampleFiles(dir) {
+  return fs
+    .readdirSync(dir, { recursive: true })
+    .filter((n) => n.endsWith(".rr"))
+    .sort()
+    .map((n) => [n, fs.readFileSync(path.join(dir, n), "utf8")]);
 }
 
 function chapterBlocks(file, name) {
@@ -72,8 +82,8 @@ async function main() {
   const grammar = await loadGrammar();
 
   // All examples parse, and statement keywords are not taken for fields.
-  const rfc = path.join(__dirname, "..", "..", "docs", "rfc", "0001-reasonr-language");
-  const blocks = rfcBlocks(rfc);
+  const rfc = path.join(__dirname, "..", "..", "..", "reasonr-docs", "06-specification", "rfc");
+  const blocks = [...rfcBlocks(rfc), ...exampleFiles(path.join(__dirname, "..", "..", "examples"))];
   assert.ok(blocks.length > 0, "no examples");
   for (const [file, text] of blocks) {
     for (const toks of tokenize(grammar, text)) {
@@ -87,7 +97,7 @@ async function main() {
 
   const sample = [
     "## A customer order",
-    "entity Order",
+    "aggregate Order",
     "  id uuid",
     "  status OrderStatus",
     "  @personal phone string?",
@@ -107,6 +117,10 @@ async function main() {
     "",
     "  error alreadyCancelled",
     "",
+    "scope Own(me Staff) Order",
+    "trait Archivable<Who>",
+    "  machine(status, [",
+    "    prepare",
     "fake Matching",
     "",
     "native Earth",
@@ -136,13 +150,19 @@ async function main() {
   // [line start, fragment, scope]
   const expect = [
     ["##", "## A customer order", "comment.line.documentation.reasonr"],
-    ["entity", "entity", "storage.type.reasonr"],
-    ["entity", "Order", "entity.name.type.reasonr"],
+    ["aggregate", "aggregate", "storage.type.reasonr"],
+    ["aggregate", "Order", "entity.name.type.reasonr"],
+    ["scope", "scope", "storage.type.reasonr"],
+    ["scope", "Own", "entity.name.type.reasonr"],
+    ["trait", "trait", "storage.type.reasonr"],
+    ["  machine", "machine", "keyword.other.reasonr"],
+    ["    prepare", "prepare", "keyword.other.reasonr"],
     ["  id", "id", "storage.type.id.reasonr"],
     ["  id", "uuid", "support.type.primitive.reasonr"],
     ["  status", "status", "variable.other.property.reasonr"],
     ["  status", "OrderStatus", "entity.name.type.reasonr"],
-    ["  @personal", "@personal", "storage.modifier.annotation.reasonr"],
+    ["  @personal", "@", "punctuation.definition.decorator.reasonr"],
+    ["  @personal", "personal", "entity.name.function.decorator.reasonr"],
     ["  @personal", "phone", "variable.other.property.reasonr"],
     ["  command(customer)", "Cancel", "entity.name.function.command.public.reasonr"],
     ["  command(customer)", "customer", "variable.other.reasonr"],
@@ -167,8 +187,8 @@ async function main() {
     ["external", "external", "storage.type.reasonr"],
     ["external", "matching", "variable.other.reasonr"],
     ["external", "Payments", "entity.name.type.reasonr"],
-    ["@title", "@title", "storage.modifier.annotation.reasonr"],
-    ["@title", "@language", "storage.modifier.annotation.reasonr"],
+    ["@title", "title", "entity.name.function.decorator.reasonr"],
+    ["@title", "language", "entity.name.function.decorator.reasonr"],
     ["app", "app", "storage.type.reasonr"],
     ["app", "Admin", "entity.name.type.reasonr"],
     ["app", "admin", "variable.other.reasonr"],
