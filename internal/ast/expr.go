@@ -36,6 +36,13 @@ type ParenExpr struct {
 	Rparen source.Pos
 }
 
+// OptionalExpr is x? in a search condition (plan 0041): when the optional
+// value x is none, the condition is dropped before the search.
+type OptionalExpr struct {
+	X        Expr
+	Question source.Pos
+}
+
 // UnaryExpr is -x or not x.
 type UnaryExpr struct {
 	OpPos source.Pos
@@ -149,6 +156,7 @@ type BadExpr struct {
 func (x *BasicLit) Pos() source.Pos     { return x.ValuePos }
 func (x *InterpString) Pos() source.Pos { return x.Quote }
 func (x *ParenExpr) Pos() source.Pos    { return x.Lparen }
+func (x *OptionalExpr) Pos() source.Pos { return x.X.Pos() }
 func (x *UnaryExpr) Pos() source.Pos    { return x.OpPos }
 func (x *BinaryExpr) Pos() source.Pos   { return x.X.Pos() }
 func (x *IsNoneExpr) Pos() source.Pos   { return x.X.Pos() }
@@ -165,6 +173,7 @@ func (x *BadExpr) Pos() source.Pos      { return x.From }
 func (x *BasicLit) End() source.Pos     { return x.ValuePos + source.Pos(len(x.Raw)) }
 func (x *InterpString) End() source.Pos { return x.EndPos }
 func (x *ParenExpr) End() source.Pos    { return x.Rparen + 1 }
+func (x *OptionalExpr) End() source.Pos { return x.Question + 1 }
 func (x *UnaryExpr) End() source.Pos    { return x.X.End() }
 func (x *BinaryExpr) End() source.Pos   { return x.Y.End() }
 func (x *IsNoneExpr) End() source.Pos   { return x.EndPos }
@@ -187,6 +196,7 @@ func (*Ident) exprNode()        {}
 func (*BasicLit) exprNode()     {}
 func (*InterpString) exprNode() {}
 func (*ParenExpr) exprNode()    {}
+func (*OptionalExpr) exprNode() {}
 func (*UnaryExpr) exprNode()    {}
 func (*BinaryExpr) exprNode()   {}
 func (*IsNoneExpr) exprNode()   {}

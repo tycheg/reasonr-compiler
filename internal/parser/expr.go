@@ -151,6 +151,10 @@ func (p *parser) parsePostfix() ast.Expr {
 				p.errorExpected(wantClause) // a search is not called
 			}
 			x = &ast.CallExpr{Fun: x, Args: p.parseArgs()}
+		case token.QUESTION:
+			// x? in a search condition: dropped when x is none (plan 0041).
+			x = &ast.OptionalExpr{X: x, Question: p.tok.Pos}
+			p.next()
 		default:
 			return x
 		}

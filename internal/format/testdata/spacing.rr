@@ -58,9 +58,9 @@ entity Order
   error broken
   notification sent(text string)
 
-  query(admin) All(q PageRequest) page<Order>
+  query(admin) All(q PageRequest, since timestamp?) page<Order>
     return [Order]
-      .where(status == active)
+      .where(status == active&&placedAt>=since ?)
       .sort(desc(placedAt), id)
       .page(q)
       .select(Row(id: id))

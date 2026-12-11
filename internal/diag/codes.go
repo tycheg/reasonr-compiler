@@ -221,6 +221,9 @@ var (
 	E0503 = errorSpec("E0503",
 		"!= is not supported by indexes",
 		"indexes cannot search by 'not equal': list the wanted values with in")
+	E0504 = errorSpec("E0504",
+		"optional value in a search condition",
+		"%s may be none: write %[1]s? to drop the condition when it is none, or compare the field with none to find the records without one")
 	E0505 = errorSpec("E0505",
 		"search without page or limit",
 		"a search returns a page (page) or a bounded list (limit ≤ 100)")
@@ -239,6 +242,12 @@ var (
 	E0512 = errorSpec("E0512",
 		"unique error parameters",
 		"parameter %q of a unique error must be named after the last segment of an index path and have its type")
+	E0513 = errorSpec("E0513",
+		".filter is .where with ?",
+		".filter is gone: write its conditions in .where, with ? after a value that may be none: %s")
+	E0514 = errorSpec("E0514",
+		"misplaced ?",
+		"%s? drops a search condition when %[1]s is none, but %s")
 	E0507 = errorSpec("E0507",
 		"query does not return a value",
 		"a query must return a value or raise an error before return")

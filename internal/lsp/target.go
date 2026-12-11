@@ -488,11 +488,6 @@ func (r *resolver) arg(path []ast.Node, name string) *target {
 				}
 			}
 		}
-	case *ast.SearchExpr:
-		// .filter(city: inCity): a field of the searched record.
-		if d := r.info.Lookup(n.Type.Name); d != nil {
-			return r.member(&types.Record{Owner: d}, name)
-		}
 	case *ast.ThenError, *ast.ThenNotification, *ast.ThenRequest:
 		if md := r.info.Then[n.(ast.ThenItem)]; md != nil {
 			return r.paramByName(md, name)

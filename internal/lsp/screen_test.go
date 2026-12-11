@@ -35,7 +35,7 @@ func TestDefinitionScreenFields(t *testing.T) {
 		{"a column of a bool", uri, text, "      archived\n\n", 6, "Item.Id\n  name string\n  archived"},
 		{"a card's field", uri, text, "    archived\n    Actions", 4, "value ItemDetails\n  itemId Item.Id\n  name string\n  archived"},
 		{"a name in an expression", uri, text, "!archived", 1, "value ItemDetails\n  itemId Item.Id\n  name string\n  archived"},
-		{"a filter's name", modelURI, modelText, "filter(archived: showArchived)", 7, "aggregate Item\n  id uuid\n  name string\n  archived"},
+		{"a field in a where", modelURI, modelText, "where(archived == showArchived?)", 7, "aggregate Item\n  id uuid\n  name string\n  archived"},
 	}
 	for _, tt := range tests {
 		var locs []Location

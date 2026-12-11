@@ -3,6 +3,7 @@ package sema
 import (
 	"github.com/tycheg/reasonr-compiler/internal/ast"
 	"github.com/tycheg/reasonr-compiler/internal/diag"
+	"github.com/tycheg/reasonr-compiler/internal/source"
 	"github.com/tycheg/reasonr-compiler/internal/token"
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
@@ -84,6 +85,8 @@ func (b *body) expr0(x ast.Expr, want types.Type) types.Type {
 		return tString
 	case *ast.ParenExpr:
 		return b.expr(x.X, want)
+	case *ast.OptionalExpr:
+		return b.optionalValue(x, want)
 	case *ast.UnaryExpr:
 		if x.Op == token.NOT {
 			b.cond(x)
@@ -615,7 +618,9 @@ func (b *body) search(x *ast.SearchExpr) types.Type {
 	saved := b.record
 	b.record = d
 	if x.Where != nil {
+		b.where = true
 		b.cond(x.Where)
+		b.where = false
 	}
 	if x.Filter != nil {
 		b.filter(d, x.Filter)
@@ -753,4 +758,24 @@ func typeOfVar(v *Object) types.Type {
 		return nil
 	}
 	return v.Type
+}
+
+// optionalValue checks x? (plan 0041): it stands on an optional value in a
+// search's .where, and its condition is dropped when x is none (E0514); it
+// is the value inside, for the comparison.
+func (b *body) optionalValue(x *ast.OptionalExpr, want types.Type) types.Type {
+	t := b.expr(x.X, nil)
+	if types.IsInvalid(t) {
+		return invalid
+	}
+	q := source.Range{Start: x.Question, End: x.Question + 1}
+	switch {
+	case !b.where:
+		b.c.bag.Add(diag.E0514, rangeOf(x), b.c.quote(x.X), diag.Message{Format: "it stands only in the condition of a search, .where"})
+	case !isOptional(t):
+		b.c.bag.Add(diag.E0514, rangeOf(x), b.c.quote(x.X), diag.Message{Format: "%s is never none", Args: []any{b.c.quote(x.X)}}).
+			Fix(diag.Message{Format: "remove ?"}, diag.Edit{Range: q, NewText: ""})
+		return t
+	}
+	return types.Unwrap(t)
 }

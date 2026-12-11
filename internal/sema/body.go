@@ -50,6 +50,9 @@ type body struct {
 	scopes []map[string]*Object
 	// record holds the fields of the search record: in where, sort and select bare names are its fields.
 	record *types.Decl
+	// where: the conditions of a search's .where are checked, where x?
+	// may stand (plan 0041).
+	where bool
 
 	// flag is the flag of the condition whose branch is being checked
 	// (E1502); flagReads are the flags read since the start of the current

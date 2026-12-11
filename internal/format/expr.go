@@ -27,6 +27,8 @@ func (p *printer) expr(x ast.Expr) doc {
 		return p.raw(x.Pos(), x.End())
 	case *ast.ParenExpr:
 		return listNoComma(p, "(", x.Lparen, []ast.Expr{x.X}, x.Rparen, ")", p.expr)
+	case *ast.OptionalExpr:
+		return cat(p.expr(x.X), text("?"))
 	case *ast.UnaryExpr:
 		if x.Op == token.NOT {
 			return cat(text("!"), p.expr(x.X))

@@ -42,7 +42,7 @@ aggregate Order
   ## A filter takes stored fields: the identifier is none
   query(admin) Picked(orders set<Order.Id>) list<Row>
     return [Order]
-      .filter(id: orders)  # want "E0501"
+      .filter(id: orders)  # want "E0501" "E0513"
       .limit(10)
       .select(Row(orderId: id))
 

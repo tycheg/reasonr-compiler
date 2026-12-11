@@ -1,0 +1,96 @@
+role clerk
+
+enum Status
+  booked
+  cancelled
+
+value Row
+  visitId Visit.Id
+
+## x? in .where (plan 0041): the condition is dropped when x is none.
+aggregate Visit
+  id uuid
+  doctor string?
+  status Status
+  day date
+  startsAt timestamp
+
+  index byDay(day, doctor, status, startsAt)
+  index byDayTime(day, startsAt)
+  index byDayDoctor(day, doctor, startsAt)
+
+  query(clerk) Day(onDay date, ofDoctor string?, withStatuses list<Status>?, since timestamp?, pageReq PageRequest) page<Row>
+    return [Visit]
+      .where(day == onDay && doctor == ofDoctor? && status in withStatuses? && startsAt >= since?)
+      .sort(startsAt)
+      .page(pageReq)
+      .select(Row(visitId: id))
+
+  ## The value may stand on the left
+  query(clerk) Since(onDay date, since timestamp?, pageReq PageRequest) page<Row>
+    return [Visit]
+      .where(day == onDay && since? <= startsAt)
+      .sort(startsAt)
+      .page(pageReq)
+      .select(Row(visitId: id))
+
+  ## Without ?, a value that may be none is a mistake; none itself is not
+  query(clerk) Plain(onDay date, ofDoctor string?, pageReq PageRequest) page<Row>
+    return [Visit]
+      .where(day == onDay && doctor == ofDoctor)  # want "E0504"
+      .sort(startsAt)
+      .page(pageReq)
+      .select(Row(visitId: id))
+
+  query(clerk) NoDoctor(onDay date, pageReq PageRequest) page<Row>
+    return [Visit]
+      .where(day == onDay && doctor == none)
+      .sort(startsAt)
+      .page(pageReq)
+      .select(Row(visitId: id))
+
+  ## ? on a value that is never none, or on the field
+  query(clerk) Never(onDay date, pageReq PageRequest) page<Row>
+    return [Visit]
+      .where(day == onDay?)  # want "E0514"
+      .sort(startsAt)
+      .page(pageReq)
+      .select(Row(visitId: id))
+
+  query(clerk) OnField(ofDoctor string?, pageReq PageRequest) page<Row>
+    return [Visit]
+      .where(doctor? == ofDoctor)  # want "E0514"
+      .sort(startsAt)
+      .page(pageReq)
+      .select(Row(visitId: id))
+
+  ## .filter is gone
+  query(clerk) Old(onDay date, ofDoctor string?, pageReq PageRequest) page<Row>
+    return [Visit]
+      .where(day == onDay)
+      .filter(doctor: ofDoctor)  # want "E0513"
+      .sort(startsAt)
+      .page(pageReq)
+      .select(Row(visitId: id))
+
+  ## ? only in a search's condition
+  query(clerk) Outside(visitId Visit.Id, ofDoctor string?) Row
+    if ofDoctor? == "x"  # want "E0514"
+      return Row(visitId: visitId)
+    return Row(visitId: visitId)
+
+value RoomRow
+  floor int
+
+aggregate Room
+  id uuid
+  floor int
+
+  index byFloor(floor)
+
+  ## The "or none" of other languages has a fix to ?
+  query(clerk) Rooms(onFloor int?) list<RoomRow>
+    return [Room]
+      .where(onFloor == none || floor == onFloor)  # want "E0501"
+      .limit(10)
+      .select(RoomRow(floor: floor))

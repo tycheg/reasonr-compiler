@@ -136,13 +136,13 @@ aggregate Patient
   query(receptionist) Find(text string?, inCity string?, pageReq PageRequest) page<PatientRow>
     return [Patient]
       .where(byName.matches(text))
-      .filter(city: inCity)
+      .where(city == inCity?)
       .sort(name)
       .page(pageReq)
       .select(PatientRow(patientId: id, name: name))
 ```
 
-Limits: `.page` or `.limit(≤ 100)`; `.where` is `&&` of field-against-value; `.filter` skips `none`; W1240 without an index.
+Limits: `.page` or `.limit(≤ 100)`; `.where` is `&&` of field-against-value; `value?` drops a condition whose value is `none` (an empty filter of the screen); W1240 without an index.
 
 ## Forbid duplicates
 

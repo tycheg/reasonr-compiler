@@ -22,7 +22,7 @@ The rules an agent must keep when it writes a ReasonR model, each with its reaso
 ## Reading
 
 12. **A query returns a value object, a `page<V>` or a `list<V>`**, never a record, and has no effects. Every path ends with `return value`, or an error and a bare `return`.
-13. **Every list is bounded**: `.page(pageReq)` or `.limit(n ≤ 100)` (E0505); `.select(…)` comes last; `.where` is `&&` of field-against-value comparisons, no `||`, no field-to-field (use `.filter` with a list, or a projection).
+13. **Every list is bounded**: `.page(pageReq)` or `.limit(n ≤ 100)` (E0505); `.select(…)` comes last; `.where` is `&&` of field-against-value comparisons, no `||`, no field-to-field (use `in` with a list, or a projection); a filter the user may leave empty is `field == value?`.
 14. **A search needs an index**; W1240 names the index to add. Uniqueness is `@unique(error) index`, never check-then-write.
 15. **A query reads only its own type's records**; another type's data comes from that type's query.
 

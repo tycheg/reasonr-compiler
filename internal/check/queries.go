@@ -164,6 +164,7 @@ func search(pass *Pass, owner *types.Decl, s *ast.SearchExpr) *Search {
 		ok = decompose(pass, s.Where, &conds)
 	}
 	if s.Filter != nil {
+		filterIsWhere(pass, s)
 		for _, a := range s.Filter.Args {
 			f := d.Field(a.Name.Name)
 			if f == nil {
@@ -239,7 +240,12 @@ func decompose(pass *Pass, x ast.Expr, out *[]cond) bool {
 			b := decompose(pass, e.Y, out)
 			return a && b
 		case token.OR:
-			pass.Report(diag.E0501, rangeOf(e), textOr)
+			d := pass.Report(diag.E0501, rangeOf(e), textOr)
+			if cond := orNone(pass, e); cond != "" {
+				// value == none || field op value is the optional condition.
+				d.Fix(diag.Message{Format: "drop the condition when the value is none: %s", Args: []any{cond}},
+					diag.Edit{Range: rangeOf(e), NewText: cond})
+			}
 			return false
 		case token.EQ, token.NE, token.LT, token.LE, token.GT, token.GE:
 			return addCond(pass, e, e.X, e.Op, e.Y, out)
@@ -275,6 +281,28 @@ func decompose(pass *Pass, x ast.Expr, out *[]cond) bool {
 var flip = map[token.Kind]token.Kind{token.LT: token.GT, token.LE: token.GE, token.GT: token.LT, token.GE: token.LE}
 
 func addCond(pass *Pass, node, x ast.Expr, op token.Kind, y ast.Expr, out *[]cond) bool {
+	// x? on the value: the condition is dropped when the value is none
+	// (plan 0041); it never stands on the field.
+	optional := false
+	if o, ok := x.(*ast.OptionalExpr); ok {
+		if p, _ := fieldPath(pass.Info, o.X); p == "" {
+			x, y = y, x // the value is on the left: the swap below expects it on the right
+			if f, ok := flip[op]; ok {
+				op = f
+			}
+		}
+	}
+	for _, side := range []ast.Expr{x, y} {
+		if o, ok := side.(*ast.OptionalExpr); ok {
+			if p, _ := fieldPath(pass.Info, o.X); p != "" {
+				pass.Report(diag.E0514, rangeOf(o), p, diag.Message{Format: "it stands on the value, not on the field"})
+				return false
+			}
+		}
+	}
+	if o, ok := y.(*ast.OptionalExpr); ok {
+		optional, y = true, o.X
+	}
 	lp, lroot := fieldPath(pass.Info, x)
 	var rp string
 	if y != nil {
@@ -308,12 +336,39 @@ func addCond(pass *Pass, node, x ast.Expr, op token.Kind, y ast.Expr, out *[]con
 		pass.Report(diag.E0503, rangeOf(node))
 		return false
 	}
+	if y != nil && !optional {
+		if _, maybe := pass.Info.Types[y].(*types.Optional); maybe {
+			pass.Report(diag.E0504, rangeOf(y), exprText(pass, y)).
+				Fix(diag.Message{Format: "drop the condition when it is none: ?"}, diag.Edit{Range: source.Range{Start: y.End(), End: y.End()}, NewText: "?"})
+		}
+	}
 	if lroot != nil && lroot.Personal && op != token.EQ && op != token.IN {
 		pass.Report(diag.E0905, rangeOf(node), lp)
 		return false
 	}
-	*out = append(*out, cond{path: lp, root: lroot, op: op, node: node, value: y})
+	*out = append(*out, cond{path: lp, root: lroot, op: op, node: node, value: y, optional: optional})
 	return true
+}
+
+// filterIsWhere reports .filter (E0513): its conditions go into .where, with
+// ? after a value that may be none; the fix rewrites it so.
+func filterIsWhere(pass *Pass, s *ast.SearchExpr) {
+	var conds []string
+	for _, a := range s.Filter.Args {
+		op, mark := " == ", ""
+		t := pass.Info.Types[a.Value]
+		if _, maybe := t.(*types.Optional); maybe {
+			mark = "?"
+		}
+		switch types.Unwrap(t).(type) {
+		case *types.List, *types.Set:
+			op = " in "
+		}
+		conds = append(conds, a.Name.Name+op+exprText(pass, a.Value)+mark)
+	}
+	where := ".where(" + strings.Join(conds, " && ") + ")"
+	r := source.Range{Start: s.FilterPos, End: s.Filter.Rparen + 1}
+	pass.Report(diag.E0513, r, where).Fix(diag.Message{Format: "write it as %s", Args: []any{where}}, diag.Edit{Range: r, NewText: where})
 }
 
 // fieldPath returns a path through record fields (customer, car.carClass), or "".
@@ -529,5 +584,41 @@ func personalKeys(pass *Pass, d *types.Decl, ix *ast.IndexDecl) {
 		if v := d.Field(k.Path.Elems[0].Name); v != nil && v.Personal && k.Desc() {
 			pass.Report(diag.E0905, rangeOf(k), k.Path.String())
 		}
+	}
+}
+
+// orNone recognizes value == none || field op value (either order) and
+// returns the optional condition it means, "field op value?" (plan 0041);
+// "" otherwise.
+func orNone(pass *Pass, e *ast.BinaryExpr) string {
+	for _, pair := range [][2]ast.Expr{{e.X, e.Y}, {e.Y, e.X}} {
+		none, ok := unparen(pair[0]).(*ast.IsNoneExpr)
+		c, isCmp := unparen(pair[1]).(*ast.BinaryExpr)
+		if !ok || none.Not || !isCmp {
+			continue
+		}
+		v := exprText(pass, none.X)
+		switch c.Op {
+		case token.EQ, token.LT, token.LE, token.GT, token.GE:
+		default:
+			continue
+		}
+		if p, _ := fieldPath(pass.Info, c.X); p != "" && exprText(pass, c.Y) == v {
+			return exprText(pass, c.X) + " " + c.Op.String() + " " + v + "?"
+		}
+		if p, _ := fieldPath(pass.Info, c.Y); p != "" && exprText(pass, c.X) == v {
+			return v + "? " + c.Op.String() + " " + exprText(pass, c.Y)
+		}
+	}
+	return ""
+}
+
+func unparen(x ast.Expr) ast.Expr {
+	for {
+		p, ok := x.(*ast.ParenExpr)
+		if !ok {
+			return x
+		}
+		x = p.X
 	}
 }

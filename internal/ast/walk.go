@@ -603,6 +603,8 @@ func walkChildren(v Visitor, node Node) {
 		}
 	case *ParenExpr:
 		walkExpr(v, n.X)
+	case *OptionalExpr:
+		walkExpr(v, n.X)
 	case *UnaryExpr:
 		walkExpr(v, n.X)
 	case *BinaryExpr:

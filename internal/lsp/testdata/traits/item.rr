@@ -7,9 +7,11 @@ aggregate Item(Archivable<admin>)
 
   index byArchived(archived)
 
+  @mcp("Retires the item.")
   command(admin) Retire()
     [id].Archive()
 
+  @mcp("The items.")
   query(admin) Items() list<ItemRow>
     return [Item]
       .where(archived == false)

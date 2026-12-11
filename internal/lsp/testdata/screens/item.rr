@@ -23,11 +23,11 @@ aggregate Tag
   index byArchived(archived, name)
 
   query(admin) Find(text string?) list<TagRow>
-    return [Tag].filter(archived: false).sort(name).select(TagRow(tagId: id, name: name, archived: archived))
+    return [Tag].where(archived == false).sort(name).select(TagRow(tagId: id, name: name, archived: archived))
 
   query(admin) Tags(pageReq PageRequest) page<TagRow>
     return [Tag]
-      .filter(archived: false)
+      .where(archived == false)
       .sort(name)
       .page(pageReq)
       .select(TagRow(tagId: id, name: name, archived: archived))
@@ -52,7 +52,7 @@ aggregate Item
 
   query(admin) Items(showArchived bool?, pageReq PageRequest) page<ItemRow>
     return [Item]
-      .filter(archived: showArchived)
+      .where(archived == showArchived?)
       .sort(name)
       .page(pageReq)
       .select(ItemRow(itemId: id, name: name, archived: archived))
