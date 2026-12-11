@@ -3,6 +3,7 @@ extend Order
   costCenter string?
 
   ## A corporate customer sets the cost center
+  @mcp("A corporate customer sets the cost center")
   command(customer) SetCostCenter(code string)
     if code.length == 0
       invalidCostCenter()

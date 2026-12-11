@@ -16,8 +16,8 @@ value Money
 entity Order
   id uuid
   status Status
-  @personal phone string?
-  @personal(owner) owner Customer.Id?
+  @sensitive phone string?
+  @sensitive(owner) owner Customer.Id?
   tags list<string>
   prices map<string, Money>
   @was(name) title string

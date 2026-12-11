@@ -130,8 +130,14 @@ func load(t *testing.T, fsys fstest.MapFS) *pipeline.Model {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var ds []*diag.Diagnostic
+	for _, d := range model.Diagnostics {
+		if d.Code() != "W1011" { // these models are not described for agents
+			ds = append(ds, d)
+		}
+	}
 	var b strings.Builder
-	if diag.WriteText(&b, m.FileSet, model.Diagnostics); len(model.Diagnostics) > 0 {
+	if diag.WriteText(&b, m.FileSet, ds); len(ds) > 0 {
 		t.Fatalf("diagnostics:\n%s", b.String())
 	}
 	return model

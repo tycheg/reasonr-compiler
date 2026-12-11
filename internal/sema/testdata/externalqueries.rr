@@ -36,7 +36,7 @@ aggregate Doc
 
 aggregate Patient
   id uuid
-  @personal name string?
+  @sensitive name string?
   note string
 
   @text

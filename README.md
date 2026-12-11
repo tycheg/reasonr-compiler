@@ -49,7 +49,7 @@ reasonr graph --contexts examples/taxi/src                     # the context map
 reasonr extract Dispatch examples/taxi/src                     # what changes if Dispatch becomes a separate process
 reasonr api list examples/taxi/src                             # the external API contract: what is published, versions
 reasonr api openapi --version 2026-11-13 examples/taxi/src     # OpenAPI as the version's clients see it
-reasonr pii examples/taxi/src                                  # the personal data map
+reasonr sensitive examples/taxi/src                            # the sensitive data map
 reasonr feature list examples/taxi/src                         # feature flags and the tests that switch them on
 reasonr build --dump-ui examples/taxi/src                      # the interface program: screens, places, types
 reasonr build --ui-types examples/taxi/src                     # TypeScript props for primitive implementations
@@ -121,15 +121,15 @@ The only Go contract is the module root, package `reasonr` (`TestOnePublicPackag
 | `internal/module`, `internal/project` | Loading a module by project parts (bounded contexts, apps, primitives), extensions; `reasonr.yaml` and modules |
 | `internal/types`, `internal/sema` | Model types and symbols; name and access resolution, type checking of bodies, flow narrowing, bounded contexts |
 | `internal/constant` | Constant expression evaluation: default values |
-| `internal/check` | Model checks: the call graph, indexes and queries, uniqueness, access, personal data, warnings |
+| `internal/check` | Model checks: the call graph, indexes and queries, uniqueness, access, sensitive data, warnings |
 | `internal/ir`, `internal/lower` | A linear typed IR and lowering the checked model into it |
 | `internal/codegen` | IR + schema → bytecode |
-| `internal/schemagen` | The model schema: types, fields, indexes, methods, access, personal data, defaults |
+| `internal/schemagen` | The model schema: types, fields, indexes, methods, access, sensitive data, defaults |
 | `internal/compat`, `internal/apicontract`, `internal/apidoc` | Model version compatibility (`--against`), the external API contract, OpenAPI and MCP descriptions |
 | `internal/impact` | Test impact analysis (`reasonr impact`) |
 | `internal/std` | The standard catalog of UI primitives `ui.rr`, part of every module |
 | `internal/uigen`, `internal/uiview` | The interface program from the model, the automatic UI, TypeScript types (`--ui-types`); screen descriptions and app manifests for platform runtimes |
-| `internal/tools` | `explain`, `graph`, `pii`, `extract` |
+| `internal/tools` | `explain`, `graph`, `sensitive`, `extract` |
 | `internal/lsp` | The language server: its own JSON-RPC layer, a workspace with open documents and a parse cache |
 | `internal/golden`, `internal/wanttest`, `internal/rfcblocks`, `internal/genmodel`, `internal/scale` | Test helpers: golden files, `# want "CODE"` expectations, the cheat sheet's blocks and the example models laid out for the tests, synthetic models and scale measurements |
 | `cmd/reasonr` | The compiler CLI |

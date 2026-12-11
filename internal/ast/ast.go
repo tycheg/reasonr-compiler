@@ -156,13 +156,14 @@ type ParamList struct {
 func (l *ParamList) Pos() source.Pos { return l.Lparen }
 func (l *ParamList) End() source.Pos { return l.Rparen + 1 }
 
-// Param is a parameter: name Type [= value] [personal[(path)]].
+// Param is a parameter: [@sensitive[(path)]] [@was(old)] name Type [= value].
 type Param struct {
 	AnnPos   source.Pos // the first annotation in front of it, or NoPos
 	Name     *Ident
 	Type     TypeExpr
 	Default  Expr      // or nil
 	Personal *Personal // or nil
+	MCP      *MCP      // @mcp("…") for an agent, or nil
 	// Was is the old name of the parameter (cancelReason string was reason):
 	// clients of earlier API versions pass the argument by it
 	// (RFC §31.3.1); nil when none.
@@ -188,11 +189,22 @@ func (p *Param) End() source.Pos {
 	return p.Name.End()
 }
 
-// Personal is the personal or personal(subject) attribute.
+// Personal is the @sensitive or @sensitive(subject) annotation: sensitive
+// data, encrypted with its subject's key. Old is the word @personal of
+// v0.7, which E0907 renames.
 type Personal struct {
 	PersonalPos source.Pos
 	Subject     *Path      // nil: the subject is the entity itself
 	Rparen      source.Pos // NoPos when there is no subject
+	Old         bool
+}
+
+// Word is the annotation's name as written.
+func (p *Personal) Word() string {
+	if p.Old {
+		return "personal"
+	}
+	return "sensitive"
 }
 
 func (p *Personal) Pos() source.Pos { return p.PersonalPos }
@@ -200,8 +212,32 @@ func (p *Personal) End() source.Pos {
 	if p.Rparen.IsValid() {
 		return p.Rparen + 1
 	}
-	return p.PersonalPos + source.Pos(len("personal"))
+	return p.PersonalPos + source.Pos(len(p.Word()))
 }
+
+// MCP is @mcp("…") or @mcp(hidden) (RFC §31.3.2): the description of a
+// public command, query or parameter for an agent, or a public method kept
+// out of an agent's tools. ## stays the documentation for people.
+type MCP struct {
+	At     source.Pos // the "@"
+	Text   *BasicLit  // the description; nil for hidden
+	Hidden *Ident     // the word hidden; nil for a description
+	Rparen source.Pos
+}
+
+func (m *MCP) Pos() source.Pos { return m.At }
+func (m *MCP) End() source.Pos { return m.Rparen + 1 }
+
+// Description is the text of @mcp("…"); "" for hidden.
+func (m *MCP) Description() string {
+	if m == nil || m.Text == nil {
+		return ""
+	}
+	return m.Text.Value
+}
+
+// IsHidden reports @mcp(hidden).
+func (m *MCP) IsHidden() bool { return m != nil && m.Hidden != nil }
 
 // SortKey is an index or sort key: path [desc].
 type SortKey struct {
@@ -275,7 +311,7 @@ func (a *Arg) End() source.Pos { return a.Value.End() }
 
 // Annotation is a mark of a declaration, a member or a parameter: @name or
 // @name(arguments), RFC §6 (plan 0025). The language's own annotations
-// (@personal, @was, @unique, @create, @title, @language, @platforms, @auto,
+// (@sensitive, @was, @unique, @create, @title, @language, @platforms, @auto,
 // @feature) fill the fields of their node and are not kept in Annotations.
 type Annotation struct {
 	At   source.Pos

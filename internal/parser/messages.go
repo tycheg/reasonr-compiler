@@ -30,6 +30,7 @@ var (
 	wantTestItem    = "feature, let, given, when or then"
 	wantMatches     = "'matches'"
 	wantString      = "a string"
+	wantMCP         = "a description for an agent, @mcp(\"…\"), or @mcp(hidden)"
 	wantIDType      = "an id type: new Order.Id"
 	wantStmt        = "a statement"
 )

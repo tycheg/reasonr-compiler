@@ -13,22 +13,25 @@ value ClientProfile
 
 actor Client
   id uuid
-  @personal fullName string?
+  @sensitive fullName string?
 
-  command(self) Join(@personal clientName string)
+  @mcp("The signed-in person becomes a client of the bank under their full name.")
+  command(self) Join(@sensitive clientName string)
     if [id]
       alreadyJoined()
       return
     joined(clientName: clientName)
 
   ## Change the name
-  command(self) Rename(@personal clientName string)
+  @mcp("Change the name")
+  command(self) Rename(@sensitive clientName string)
     if ![id]
       notJoined()
       return
     renamed(clientName: clientName)
 
   ## Delete the client's personal data: the accounts and the transfer history stay
+  @mcp("Delete the client's personal data: the accounts and the transfer history stay")
   command(self, compliance) Forget()
     if ![id]
       notJoined()
@@ -36,10 +39,10 @@ actor Client
     forget(id)
     forgotten()
 
-  event joined(@personal clientName string?)
+  event joined(@sensitive clientName string?)
     fullName = clientName
 
-  event renamed(@personal clientName string?)
+  event renamed(@sensitive clientName string?)
     fullName = clientName
 
   event forgotten()
@@ -47,6 +50,7 @@ actor Client
   error alreadyJoined
   error notJoined
 
+  @mcp("The signed-in client's full name.")
   query(Client) Profile() ClientProfile
     let c = [me]
     if c == none
@@ -65,11 +69,13 @@ aggregate Account
 
   ## Open an account: the bank issues the number, the client learns it from the response
   @create
+  @mcp("Open an account: the bank issues the number, the client learns it from the response")
   command(Client) Open()
     accountCreated(ownerId: me)
     accountOpened(accountId: id)
 
   ## Transfer to another account
+  @mcp("Transfer to another account")
   command(owner) Transfer(target Account.Id, sum decimal, comment string)
     if sum <= 0
       invalidSum(sum: sum)
@@ -99,10 +105,12 @@ aggregate Account
       return
     deposited(amount: amount, source: source)
 
+  @mcp("Freezes the account: no transfers from or to it until it is unfrozen. Ask for the reason.")
   command(compliance, antifraud) Freeze(reason string)
     frozenBy(reason: reason)
 
   ## The allowed overdraft of the account
+  @mcp("The allowed overdraft of the account")
   command(compliance) SetOverdraft(limit decimal)
     if limit < 0
       invalidSum(sum: limit)
@@ -134,12 +142,14 @@ aggregate Account
   error commentTooLong(max int)
   error insufficientFunds(available decimal)
 
+  @mcp("The signed-in client's accounts with their balances, a page at a time.")
   query(Client) MyAccounts(pageReq PageRequest) page<AccountRow>
     return [Account]
       .where(owner == me)
       .page(pageReq)
       .select(AccountRow(accountId: id, balance: balance, frozen: frozen))
 
+  @mcp("One account of the signed-in client: its balance and whether it is frozen.")
   query(Client) Details(accountId Account.Id) AccountRow
     let a = [accountId]
     if a == none || a.owner != me

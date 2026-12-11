@@ -37,25 +37,26 @@ The rules an agent must keep when it writes a ReasonR model, each with its reaso
 
 20. **Access is in the parentheses**: roles, actor types (`me`), `self`, a field holding the actor. Never check the caller by hand.
 21. **"Only their own" is a `scope`**, not a condition repeated in queries.
-22. **Personal data is `@personal` on the field and on every parameter it travels through**, always optional; it flows only to personal places (E0901).
+22. **Sensitive data (personal data, tokens, secrets) is `@sensitive` on the field and on every parameter it travels through**, always optional; it flows only to sensitive places (E0901).
 23. **Money is `decimal`**, never `float`; no implicit conversions: `decimal(x)`, `int(x)`, `string(x)`.
 24. **A value object is checked when made**: put its invariants in `check(…)`.
+25. **Every public command and query an agent may call has `@mcp("…")`**: when to call it and what to ask first; `@mcp(hidden)` for one agents must not call (W1011).
 
 ## Structure and change
 
-25. **A bounded context sees another only in its ACL** (E1407): reactions `on Other.Type.event`, `actor X = Other.Actor`, ACL queries; translate identifiers, values and enums there.
-26. **A customer's difference is an extension**: `extend`, replaced `rule`s, `on` reactions, `exclude(test:, reason:)` for a base test it breaks on purpose. Never a copy of the model.
-27. **Unfinished work goes behind a `feature` flag**; old tests stay unchanged, new behavior gets `@feature(flag)` tests.
-28. **A released API keeps its names**: rename with `@was(old)`, give a new parameter a default, retire with `reasonr api deprecate`.
-29. **An event's parameters are never removed or retyped**; a new parameter has a default; a new meaning is a new event.
+26. **A bounded context sees another only in its ACL** (E1407): reactions `on Other.Type.event`, `actor X = Other.Actor`, ACL queries; translate identifiers, values and enums there.
+27. **A customer's difference is an extension**: `extend`, replaced `rule`s, `on` reactions, `exclude(test:, reason:)` for a base test it breaks on purpose. Never a copy of the model.
+28. **Unfinished work goes behind a `feature` flag**; old tests stay unchanged, new behavior gets `@feature(flag)` tests.
+29. **A released API keeps its names**: rename with `@was(old)`, give a new parameter a default, retire with `reasonr api deprecate`.
+30. **An event's parameters are never removed or retyped**; a new parameter has a default; a new meaning is a new event.
 
 ## Tests
 
-30. **Write the acceptance tests first and keep them unchanged** unless the requirement changed: they are the contract the person approved.
-31. **A test uses only public commands and queries**, `.as(role or actor)`; errors are exact, notifications and requests are "contains"; `clock(±d)` moves time; fakes are set up without `.as`.
-32. **Every new command, event, error, transition and screen place is covered by a test**, or the error is an `@invariant` with its `##` saying which invariant.
+31. **Write the acceptance tests first and keep them unchanged** unless the requirement changed: they are the contract the person approved.
+32. **A test uses only public commands and queries**, `.as(role or actor)`; errors are exact, notifications and requests are "contains"; `clock(±d)` moves time; fakes are set up without `.as`.
+33. **Every new command, event, error, transition and screen place is covered by a test**, or the error is an `@invariant` with its `##` saying which invariant.
 
 ## Screens
 
-33. **A screen is primitives, bindings, labels, `visible:` and transitions**; no styles, loops or expressions. A block the catalog lacks is a declared `primitive`, ordered from the UI developers.
-34. **Arguments bind by name**: name a query's value fields like the command's parameters so a form fills itself; an identifier input needs a `default(Type.Id, EntityPicker(…))`.
+34. **A screen is primitives, bindings, labels, `visible:` and transitions**; no styles, loops or expressions. A block the catalog lacks is a declared `primitive`, ordered from the UI developers.
+35. **Arguments bind by name**: name a query's value fields like the command's parameters so a form fills itself; an identifier input needs a `default(Type.Id, EntityPicker(…))`.

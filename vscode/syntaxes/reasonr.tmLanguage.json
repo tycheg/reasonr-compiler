@@ -358,7 +358,7 @@
           "match": "\\b(if|else|for|in|while|break|continue|return|delete|forget|cancel|let)\\b"
         },
         {
-          "comment": "An annotation: @personal, @unique(phoneTaken), @geo.near; a color of its own, apart from the keywords",
+          "comment": "An annotation: @sensitive, @unique(phoneTaken), @geo.near; a color of its own, apart from the keywords",
           "match": "(@)([\\p{L}_][\\p{L}\\p{N}_]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_]*)?)",
           "name": "meta.decorator.reasonr",
           "captures": {

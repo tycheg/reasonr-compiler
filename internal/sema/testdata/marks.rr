@@ -34,3 +34,14 @@ aggregate Unit
 
   @near(radius: 5m, width: 3)  # want "E1291"
   index byCell4(cell)
+
+## @personal of v0.7 is @sensitive: an error with the edit to the new name.
+actor Visitor
+  id uuid
+  @personal phone string?  # want "E0907"
+
+  command(self) Call(@personal(id) number string)  # want "E0907"
+    called(number: number)
+
+  event called(@sensitive number string?)
+    phone = number

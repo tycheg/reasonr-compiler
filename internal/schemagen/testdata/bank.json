@@ -89,7 +89,8 @@
                 "kind": "string"
               }
             }
-          ]
+          ],
+          "mcp": "Freezes the account: no transfers from or to it until it is unfrozen. Ask for the reason."
         },
         {
           "ref": 1,
@@ -103,6 +104,7 @@
             }
           ],
           "doc": "Open an account: the bank issues the number, the client learns it from the response",
+          "mcp": "Open an account: the bank issues the number, the client learns it from the response",
           "create": true
         },
         {
@@ -125,7 +127,8 @@
               }
             }
           ],
-          "doc": "The allowed overdraft of the account"
+          "doc": "The allowed overdraft of the account",
+          "mcp": "The allowed overdraft of the account"
         },
         {
           "ref": 3,
@@ -164,7 +167,8 @@
               }
             }
           ],
-          "doc": "Transfer to another account"
+          "doc": "Transfer to another account",
+          "mcp": "Transfer to another account"
         },
         {
           "ref": 4,
@@ -419,6 +423,7 @@
             "kind": "record",
             "ref": 3
           },
+          "mcp": "One account of the signed-in client: its balance and whether it is frozen.",
           "reads": [
             "Accounts.Account"
           ]
@@ -450,6 +455,7 @@
               "ref": 3
             }
           },
+          "mcp": "The signed-in client's accounts with their balances, a page at a time.",
           "reads": [
             "Accounts.Account"
           ]
@@ -493,6 +499,7 @@
             }
           ],
           "doc": "Delete the client's personal data: the accounts and the transfer history stay",
+          "mcp": "Delete the client's personal data: the accounts and the transfer history stay",
           "destructive": true
         },
         {
@@ -516,7 +523,8 @@
                 "subjectType": 2
               }
             }
-          ]
+          ],
+          "mcp": "The signed-in person becomes a client of the bank under their full name."
         },
         {
           "ref": 2,
@@ -540,7 +548,8 @@
               }
             }
           ],
-          "doc": "Change the name"
+          "doc": "Change the name",
+          "mcp": "Change the name"
         },
         {
           "ref": 3,
@@ -608,6 +617,7 @@
             "kind": "record",
             "ref": 4
           },
+          "mcp": "The signed-in client's full name.",
           "reads": [
             "Accounts.Client"
           ]

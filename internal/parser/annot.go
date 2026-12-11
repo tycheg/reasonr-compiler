@@ -101,7 +101,7 @@ func (a *annotations) take(name string) *ast.Annotation {
 // E0023, never the semantic marks of a type or an index.
 var language = map[string]bool{
 	"auto": true, "cache": true, "configurable": true, "create": true, "default": true, "feature": true, "invariant": true, "language": true,
-	"personal": true, "platforms": true, "sorts": true, "text": true, "title": true, "unique": true, "was": true, "when": true,
+	"mcp": true, "personal": true, "platforms": true, "sensitive": true, "sorts": true, "text": true, "title": true, "unique": true, "was": true, "when": true,
 }
 
 // rest removes and returns the annotations no rule took that are not the
@@ -166,12 +166,17 @@ func (p *parser) annIdent(ann *ast.Annotation, i int) *ast.Ident {
 	return &ast.Ident{NamePos: end}
 }
 
-// personalOf turns @personal or @personal(subject) into the node.
-func (p *parser) personalOf(ann *ast.Annotation) *ast.Personal {
+// sensitiveOf takes @sensitive or @sensitive(subject) and turns it into the
+// node; @personal, its name of v0.7, is taken too and marked Old (E0907).
+func (p *parser) sensitiveOf(anns *annotations) *ast.Personal {
+	ann, old := anns.take("sensitive"), false
+	if ann == nil {
+		ann, old = anns.take("personal"), true
+	}
 	if ann == nil {
 		return nil
 	}
-	pers := &ast.Personal{PersonalPos: ann.Name.Pos()}
+	pers := &ast.Personal{PersonalPos: ann.Name.Pos(), Old: old}
 	if x := annArg(ann, 0); x != nil {
 		pers.Subject = exprPath(x)
 		if pers.Subject == nil {
@@ -180,6 +185,31 @@ func (p *parser) personalOf(ann *ast.Annotation) *ast.Personal {
 		pers.Rparen = ann.Args.Rparen
 	}
 	return pers
+}
+
+// mcpOf takes @mcp("…") or @mcp(hidden); any other argument is E0012.
+func (p *parser) mcpOf(anns *annotations) *ast.MCP {
+	ann := anns.take("mcp")
+	if ann == nil {
+		return nil
+	}
+	m := &ast.MCP{At: ann.Pos(), Rparen: ann.End() - 1}
+	if annArgs(ann) == 1 {
+		switch x := annArg(ann, 0).(type) {
+		case *ast.BasicLit:
+			if x.Kind == token.STRING {
+				m.Text = x
+				return m
+			}
+		case *ast.Ident:
+			if x.Name == "hidden" {
+				m.Hidden = x
+				return m
+			}
+		}
+	}
+	p.error(source.Range{Start: ann.Pos(), End: ann.End()}, diag.E0012, wantMCP, "@mcp")
+	return nil
 }
 
 // exprPath turns a name or a chain of selectors into a path, or nil.

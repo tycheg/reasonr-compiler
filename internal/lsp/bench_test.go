@@ -67,7 +67,7 @@ value RowN
 
 actor CustomerN
   id uuid
-  @personal phone string?
+  @sensitive phone string?
   spent decimal
 
   command charge(sum decimal)

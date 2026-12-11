@@ -330,11 +330,11 @@ var (
 		"unreachable code",
 		"code after %s is never executed")
 	W1020 = warningSpec("W1020",
-		"forget without personal data",
-		"%s has no personal data: forget removes nothing")
+		"forget without sensitive data",
+		"%s has no sensitive data: forget removes nothing")
 	W1021 = warningSpec("W1021",
-		"non-personal parameter with personal data",
-		"parameter %q flows into personal %q: mark it personal so the engine does not log it")
+		"non-sensitive parameter with sensitive data",
+		"parameter %q flows into sensitive %q: mark it @sensitive so the engine does not log it")
 	W1003 = warningSpec("W1003",
 		"while without an exit",
 		"the while loop changes no condition variables and has no break or return: it may never end")
@@ -350,6 +350,9 @@ var (
 	W1010 = warningSpec("W1010",
 		"public command without access",
 		"command %q is available to any authenticated user: is that intended? Declare access in parentheses")
+	W1011 = warningSpec("W1011",
+		"public methods without a description for agents",
+		"%s: no @mcp description on %s, so an agent sees only the names: describe each with @mcp(\"…\"), or keep it from agents with @mcp(hidden)")
 	W1030 = warningSpec("W1030",
 		"external system cannot answer",
 		"external system %s answers with role %s, but no public command is available to that role")
@@ -386,26 +389,29 @@ var (
 		"%q is a field: field-based access is only allowed for commands")
 )
 
-// E09xx — personal data.
+// E09xx — sensitive data.
 var (
 	E0901 = errorSpec("E0901",
-		"personal data leak",
-		"personal data (%s) flows into non-personal %q: mark it personal")
+		"sensitive data leak",
+		"sensitive data (%s) flows into non-sensitive %q: mark it @sensitive")
 	E0902 = errorSpec("E0902",
-		"different personal data subject",
+		"different sensitive data subject",
 		"%q holds data of subject %s, but data of %s flows here")
 	E0903 = errorSpec("E0903",
-		"personal data into a non-personal command parameter",
-		"parameter %q of command %s receives personal data: mark it personal")
+		"sensitive data into a non-sensitive command parameter",
+		"parameter %q of command %s receives sensitive data: mark it @sensitive")
 	E0904 = errorSpec("E0904",
-		"personal value is not optional",
-		"%q is personal data and reads as none after forget: the type must be %s?")
+		"sensitive value is not optional",
+		"%q is sensitive data and reads as none after forget: the type must be %s?")
 	E0905 = errorSpec("E0905",
-		"personal field in an index",
-		"an index searches the personal field %q by equality only (== and in), without sorting or desc")
+		"sensitive field in an index",
+		"an index searches the sensitive field %q by equality only (== and in), without sorting or desc")
 	E0906 = errorSpec("E0906",
-		"personal projection field without its subject",
-		"%q is a personal field of projection %s with subject %q: pass %q too, otherwise the engine does not know whose key encrypts it")
+		"sensitive projection field without its subject",
+		"%q is a sensitive field of projection %s with subject %q: pass %q too, otherwise the engine does not know whose key encrypts it")
+	E0907 = errorSpec("E0907",
+		"@personal is @sensitive",
+		"@personal is now @sensitive: the same encryption with the subject's key, for any sensitive data (personal data, tokens, secrets)")
 )
 
 // E10xx — module and extensions.
@@ -494,8 +500,8 @@ var (
 		"external query outside a query",
 		"%s is an external query, called in %s: an external system is called from queries, layouts and prepare, never from a unit of work")
 	E1241 = errorSpec("E1241",
-		"personal field in a text index",
-		"field %s is personal: it is searched only by blind equality, so it is not in a text index")
+		"sensitive field in a text index",
+		"field %s is sensitive: it is searched only by blind equality, so it is not in a text index")
 	E1231 = errorSpec("E1231",
 		"invalid prepare",
 		"%s")

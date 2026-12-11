@@ -8,8 +8,9 @@ import (
 )
 
 // Tool builds an MCP tool description (RFC §31.3.2) for a public
-// command or query: the name "Ordering.Order.Cancel", the description from
-// ##, JSON Schemas of the input (arguments, plus the target id for a
+// command or query: the name "Ordering.Order.Cancel", the title from the
+// first line of ##, the description from @mcp (and each parameter's from
+// its @mcp), JSON Schemas of the input (arguments, plus the target id for a
 // command other than a creation command) and the output, annotations. The
 // schemas are self-contained: types go to $defs.
 func Tool(sc *model.Schema, ti *model.TypeInfo, mi *model.MethodInfo) Obj {
@@ -35,6 +36,9 @@ func Tool(sc *model.Schema, ti *model.TypeInfo, mi *model.MethodInfo) Obj {
 			continue
 		}
 		props[p.Name] = g.schema(p.Type)
+		if p.MCP != "" {
+			props[p.Name] = obj{"description": p.MCP, "allOf": []any{props[p.Name]}}
+		}
 		if !p.Type.Optional && p.Default == nil {
 			required = append(required, p.Name)
 		}
@@ -54,13 +58,17 @@ func Tool(sc *model.Schema, ti *model.TypeInfo, mi *model.MethodInfo) Obj {
 			"errors":        obj{"type": "array", "items": obj{"type": "object"}},
 		}}
 	}
-	desc := mi.Doc
+	name := map[model.MethodKind]string{model.MethodCommand: "Command ", model.MethodQuery: "Query "}[mi.Kind] + ti.Name + "." + mi.Name
+	title, desc := strings.SplitN(mi.Doc, "\n", 2)[0], mi.MCP
+	if title == "" {
+		title = name
+	}
 	if desc == "" {
-		desc = map[model.MethodKind]string{model.MethodCommand: "Command ", model.MethodQuery: "Query "}[mi.Kind] + ti.Name + "." + mi.Name
+		desc = name
 	}
 	tool := obj{
 		"name":         ti.Name + "." + mi.Name,
-		"title":        strings.SplitN(desc, "\n", 2)[0],
+		"title":        title,
 		"description":  desc,
 		"inputSchema":  g.defs(input),
 		"outputSchema": g.defs(output),

@@ -469,7 +469,7 @@ func (p *parser) parseField(doc *ast.CommentGroup, anns *annotations) *ast.Field
 		m.Default = p.parseExpr()
 	}
 	p.oldMarks()
-	m.Personal = p.personalOf(anns.take("personal"))
+	m.Personal = p.sensitiveOf(anns)
 	if w := anns.take("was"); w != nil {
 		m.WasPos = w.Name.Pos()
 		m.Was = p.annIdent(w, 0)
@@ -539,6 +539,7 @@ func (p *parser) parseCommand(doc *ast.CommentGroup, anns *annotations) *ast.Com
 	}
 	m.When = anns.take("when")
 	m.Title = p.memberTitle(anns)
+	m.MCP = p.mcpOf(anns)
 	if p.atWord("create") && p.peek(1).Kind == token.IDENT {
 		p.error(p.tokRange(), diag.E0022, "command create", "@create above the command")
 		p.next()
@@ -569,7 +570,7 @@ func (p *parser) parseEvent(doc *ast.CommentGroup) *ast.EventDecl {
 }
 
 func (p *parser) parseQuery(doc *ast.CommentGroup, anns *annotations) *ast.QueryDecl {
-	m := &ast.QueryDecl{AnnPos: anns.pos(), Doc: doc, Query: p.tok.Pos, Sorts: anns.take("sorts")}
+	m := &ast.QueryDecl{AnnPos: anns.pos(), Doc: doc, Query: p.tok.Pos, Sorts: anns.take("sorts"), MCP: p.mcpOf(anns)}
 	p.next()
 	m.Access = p.parseAccess()
 	m.Name = p.parseIdent()

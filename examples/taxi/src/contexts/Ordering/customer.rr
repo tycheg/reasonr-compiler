@@ -2,7 +2,7 @@
 
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
   blocked bool
   activeOrder Order.Id?
   homeAddress string?
@@ -11,7 +11,8 @@ actor Customer
   index byPhone(phone)
 
   ## Sign up
-  command(self) SignUp(@personal phoneNumber string)
+  @mcp("Sign up")
+  command(self) SignUp(@sensitive phoneNumber string)
     if [id]
       alreadyRegistered()
       return
@@ -19,18 +20,21 @@ actor Customer
 
   ## Become a customer through a Keycloak account: an Auth user is a
   ## customer with the same identifier (auth.acl.rr)
-  command(self) Join(@personal phoneNumber string)
+  @mcp("Become a customer through a Keycloak account: an Auth user is a customer with the same identifier (auth.acl.rr)")
+  command(self) Join(@sensitive phoneNumber string)
     if [id]
       alreadyRegistered()
       return
     joined(phoneNumber: phoneNumber)
 
   ## Home address, filled into new orders
+  @mcp("Home address, filled into new orders")
   command(self) SetHome(address string)
     homeSet(address: address)
 
   ## Order a taxi. The client generates the order identifier; staff may
   ## also place an order for a customer.
+  @mcp("Order a taxi. The client generates the order identifier; staff may also place an order for a customer.")
   command(self, admin, support) OrderTaxi(orderId Order.Id, orderRoute Route, requestedClass CarClass)
     if ![id]
       notRegistered()
@@ -44,6 +48,7 @@ actor Customer
     [orderId].place(customerId: id, orderRoute: orderRoute, requestedClass: requestedClass)
 
   ## Delete personal data
+  @mcp("Delete personal data")
   command(self, support) Forget()
     if activeOrder != none
       hasActiveOrder()
@@ -58,10 +63,10 @@ actor Customer
   command orderUnpaid(orderId Order.Id)
     blockedForDebt(orderId: orderId)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 
-  event joined(@personal phoneNumber string?)
+  event joined(@sensitive phoneNumber string?)
     phone = phoneNumber
 
   event homeSet(address string)
@@ -86,6 +91,7 @@ actor Customer
   error hasActiveOrder
   error phoneTaken
 
+  @mcp("The signed-in customer's phone and whether they are blocked.")
   query(Customer) Profile() CustomerProfile
     let c = [me]
     if c == none
@@ -93,6 +99,7 @@ actor Customer
       return
     return CustomerProfile(phone: c.phone, blocked: c.blocked)
 
+  @mcp("The signed-in customer's home address, if they set one.")
   query(Customer) Home() HomeAddress
     let c = [me]
     if c == none
@@ -100,7 +107,8 @@ actor Customer
     return HomeAddress(address: c.homeAddress)
 
   ## Find a customer by phone
-  query(admin, support) FindByPhone(@personal phoneNumber string) list<CustomerRow>
+  @mcp("Find a customer by phone")
+  query(admin, support) FindByPhone(@sensitive phoneNumber string) list<CustomerRow>
     return [Customer]
       .where(phone == phoneNumber)
       .limit(10)

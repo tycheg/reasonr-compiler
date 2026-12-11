@@ -2,7 +2,7 @@
   "name": "reasonr",
   "displayName": "ReasonR",
   "description": "The ReasonR business logic language: highlighting (the Markdown preview too), diagnostics, formatting, hover, completion and symbol search",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "publisher": "tycheg",
   "license": "Apache-2.0",
   "repository": {
@@ -116,8 +116,8 @@
         "description": "A private command or query"
       },
       {
-        "id": "personal",
-        "description": "Personal data"
+        "id": "sensitive",
+        "description": "Sensitive data: personal data, tokens, secrets"
       }
     ],
     "semanticTokenScopes": [
@@ -133,8 +133,8 @@
           "method.public": [
             "entity.name.function.command.public.reasonr"
           ],
-          "property.personal": [
-            "variable.other.property.personal.reasonr"
+          "property.sensitive": [
+            "variable.other.property.sensitive.reasonr"
           ],
           "feature": [
             "variable.other.constant.feature.reasonr"

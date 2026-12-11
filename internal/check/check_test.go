@@ -3,6 +3,7 @@ package check
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -40,6 +41,9 @@ func TestAnalyzers(t *testing.T) {
 			info, d := sema.Check(p)
 			diags = append(diags, d...)
 			diags = append(diags, Run(p, info, All)...)
+			if filepath.Base(path) != "agents.rr" { // only it is described for agents
+				diags = slices.DeleteFunc(diags, func(d *diag.Diagnostic) bool { return d.Code() == "W1011" })
+			}
 			wanttest.Check(t, fset, m.Base[0].Src, diags)
 		})
 	}

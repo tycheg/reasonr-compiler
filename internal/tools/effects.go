@@ -1,6 +1,6 @@
 // Package tools holds tools over a checked model: method description
 // (reasonr explain), the command and event diagram (reasonr graph), the
-// personal data map (reasonr pii). Plan: §16.
+// sensitive data map (reasonr sensitive). Plan: §16.
 package tools
 
 import (

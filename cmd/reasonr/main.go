@@ -28,7 +28,7 @@ const usage = `Usage:
   reasonr explain [--extension name] Type[.method] [path]
   reasonr graph [--extension name] [--entity Type | --app App | --contexts] [--format mermaid|dot] [path]
   reasonr states [Type] [path]   the state machines as Mermaid diagrams
-  reasonr pii [--extension name] [--format text|json] [path]
+  reasonr sensitive [--extension name] [--format text|json] [path]
   reasonr extract Context [path]
   reasonr api publish|unpublish Method... [path]
   reasonr api release [--date YYYY-MM-DD] [path]
@@ -77,9 +77,9 @@ if the IR functions and types reachable from it include changed ones; it is an e
 if the change introduces a feature flag and changes an old test.
 extract analyzes extracting a bounded context into a separate process: ACL reactions across
 its border become separate units of work, and errors of their commands no longer
-cancel the source command. pii prints the personal data map:
-fields and parameters by subject, where the values go, where the subject
-is forgotten.
+cancel the source command. sensitive prints the sensitive data map (@sensitive:
+personal data, tokens, secrets): fields and parameters by subject, where the
+values go, where the subject is forgotten.
 
 feature list lists the source feature flags: the date introduced, the age,
 the description, the place, how many places read the flag and which tests turn it on.
@@ -157,8 +157,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return apiCmd(args[1:], stdout, stderr)
 	case "impact":
 		return impactCmd(args[1:], stdout, stderr)
+	case "sensitive":
+		return sensitiveCmd(args[1:], stdout, stderr)
 	case "pii":
-		return piiCmd(args[1:], stdout, stderr)
+		fmt.Fprintln(stderr, "reasonr: pii is now reasonr sensitive")
+		return 2
 	case "feature":
 		return featureCmd(args[1:], stdout, stderr)
 	case "diag":

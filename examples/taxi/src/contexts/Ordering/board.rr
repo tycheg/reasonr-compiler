@@ -10,7 +10,11 @@ projection OrderMart
 
   index byStatus(status, placedAt)
 
-  query(dispatcher) Board(wanted OrderStatus, pageReq PageRequest) page<BoardRow>
+  @mcp("The dispatcher's board: orders in the wanted status, oldest first, a page at a time.")
+  query(dispatcher) Board(
+    @mcp("Which orders to show, e.g. placed") wanted OrderStatus,
+    pageReq PageRequest,
+  ) page<BoardRow>
     return [OrderMart]
       .where(status == wanted)
       .sort(placedAt)

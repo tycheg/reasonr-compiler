@@ -2,12 +2,12 @@
 
 Support for the [ReasonR](https://github.com/tycheg/reasonr-compiler) business logic language (`*.rr` files).
 
-- **Highlighting**: the TextMate grammar works without the server too; with the server, semantic highlighting is added: fields, parameters, events, errors, notifications, public and private commands, personal data.
-- **The Markdown preview**: ```` ```rr ```` blocks are highlighted with the same grammar, in the preview theme's colors; annotations (`@title`, `@personal`) have a color of their own, apart from the keywords.
+- **Highlighting**: the TextMate grammar works without the server too; with the server, semantic highlighting is added: fields, parameters, events, errors, notifications, public and private commands, sensitive data.
+- **The Markdown preview**: ```` ```rr ```` blocks are highlighted with the same grammar, in the preview theme's colors; annotations (`@title`, `@sensitive`) have a color of their own, apart from the keywords.
 - **Diagnostics**: compiler errors and warnings as you type, with notes and declaration places.
 - **Quick fixes**: compiler hints with edits ("add an index" and others).
 - **Formatting**: the same as `reasonr fmt`; the **ReasonR: Format** command or regular document formatting.
-- **Hover**: the type, the signature, the `##` documentation, the personal data subject.
+- **Hover**: the type, the signature, the `##` documentation, the subject of sensitive data.
 - **Go to definition and find references**, extensions included.
 - **Go to a symbol in the workspace** (Cmd+T, Ctrl+T on Windows and Linux): types, their fields, commands, queries, events and errors, external systems, roles, screens, apps and primitives of every `*.rr` file under the workspace folders, by part of the name (`RateRo` finds `RateRow`). The extension starts with a workspace that has a `reasonr.yaml`.
 - **Completion**: members after `.` and `?.`, argument names, enum values, fields in `where` (index fields first), keywords for the place.

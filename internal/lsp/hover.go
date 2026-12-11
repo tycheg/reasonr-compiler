@@ -16,8 +16,8 @@ var (
 	lblFieldOf     = "field of %s"
 	lblLocal       = "variable"
 	lblBuiltin     = "built-in"
-	lblPersonal    = "Personal data of %s"
-	lblPersonalAny = "Personal data of any subject"
+	lblPersonal    = "Sensitive data of %s"
+	lblPersonalAny = "Sensitive data of any subject"
 	lblFeature     = "feature flag, created %s: rollout — reasonrd feature list"
 )
 

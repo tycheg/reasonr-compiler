@@ -9,7 +9,7 @@ type IDDecl struct {
 	Type TypeExpr
 }
 
-// FieldDecl is a field: name Type [= value] [personal[(subject)]] [was oldName].
+// FieldDecl is a field: name Type [= value] [@sensitive[(subject)]] [@was(oldName)].
 type FieldDecl struct {
 	AnnPos   source.Pos // the first annotation in front of it, or NoPos
 	Doc      *CommentGroup
@@ -62,6 +62,7 @@ type CommandDecl struct {
 	// Title is @title("…"): the call as people read it, its parameters in
 	// braces; a *BasicLit or an *InterpString, nil when none.
 	Title  Expr
+	MCP    *MCP // @mcp("…") or @mcp(hidden), or nil
 	Params *ParamList
 	Body   *Block
 }
@@ -108,6 +109,7 @@ type QueryDecl struct {
 	Params *ParamList
 	Result TypeExpr
 	Was    *Ident // the old name for clients of earlier API versions; nil when none
+	MCP    *MCP   // @mcp("…") or @mcp(hidden), or nil
 	Body   *Block
 	// ScopeActor is set on the query a scope lowers to (plan 0029): me is
 	// an identifier of this actor type; nil for other queries.

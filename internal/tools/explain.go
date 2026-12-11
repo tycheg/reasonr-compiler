@@ -34,7 +34,7 @@ var (
 	lblFields     = "Fields"
 	lblIndexes    = "Indexes"
 	lblMembers    = "Members"
-	lblPersonal   = "personal"
+	lblPersonal   = "sensitive"
 	lblUsedIn     = "Used in"
 	lblAnswersAs  = "Answers with role %s"
 	lblFake       = "Fake in tests"

@@ -227,6 +227,37 @@ aggregate Order
     return
 ```
 
+## W1011
+
+An agent connected over MCP calls the public commands and queries as tools, and it reads a tool's description to know when to call it and what to pass (RFC §31.3.2). @mcp("…") writes that description, and @mcp("…") in front of a parameter describes the parameter; ## stays the documentation for people. Without @mcp the agent sees only the names. A method an agent should not call, such as an admin's bulk action, is kept from it with @mcp(hidden). The warning comes once per type, and its fix copies the ## text of each method into @mcp as a start. Methods only external systems may call are not counted.
+
+```rr
+role receptionist
+
+aggregate Appointment
+  id uuid
+
+  ## A visit is moved
+  command(receptionist) Move(visitAt timestamp)
+    moved(at: visitAt)
+
+  event moved(at timestamp)
+```
+
+```rr
+role receptionist
+
+aggregate Appointment
+  id uuid
+
+  ## A visit is moved
+  @mcp("Moves a visit to another time. Ask the patient which time suits them.")
+  command(receptionist) Move(@mcp("The new time, the clinic's local time") visitAt timestamp)
+    moved(at: visitAt)
+
+  event moved(at timestamp)
+```
+
 ## W1030
 
 An external system answers by calling a public command with its role (RFC §18). If no public command of the model is available to that role, the system's answer always gets forbidden. Add the role to the access list of the answer command.
@@ -268,7 +299,7 @@ aggregate Order
 
 ## W1020
 
-forget destroys a subject's personal data keys, but this entity has no personal data — forget erases nothing. Check that this is the right subject and that its fields are marked personal.
+forget destroys a subject's sensitive data keys, but this entity has no sensitive data — forget erases nothing. Check that this is the right subject and that its fields are marked @sensitive.
 
 ```rr
 actor Customer
@@ -282,7 +313,7 @@ actor Customer
 ```rr
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   command(self) Forget()
     forget(id)
@@ -290,29 +321,29 @@ actor Customer
 
 ## W1021
 
-A non-personal command parameter flows into a personal place. The value is encrypted in storage, but as a command argument it stays in engine logs. Mark the parameter personal.
+A command parameter that is not sensitive flows into a sensitive place. The value is encrypted in storage, but as a command argument it stays in engine logs. Mark the parameter @sensitive.
 
 ```rr
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   command(self) SignUp(phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 ```
 
 ```rr
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(self) SignUp(@personal phoneNumber string)
+  command(self) SignUp(@sensitive phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 ```
 

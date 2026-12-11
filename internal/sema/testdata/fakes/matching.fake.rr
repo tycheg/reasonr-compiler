@@ -1,6 +1,6 @@
 fake Matching
   count int
-  @personal secret string?  # want "E1209"
+  @sensitive secret string?  # want "E1209"
 
   command Setup()
     configured()

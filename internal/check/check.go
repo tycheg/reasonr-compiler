@@ -48,7 +48,7 @@ func (p *Pass) File(pos source.Pos) *source.File {
 }
 
 // All lists all analyzers in execution order.
-var All = []*Analyzer{CallGraph, Queries, Unique, Access, PII, Lint}
+var All = []*Analyzer{CallGraph, Queries, Unique, Access, Agents, PII, Lint}
 
 // Result holds the analyzer results and their diagnostics.
 type Result struct {

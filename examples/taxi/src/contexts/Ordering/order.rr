@@ -66,6 +66,7 @@ aggregate Order
     paymentProblem(orderId: id, reason: reason, to: customer)
 
   ## Tips for the driver after a paid ride, under flag tips
+  @mcp("Tips for the driver after a paid ride, under flag tips")
   command(customer) LeaveTip(amount Money)
     if tips
       if status != paid
@@ -76,6 +77,7 @@ aggregate Order
       tipsDisabled()
 
   ## Change the route and class while no driver is found
+  @mcp("Change the route and class while no driver is found")
   command(admin, support) Edit(orderRoute Route, requestedClass CarClass)
     if status != searching
       cannotEdit(currentStatus: status)
@@ -90,6 +92,7 @@ aggregate Order
 
   ## Cancelling an order by the customer, support or an administrator;
   ## Dispatch releases the offer and the driver on the orderCancelled event
+  @mcp("Cancelling an order by the customer, support or an administrator; Dispatch releases the offer and the driver on the orderCancelled event")
   command(customer, support, admin) Cancel(reason string)
     if status !in [searching, offered, assigned]
       cannotCancel(currentStatus: status)
@@ -193,6 +196,7 @@ aggregate Order
   # ---------- queries ----------
 
   ## My orders, newest first
+  @mcp("My orders, newest first")
   query(Customer) MyOrders(pageReq PageRequest) page<OrderRow>
     return [Order]
       .where(customer == me)
@@ -201,6 +205,7 @@ aggregate Order
       .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## Order card
+  @mcp("Order card")
   query(Customer) Card(orderId Order.Id) OrderCard
     let o = [orderId]
     if o == none || o.customer != me
@@ -215,6 +220,7 @@ aggregate Order
     return OrderCard(status: o.status, price: o.price, driver: driverInfo, tip: tipAmount)
 
   ## Orders by status, newest first
+  @mcp("Orders by status, newest first")
   query(admin, support) List(wanted OrderStatus = searching, pageReq PageRequest) page<OrderRow>
     return [Order]
       .where(status == wanted)
@@ -223,6 +229,7 @@ aggregate Order
       .select(OrderRow(orderId: id, status: status, price: price, placedAt: placedAt))
 
   ## The whole order
+  @mcp("The whole order")
   query(admin, support) Details(orderId Order.Id) OrderDetails
     let o = [orderId]
     if o == none

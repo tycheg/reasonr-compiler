@@ -532,19 +532,19 @@ role receptionist
 
 actor Patient
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(receptionist) Register(@personal phoneNumber string)
+  command(receptionist) Register(@sensitive phoneNumber string)
     registered(phoneNumber: phoneNumber)
 
   command(self, receptionist) Forget()
     forget(id)
 
-  event registered(@personal phoneNumber string?)
+  event registered(@sensitive phoneNumber string?)
     phone = phoneNumber
 ```
 
-Limits: personal values go only to personal places (E0901).
+Limits: sensitive values go only to sensitive places (E0901).
 
 ## A report across records
 

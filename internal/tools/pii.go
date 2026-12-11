@@ -14,7 +14,7 @@ import (
 	"github.com/tycheg/reasonr-compiler/internal/types"
 )
 
-// PIIReport is the personal data map by subject (reasonr pii).
+// PIIReport is the sensitive data map by subject (reasonr sensitive).
 type PIIReport struct {
 	Subjects []PIISubject `json:"subjects"`
 }
@@ -44,7 +44,7 @@ var flowKinds = map[check.FlowKind]string{
 	check.FlowError: "error",
 }
 
-// PII builds the personal data map of a model.
+// PII builds the sensitive data map of a model.
 func PII(m *pipeline.Model) *PIIReport {
 	pm, _ := m.Checks.Of(check.PII).(*check.PIIMap)
 	r := &PIIReport{Subjects: []PIISubject{}}
@@ -133,7 +133,7 @@ var (
 	lblPIIParams  = "parameters"
 	lblFlows      = "flows"
 	lblForgets    = "forgotten in"
-	lblNoPII      = "The model has no personal data."
+	lblNoPII      = "The model has no sensitive data."
 	flowTexts     = map[string]string{
 		"event":        "event %s(%s)",
 		"field":        "field %s.%s",

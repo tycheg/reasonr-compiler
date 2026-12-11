@@ -19,7 +19,7 @@ var (
 		"class", "struct", "enum", "interface", "type", "enumMember", "property", "parameter",
 		"variable", "function", "method", "event", "error", "notification", "namespace", "feature",
 	}
-	tokenModifiers = []string{"declaration", "public", "private", "personal", "defaultLibrary"}
+	tokenModifiers = []string{"declaration", "public", "private", "sensitive", "defaultLibrary"}
 )
 
 func tokenType(name string) uint32 { return uint32(slices.Index(tokenTypes, name)) }
@@ -95,7 +95,7 @@ func classify(t *target, id *ast.Ident) (typ, mods uint32, ok bool) {
 		return 0, 0, false
 	}
 	if t.v != nil && t.v.Personal {
-		mods |= tokenModifier("personal")
+		mods |= tokenModifier("sensitive")
 	}
 	if t.def == id {
 		mods |= tokenModifier("declaration")

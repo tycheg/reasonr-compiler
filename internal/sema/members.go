@@ -170,6 +170,7 @@ func (c *checker) typeMembers(d *types.Decl, members []ast.Member) {
 		case *ast.FieldDecl:
 			c.lowerName(m.Name, kindField)
 			c.builtinName(m.Name)
+			c.oldSensitive(m.Personal)
 			if m.Personal != nil && c.prog.FromFake(m) {
 				c.bag.Add(diag.E1209, rangeOf(m.Personal), fakePersonal)
 			}
@@ -330,9 +331,23 @@ func (c *checker) params(l *ast.ParamList) []*types.Var {
 	var out []*types.Var
 	for _, p := range l.List {
 		c.lowerName(p.Name, kindParam)
+		c.oldSensitive(p.Personal)
 		out = append(out, &types.Var{Name: p.Name.Name, Node: p, Type: c.resolveType(p.Type), Personal: p.Personal != nil})
 	}
 	return out
+}
+
+// oldSensitive reports @personal, the name of @sensitive in v0.7 (E0907),
+// once, with the edit to the new name.
+func (c *checker) oldSensitive(pers *ast.Personal) {
+	if pers == nil || !pers.Old || c.reported[pers.PersonalPos] {
+		return
+	}
+	c.reported[pers.PersonalPos] = true
+	word := source.Range{Start: pers.PersonalPos, End: pers.PersonalPos + source.Pos(len("personal"))}
+	c.bag.Add(diag.E0907, word).
+		Fix(diag.Message{Format: "rename @personal to @sensitive"},
+			diag.Edit{Range: word, NewText: "sensitive"})
 }
 
 func memberName(m ast.Member) string {

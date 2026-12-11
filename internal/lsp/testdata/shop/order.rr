@@ -12,12 +12,13 @@ value OrderRow
 
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(self) SignUp(@personal phoneNumber string)
+  @mcp("Signs the caller up with their phone.")
+  command(self) SignUp(@sensitive phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 
 ## A customer order
@@ -29,6 +30,7 @@ aggregate Order
   index byCustomer(customer)
 
   ## Cancel the order
+  @mcp("Cancels an order of the signed-in customer; ask for the reason.")
   command(customer) Cancel(reason string)
     if status == OrderStatus.cancelled
       alreadyCancelled()
@@ -36,6 +38,7 @@ aggregate Order
     let note = reason.trim()
     cancelled(why: note)
 
+  @mcp(hidden)
   command(admin) Archive()
     archived()
 
@@ -46,6 +49,7 @@ aggregate Order
 
   error alreadyCancelled
 
+  @mcp("The signed-in customer's orders, a page at a time.")
   query(Customer) MyOrders(pageReq PageRequest) page<OrderRow>
     return [Order]
       .where(customer == me)

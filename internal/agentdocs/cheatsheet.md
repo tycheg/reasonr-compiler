@@ -6,7 +6,7 @@ A cheat sheet of the language for writing a model: the syntax, the catalog and w
 
 - Blocks are indented by **exactly 2 spaces**; no tabs. One statement per line; a long expression wraps inside parentheses, a trailing comma allowed.
 - **No colons in declarations**: `name Type`, `command(admin) Cancel(reason string)`. A colon only passes an argument (`cancelled(why: reason)`) or writes a map (`["a": 1]`).
-- `#` is a comment, `##` documents the next declaration (`explain`, LSP, OpenAPI).
+- `#` is a comment, `##` documents the next declaration for people (`explain`, LSP, OpenAPI, the title of an MCP tool); `@mcp("…")` describes a public command or query for an agent.
 - Names: types, apps, screens, primitives, **public** commands and queries — `PascalCase`; fields, parameters, events, errors, notifications, indexes, rules, roles, variables, enum values, **private** commands and queries — `camelCase`. Visibility is the case of the first letter; there is no `public`.
 - Literals: `1_000`, `10.50`, `"Ride {rideId}"` (interpolation; literal braces `{{ }}`, so a regex is `"[0-9]{{1,5}}"`), `true`, `none`, `30s` `5m` `2h` `1d`, `date"2026-10-02"`, `timestamp"2026-10-02T12:00:00Z"`, `time"09:30"`, `zone"America/Chicago"`, `[a, b]`, `["k": 1]`, `[:]`.
 - Logic is `&&`, `||`, `!`, `in`, `!in`, `== none`; `and`, `or`, `not`, `is` are ordinary names.
@@ -14,11 +14,12 @@ A cheat sheet of the language for writing a model: the syntax, the catalog and w
 
 | Annotation | On |
 |---|---|
-| `@personal`, `@personal(subject)` | fields, parameters (personal data, §20) |
+| `@sensitive`, `@sensitive(subject)` | fields, parameters (sensitive data: personal data, tokens, secrets, §20) |
 | `@unique(error)`, `@text`, `@recent` | indexes |
 | `@create` | a command whose id the engine issues (`id uuid`/`sequence`) |
 | `@when(state, …)`, `@when(field: [a, b])` | a command allowed only in those states of a machine |
 | `@title("…{param}…")` | apps, screens; commands, events, errors, notifications — their text for people (§14) |
+| `@mcp("…")`, `@mcp(hidden)` | public commands, queries and their parameters: the description for an agent, or kept from agents (§31.3.2) |
 | `@sorts(name: [keys], …)` | a query: the orders a caller picks |
 | `@cache(1h)` | an external query |
 | `@was(old)` | a renamed published name (§31.3.1) |
@@ -311,7 +312,7 @@ scope EmployeeDrivers(me Employee) Driver
 ```
 
 - **Configurable roles**: `@configurable actor Employee(std.HasRoles<Role, admin>)` with `aggregate Role(std.Role<admin>)` (commands `Define`, `Grant`, `Revoke`, `GrantScope`, `RevokeScope`; `AssignRoles` on the actor); `permissions(DriverDesk, [Driver.Suspend, Driver.Reinstate])` names a group.
-- **Personal data** (§20): `@personal` on the field and on every parameter it comes through, optional types, `forget(id)`.
+- **Sensitive data** (§20): `@sensitive` on the field and on every parameter it comes through, optional types, `forget(id)`.
 
 ## 6. Bounded contexts and ACLs
 
@@ -446,7 +447,7 @@ test "A ride nobody takes is cancelled after 10 minutes"
 | Reading another entity's fields in a command; calling a query from a command or a rule (E0217, E0303) | `prepare` with a private query; pass the data as arguments; a field copy kept by events or an ACL |
 | A query reading another type's records (E0510) | that type's query (often private) returning a value |
 | A command returning a value; waiting for an external answer | a notification to the initiator; split into request + answer command |
-| Deleting an aggregate | a flag (`removed`, `archived`); `forget(id)` for personal data; `delete` only for projection rows |
+| Deleting an aggregate | a flag (`removed`, `archived`); `forget(id)` for sensitive data; `delete` only for projection rows |
 | Bulk updates, joins, `||` in a search, unbounded searches | one record per command (`fanout` for many); a projection for cross-entity search; `page` or `limit ≤ 100` |
 | Top-level `entity`, `public`/`private`, tabs, `and`/`or` words | `aggregate`/`actor`, name case, 2 spaces, `&&`/`||` |
 | A field, parameter and variable with one name (E0103) | distinct names: `driver = driverId` |

@@ -264,8 +264,9 @@ func TestTools(t *testing.T) {
 		{[]string{"graph", "--app", "Nope", taxi}, 2, ""},
 		{[]string{"explain", "Admin.AdminOrder", taxi}, 0, "target ← data Order.Details.orderId"},
 		{[]string{"graph", "--format", "svg", taxi}, 2, ""},
-		{[]string{"pii", taxi}, 0, "Subject Ordering.Customer"},
-		{[]string{"pii", "--format", "json", taxi}, 0, `"type": "Ordering.Customer"`},
+		{[]string{"sensitive", taxi}, 0, "Subject Ordering.Customer"},
+		{[]string{"sensitive", "--format", "json", taxi}, 0, `"type": "Ordering.Customer"`},
+		{[]string{"pii", taxi}, 2, ""},
 	}
 	for _, c := range cases {
 		var out, errOut bytes.Buffer

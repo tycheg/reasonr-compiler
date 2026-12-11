@@ -89,9 +89,9 @@ func graphCmd(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// piiCmd is reasonr pii [--extension t] [--format text|json] [path].
-func piiCmd(args []string, stdout, stderr io.Writer) int {
-	fl := flag.NewFlagSet("pii", flag.ContinueOnError)
+// sensitiveCmd is reasonr sensitive [--extension t] [--format text|json] [path].
+func sensitiveCmd(args []string, stdout, stderr io.Writer) int {
+	fl := flag.NewFlagSet("sensitive", flag.ContinueOnError)
 	fl.SetOutput(stderr)
 	ext := fl.String("extension", "", "the model with an extension")
 	format := fl.String("format", "text", "format: text or json")
@@ -102,7 +102,7 @@ func piiCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "reasonr: unknown format %q\n", *format)
 		return 2
 	}
-	path, ok := onePath(fl.Args(), "pii", stderr)
+	path, ok := onePath(fl.Args(), "sensitive", stderr)
 	if !ok {
 		return 2
 	}

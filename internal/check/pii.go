@@ -13,7 +13,7 @@ import (
 // PII tracks personal data flows (plan, §12.7): a value from a personal
 // source goes only into a personal place with the same subject. Explicit
 // flows are tracked: assignments and arguments. The result is the personal
-// data map *PIIMap for reasonr pii.
+// data map *PIIMap for reasonr sensitive.
 var PII = &Analyzer{
 	Name:  "pii",
 	Doc:   "personal data goes only into personal places of the same subject",

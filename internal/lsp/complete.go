@@ -30,7 +30,7 @@ var (
 	exprKeywords = []string{"none", "in", "true", "false", "new"}
 	testKeywords = []string{"given", "when", "then", "clock", "matches", "contains", "excludes"}
 	// annotations are the language's own annotations (RFC §6.5).
-	annotations  = []string{"personal", "was", "unique", "create", "title", "language", "platforms", "auto", "feature"}
+	annotations  = []string{"sensitive", "mcp", "was", "unique", "create", "title", "language", "platforms", "auto", "feature"}
 	typeKeywords = []string{"int", "bigint", "float", "decimal", "string", "bool", "uuid", "date", "time",
 		"timestamp", "duration", "bytes", "list", "set", "map", "page", "Timer"}
 )

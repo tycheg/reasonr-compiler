@@ -18,6 +18,10 @@ var (
 // flagPos are positions of optional words printed as flags in a dump.
 var flagPos = map[string]bool{"DescPos": true, "UniquePos": true, "AutoPos": true, "BackPos": true, "ScreenPos": true}
 
+// spelling are the fields of an old spelling the formatter rewrites
+// (@personal as @sensitive): a dump leaves them out, as it does positions.
+var spelling = map[string]bool{"Old": true}
+
 // Dump prints the tree in readable form without positions. Used in parser
 // golden tests and for debugging.
 func Dump(n Node) string {
@@ -46,7 +50,7 @@ func dumpValue(b *strings.Builder, v reflect.Value, indent int) {
 				b.WriteString(strings.TrimSuffix(ft.Name, "Pos") + ": true")
 				continue
 			}
-			if ft.Type == posType || ft.Type == commentsType || f.IsZero() {
+			if ft.Type == posType || ft.Type == commentsType || spelling[ft.Name] || f.IsZero() {
 				continue
 			}
 			newline(b, indent+1)

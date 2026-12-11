@@ -455,6 +455,7 @@ type FieldInfo struct {
 	Default   *Literal  `json:"default,omitempty"`   // nil: no default value
 	Personal  *Personal `json:"personal,omitempty"`  // nil: a regular field
 	WasName   string    `json:"was,omitempty"`       // for renames
+	MCP       string    `json:"mcp,omitempty"`       // a parameter's @mcp("…"): its description for an agent
 	Extension string    `json:"extension,omitempty"` // "" for a base field, otherwise an extension field
 	// Inner is an aggregate field with the records of the inner entity of
 	// this type (a map id → state); 0 for a regular field.
@@ -567,8 +568,14 @@ type MethodInfo struct {
 	// trait's file and line ("traits/archivable.rr:12"); every type with
 	// the trait has a copy.
 	Trait string `json:"trait,omitempty"`
-	// Doc is the description of a public method from a ## comment (MCP, OpenAPI).
+	// Doc is the documentation of a public method for people, from a ##
+	// comment (OpenAPI, the title of its MCP tool).
 	Doc string `json:"doc,omitempty"`
+	// MCP is @mcp("…"), the description of a public command or query for
+	// an agent (RFC §31.3.2); MCPHidden, @mcp(hidden), keeps the method
+	// out of an agent's tools.
+	MCP       string `json:"mcp,omitempty"`
+	MCPHidden bool   `json:"mcpHidden,omitempty"`
 	// Title is the @title of a command, an event, an error or a
 	// notification: the text people read, its parameters in braces
 	// ("Approved as {callSign}"); "" when none.

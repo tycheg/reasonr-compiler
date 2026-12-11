@@ -112,7 +112,7 @@ func walkDoc(v Visitor, g *CommentGroup) {
 	}
 }
 
-// walkMarks walks @personal and @was in the order they are written.
+// walkMarks walks @sensitive and @was in the order they are written.
 func walkMarks(v Visitor, p *Personal, was *Ident) {
 	if p != nil && was != nil && was.Pos() < p.Pos() {
 		walkIdent(v, was)
@@ -151,7 +151,7 @@ func walkChildren(v Visitor, node Node) {
 		}
 	case *Param:
 		if n.AnnPos.IsValid() {
-			walkMarks(v, n.Personal, n.Was) // @personal and @was in front of the name
+			walkMarks(v, n.Personal, n.Was) // @sensitive and @was in front of the name
 		}
 		walkIdent(v, n.Name)
 		walkType(v, n.Type)
@@ -374,7 +374,7 @@ func walkChildren(v Visitor, node Node) {
 	case *FieldDecl:
 		walkDoc(v, n.Doc)
 		if n.AnnPos.IsValid() {
-			walkMarks(v, n.Personal, n.Was) // @personal and @was in front of the name
+			walkMarks(v, n.Personal, n.Was) // @sensitive and @was in front of the name
 		}
 		walkIdent(v, n.Name)
 		walkType(v, n.Type)

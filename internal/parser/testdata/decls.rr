@@ -20,8 +20,8 @@ value ShiftKey
 
 actor Customer
   id uuid
-  @personal phone string?
-  @personal(customer) route Route?
+  @sensitive phone string?
+  @sensitive(customer) route Route?
   @was(name) fullName string?
   tags map<string, list<int>>
 
@@ -32,7 +32,7 @@ actor Customer
   command(self, support) Forget()
     forget(id)
 
-  event signedUp(@personal phoneNumber string?, promo string = "")
+  event signedUp(@sensitive phoneNumber string?, promo string = "")
     phone = phoneNumber
 
   event forgotten()

@@ -1113,7 +1113,8 @@
               }
             }
           ],
-          "doc": "Cancelling an order by the customer, support or an administrator;\nDispatch releases the offer and the driver on the orderCancelled event"
+          "doc": "Cancelling an order by the customer, support or an administrator;\nDispatch releases the offer and the driver on the orderCancelled event",
+          "mcp": "Cancelling an order by the customer, support or an administrator; Dispatch releases the offer and the driver on the orderCancelled event"
         },
         {
           "ref": 1,
@@ -1148,7 +1149,8 @@
               }
             }
           ],
-          "doc": "Change the route and class while no driver is found"
+          "doc": "Change the route and class while no driver is found",
+          "mcp": "Change the route and class while no driver is found"
         },
         {
           "ref": 2,
@@ -1173,7 +1175,8 @@
               }
             }
           ],
-          "doc": "Tips for the driver after a paid ride, under flag tips"
+          "doc": "Tips for the driver after a paid ride, under flag tips",
+          "mcp": "Tips for the driver after a paid ride, under flag tips"
         },
         {
           "ref": 3,
@@ -1674,6 +1677,7 @@
             "ref": 22
           },
           "doc": "Order card",
+          "mcp": "Order card",
           "reads": [
             "Ordering.Order"
           ]
@@ -1708,6 +1712,7 @@
             "ref": 23
           },
           "doc": "The whole order",
+          "mcp": "The whole order",
           "reads": [
             "Ordering.Order"
           ]
@@ -1756,6 +1761,7 @@
             }
           },
           "doc": "Orders by status, newest first",
+          "mcp": "Orders by status, newest first",
           "reads": [
             "Ordering.Order"
           ]
@@ -1788,6 +1794,7 @@
             }
           },
           "doc": "My orders, newest first",
+          "mcp": "My orders, newest first",
           "reads": [
             "Ordering.Order"
           ]
@@ -2002,7 +2009,8 @@
               "kind": "self"
             }
           ],
-          "doc": "Accept the offered order"
+          "doc": "Accept the offered order",
+          "mcp": "Accept the offered order"
         },
         {
           "ref": 1,
@@ -2014,7 +2022,8 @@
               "kind": "self"
             }
           ],
-          "doc": "Decline the offered order"
+          "doc": "Decline the offered order",
+          "mcp": "Decline the offered order"
         },
         {
           "ref": 2,
@@ -2026,7 +2035,8 @@
               "kind": "self"
             }
           ],
-          "doc": "Finish the ride"
+          "doc": "Finish the ride",
+          "mcp": "Finish the ride"
         },
         {
           "ref": 3,
@@ -2037,7 +2047,8 @@
             {
               "kind": "self"
             }
-          ]
+          ],
+          "mcp": "The signed-in driver stops taking orders."
         },
         {
           "ref": 4,
@@ -2048,7 +2059,8 @@
             {
               "kind": "self"
             }
-          ]
+          ],
+          "mcp": "The signed-in driver starts taking orders."
         },
         {
           "ref": 5,
@@ -2077,7 +2089,8 @@
                 "ref": 10
               }
             }
-          ]
+          ],
+          "mcp": "Registers a new driver with their car. Refused if the driver is already registered."
         },
         {
           "ref": 6,
@@ -2354,6 +2367,7 @@
             }
           },
           "doc": "Free drivers for the dispatcher",
+          "mcp": "Free drivers for the dispatcher",
           "reads": [
             "Dispatch.Driver"
           ]
@@ -2374,6 +2388,7 @@
             "ref": 12
           },
           "doc": "The current driver's state",
+          "mcp": "The current driver's state",
           "reads": [
             "Dispatch.Driver"
           ]
@@ -2488,6 +2503,7 @@
             }
           ],
           "doc": "Delete personal data",
+          "mcp": "Delete personal data",
           "destructive": true
         },
         {
@@ -2512,7 +2528,8 @@
               }
             }
           ],
-          "doc": "Become a customer through a Keycloak account: an Auth user is a\ncustomer with the same identifier (auth.acl.rr)"
+          "doc": "Become a customer through a Keycloak account: an Auth user is a\ncustomer with the same identifier (auth.acl.rr)",
+          "mcp": "Become a customer through a Keycloak account: an Auth user is a customer with the same identifier (auth.acl.rr)"
         },
         {
           "ref": 2,
@@ -2558,7 +2575,8 @@
               }
             }
           ],
-          "doc": "Order a taxi. The client generates the order identifier; staff may\nalso place an order for a customer."
+          "doc": "Order a taxi. The client generates the order identifier; staff may\nalso place an order for a customer.",
+          "mcp": "Order a taxi. The client generates the order identifier; staff may also place an order for a customer."
         },
         {
           "ref": 3,
@@ -2579,7 +2597,8 @@
               }
             }
           ],
-          "doc": "Home address, filled into new orders"
+          "doc": "Home address, filled into new orders",
+          "mcp": "Home address, filled into new orders"
         },
         {
           "ref": 4,
@@ -2603,7 +2622,8 @@
               }
             }
           ],
-          "doc": "Sign up"
+          "doc": "Sign up",
+          "mcp": "Sign up"
         },
         {
           "ref": 5,
@@ -2800,6 +2820,7 @@
             }
           },
           "doc": "Find a customer by phone",
+          "mcp": "Find a customer by phone",
           "reads": [
             "Ordering.Customer"
           ]
@@ -2819,6 +2840,7 @@
             "kind": "record",
             "ref": 20
           },
+          "mcp": "The signed-in customer's home address, if they set one.",
           "reads": [
             "Ordering.Customer"
           ]
@@ -2838,6 +2860,7 @@
             "kind": "record",
             "ref": 17
           },
+          "mcp": "The signed-in customer's phone and whether they are blocked.",
           "reads": [
             "Ordering.Customer"
           ]
@@ -2901,7 +2924,8 @@
               }
             }
           ],
-          "doc": "Change the email"
+          "doc": "Change the email",
+          "mcp": "Change the email"
         },
         {
           "ref": 1,
@@ -2923,7 +2947,8 @@
               }
             }
           ],
-          "doc": "Hire a staff member"
+          "doc": "Hire a staff member",
+          "mcp": "Hire a staff member"
         },
         {
           "ref": 2,
@@ -2983,6 +3008,7 @@
             "ref": 26
           },
           "doc": "My profile",
+          "mcp": "My profile",
           "reads": [
             "Ordering.Staff"
           ]
@@ -3079,7 +3105,8 @@
               "type": {
                 "kind": "enum",
                 "ref": 34
-              }
+              },
+              "mcp": "Which orders to show, e.g. placed"
             },
             {
               "ref": 1,
@@ -3096,6 +3123,7 @@
               "ref": 16
             }
           },
+          "mcp": "The dispatcher's board: orders in the wanted status, oldest first, a page at a time.",
           "reads": [
             "Ordering.OrderMart"
           ]

@@ -1,0 +1,53 @@
+role admin
+role payments
+
+external(payments) Payments
+  request charge(visitId Visit.Id, amount decimal)
+
+value VisitRow
+  visitId Visit.Id
+
+## Descriptions for agents (plan 0040): @mcp on public commands, queries
+## and their parameters.
+aggregate Visit
+  id uuid
+  note string
+
+  @mcp("Writes a note on the visit.")
+  command(admin) Note(@mcp("What happened, in a sentence") text string)
+    touch()
+    noted(text: text)
+
+  @mcp(hidden)
+  command(admin) Purge()
+    noted(text: "")
+
+  ## Only the payment system answers: not counted
+  command(payments) Paid()
+    noted(text: "paid")
+
+  @mcp("A private command has no tool")  # want "E0023"
+  command touch()
+    noted(text: "")
+
+  event noted(@mcp("no") text string)  # want "E0023"
+    note = text
+
+  @mcp("A visit, for an admin.")
+  query(admin) One(visitId Visit.Id) VisitRow
+    return VisitRow(visitId: visitId)
+
+aggregate Room
+  id uuid
+
+  command(admin) Open()  # want "W1011"
+    opened()
+
+  ## Closes the room
+  command(admin) Close()
+    opened()
+
+  query(admin) Row(visitId Visit.Id) VisitRow
+    return VisitRow(visitId: visitId)
+
+  event opened()

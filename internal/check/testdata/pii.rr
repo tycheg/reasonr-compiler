@@ -2,11 +2,11 @@ role admin
 
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
   note string?
-  @personal nick string  # want "E0904" "W1001"
+  @sensitive nick string  # want "E0904" "W1001"
 
-  command(self) SignUp(@personal phoneNumber string, plain string)
+  command(self) SignUp(@sensitive phoneNumber string, plain string)
     signedUp(phoneNumber: phoneNumber, copy: phoneNumber)  # want "E0901"
     stored(phoneNumber: plain)                             # want "W1021"
     [id].remember(val: phoneNumber)                        # want "E0903"
@@ -14,42 +14,42 @@ actor Customer
   command remember(val string)
     return
 
-  command(self) Later(@personal phoneNumber string)
+  command(self) Later(@sensitive phoneNumber string)
     let timer = schedule(at: now + 1h, run: remember(val: phoneNumber))  # want "E0903"
     scheduled(timer: timer)
 
   event scheduled(timer Timer.Id)
 
-  event signedUp(@personal phoneNumber string?, copy string?)
+  event signedUp(@sensitive phoneNumber string?, copy string?)
     phone = phoneNumber
     note = phoneNumber  # want "E0901"
 
-  event stored(@personal phoneNumber string?)
+  event stored(@sensitive phoneNumber string?)
     phone = phoneNumber
 
-  event bad(@personal x string)  # want "E0904" "W1001"
+  event bad(@sensitive x string)  # want "E0904" "W1001"
     phone = x
 
 actor Driver
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   command(self) Steal(c Customer.Id)
     forget(c)
     forget(id)
 
-  event took(@personal p string?)  # want "W1001"
+  event took(@sensitive p string?)  # want "W1001"
     phone = p
 
 aggregate Order
   id uuid
   customer Customer.Id?  # want "W1001"
-  @personal(customer) phone string?
+  @sensitive(customer) phone string?
 
-  command(admin) Fill(@personal p string)
+  command(admin) Fill(@sensitive p string)
     filled(p: p)
 
-  event filled(@personal p string?)
+  event filled(@sensitive p string?)
     phone = p  # want "E0902"
 
 aggregate Plain
@@ -60,17 +60,17 @@ aggregate Plain
 
 actor Rider
   id uuid
-  @personal name string?
+  @sensitive name string?
 
-  command(self) Rename(@personal newName string)
+  command(self) Rename(@sensitive newName string)
     RiderCard(id: RiderCard.Id(id), riderName: newName)  # want "E0906"
     RiderCard(id: RiderCard.Id(id), rider: id, riderName: newName)
     renamed(newName: newName)
 
-  event renamed(@personal newName string?)
+  event renamed(@sensitive newName string?)
     name = newName
 
 projection RiderCard
   id Rider.Id
   rider Rider.Id?                     # want "W1001"
-  @personal(rider) riderName string?  # want "W1001"
+  @sensitive(rider) riderName string?  # want "W1001"

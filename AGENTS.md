@@ -1,6 +1,6 @@
 # AGENTS.md — how an AI agent works with a ReasonR model
 
-The syntax reads as code (RFC §6.5, plan 0025): marks are annotations above a declaration or in front of a parameter (`@personal`, `@unique(error)`, `@create`, `@was(old)`, `@title("…")`); searches are method chains (`[Order].where(…).sort(desc(placedAt)).page(p).select(…)`); logic is `&&`, `||`, `!`, `!in`, `== none`; built-in operations are calls (`cancel(timer)`, `delete(rowId)`, `forget(id)`); a notification's recipient is its argument `to:`; layout nodes are calls with properties (`Edit(Order.LeaveTip, label: "Tip", visible: tips)`, `onDone: Screen`); test steps are `call.as(who)`, checks `query.as(who).matches(…)`, `error(…)`, `notification(…)`, `request(…)`, `clock(+20s)`. A file in the syntax of v0.2 gives E0022: run `reasonr fmt --migrate -w`.
+The syntax reads as code (RFC §6.5, plan 0025): marks are annotations above a declaration or in front of a parameter (`@sensitive`, `@unique(error)`, `@create`, `@was(old)`, `@title("…")`); searches are method chains (`[Order].where(…).sort(desc(placedAt)).page(p).select(…)`); logic is `&&`, `||`, `!`, `!in`, `== none`; built-in operations are calls (`cancel(timer)`, `delete(rowId)`, `forget(id)`); a notification's recipient is its argument `to:`; layout nodes are calls with properties (`Edit(Order.LeaveTip, label: "Tip", visible: tips)`, `onDone: Screen`); test steps are `call.as(who)`, checks `query.as(who).matches(…)`, `error(…)`, `notification(…)`, `request(…)`, `clock(+20s)`. A file in the syntax of v0.2 gives E0022: run `reasonr fmt --migrate -w`.
 
 A ReasonR model is the `*.rr` files in a module directory (the project sources, `src`), laid out in parts (RFC §23): bounded contexts `contexts/<Context>/` — the model, ACLs of other bounded contexts (`*.acl.rr`), screens, the context's own primitives, tests, fakes, texts, grouped in folders by convention (`context.rr`, `model/`, `screens/`, `primitives/`, `acl/`, `tests/`, `demo/`, `perf/`, `i18n/`; a folder only groups, the suffix is the kind); apps `apps/<App>/` — one `app` named after the directory; shared primitives `primitives/` (no context types, E1425); extensions `extensions/<name>/`. A declaration outside its part is E1404, a file outside the parts is E1401. A module without `contexts/`, `apps/` and `primitives/` is flat: `*.rr` files at the root.
 
@@ -90,7 +90,7 @@ A module (RFC §23.3) is bounded contexts, apps and primitives embedded into a p
 | `reasonr graph --contexts` | The context map: ACLs from the source to the receiver with events and actors |
 | `reasonr api list` | The external API contract (RFC §31.3.1): published methods, versions, deprecated ones |
 | `reasonr extract Dispatch` | An analysis of extracting a bounded context into a separate process: the ACL reactions across its boundary, their commands and the errors that will no longer cancel the source command |
-| `reasonr pii [--format json]` | The personal data map: fields and parameters by subject, where values go, where a subject is forgotten |
+| `reasonr sensitive [--format json]` | The sensitive data map (`@sensitive`: personal data, tokens, secrets): fields and parameters by subject, where values go, where a subject is forgotten |
 | `reasonr diag list` | Every diagnostic code with a short title |
 | `reasonr build --dump-schema` | The model schema as JSON — what the engine sees |
 | `reasonr impact [--base origin/main] [--format json]` | Which acceptance tests a change affects and through which functions; `reasonr build --dump-impact` — the graph |
@@ -141,15 +141,19 @@ A demo scenario (RFC §27.5) is `demo "Name"` in a `*.demo.rr` file, its body th
 
 A performance test (RFC §27.6) is a `test` in `*.perf.rr`: `given` fills the system once, `when` is a user path of several steps, `then` holds expressions over `stats` and `baseline` (`stats.p95 < 100ms`, `stats.of(Customer.OrderTaxi).p99 < 300ms`, `stats.errors == 0`, `stats.p95 * 10 <= baseline.p95 * 11`). Running: `reasonrd perf smoke|load|capacity [--rate 300/s] [--duration 15m] [--config engine.yaml] [--baseline previous.json] [--format json] <module>`; code 1 means a false check.
 
-## Personal data
+## Sensitive data
 
-The model only says **whose** data it is (RFC §20); the engine handles keys and encryption.
+Sensitive data is personal data, and also tokens and secrets: a card's payment token, a partner's API key. The model only says **whose** data it is (RFC §20); the engine handles keys and encryption.
 
-- Mark a field `@personal`, and the parameters through which the value reaches it: a command parameter, an event parameter, a projection field (`@personal(subject_field)`), an external request parameter. `reasonr pii` shows where values flow and where a subject is forgotten.
-- Personal fields and event parameters are optional (`T?`). After `forget` they read as `none`: the code and the tests must handle that.
-- Indexes on a personal field are equality only, unique ones included.
+- Mark a field `@sensitive`, and the parameters through which the value reaches it: a command parameter, an event parameter, a projection field (`@sensitive(subject_field)`), an external request parameter. `reasonr sensitive` shows where values flow and where a subject is forgotten.
+- Sensitive fields and event parameters are optional (`T?`). After `forget` they read as `none`: the code and the tests must handle that.
+- Indexes on a sensitive field are equality only, unique ones included.
 - `forget(id)` in a command destroys the subject key and erases its data if the unit of work has no errors. In an acceptance test, after `Forget` check that the fields became `none`, that another subject may take a freed unique value and that signing up the same subject again works.
-- The `@personal` marking of a field with data may change: the engine encrypts or decrypts the values itself on `reasonrd migrate`. Key settings (`crypto` in `engine.yaml`), the `forget` journal and restoring from a backup are described in the engine's README.
+- The `@sensitive` marking of a field with data may change: the engine encrypts or decrypts the values itself on `reasonrd migrate`. Key settings (`crypto` in `engine.yaml`), the `forget` journal and restoring from a backup are described in the engine's README.
+
+## Descriptions for agents
+
+A deployed model serves its public commands and queries as MCP tools (RFC §31.3.2). `##` is the documentation for people and the tool's title; `@mcp("…")` above the command or query is the description an agent reads to decide when to call it and what to pass, and `@mcp("…")` in front of a parameter describes the parameter. Write what a person would tell a new colleague: when to use it, what to ask the user first, what happens. `@mcp(hidden)` keeps a public method from agents. W1011 lists a type's methods without `@mcp`; its fix copies the `##` text as a start.
 
 ## External systems and fakes
 
@@ -167,7 +171,7 @@ The model only says **whose** data it is (RFC §20); the engine handles keys and
 - Fields, parameters and variables have different names (E0103).
 - A `T?` value is checked before use: `if x != none`, `x?.field`, `x ?? fallback` (E0219).
 - A search goes only by an index, with `page` or `limit ≤ 100`, and the result is a value object (E0501–E0510).
-- Personal data goes only to places marked `@personal` with the same subject (E0901–E0905).
+- Personal data goes only to places marked `@sensitive` with the same subject (E0901–E0905).
 - An error does not stop a command: after the checks write `if hasErrors` / `return`.
 - A projection row is written whole: pass every field except `T?` and fields with `= value` (E0305). One entity writes it; data of other entities comes to it as command arguments. An extension does not extend projections (E1010).
 - The fields of the query's value object from which a command form takes its initial values are named like the command parameters (`OrderDetails.orderRoute` — `Order.Edit(orderRoute)`); otherwise bind explicitly `(newEmail: email)` (E0706, E0708).

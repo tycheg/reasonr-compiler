@@ -133,6 +133,17 @@ func (p *printer) title(x ast.Expr) doc {
 	return cat(text("@title("), p.expr(x), text(")"), hardline)
 }
 
+// mcp prints @mcp("…") or @mcp(hidden) and then sep; nothing without one.
+func (p *printer) mcp(m *ast.MCP, sep doc) doc {
+	switch {
+	case m == nil:
+		return nil
+	case m.Hidden != nil:
+		return cat(text("@mcp(hidden)"), sep)
+	}
+	return cat(text("@mcp("), p.expr(m.Text), text(")"), sep)
+}
+
 func (p *printer) typeDecl(kw string, name *ast.Ident, ms []ast.Member) doc {
 	return cat(text(kw), p.ident(name), p.trailing(name.End()), members(p, ms, p.member))
 }
@@ -168,7 +179,7 @@ func (p *printer) member(m ast.Member) doc {
 		if m.Was != nil {
 			anns = cat(anns, text("@was("), p.ident(m.Was), text(")"), hardline)
 		}
-		anns = cat(anns, p.title(m.Title))
+		anns = cat(anns, p.title(m.Title), p.mcp(m.MCP, hardline))
 		head := cat(anns, text("command"), p.access(m.Access), text(" "), p.ident(m.Name), p.params(m.Params))
 		return cat(head, p.trailing(m.Params.End()), p.stmts(m.Body))
 	case *ast.NativeFunc:
@@ -204,6 +215,7 @@ func (p *printer) member(m ast.Member) doc {
 		if m.Was != nil {
 			anns = cat(anns, text("@was("), p.ident(m.Was), text(")"), hardline)
 		}
+		anns = cat(anns, p.mcp(m.MCP, hardline))
 		head := cat(anns, text("query"), p.access(m.Access), text(" "), p.ident(m.Name), p.params(m.Params),
 			text(" "), p.typ(m.Result))
 		if m.Body == nil {
@@ -282,21 +294,22 @@ func (p *printer) params(l *ast.ParamList) doc {
 }
 
 func (p *printer) param(prm *ast.Param) doc {
-	d := cat(p.marks(prm.Personal, prm.Was), p.ident(prm.Name), text(" "), p.typ(prm.Type))
+	d := cat(p.marks(prm.Personal, prm.Was), p.mcp(prm.MCP, text(" ")), p.ident(prm.Name), text(" "), p.typ(prm.Type))
 	if prm.Default != nil {
 		d = cat(d, text(" = "), p.expr(prm.Default))
 	}
 	return d
 }
 
-// marks prints the annotations in front of a field or a parameter: @personal, @was(old).
+// marks prints the annotations in front of a field or a parameter: @sensitive, @was(old);
+// @personal of v0.7 is printed as @sensitive.
 func (p *printer) marks(pers *ast.Personal, was *ast.Ident) doc {
 	var d doc
 	if pers != nil {
 		if pers.Subject == nil {
-			d = text("@personal ")
+			d = text("@sensitive ")
 		} else {
-			d = text("@personal(" + pers.Subject.String() + ") ")
+			d = text("@sensitive(" + pers.Subject.String() + ") ")
 		}
 	}
 	if was != nil {

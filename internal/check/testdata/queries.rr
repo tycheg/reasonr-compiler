@@ -5,7 +5,7 @@ value Row
 
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
   index byPhone(desc(phone))  # want "E0905"
 

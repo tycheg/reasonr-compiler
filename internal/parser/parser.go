@@ -390,7 +390,7 @@ func (p *parser) parseParams() *ast.ParamList {
 	return l
 }
 
-// parseParam reads a parameter: [@personal[(subject)]] [@was(old)] name Type [= default].
+// parseParam reads a parameter: [@sensitive[(subject)]] [@was(old)] name Type [= default].
 func (p *parser) parseParam() *ast.Param {
 	anns := p.parseAnnotations()
 	prm := &ast.Param{AnnPos: anns.pos(), Name: p.parseIdent()}
@@ -400,7 +400,8 @@ func (p *parser) parseParam() *ast.Param {
 		prm.Default = p.parseExpr()
 	}
 	p.oldMarks()
-	prm.Personal = p.personalOf(anns.take("personal"))
+	prm.Personal = p.sensitiveOf(anns)
+	prm.MCP = p.mcpOf(anns)
 	if w := anns.take("was"); w != nil {
 		prm.Was = p.annIdent(w, 0)
 	}

@@ -128,14 +128,14 @@ consts
 func command Dispatch.Driver.Register(driverName string, driverCar Dispatch.Car)
   regs: r0 driverName string, r1 driverCar Dispatch.Car, r2 id Dispatch.Driver.Id, r3 bool
      0  id             r2
-        # contexts/Dispatch/driver.rr:15
+        # contexts/Dispatch/driver.rr:16
      1  ref.exists     r3, r2, Dispatch.Driver
      2  br.false       r3, 5
-        # contexts/Dispatch/driver.rr:16
-     3  error          Dispatch.Driver.alreadyRegistered()
         # contexts/Dispatch/driver.rr:17
-     4  ret
+     3  error          Dispatch.Driver.alreadyRegistered()
         # contexts/Dispatch/driver.rr:18
+     4  ret
+        # contexts/Dispatch/driver.rr:19
      5  event          Dispatch.Driver.driverRegistered(driverName: r0, driverCar: r1) → Dispatch.Driver.driverRegistered
      6  ret
 
@@ -143,39 +143,39 @@ func command Dispatch.Driver.GoOnline()
   regs: r0 id Dispatch.Driver.Id, r1 bool, r2 Dispatch.DriverStatus
   consts: r3 = k0
      0  id             r0
-        # contexts/Dispatch/driver.rr:21
+        # contexts/Dispatch/driver.rr:23
      1  ref.exists     r1, r0, Dispatch.Driver
      2  br.true        r1, 4
-        # contexts/Dispatch/driver.rr:22
+        # contexts/Dispatch/driver.rr:24
      3  error          Dispatch.Driver.notRegistered()
-        # contexts/Dispatch/driver.rr:23
+        # contexts/Dispatch/driver.rr:25
      4  field          r2, status
      5  ne.enum        r1, r2, r3
      6  br.false       r1, 8
-        # contexts/Dispatch/driver.rr:24
+        # contexts/Dispatch/driver.rr:26
      7  error          Dispatch.Driver.alreadyOnline()
-        # contexts/Dispatch/driver.rr:25
+        # contexts/Dispatch/driver.rr:27
      8  haserrors      r1
      9  br.false       r1, 11
-        # contexts/Dispatch/driver.rr:26
+        # contexts/Dispatch/driver.rr:28
     10  ret
-        # contexts/Dispatch/driver.rr:27
+        # contexts/Dispatch/driver.rr:29
     11  event          Dispatch.Driver.wentOnline() → Dispatch.Driver.wentOnline
     12  ret
 
 func command Dispatch.Driver.GoOffline()
   regs: r0 Dispatch.DriverStatus, r1 bool, r2 Dispatch.DriverStatus
   consts: r3 = k1
-        # contexts/Dispatch/driver.rr:30
+        # contexts/Dispatch/driver.rr:33
      0  field          r0, status
      1  ne.enum        r1, r0, r3
      2  br.false       r1, 6
-        # contexts/Dispatch/driver.rr:31
+        # contexts/Dispatch/driver.rr:34
      3  field          r2, status
      4  error          Dispatch.Driver.cannotGoOffline(currentStatus: r2)
-        # contexts/Dispatch/driver.rr:32
+        # contexts/Dispatch/driver.rr:35
      5  ret
-        # contexts/Dispatch/driver.rr:33
+        # contexts/Dispatch/driver.rr:36
      6  event          Dispatch.Driver.wentOffline() → Dispatch.Driver.wentOffline
      7  ret
 
@@ -183,19 +183,19 @@ func command Dispatch.Driver.offerTrip(tripId Dispatch.Trip.Id, pickup Dispatch.
   regs: r0 tripId Dispatch.Trip.Id, r1 pickup Dispatch.GeoPoint, r2 fare Dispatch.Money, r3 id Dispatch.Driver.Id, r4 Dispatch.DriverStatus, r5 bool
   consts: r6 = k1
      0  id             r3
-        # contexts/Dispatch/driver.rr:36
+        # contexts/Dispatch/driver.rr:39
      1  field          r4, status
      2  ne.enum        r5, r4, r6
      3  br.false       r5, 7
-        # contexts/Dispatch/driver.rr:37
-     4  event          Dispatch.Driver.offerRejectedBusy(tripId: r0)
-        # contexts/Dispatch/driver.rr:38
-     5  cmd            [r0].Dispatch.Trip.driverDeclined(driverId: r3) → Dispatch.Trip.driverDeclined
-        # contexts/Dispatch/driver.rr:39
-     6  ret
         # contexts/Dispatch/driver.rr:40
-     7  event          Dispatch.Driver.tripOffered(tripId: r0) → Dispatch.Driver.tripOffered
+     4  event          Dispatch.Driver.offerRejectedBusy(tripId: r0)
         # contexts/Dispatch/driver.rr:41
+     5  cmd            [r0].Dispatch.Trip.driverDeclined(driverId: r3) → Dispatch.Trip.driverDeclined
+        # contexts/Dispatch/driver.rr:42
+     6  ret
+        # contexts/Dispatch/driver.rr:43
+     7  event          Dispatch.Driver.tripOffered(tripId: r0) → Dispatch.Driver.tripOffered
+        # contexts/Dispatch/driver.rr:44
      8  notify         Dispatch.Driver.newOffer(tripId: r0, pickup: r1, fare: r2) to r3
      9  ret
 
@@ -203,20 +203,20 @@ func command Dispatch.Driver.Accept()
   regs: r0 id Dispatch.Driver.Id, r1 Dispatch.DriverStatus, r2 bool, r3 Dispatch.Trip.Id?, r4 bool, r5 Dispatch.Trip.Id, r6 string, r7 Dispatch.Car, r8 string
   consts: r9 = k2
      0  id             r0
-        # contexts/Dispatch/driver.rr:45
+        # contexts/Dispatch/driver.rr:49
      1  field          r1, status
      2  ne.enum        r2, r1, r9
      3  br.true        r2, 7
      4  field          r3, currentTrip
      5  opt.isnone     r4, r3
      6  br.false       r4, 9
-        # contexts/Dispatch/driver.rr:46
+        # contexts/Dispatch/driver.rr:50
      7  error          Dispatch.Driver.noActiveOffer()
-        # contexts/Dispatch/driver.rr:47
+        # contexts/Dispatch/driver.rr:51
      8  ret
-        # contexts/Dispatch/driver.rr:48
+        # contexts/Dispatch/driver.rr:52
      9  event          Dispatch.Driver.offerAccepted() → Dispatch.Driver.offerAccepted
-        # contexts/Dispatch/driver.rr:49
+        # contexts/Dispatch/driver.rr:53
     10  field          r5, currentTrip
     11  field          r6, name
     12  field          r7, car
@@ -228,20 +228,20 @@ func command Dispatch.Driver.Decline()
   regs: r0 id Dispatch.Driver.Id, r1 Dispatch.DriverStatus, r2 bool, r3 Dispatch.Trip.Id?, r4 bool, r5 Dispatch.Trip.Id
   consts: r6 = k2
      0  id             r0
-        # contexts/Dispatch/driver.rr:53
+        # contexts/Dispatch/driver.rr:58
      1  field          r1, status
      2  ne.enum        r2, r1, r6
      3  br.true        r2, 7
      4  field          r3, currentTrip
      5  opt.isnone     r4, r3
      6  br.false       r4, 9
-        # contexts/Dispatch/driver.rr:54
+        # contexts/Dispatch/driver.rr:59
      7  error          Dispatch.Driver.noActiveOffer()
-        # contexts/Dispatch/driver.rr:55
+        # contexts/Dispatch/driver.rr:60
      8  ret
-        # contexts/Dispatch/driver.rr:56
+        # contexts/Dispatch/driver.rr:61
      9  event          Dispatch.Driver.offerDeclined() → Dispatch.Driver.offerDeclined
-        # contexts/Dispatch/driver.rr:57
+        # contexts/Dispatch/driver.rr:62
     10  field          r5, currentTrip
     11  cmd            [r5].Dispatch.Trip.driverDeclined(driverId: r0) → Dispatch.Trip.driverDeclined
     12  ret
@@ -250,18 +250,18 @@ func command Dispatch.Driver.withdrawOffer(tripId Dispatch.Trip.Id)
   regs: r0 tripId Dispatch.Trip.Id, r1 id Dispatch.Driver.Id, r2 Dispatch.DriverStatus, r3 bool, r4 Dispatch.Trip.Id?, r5 bool
   consts: r6 = k2
      0  id             r1
-        # contexts/Dispatch/driver.rr:60
+        # contexts/Dispatch/driver.rr:65
      1  field          r2, status
      2  ne.enum        r3, r2, r6
      3  br.true        r3, 7
      4  field          r4, currentTrip
      5  ne.id          r5, r4, r0
      6  br.false       r5, 8
-        # contexts/Dispatch/driver.rr:61
+        # contexts/Dispatch/driver.rr:66
      7  ret
-        # contexts/Dispatch/driver.rr:62
+        # contexts/Dispatch/driver.rr:67
      8  event          Dispatch.Driver.offerWithdrawn() → Dispatch.Driver.offerWithdrawn
-        # contexts/Dispatch/driver.rr:63
+        # contexts/Dispatch/driver.rr:68
      9  notify         Dispatch.Driver.offerCancelled(tripId: r0) to r1
     10  ret
 
@@ -269,108 +269,108 @@ func command Dispatch.Driver.FinishRide()
   regs: r0 id Dispatch.Driver.Id, r1 Dispatch.DriverStatus, r2 bool, r3 Dispatch.Trip.Id?, r4 bool, r5 Dispatch.Trip.Id
   consts: r6 = k3
      0  id             r0
-        # contexts/Dispatch/driver.rr:67
+        # contexts/Dispatch/driver.rr:73
      1  field          r1, status
      2  ne.enum        r2, r1, r6
      3  br.true        r2, 7
      4  field          r3, currentTrip
      5  opt.isnone     r4, r3
      6  br.false       r4, 9
-        # contexts/Dispatch/driver.rr:68
+        # contexts/Dispatch/driver.rr:74
      7  error          Dispatch.Driver.noActiveRide()
-        # contexts/Dispatch/driver.rr:69
+        # contexts/Dispatch/driver.rr:75
      8  ret
-        # contexts/Dispatch/driver.rr:70
+        # contexts/Dispatch/driver.rr:76
      9  event          Dispatch.Driver.rideFinished() → Dispatch.Driver.rideFinished
-        # contexts/Dispatch/driver.rr:71
+        # contexts/Dispatch/driver.rr:77
     10  field          r5, currentTrip
     11  cmd            [r5].Dispatch.Trip.finishRide(driverId: r0) → Dispatch.Trip.finishRide
     12  ret
 
 func command Dispatch.Driver.releaseTrip(tripId Dispatch.Trip.Id)
   regs: r0 tripId Dispatch.Trip.Id, r1 Dispatch.Trip.Id?, r2 bool
-        # contexts/Dispatch/driver.rr:74
+        # contexts/Dispatch/driver.rr:80
      0  field          r1, currentTrip
      1  ne.id          r2, r1, r0
      2  br.false       r2, 4
-        # contexts/Dispatch/driver.rr:75
+        # contexts/Dispatch/driver.rr:81
      3  ret
-        # contexts/Dispatch/driver.rr:76
+        # contexts/Dispatch/driver.rr:82
      4  event          Dispatch.Driver.rideFinished() → Dispatch.Driver.rideFinished
      5  ret
 
 func apply Dispatch.Driver.driverRegistered(driverName string, driverCar Dispatch.Car)
   regs: r0 driverName string, r1 driverCar Dispatch.Car
-        # contexts/Dispatch/driver.rr:79
+        # contexts/Dispatch/driver.rr:85
      0  set            name, r0
-        # contexts/Dispatch/driver.rr:80
+        # contexts/Dispatch/driver.rr:86
      1  set            car, r1
      2  ret
 
 func apply Dispatch.Driver.wentOnline()
   consts: r0 = k1
-        # contexts/Dispatch/driver.rr:83
+        # contexts/Dispatch/driver.rr:89
      0  set            status, r0
      1  ret
 
 func apply Dispatch.Driver.wentOffline()
   consts: r0 = k0
-        # contexts/Dispatch/driver.rr:86
+        # contexts/Dispatch/driver.rr:92
      0  set            status, r0
      1  ret
 
 func apply Dispatch.Driver.tripOffered(tripId Dispatch.Trip.Id)
   regs: r0 tripId Dispatch.Trip.Id
   consts: r1 = k2
-        # contexts/Dispatch/driver.rr:89
+        # contexts/Dispatch/driver.rr:95
      0  set            status, r1
-        # contexts/Dispatch/driver.rr:90
+        # contexts/Dispatch/driver.rr:96
      1  set            currentTrip, r0
      2  ret
 
 func apply Dispatch.Driver.offerAccepted()
   consts: r0 = k3
-        # contexts/Dispatch/driver.rr:93
+        # contexts/Dispatch/driver.rr:99
      0  set            status, r0
      1  ret
 
 func apply Dispatch.Driver.offerDeclined()
   consts: r0 = k1, r1 = k4
-        # contexts/Dispatch/driver.rr:98
+        # contexts/Dispatch/driver.rr:104
      0  set            status, r0
-        # contexts/Dispatch/driver.rr:99
+        # contexts/Dispatch/driver.rr:105
      1  set            currentTrip, r1
      2  ret
 
 func apply Dispatch.Driver.offerWithdrawn()
   consts: r0 = k1, r1 = k4
-        # contexts/Dispatch/driver.rr:102
+        # contexts/Dispatch/driver.rr:108
      0  set            status, r0
-        # contexts/Dispatch/driver.rr:103
+        # contexts/Dispatch/driver.rr:109
      1  set            currentTrip, r1
      2  ret
 
 func apply Dispatch.Driver.rideFinished()
   consts: r0 = k1, r1 = k4
-        # contexts/Dispatch/driver.rr:106
+        # contexts/Dispatch/driver.rr:112
      0  set            status, r0
-        # contexts/Dispatch/driver.rr:107
+        # contexts/Dispatch/driver.rr:113
      1  set            currentTrip, r1
      2  ret
 
 func query Dispatch.Driver.MyState() Dispatch.DriverState
   regs: r0 me Dispatch.Driver.Id, r1 d Dispatch.Driver?, r2 bool, r3 Dispatch.DriverStatus, r4 Dispatch.Trip.Id?, r5 Dispatch.DriverState
      0  me             r0
-        # contexts/Dispatch/driver.rr:123
+        # contexts/Dispatch/driver.rr:130
      1  rec.load       r1, r0, Dispatch.Driver
-        # contexts/Dispatch/driver.rr:124
+        # contexts/Dispatch/driver.rr:131
      2  opt.isnone     r2, r1
      3  br.false       r2, 6
-        # contexts/Dispatch/driver.rr:125
+        # contexts/Dispatch/driver.rr:132
      4  error          Dispatch.Driver.notRegistered()
-        # contexts/Dispatch/driver.rr:126
+        # contexts/Dispatch/driver.rr:133
      5  ret
-        # contexts/Dispatch/driver.rr:127
+        # contexts/Dispatch/driver.rr:134
      6  rec.get        r3, r1, status
      7  rec.get        r4, r1, currentTrip
      8  val.new        r5, Dispatch.DriverState(status: r3, currentTrip: r4)
@@ -379,7 +379,7 @@ func query Dispatch.Driver.MyState() Dispatch.DriverState
 func query Dispatch.Driver.FreeDrivers(wantedClass Dispatch.CarClass, pageReq PageRequest) page<Dispatch.DriverInfo>
   regs: r0 wantedClass Dispatch.CarClass, r1 pageReq PageRequest, r2 page<Dispatch.Driver>, r3 list<Dispatch.Driver>, r4 list<Dispatch.DriverInfo>, r5 int, r6 int, r7 bool, r8 Dispatch.Driver, r9 Dispatch.Driver.Id, r10 string, r11 Dispatch.Car, r12 string, r13 Dispatch.DriverInfo, r14 page<Dispatch.DriverInfo>
   consts: r15 = k1, r16 = k5, r17 = k6
-        # contexts/Dispatch/driver.rr:131
+        # contexts/Dispatch/driver.rr:139
      0  find           r2, Dispatch.Driver by byStatus where status == r15 and car.carClass == r0 page r1
      1  intrinsic      r3, page.items(r2)
      2  coll.list      r4, []
@@ -402,16 +402,16 @@ func query Dispatch.Driver.FreeDrivers(wantedClass Dispatch.CarClass, pageReq Pa
 
 func query Dispatch.Driver.info(driverId Dispatch.Driver.Id) Dispatch.DriverInfo
   regs: r0 driverId Dispatch.Driver.Id, r1 d Dispatch.Driver?, r2 bool, r3 string, r4 Dispatch.Car, r5 string, r6 Dispatch.DriverInfo
-        # contexts/Dispatch/driver.rr:137
+        # contexts/Dispatch/driver.rr:145
      0  rec.load       r1, r0, Dispatch.Driver
-        # contexts/Dispatch/driver.rr:138
+        # contexts/Dispatch/driver.rr:146
      1  opt.isnone     r2, r1
      2  br.false       r2, 5
-        # contexts/Dispatch/driver.rr:139
+        # contexts/Dispatch/driver.rr:147
      3  error          Dispatch.Driver.driverNotFound()
-        # contexts/Dispatch/driver.rr:140
+        # contexts/Dispatch/driver.rr:148
      4  ret
-        # contexts/Dispatch/driver.rr:141
+        # contexts/Dispatch/driver.rr:149
      5  rec.get        r3, r1, name
      6  rec.get        r4, r1, car
      7  val.get        r5, r4, plate
@@ -1000,7 +1000,7 @@ func command Dispatch.Trip._stageMoved()
 func query Ordering.OrderMart.Board(wanted Ordering.OrderStatus, pageReq PageRequest) page<Ordering.BoardRow>
   regs: r0 wanted Ordering.OrderStatus, r1 pageReq PageRequest, r2 page<Ordering.OrderMart>, r3 list<Ordering.OrderMart>, r4 list<Ordering.BoardRow>, r5 int, r6 int, r7 bool, r8 Ordering.OrderMart, r9 Ordering.OrderMart.Id, r10 Ordering.Order.Id, r11 Ordering.OrderStatus, r12 string?, r13 string?, r14 Ordering.BoardRow, r15 page<Ordering.BoardRow>
   consts: r16 = k5, r17 = k6
-        # contexts/Ordering/board.rr:14
+        # contexts/Ordering/board.rr:18
      0  find           r2, Ordering.OrderMart by byStatus where status == r0 sort placedAt page r1
      1  intrinsic      r3, page.items(r2)
      2  coll.list      r4, []
@@ -1065,153 +1065,153 @@ func command Ordering.Payments.capture(paymentId Ordering.Order.Id)
 func command Ordering.Customer.SignUp(phoneNumber string)
   regs: r0 phoneNumber string, r1 id Ordering.Customer.Id, r2 bool
      0  id             r1
-        # contexts/Ordering/customer.rr:15
+        # contexts/Ordering/customer.rr:16
      1  ref.exists     r2, r1, Ordering.Customer
      2  br.false       r2, 5
-        # contexts/Ordering/customer.rr:16
-     3  error          Ordering.Customer.alreadyRegistered()
         # contexts/Ordering/customer.rr:17
-     4  ret
+     3  error          Ordering.Customer.alreadyRegistered()
         # contexts/Ordering/customer.rr:18
+     4  ret
+        # contexts/Ordering/customer.rr:19
      5  event          Ordering.Customer.signedUp(phoneNumber: r0) → Ordering.Customer.signedUp
      6  ret
 
 func command Ordering.Customer.Join(phoneNumber string)
   regs: r0 phoneNumber string, r1 id Ordering.Customer.Id, r2 bool
      0  id             r1
-        # contexts/Ordering/customer.rr:23
+        # contexts/Ordering/customer.rr:25
      1  ref.exists     r2, r1, Ordering.Customer
      2  br.false       r2, 5
-        # contexts/Ordering/customer.rr:24
-     3  error          Ordering.Customer.alreadyRegistered()
-        # contexts/Ordering/customer.rr:25
-     4  ret
         # contexts/Ordering/customer.rr:26
+     3  error          Ordering.Customer.alreadyRegistered()
+        # contexts/Ordering/customer.rr:27
+     4  ret
+        # contexts/Ordering/customer.rr:28
      5  event          Ordering.Customer.joined(phoneNumber: r0) → Ordering.Customer.joined
      6  ret
 
 func command Ordering.Customer.SetHome(address string)
   regs: r0 address string
-        # contexts/Ordering/customer.rr:30
+        # contexts/Ordering/customer.rr:33
      0  event          Ordering.Customer.homeSet(address: r0) → Ordering.Customer.homeSet
      1  ret
 
 func command Ordering.Customer.OrderTaxi(orderId Ordering.Order.Id, orderRoute Ordering.Route, requestedClass Ordering.CarClass)
   regs: r0 orderId Ordering.Order.Id, r1 orderRoute Ordering.Route, r2 requestedClass Ordering.CarClass, r3 id Ordering.Customer.Id, r4 bool, r5 Ordering.Order.Id?, r6 Ordering.Order.Id
      0  id             r3
-        # contexts/Ordering/customer.rr:35
+        # contexts/Ordering/customer.rr:39
      1  ref.exists     r4, r3, Ordering.Customer
      2  br.true        r4, 4
-        # contexts/Ordering/customer.rr:36
+        # contexts/Ordering/customer.rr:40
      3  error          Ordering.Customer.notRegistered()
-        # contexts/Ordering/customer.rr:37
+        # contexts/Ordering/customer.rr:41
      4  field          r4, blocked
      5  br.false       r4, 7
-        # contexts/Ordering/customer.rr:38
+        # contexts/Ordering/customer.rr:42
      6  error          Ordering.Customer.customerBlocked()
-        # contexts/Ordering/customer.rr:39
+        # contexts/Ordering/customer.rr:43
      7  field          r5, activeOrder
      8  opt.isnone     r4, r5
      9  br.true        r4, 12
-        # contexts/Ordering/customer.rr:40
+        # contexts/Ordering/customer.rr:44
     10  field          r6, activeOrder
     11  error          Ordering.Customer.alreadyHasOrder(orderId: r6)
-        # contexts/Ordering/customer.rr:41
+        # contexts/Ordering/customer.rr:45
     12  haserrors      r4
     13  br.false       r4, 15
-        # contexts/Ordering/customer.rr:42
+        # contexts/Ordering/customer.rr:46
     14  ret
-        # contexts/Ordering/customer.rr:43
+        # contexts/Ordering/customer.rr:47
     15  event          Ordering.Customer.orderStarted(orderId: r0) → Ordering.Customer.orderStarted
-        # contexts/Ordering/customer.rr:44
+        # contexts/Ordering/customer.rr:48
     16  cmd            [r0].Ordering.Order.place(customerId: r3, orderRoute: r1, requestedClass: r2) → Ordering.Order.place
     17  ret
 
 func command Ordering.Customer.Forget()
   regs: r0 id Ordering.Customer.Id, r1 Ordering.Order.Id?, r2 bool
      0  id             r0
-        # contexts/Ordering/customer.rr:48
+        # contexts/Ordering/customer.rr:53
      1  field          r1, activeOrder
      2  opt.isnone     r2, r1
      3  br.false       r2, 7
-        # contexts/Ordering/customer.rr:51
+        # contexts/Ordering/customer.rr:56
      4  forget         r0, Ordering.Customer
-        # contexts/Ordering/customer.rr:52
+        # contexts/Ordering/customer.rr:57
      5  event          Ordering.Customer.forgotten()
      6  ret
-        # contexts/Ordering/customer.rr:49
+        # contexts/Ordering/customer.rr:54
      7  error          Ordering.Customer.hasActiveOrder()
-        # contexts/Ordering/customer.rr:50
+        # contexts/Ordering/customer.rr:55
      8  ret
 
 func command Ordering.Customer.orderFinished(orderId Ordering.Order.Id)
   regs: r0 orderId Ordering.Order.Id, r1 Ordering.Order.Id?, r2 bool
-        # contexts/Ordering/customer.rr:55
+        # contexts/Ordering/customer.rr:60
      0  field          r1, activeOrder
      1  eq.id          r2, r1, r0
      2  br.false       r2, 4
-        # contexts/Ordering/customer.rr:56
+        # contexts/Ordering/customer.rr:61
      3  event          Ordering.Customer.orderClosed() → Ordering.Customer.orderClosed
      4  ret
 
 func command Ordering.Customer.orderUnpaid(orderId Ordering.Order.Id)
   regs: r0 orderId Ordering.Order.Id
-        # contexts/Ordering/customer.rr:59
+        # contexts/Ordering/customer.rr:64
      0  event          Ordering.Customer.blockedForDebt(orderId: r0) → Ordering.Customer.blockedForDebt
      1  ret
 
 func apply Ordering.Customer.signedUp(phoneNumber string?)
   regs: r0 phoneNumber string?
-        # contexts/Ordering/customer.rr:62
+        # contexts/Ordering/customer.rr:67
      0  set            phone, r0
      1  ret
 
 func apply Ordering.Customer.joined(phoneNumber string?)
   regs: r0 phoneNumber string?
-        # contexts/Ordering/customer.rr:65
+        # contexts/Ordering/customer.rr:70
      0  set            phone, r0
      1  ret
 
 func apply Ordering.Customer.homeSet(address string)
   regs: r0 address string
-        # contexts/Ordering/customer.rr:68
+        # contexts/Ordering/customer.rr:73
      0  set            homeAddress, r0
      1  ret
 
 func apply Ordering.Customer.orderStarted(orderId Ordering.Order.Id)
   regs: r0 orderId Ordering.Order.Id
-        # contexts/Ordering/customer.rr:71
+        # contexts/Ordering/customer.rr:76
      0  set            activeOrder, r0
      1  ret
 
 func apply Ordering.Customer.orderClosed()
   consts: r0 = k28
-        # contexts/Ordering/customer.rr:74
+        # contexts/Ordering/customer.rr:79
      0  set            activeOrder, r0
      1  ret
 
 func apply Ordering.Customer.blockedForDebt(orderId Ordering.Order.Id)
   regs: r0 orderId Ordering.Order.Id
   consts: r1 = k7, r2 = k28
-        # contexts/Ordering/customer.rr:77
+        # contexts/Ordering/customer.rr:82
      0  set            blocked, r1
-        # contexts/Ordering/customer.rr:78
+        # contexts/Ordering/customer.rr:83
      1  set            activeOrder, r2
      2  ret
 
 func query Ordering.Customer.Profile() Ordering.CustomerProfile
   regs: r0 me Ordering.Customer.Id, r1 c Ordering.Customer?, r2 bool, r3 string?, r4 Ordering.CustomerProfile
      0  me             r0
-        # contexts/Ordering/customer.rr:90
+        # contexts/Ordering/customer.rr:96
      1  rec.load       r1, r0, Ordering.Customer
-        # contexts/Ordering/customer.rr:91
+        # contexts/Ordering/customer.rr:97
      2  opt.isnone     r2, r1
      3  br.false       r2, 6
-        # contexts/Ordering/customer.rr:92
+        # contexts/Ordering/customer.rr:98
      4  error          Ordering.Customer.notRegistered()
-        # contexts/Ordering/customer.rr:93
+        # contexts/Ordering/customer.rr:99
      5  ret
-        # contexts/Ordering/customer.rr:94
+        # contexts/Ordering/customer.rr:100
      6  rec.get        r3, r1, phone
      7  rec.get        r2, r1, blocked
      8  val.new        r4, Ordering.CustomerProfile(phone: r3, blocked: r2)
@@ -1221,15 +1221,15 @@ func query Ordering.Customer.Home() Ordering.HomeAddress
   regs: r0 me Ordering.Customer.Id, r1 c Ordering.Customer?, r2 bool, r3 Ordering.HomeAddress, r4 string?
   consts: r5 = k29
      0  me             r0
-        # contexts/Ordering/customer.rr:97
+        # contexts/Ordering/customer.rr:104
      1  rec.load       r1, r0, Ordering.Customer
-        # contexts/Ordering/customer.rr:98
+        # contexts/Ordering/customer.rr:105
      2  opt.isnone     r2, r1
      3  br.false       r2, 6
-        # contexts/Ordering/customer.rr:99
+        # contexts/Ordering/customer.rr:106
      4  val.new        r3, Ordering.HomeAddress(address: r5)
      5  ret.val        r3
-        # contexts/Ordering/customer.rr:100
+        # contexts/Ordering/customer.rr:107
      6  rec.get        r4, r1, homeAddress
      7  val.new        r3, Ordering.HomeAddress(address: r4)
      8  ret.val        r3
@@ -1237,7 +1237,7 @@ func query Ordering.Customer.Home() Ordering.HomeAddress
 func query Ordering.Customer.FindByPhone(phoneNumber string) list<Ordering.CustomerRow>
   regs: r0 phoneNumber string, r1 list<Ordering.Customer>, r2 list<Ordering.CustomerRow>, r3 int, r4 int, r5 bool, r6 Ordering.Customer, r7 Ordering.Customer.Id, r8 string?, r9 Ordering.CustomerRow
   consts: r10 = k30, r11 = k5, r12 = k6
-        # contexts/Ordering/customer.rr:104
+        # contexts/Ordering/customer.rr:112
      0  find           r1, Ordering.Customer by byPhone where phone == r0 limit r10
      1  coll.list      r2, []
      2  coll.len       r3, r1
@@ -1257,7 +1257,7 @@ func query Ordering.Customer.FindByPhone(phoneNumber string) list<Ordering.Custo
 func rule Ordering.Order.perKmRate(requestedClass Ordering.CarClass) decimal
   regs: r0 requestedClass Ordering.CarClass
   consts: r1 = k31
-        # extensions/acme/contexts/Ordering/order.rr:22
+        # extensions/acme/contexts/Ordering/order.rr:23
      0  ret.val        r1
 
 func command Ordering.Order.place(customerId Ordering.Customer.Id, orderRoute Ordering.Route, requestedClass Ordering.CarClass)
@@ -1338,23 +1338,23 @@ func command Ordering.Order.PaymentDeclined(reason string)
 func command Ordering.Order.LeaveTip(amount Ordering.Money)
   regs: r0 amount Ordering.Money, r1 bool, r2 Ordering.OrderStatus, r3 bool, r4 Ordering.OrderStatus
   consts: r5 = k35
-        # contexts/Ordering/order.rr:70
+        # contexts/Ordering/order.rr:71
      0  feature        r1, Ordering.tips
      1  br.false       r1, 11
-        # contexts/Ordering/order.rr:71
+        # contexts/Ordering/order.rr:72
      2  field          r2, status
      3  ne.enum        r3, r2, r5
      4  br.false       r3, 9
-        # contexts/Ordering/order.rr:72
+        # contexts/Ordering/order.rr:73
      5  field          r4, status
      6  error          Ordering.Order.cannotTip(currentStatus: r4)
-        # contexts/Ordering/order.rr:73
+        # contexts/Ordering/order.rr:74
      7  react
      8  ret
-        # contexts/Ordering/order.rr:74
+        # contexts/Ordering/order.rr:75
      9  event          Ordering.Order.tipped(amount: r0) → Ordering.Order.tipped
     10  jmp            12
-        # contexts/Ordering/order.rr:76
+        # contexts/Ordering/order.rr:77
     11  error          Ordering.Order.tipsDisabled()
     12  react
     13  ret
@@ -1363,26 +1363,26 @@ func command Ordering.Order.Edit(orderRoute Ordering.Route, requestedClass Order
   regs: r0 orderRoute Ordering.Route, r1 requestedClass Ordering.CarClass, r2 id Ordering.Order.Id, r3 Ordering.OrderStatus, r4 bool, r5 Ordering.OrderStatus, r6 perKm decimal, r7 float, r8 decimal, r9 decimal, r10 decimal, r11 Ordering.Money
   consts: r12 = k36, r13 = k32, r14 = k33
      0  id             r2
-        # contexts/Ordering/order.rr:80
+        # contexts/Ordering/order.rr:82
      1  field          r3, status
      2  ne.enum        r4, r3, r12
      3  br.false       r4, 8
-        # contexts/Ordering/order.rr:81
+        # contexts/Ordering/order.rr:83
      4  field          r5, status
      5  error          Ordering.Order.cannotEdit(currentStatus: r5)
-        # contexts/Ordering/order.rr:82
+        # contexts/Ordering/order.rr:84
      6  react
      7  ret
-        # contexts/Ordering/order.rr:83
+        # contexts/Ordering/order.rr:85
      8  rule.call      r6, Ordering.Order.perKmRate(requestedClass: r1) → Ordering.Order.perKmRate
-        # contexts/Ordering/order.rr:84
+        # contexts/Ordering/order.rr:86
      9  val.get        r7, r0, distanceKm
     10  intrinsic      r8, decimal.f64(r7)
     11  mul.dec        r9, r6, r8
     12  add.dec        r10, r13, r9
     13  val.new        r11, Ordering.Money(amount: r10, currency: r14) → Ordering.Money.check
     14  event          Ordering.Order.edited(orderRoute: r0, requestedClass: r1, orderPrice: r11) → Ordering.Order.edited
-        # contexts/Ordering/order.rr:89
+        # contexts/Ordering/order.rr:91
     15  cmd            [r2].Ordering.Order.writeMart() → Ordering.Order.writeMart
     16  react
     17  ret
@@ -1392,23 +1392,23 @@ func command Ordering.Order.Cancel(reason string)
   consts: r9 = k36, r10 = k37, r11 = k38
      0  id             r1
      1  now            r2
-        # contexts/Ordering/order.rr:94
+        # contexts/Ordering/order.rr:97
      2  field          r3, status
      3  coll.list      r4, [r9, r10, r11]
      4  in.list        r5, r3, r4
      5  not            r6, r5
      6  br.false       r6, 11
-        # contexts/Ordering/order.rr:95
+        # contexts/Ordering/order.rr:98
      7  field          r7, status
      8  error          Ordering.Order.cannotCancel(currentStatus: r7)
-        # contexts/Ordering/order.rr:96
+        # contexts/Ordering/order.rr:99
      9  react
     10  ret
-        # contexts/Ordering/order.rr:97
+        # contexts/Ordering/order.rr:100
     11  event          Ordering.Order.orderCancelled(reason: r0, at: r2) → Ordering.Order.orderCancelled
-        # contexts/Ordering/order.rr:98
+        # contexts/Ordering/order.rr:101
     12  cmd            [r1].Ordering.Order.writeMart() → Ordering.Order.writeMart
-        # contexts/Ordering/order.rr:99
+        # contexts/Ordering/order.rr:102
     13  field          r8, customer
     14  cmd?           [r8].Ordering.Customer.orderFinished(orderId: r1) → Ordering.Customer.orderFinished
     15  react
@@ -1417,7 +1417,7 @@ func command Ordering.Order.Cancel(reason string)
 func command Ordering.Order.writeMart()
   regs: r0 id Ordering.Order.Id, r1 Ordering.OrderMart.Id, r2 Ordering.OrderStatus, r3 string?, r4 string?, r5 timestamp
      0  id             r0
-        # contexts/Ordering/order.rr:103
+        # contexts/Ordering/order.rr:106
      1  id.conv        r1, r0, Ordering.OrderMart
      2  field          r2, status
      3  field          r3, driverName
@@ -1429,29 +1429,29 @@ func command Ordering.Order.writeMart()
 func command Ordering.Order.markOffered()
   regs: r0 id Ordering.Order.Id
      0  id             r0
-        # contexts/Ordering/order.rr:109
+        # contexts/Ordering/order.rr:112
      1  event          Ordering.Order.offerPending() → Ordering.Order.offerPending
-        # contexts/Ordering/order.rr:110
+        # contexts/Ordering/order.rr:113
      2  cmd            [r0].Ordering.Order.writeMart() → Ordering.Order.writeMart
      3  ret
 
 func command Ordering.Order.resumeSearch()
   regs: r0 id Ordering.Order.Id
      0  id             r0
-        # contexts/Ordering/order.rr:114
+        # contexts/Ordering/order.rr:117
      1  event          Ordering.Order.searchResumed() → Ordering.Order.searchResumed
-        # contexts/Ordering/order.rr:115
+        # contexts/Ordering/order.rr:118
      2  cmd            [r0].Ordering.Order.writeMart() → Ordering.Order.writeMart
      3  ret
 
 func command Ordering.Order.confirmDriver(assignedName string, assignedPlate string)
   regs: r0 assignedName string, r1 assignedPlate string, r2 id Ordering.Order.Id, r3 Ordering.Customer.Id?
      0  id             r2
-        # contexts/Ordering/order.rr:118
+        # contexts/Ordering/order.rr:121
      1  event          Ordering.Order.driverConfirmed(assignedName: r0, assignedPlate: r1) → Ordering.Order.driverConfirmed
-        # contexts/Ordering/order.rr:119
+        # contexts/Ordering/order.rr:122
      2  cmd            [r2].Ordering.Order.writeMart() → Ordering.Order.writeMart
-        # contexts/Ordering/order.rr:120
+        # contexts/Ordering/order.rr:123
      3  field          r3, customer
      4  notify         Ordering.Order.driverOnTheWay(orderId: r2) to r3
      5  ret
@@ -1459,14 +1459,14 @@ func command Ordering.Order.confirmDriver(assignedName string, assignedPlate str
 func command Ordering.Order.failSearch()
   regs: r0 id Ordering.Order.Id, r1 Ordering.Customer.Id?
      0  id             r0
-        # contexts/Ordering/order.rr:123
+        # contexts/Ordering/order.rr:126
      1  event          Ordering.Order.searchExhausted() → Ordering.Order.searchExhausted
-        # contexts/Ordering/order.rr:124
+        # contexts/Ordering/order.rr:127
      2  cmd            [r0].Ordering.Order.writeMart() → Ordering.Order.writeMart
-        # contexts/Ordering/order.rr:125
+        # contexts/Ordering/order.rr:128
      3  field          r1, customer
      4  cmd?           [r1].Ordering.Customer.orderFinished(orderId: r0) → Ordering.Customer.orderFinished
-        # contexts/Ordering/order.rr:126
+        # contexts/Ordering/order.rr:129
      5  field          r1, customer
      6  notify         Ordering.Order.noDriversAvailable(orderId: r0) to r1
      7  ret
@@ -1474,11 +1474,11 @@ func command Ordering.Order.failSearch()
 func command Ordering.Order.finishRide()
   regs: r0 id Ordering.Order.Id, r1 Ordering.Money
      0  id             r0
-        # contexts/Ordering/order.rr:130
+        # contexts/Ordering/order.rr:133
      1  event          Ordering.Order.rideFinished() → Ordering.Order.rideFinished
-        # contexts/Ordering/order.rr:131
+        # contexts/Ordering/order.rr:134
      2  cmd            [r0].Ordering.Order.writeMart() → Ordering.Order.writeMart
-        # contexts/Ordering/order.rr:132
+        # contexts/Ordering/order.rr:135
      3  field          r1, price
      4  request        Ordering.Payments.charge(paymentId: r0, amount: r1)
      5  ret
@@ -1486,89 +1486,89 @@ func command Ordering.Order.finishRide()
 func apply Ordering.Order.placed(customerId Ordering.Customer.Id, orderRoute Ordering.Route, requestedClass Ordering.CarClass, orderPrice Ordering.Money, at timestamp)
   regs: r0 customerId Ordering.Customer.Id, r1 orderRoute Ordering.Route, r2 requestedClass Ordering.CarClass, r3 orderPrice Ordering.Money, r4 at timestamp
   consts: r5 = k36
-        # contexts/Ordering/order.rr:137
-     0  set            customer, r0
-        # contexts/Ordering/order.rr:138
-     1  set            route, r1
-        # contexts/Ordering/order.rr:139
-     2  set            carClass, r2
         # contexts/Ordering/order.rr:140
-     3  set            price, r3
+     0  set            customer, r0
         # contexts/Ordering/order.rr:141
-     4  set            placedAt, r4
+     1  set            route, r1
         # contexts/Ordering/order.rr:142
+     2  set            carClass, r2
+        # contexts/Ordering/order.rr:143
+     3  set            price, r3
+        # contexts/Ordering/order.rr:144
+     4  set            placedAt, r4
+        # contexts/Ordering/order.rr:145
      5  set            status, r5
      6  ret
 
 func apply Ordering.Order.offerPending()
   consts: r0 = k37
-        # contexts/Ordering/order.rr:145
+        # contexts/Ordering/order.rr:148
      0  set            status, r0
      1  ret
 
 func apply Ordering.Order.searchResumed()
   consts: r0 = k36
-        # contexts/Ordering/order.rr:148
+        # contexts/Ordering/order.rr:151
      0  set            status, r0
      1  ret
 
 func apply Ordering.Order.driverConfirmed(assignedName string, assignedPlate string)
   regs: r0 assignedName string, r1 assignedPlate string
   consts: r2 = k38
-        # contexts/Ordering/order.rr:151
+        # contexts/Ordering/order.rr:154
      0  set            driverName, r0
-        # contexts/Ordering/order.rr:152
+        # contexts/Ordering/order.rr:155
      1  set            driverPlate, r1
-        # contexts/Ordering/order.rr:153
+        # contexts/Ordering/order.rr:156
      2  set            status, r2
      3  ret
 
 func apply Ordering.Order.searchExhausted()
   consts: r0 = k39
-        # contexts/Ordering/order.rr:156
+        # contexts/Ordering/order.rr:159
      0  set            status, r0
      1  ret
 
 func apply Ordering.Order.rideFinished()
   consts: r0 = k34
-        # contexts/Ordering/order.rr:159
+        # contexts/Ordering/order.rr:162
      0  set            status, r0
      1  ret
 
 func apply Ordering.Order.paymentReceived(transactionId string)
   regs: r0 transactionId string
   consts: r1 = k35
-        # contexts/Ordering/order.rr:162
+        # contexts/Ordering/order.rr:165
      0  set            status, r1
      1  ret
 
 func apply Ordering.Order.paymentFailed(reason string)
   regs: r0 reason string
   consts: r1 = k40
-        # contexts/Ordering/order.rr:165
+        # contexts/Ordering/order.rr:168
      0  set            status, r1
      1  ret
 
 func apply Ordering.Order.tipped(amount Ordering.Money)
   regs: r0 amount Ordering.Money
-        # contexts/Ordering/order.rr:168
+        # contexts/Ordering/order.rr:171
      0  set            tip, r0
      1  ret
 
 func apply Ordering.Order.edited(orderRoute Ordering.Route, requestedClass Ordering.CarClass, orderPrice Ordering.Money)
   regs: r0 orderRoute Ordering.Route, r1 requestedClass Ordering.CarClass, r2 orderPrice Ordering.Money
-        # contexts/Ordering/order.rr:171
+        # contexts/Ordering/order.rr:174
      0  set            route, r0
-        # contexts/Ordering/order.rr:172
+        # contexts/Ordering/order.rr:175
      1  set            carClass, r1
-        # contexts/Ordering/order.rr:173
+        # contexts/Ordering/order.rr:176
      2  set            price, r2
      3  ret
 
 func apply Ordering.Order.orderCancelled(reason string, at timestamp)
   regs: r0 reason string, r1 at timestamp
   consts: r2 = k41
-        # contexts/Ordering/order.rr:176
+        # contexts/Ordering/order.rr:179
      0  set            status, r2
      1  ret
 
@@ -1576,7 +1576,7 @@ func query Ordering.Order.MyOrders(pageReq PageRequest) page<Ordering.OrderRow>
   regs: r0 pageReq PageRequest, r1 me Ordering.Customer.Id, r2 page<Ordering.Order>, r3 list<Ordering.Order>, r4 list<Ordering.OrderRow>, r5 int, r6 int, r7 bool, r8 Ordering.Order, r9 Ordering.Order.Id, r10 Ordering.OrderStatus, r11 Ordering.Money, r12 timestamp, r13 Ordering.OrderRow, r14 page<Ordering.OrderRow>
   consts: r15 = k5, r16 = k6
      0  me             r1
-        # contexts/Ordering/order.rr:197
+        # contexts/Ordering/order.rr:201
      1  find           r2, Ordering.Order by byCustomer where customer == r1 sort placedAt desc page r0
      2  intrinsic      r3, page.items(r2)
      3  coll.list      r4, []
@@ -1601,25 +1601,25 @@ func query Ordering.Order.Card(orderId Ordering.Order.Id) Ordering.OrderCard
   regs: r0 orderId Ordering.Order.Id, r1 me Ordering.Customer.Id, r2 o Ordering.Order?, r3 bool, r4 Ordering.Customer.Id?, r5 bool, r6 driverInfo Ordering.AssignedDriver?, r7 string?, r8 string, r9 string?, r10 string, r11 tipAmount Ordering.Money?, r12 Ordering.OrderStatus, r13 Ordering.Money, r14 Ordering.OrderCard
   consts: r15 = k42, r16 = k43, r17 = k44
      0  me             r1
-        # contexts/Ordering/order.rr:205
+        # contexts/Ordering/order.rr:210
      1  rec.load       r2, r0, Ordering.Order
-        # contexts/Ordering/order.rr:206
+        # contexts/Ordering/order.rr:211
      2  opt.isnone     r3, r2
      3  br.true        r3, 7
      4  rec.get        r4, r2, customer
      5  ne.id          r5, r4, r1
      6  br.false       r5, 9
-        # contexts/Ordering/order.rr:207
+        # contexts/Ordering/order.rr:212
      7  error          Ordering.Order.orderNotFound()
-        # contexts/Ordering/order.rr:208
+        # contexts/Ordering/order.rr:213
      8  ret
-        # contexts/Ordering/order.rr:209
+        # contexts/Ordering/order.rr:214
      9  move           r6, r15
-        # contexts/Ordering/order.rr:210
+        # contexts/Ordering/order.rr:215
     10  rec.get        r7, r2, driverName
     11  opt.isnone     r5, r7
     12  br.true        r5, 21
-        # contexts/Ordering/order.rr:211
+        # contexts/Ordering/order.rr:216
     13  rec.get        r8, r2, driverName
     14  rec.get        r9, r2, driverPlate
     15  opt.isnone     r3, r9
@@ -1628,14 +1628,14 @@ func query Ordering.Order.Card(orderId Ordering.Order.Id) Ordering.OrderCard
     18  jmp            20
     19  move           r10, r9
     20  val.new        r6, Ordering.AssignedDriver(name: r8, plate: r10)
-        # contexts/Ordering/order.rr:212
+        # contexts/Ordering/order.rr:217
     21  move           r11, r17
-        # contexts/Ordering/order.rr:213
+        # contexts/Ordering/order.rr:218
     22  feature        r5, Ordering.tips
     23  br.false       r5, 25
-        # contexts/Ordering/order.rr:214
+        # contexts/Ordering/order.rr:219
     24  rec.get        r11, r2, tip
-        # contexts/Ordering/order.rr:215
+        # contexts/Ordering/order.rr:220
     25  rec.get        r12, r2, status
     26  rec.get        r13, r2, price
     27  val.new        r14, Ordering.OrderCard(status: r12, price: r13, driver: r6, tip: r11)
@@ -1644,7 +1644,7 @@ func query Ordering.Order.Card(orderId Ordering.Order.Id) Ordering.OrderCard
 func query Ordering.Order.List(wanted Ordering.OrderStatus, pageReq PageRequest) page<Ordering.OrderRow>
   regs: r0 wanted Ordering.OrderStatus, r1 pageReq PageRequest, r2 page<Ordering.Order>, r3 list<Ordering.Order>, r4 list<Ordering.OrderRow>, r5 int, r6 int, r7 bool, r8 Ordering.Order, r9 Ordering.Order.Id, r10 Ordering.OrderStatus, r11 Ordering.Money, r12 timestamp, r13 Ordering.OrderRow, r14 page<Ordering.OrderRow>
   consts: r15 = k5, r16 = k6
-        # contexts/Ordering/order.rr:219
+        # contexts/Ordering/order.rr:225
      0  find           r2, Ordering.Order by byStatus where status == r0 sort placedAt desc page r1
      1  intrinsic      r3, page.items(r2)
      2  coll.list      r4, []
@@ -1667,16 +1667,16 @@ func query Ordering.Order.List(wanted Ordering.OrderStatus, pageReq PageRequest)
 
 func query Ordering.Order.Details(orderId Ordering.Order.Id) Ordering.OrderDetails
   regs: r0 orderId Ordering.Order.Id, r1 o Ordering.Order?, r2 bool, r3 Ordering.OrderStatus, r4 Ordering.Route, r5 Ordering.CarClass, r6 Ordering.Money, r7 timestamp, r8 string?, r9 Ordering.OrderDetails
-        # contexts/Ordering/order.rr:227
+        # contexts/Ordering/order.rr:234
      0  rec.load       r1, r0, Ordering.Order
-        # contexts/Ordering/order.rr:228
+        # contexts/Ordering/order.rr:235
      1  opt.isnone     r2, r1
      2  br.false       r2, 5
-        # contexts/Ordering/order.rr:229
+        # contexts/Ordering/order.rr:236
      3  error          Ordering.Order.orderNotFound()
-        # contexts/Ordering/order.rr:230
+        # contexts/Ordering/order.rr:237
      4  ret
-        # contexts/Ordering/order.rr:231
+        # contexts/Ordering/order.rr:238
      5  rec.get        r3, r1, status
      6  rec.get        r4, r1, route
      7  rec.get        r5, r1, carClass
@@ -1689,80 +1689,80 @@ func query Ordering.Order.Details(orderId Ordering.Order.Id) Ordering.OrderDetai
 func command Ordering.Order.SetCostCenter(code string)
   regs: r0 code string, r1 int, r2 bool
   consts: r3 = k5
-        # extensions/acme/contexts/Ordering/order.rr:7
+        # extensions/acme/contexts/Ordering/order.rr:8
      0  intrinsic      r1, str.length(r0)
      1  eq.i32         r2, r1, r3
      2  br.false       r2, 5
-        # extensions/acme/contexts/Ordering/order.rr:8
-     3  error          Ordering.Order.invalidCostCenter()
         # extensions/acme/contexts/Ordering/order.rr:9
-     4  ret
+     3  error          Ordering.Order.invalidCostCenter()
         # extensions/acme/contexts/Ordering/order.rr:10
+     4  ret
+        # extensions/acme/contexts/Ordering/order.rr:11
      5  event          Ordering.Order.costCenterSet(code: r0) → Ordering.Order.costCenterSet
      6  ret
 
 func apply Ordering.Order.costCenterSet(code string)
   regs: r0 code string
-        # extensions/acme/contexts/Ordering/order.rr:13
+        # extensions/acme/contexts/Ordering/order.rr:14
      0  set            costCenter, r0
      1  ret
 
 func on Ordering.Order.on.placed(customerId Ordering.Customer.Id, orderRoute Ordering.Route, requestedClass Ordering.CarClass, orderPrice Ordering.Money, at timestamp)
   regs: r0 customerId Ordering.Customer.Id, r1 orderRoute Ordering.Route, r2 requestedClass Ordering.CarClass, r3 orderPrice Ordering.Money, r4 at timestamp, r5 decimal, r6 bool
   consts: r7 = k45
-        # extensions/acme/contexts/Ordering/order.rr:17
+        # extensions/acme/contexts/Ordering/order.rr:18
      0  val.get        r5, r3, amount
      1  gt.dec         r6, r5, r7
      2  br.false       r6, 4
-        # extensions/acme/contexts/Ordering/order.rr:18
+        # extensions/acme/contexts/Ordering/order.rr:19
      3  error          Ordering.Order.orderLimitExceeded(limit: r7)
      4  ret
 
 func command Ordering.Staff.Hire(staffName string)
   regs: r0 staffName string, r1 id Ordering.Staff.Id, r2 bool
      0  id             r1
-        # contexts/Ordering/staff.rr:11
+        # contexts/Ordering/staff.rr:12
      1  ref.exists     r2, r1, Ordering.Staff
      2  br.false       r2, 5
-        # contexts/Ordering/staff.rr:12
-     3  error          Ordering.Staff.alreadyHired()
         # contexts/Ordering/staff.rr:13
-     4  ret
+     3  error          Ordering.Staff.alreadyHired()
         # contexts/Ordering/staff.rr:14
+     4  ret
+        # contexts/Ordering/staff.rr:15
      5  event          Ordering.Staff.hired(staffName: r0) → Ordering.Staff.hired
      6  ret
 
 func command Ordering.Staff.ChangeEmail(newEmail string)
   regs: r0 newEmail string
-        # contexts/Ordering/staff.rr:18
+        # contexts/Ordering/staff.rr:20
      0  event          Ordering.Staff.emailChanged(newEmail: r0) → Ordering.Staff.emailChanged
      1  ret
 
 func apply Ordering.Staff.hired(staffName string)
   regs: r0 staffName string
-        # contexts/Ordering/staff.rr:21
+        # contexts/Ordering/staff.rr:23
      0  set            name, r0
      1  ret
 
 func apply Ordering.Staff.emailChanged(newEmail string?)
   regs: r0 newEmail string?
-        # contexts/Ordering/staff.rr:24
+        # contexts/Ordering/staff.rr:26
      0  set            email, r0
      1  ret
 
 func query Ordering.Staff.Profile() Ordering.StaffProfile
   regs: r0 me Ordering.Staff.Id, r1 s Ordering.Staff?, r2 bool, r3 string, r4 string?, r5 Ordering.StaffProfile
      0  me             r0
-        # contexts/Ordering/staff.rr:31
+        # contexts/Ordering/staff.rr:34
      1  rec.load       r1, r0, Ordering.Staff
-        # contexts/Ordering/staff.rr:32
+        # contexts/Ordering/staff.rr:35
      2  opt.isnone     r2, r1
      3  br.false       r2, 6
-        # contexts/Ordering/staff.rr:33
+        # contexts/Ordering/staff.rr:36
      4  error          Ordering.Staff.notStaff()
-        # contexts/Ordering/staff.rr:34
+        # contexts/Ordering/staff.rr:37
      5  ret
-        # contexts/Ordering/staff.rr:35
+        # contexts/Ordering/staff.rr:38
      6  rec.get        r3, r1, name
      7  rec.get        r4, r1, email
      8  val.new        r5, Ordering.StaffProfile(name: r3, email: r4)

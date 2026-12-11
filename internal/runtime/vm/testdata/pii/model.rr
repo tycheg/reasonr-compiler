@@ -4,14 +4,14 @@ role admin
 
 actor Customer
   id uuid
-  @personal phone string?
+  @sensitive phone string?
 
-  command(self) SignUp(@personal phoneNumber string)
+  command(self) SignUp(@sensitive phoneNumber string)
     signedUp(phoneNumber: phoneNumber)
     welcome(text: "Number " + phoneNumber)
     Sms.send(to: phoneNumber)
 
-  event signedUp(@personal phoneNumber string?)
+  event signedUp(@sensitive phoneNumber string?)
     phone = phoneNumber
 
   notification welcome(text string)
@@ -19,10 +19,10 @@ actor Customer
 aggregate Order
   id uuid
   customer Customer.Id?
-  @personal(customer) address string?
-  @personal note string?
+  @sensitive(customer) address string?
+  @sensitive note string?
 
-  command(admin) Place(c Customer.Id, @personal(customer) addr string, @personal text string)
+  command(admin) Place(c Customer.Id, @sensitive(customer) addr string, @sensitive text string)
     placed(who: c, addr: addr, text: text)
 
   command(admin) Dispatch()
@@ -32,7 +32,7 @@ aggregate Order
     if note != none
       badNote(both: (address ?? "") + note)
 
-  event placed(who Customer.Id, @personal(customer) addr string?, @personal text string?)
+  event placed(who Customer.Id, @sensitive(customer) addr string?, @sensitive text string?)
     customer = who
     address = addr
     note = text
@@ -40,7 +40,7 @@ aggregate Order
   error badNote(both string)
 
 external Sms
-  request send(@personal to string)
+  request send(@sensitive to string)
 
 external Geo
-  request locate(@personal where string?, @personal comment string?)
+  request locate(@sensitive where string?, @sensitive comment string?)

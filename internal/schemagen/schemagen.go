@@ -344,6 +344,9 @@ func (g *gen) param(owner *types.Decl, i int, p *types.Var) model.FieldInfo {
 	if n, ok := p.Node.(*ast.Param); ok && n.Was != nil {
 		out.WasName = n.Was.Name
 	}
+	if n, ok := p.Node.(*ast.Param); ok {
+		out.MCP = n.MCP.Description()
+	}
 	if n, ok := p.Node.(*ast.Param); ok && p.Personal {
 		self := owner
 		if owner.Kind == types.ExternalDecl {
@@ -460,6 +463,7 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 			mi.Create = n.Create.IsValid()
 			if mi.Public {
 				mi.Doc = n.Doc.Text()
+				mi.MCP, mi.MCPHidden = n.MCP.Description(), n.MCP.IsHidden()
 				mi.Destructive = destructive(n.Body)
 			}
 			if n.Was != nil {
@@ -481,6 +485,7 @@ func (g *gen) methods(d *types.Decl) []model.MethodInfo {
 			}
 			if mi.Public {
 				mi.Doc = n.Doc.Text()
+				mi.MCP, mi.MCPHidden = n.MCP.Description(), n.MCP.IsHidden()
 			}
 			mi.Reads = g.reads(n, d)
 			if n.Was != nil {

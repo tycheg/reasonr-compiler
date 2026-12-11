@@ -20,6 +20,7 @@ actor Member
   nick string
   joinedAt timestamp
 
+  @mcp("Joins as a member under a nickname.")
   command(self) Join(nickname string)
     if [id]
       alreadyJoined()
@@ -33,6 +34,7 @@ actor Member
     nick = memberNick
     joinedAt = at
 
+  @mcp("A member's profile, for an auditor.")
   query(auditor) Profile(memberId Member.Id) MemberRow
     let m = [memberId]
     if m == none
@@ -80,6 +82,7 @@ aggregate {{.Name}}
   index byStage(stage, desc(updatedAt))
 
   ## Create an item
+  @mcp("Creates an item with a name, a price and a count.")
   command(Member) Create(name string, price decimal, count int)
     if [id]
       {{.P}}Exists(itemId: id)
@@ -96,6 +99,7 @@ aggregate {{.Name}}
     {{.P}}Created(itemId: id)
 
   ## Rename
+  @mcp("Renames the item.")
   command(owner) Rename(name string)
     if name.length == 0
       {{.P}}EmptyTitle()
@@ -106,6 +110,7 @@ aggregate {{.Name}}
     renamed(itemTitle: name, at: now)
 
   ## Change the amount
+  @mcp("Sets the item's price.")
   command(owner) SetAmount(price decimal)
     if price < 0
       {{.P}}NegativeAmount(amount: price)
@@ -116,6 +121,7 @@ aggregate {{.Name}}
     amountSet(itemAmount: price, at: now)
 
   ## Add quantity
+  @mcp("Adds to the item's count; a negative delta takes away.")
   command(owner) AddQty(delta int)
     if delta == 0 || qty + delta <= 0
       {{.P}}BadQty(qty: qty + delta)
@@ -123,6 +129,7 @@ aggregate {{.Name}}
     qtyChanged(itemQty: qty + delta, at: now)
 
   ## Approve
+  @mcp("Approves the item with a comment.")
   command(owner, auditor) Approve(comment string)
     if stage != draft
       {{.P}}NotDraft(stage: stage)
@@ -134,6 +141,7 @@ aggregate {{.Name}}
     {{.P}}Approved(itemId: id, total: amount)
 
   ## Reject
+  @mcp("Rejects the item with a comment.")
   command(owner, auditor) Reject(comment string)
     if stage != draft
       {{.P}}NotDraft(stage: stage)
@@ -141,6 +149,7 @@ aggregate {{.Name}}
     staged(newStage: rejected, comment: comment, at: now)
 
   ## Archive
+  @mcp("Archives the item.")
   command(owner) Archive()
     if stage == archived
       {{.P}}Archived(itemId: id)
@@ -149,6 +158,7 @@ aggregate {{.Name}}
 {{- if .Prev}}
 
   ## Link to item {{.Prev}}: it records the touch
+  @mcp("Links the item to another one.")
   command(owner) Link(target {{.Prev}}.Id)
     if ![target]
       {{.P}}NotFound()
@@ -223,6 +233,7 @@ aggregate {{.Name}}
   error {{.P}}TooExpensive(total decimal)
   error {{.P}}NotFound
 
+  @mcp("One item's details.")
   query(Member, auditor) Details(itemId {{.Name}}.Id) {{.Name}}Row
     let x = [itemId]
     if x == none
@@ -230,6 +241,7 @@ aggregate {{.Name}}
       return
     return {{.Name}}Row(itemId: itemId, title: x.title, stage: x.stage, amount: x.amount, qty: x.qty)
 
+  @mcp("The signed-in member's items, a page at a time.")
   query(Member) Mine(pageReq PageRequest) page<{{.Name}}Row>
     return [{{.Name}}]
       .where(owner == me)
@@ -237,6 +249,7 @@ aggregate {{.Name}}
       .page(pageReq)
       .select({{.Name}}Row(itemId: id, title: title, stage: stage, amount: amount, qty: qty))
 
+  @mcp("The items in a stage, a page at a time.")
   query(auditor) ByStage(wanted Stage, pageReq PageRequest) page<{{.Name}}Row>
     return [{{.Name}}]
       .where(stage == wanted)
