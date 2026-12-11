@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Basis** | The author's review of the guide (plan 0039), 2026-12-11: product engineers who come from analysis will struggle with the terminal, so `reasonr`, `reasonrd` and a platform's own engine need an MCP server, its connection must be described, and every lesson of the guide must show the MCP way first, with a link to the terminal way; MCP descriptions in comments are a bad idea, they should be annotations; `@personal` should become `@sensitive`, because a field may hold a token, not only personal data |
-| **Status** | Draft: the decisions of §5 are open |
-| **Repositories** | `reasonr-compiler`, `reasonr-engine`, `reasonr-docs`, `reasonr-docs-ru`, `reasonr-skills`, `pilot-model` |
+| **Status** | Done 2026-12-11 (unreleased, for 0.7.4): the decisions as recommended but M6, the `pii` commands renamed; progress in [0040-tools-mcp-annotations-progress.md](0040-tools-mcp-annotations-progress.md) |
+| **Repositories** | `reasonr-compiler`, `reasonr-engine`, `reasonr-docs`, `reasonr-docs-ru`, `reasonr-skills`, `pilot-model`, `pilot-docs`, `reasonr-auth`, `reasonr-dist`, the private engine kind |
 
 ---
 
@@ -56,7 +56,7 @@ The compiler warns (a new W code) about a public command or query an agent can r
 
 - `@personal` becomes an error with an automatic edit to `@sensitive` (as `entity` → `aggregate` did, E1419); the editor applies it, and an agent or `sed` applies it across a model.
 - The semantic token modifier becomes `sensitive`; the hover says "sensitive data of <subject>".
-- `reasonr pii`, `reasonrd pii rotate|replay` and the engine's `pii` configuration keep their names: PII is the term of the trade for the data class, and renaming operations' commands would break running deployments.
+- `reasonr pii` is `reasonr sensitive`, `reasonrd pii rotate|replay` is `reasonrd sensitive rotate|replay` (decision M6, by the author: renamed); the old names fail with the new one named. The engine's configuration was never `pii` (it is `crypto:`).
 
 ## 4. The guide by MCP
 
@@ -74,7 +74,7 @@ The compiler warns (a new W code) about a public command or query an agent can r
 | M3 | The annotation's name | `@mcp` | `@agent`, `@describe` |
 | M4 | A public method without `@mcp` | A warning with a quick fix from `##`; no fallback | `##` as a fallback, with no warning |
 | M5 | `@personal` | `@sensitive`, `@personal` an error with an edit | Both accepted for one release |
-| M6 | The `pii` commands | Keep their names | `sensitive` |
+| M6 | The `pii` commands | Keep their names | `sensitive` — **taken** |
 
 ## 6. Stages
 
