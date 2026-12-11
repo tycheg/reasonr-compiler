@@ -1,9 +1,11 @@
-package main
+package reasonr_test
 
 import (
 	"bytes"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -11,36 +13,43 @@ import (
 
 	reasonr "github.com/tycheg/reasonr-compiler"
 	"github.com/tycheg/reasonr-compiler/internal/agentdocs"
+	"github.com/tycheg/reasonr-compiler/internal/rfcblocks"
 )
 
-func TestDocsIndexAndTopics(t *testing.T) {
+// The commands that need the public package (reasonr build -o) are tested
+// through it: internal/cli is under it.
+
+var examples = rfcblocks.Examples()
+
+func TestBuild(t *testing.T) {
 	var out, errOut bytes.Buffer
-	if code := run([]string{"docs"}, &out, &errOut); code != 0 {
-		t.Fatalf("docs: %d %s", code, errOut.String())
-	}
-	for _, tp := range agentdocs.Topics() {
-		if tp.Title == "" || tp.Summary == "" {
-			t.Errorf("topic %s: no title or summary", tp.Name)
-		}
-		if !strings.Contains(out.String(), "- "+tp.Name+": "+tp.Title) {
-			t.Errorf("the index lacks %s:\n%s", tp.Name, out.String())
-		}
-		var page bytes.Buffer
-		if code := run([]string{"docs", tp.Name}, &page, &errOut); code != 0 || page.String() != tp.Text {
-			t.Errorf("docs %s: %d", tp.Name, code)
-		}
+	taxi := filepath.Join(examples, "taxi")
+	if code := reasonr.Command([]string{"build", "--extension", "acme", taxi}, &out, &errOut); code != 0 || !strings.Contains(out.String(), "IR sha256") {
+		t.Fatalf("build: code %d\n%s%s", code, out.String(), errOut.String())
 	}
 	out.Reset()
-	if code := run([]string{"docs", "--all"}, &out, &errOut); code != 0 {
-		t.Fatalf("docs --all: %d", code)
+	file := filepath.Join(t.TempDir(), "taxi.rrm")
+	if code := reasonr.Command([]string{"build", "--dump-ir", "--test", "-o", file, taxi}, &out, &errOut); code != 0 || !strings.Contains(out.String(), "func command Ordering.Order.place(") {
+		t.Fatalf("build --dump-ir: code %d\n%s", code, errOut.String())
 	}
-	for _, tp := range agentdocs.Topics() {
-		if !strings.Contains(out.String(), tp.Text) {
-			t.Errorf("--all lacks %s", tp.Name)
-		}
+	m, err := reasonr.Open(file)
+	if err != nil {
+		t.Fatalf("the written model file does not open: %v", err)
 	}
-	if code := run([]string{"docs", "nothing"}, &out, &errOut); code != 2 {
-		t.Errorf("an unknown topic: %d", code)
+	if !m.Test() || len(m.Tests()) == 0 {
+		t.Fatalf("build --test -o: the model file has no tests")
+	}
+	// Several modules and a module with errors.
+	if code := reasonr.Command([]string{"build", examples}, &out, &errOut); code != 2 {
+		t.Fatalf("several modules: code %d", code)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "m.rr"), []byte("aggregate A\n  id uuid\n  x Nope\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	errOut.Reset()
+	if code := reasonr.Command([]string{"build", dir}, &out, &errOut); code != 1 || !strings.Contains(errOut.String(), "E0107") {
+		t.Fatalf("a module with errors: code %d\n%s", code, errOut.String())
 	}
 }
 

@@ -1,8 +1,11 @@
 package reasonr
 
 import (
+	"io"
+
 	"github.com/tycheg/reasonr-compiler/internal/apicontract"
 	"github.com/tycheg/reasonr-compiler/internal/apidoc"
+	"github.com/tycheg/reasonr-compiler/internal/cli"
 )
 
 // The descriptions of a model's API for its clients: OpenAPI, MCP tools and
@@ -32,3 +35,20 @@ func APIView(sc *Schema, v *APIVersion) *Schema { return apicontract.View(sc, v)
 func APISnapshot(sc *Schema, api *API, date string) APIVersion {
 	return apicontract.Snapshot(sc, api, date)
 }
+
+func init() {
+	cli.EncodeModel = func(dir, ext string, test bool) ([]byte, error) {
+		m, err := Build(dir, Options{Extension: ext, Test: test})
+		if err != nil {
+			return nil, err
+		}
+		return m.Encode()
+	}
+}
+
+// Command runs a reasonr command in this process with its arguments, as
+// the reasonr binary does (check, fmt, explain, diag explain, docs, states,
+// graph, sensitive, impact and the rest), and returns its exit code: 0 no
+// errors, 1 errors, 2 failure. The engine's tools server for agents
+// (reasonrd mcp --dev, plan 0040) runs them so.
+func Command(args []string, stdout, stderr io.Writer) int { return cli.Run(args, stdout, stderr) }

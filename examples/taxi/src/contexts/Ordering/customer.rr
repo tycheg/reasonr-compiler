@@ -48,7 +48,7 @@ actor Customer
     [orderId].place(customerId: id, orderRoute: orderRoute, requestedClass: requestedClass)
 
   ## Delete personal data
-  @mcp("Delete personal data")
+  @mcp(hidden)
   command(self, support) Forget()
     if activeOrder != none
       hasActiveOrder()

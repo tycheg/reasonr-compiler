@@ -132,7 +132,7 @@ The only Go contract is the module root, package `reasonr` (`TestOnePublicPackag
 | `internal/tools` | `explain`, `graph`, `sensitive`, `extract` |
 | `internal/lsp` | The language server: its own JSON-RPC layer, a workspace with open documents and a parse cache |
 | `internal/golden`, `internal/wanttest`, `internal/rfcblocks`, `internal/genmodel`, `internal/scale` | Test helpers: golden files, `# want "CODE"` expectations, the cheat sheet's blocks and the example models laid out for the tests, synthetic models and scale measurements |
-| `cmd/reasonr` | The compiler CLI |
+| `internal/cli`, `cmd/reasonr` | The compiler CLI; `reasonr.Command` runs its commands in the caller's process, as the engine's tools server for agents does |
 | `vscode` | The VS Code extension: a TextMate grammar, an LSP client, the Format and Explain command commands |
 | `docs` | The cheat sheet, the roadmap and plans |
 | `examples` | The example models of the specification: taxi and bank; the source the documentation's RFC blocks are checked against |

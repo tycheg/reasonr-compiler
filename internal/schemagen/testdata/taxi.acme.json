@@ -2580,7 +2580,7 @@
             }
           ],
           "doc": "Delete personal data",
-          "mcp": "Delete personal data",
+          "mcpHidden": true,
           "destructive": true
         },
         {

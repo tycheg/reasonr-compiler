@@ -1,4 +1,4 @@
-package main
+package cli
 
 import (
 	"bytes"
@@ -7,8 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	reasonr "github.com/tycheg/reasonr-compiler"
 
 	"github.com/tycheg/reasonr-compiler/internal/rfcblocks"
 )
@@ -158,38 +156,6 @@ func TestCheckSema(t *testing.T) {
 	var out, errOut bytes.Buffer
 	if code := run([]string{"check", dir}, &out, &errOut); code != 1 || !strings.Contains(out.String(), "E0107") {
 		t.Errorf("code %d, output:\n%s%s", code, out.String(), errOut.String())
-	}
-}
-
-func TestBuild(t *testing.T) {
-	var out, errOut bytes.Buffer
-	taxi := filepath.Join(rfcblocks.Examples(), "taxi")
-	if code := run([]string{"build", "--extension", "acme", taxi}, &out, &errOut); code != 0 || !strings.Contains(out.String(), "IR sha256") {
-		t.Fatalf("build: code %d\n%s%s", code, out.String(), errOut.String())
-	}
-	out.Reset()
-	file := filepath.Join(t.TempDir(), "taxi.rrm")
-	if code := run([]string{"build", "--dump-ir", "--test", "-o", file, taxi}, &out, &errOut); code != 0 || !strings.Contains(out.String(), "func command Ordering.Order.place(") {
-		t.Fatalf("build --dump-ir: code %d\n%s", code, errOut.String())
-	}
-	m, err := reasonr.Open(file)
-	if err != nil {
-		t.Fatalf("the written model file does not open: %v", err)
-	}
-	if !m.Test() || len(m.Tests()) == 0 {
-		t.Fatalf("build --test -o: the model file has no tests")
-	}
-	// Several modules and a module with errors.
-	if code := run([]string{"build", rfcblocks.Examples()}, &out, &errOut); code != 2 {
-		t.Fatalf("several modules: code %d", code)
-	}
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "m.rr"), []byte("aggregate A\n  id uuid\n  x Nope\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	errOut.Reset()
-	if code := run([]string{"build", dir}, &out, &errOut); code != 1 || !strings.Contains(errOut.String(), "E0107") {
-		t.Fatalf("a module with errors: code %d\n%s", code, errOut.String())
 	}
 }
 

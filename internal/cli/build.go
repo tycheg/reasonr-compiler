@@ -1,9 +1,10 @@
-package main
+package cli
 
 import (
 	"cmp"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -13,12 +14,10 @@ import (
 	"slices"
 	"strings"
 
-	reasonr "github.com/tycheg/reasonr-compiler"
-	"github.com/tycheg/reasonr-compiler/internal/pipeline"
-
 	"github.com/tycheg/reasonr-compiler/internal/codegen"
 	"github.com/tycheg/reasonr-compiler/internal/ir"
 	"github.com/tycheg/reasonr-compiler/internal/lower"
+	"github.com/tycheg/reasonr-compiler/internal/pipeline"
 	"github.com/tycheg/reasonr-compiler/internal/runtime/bytecode"
 	"github.com/tycheg/reasonr-compiler/internal/schemagen"
 	"github.com/tycheg/reasonr-compiler/internal/uigen"
@@ -127,11 +126,7 @@ func buildCmd(args []string, stdout, stderr io.Writer) int {
 	}
 	if *out != "" {
 		// The model file the engine runs without the sources (reasonrd --model file).
-		model, err := reasonr.Build(path, reasonr.Options{Extension: *ext, Test: *test})
-		var data []byte
-		if err == nil {
-			data, err = model.Encode()
-		}
+		data, err := EncodeModel(path, *ext, *test)
 		if err == nil {
 			err = os.WriteFile(*out, data, 0o644)
 		}
@@ -145,6 +140,12 @@ func buildCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "%s: %d functions, IR sha256 %s\n", m.Module.Dir, len(prog.Funcs), hex.EncodeToString(hash[:]))
 	}
 	return 0
+}
+
+// EncodeModel builds the model file of a module (reasonr build -o); the
+// public package sets it, which builds models and imports this one.
+var EncodeModel = func(dir, ext string, test bool) ([]byte, error) {
+	return nil, errors.New("no model builder")
 }
 
 // uiFileNames are the names of the interface files: index.ts, then the
