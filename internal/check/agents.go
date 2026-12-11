@@ -91,9 +91,12 @@ func agentTool(pass *Pass, d *types.Decl, m *types.Method) bool {
 }
 
 // own reports whether a member is this program's to describe: a
-// dependency's methods are its authors', and the base model's are checked
-// once, without an extension.
+// dependency's methods are its authors', the base model's are checked once,
+// without an extension, and a trait's copy is described in the trait.
 func own(pass *Pass, n ast.Member) bool {
+	if _, trait := pass.Program.MemberOrigin(n); trait != "" {
+		return false
+	}
 	f := pass.Program.FileAt(n.Pos())
 	return f != nil && f.Dep == "" && (pass.Program.Extension == "" || strings.HasPrefix(f.Rel, "extensions/"))
 }

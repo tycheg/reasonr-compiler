@@ -338,9 +338,13 @@ func (c *checker) params(l *ast.ParamList) []*types.Var {
 }
 
 // oldSensitive reports @personal, the name of @sensitive in v0.7 (E0907),
-// once, with the edit to the new name.
+// once, with the edit to the new name; a dependency's is accepted, since
+// only its authors can rename it.
 func (c *checker) oldSensitive(pers *ast.Personal) {
 	if pers == nil || !pers.Old || c.reported[pers.PersonalPos] {
+		return
+	}
+	if f := c.prog.FileAt(pers.PersonalPos); f != nil && f.Dep != "" {
 		return
 	}
 	c.reported[pers.PersonalPos] = true
