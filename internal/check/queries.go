@@ -336,10 +336,12 @@ func addCond(pass *Pass, node, x ast.Expr, op token.Kind, y ast.Expr, out *[]con
 		pass.Report(diag.E0503, rangeOf(node))
 		return false
 	}
+	// No fix: ? would widen a search whose value is missing by mistake
+	// (the members of an asker's account, when the asker has none) to
+	// every record; the author decides.
 	if y != nil && !optional {
 		if _, maybe := pass.Info.Types[y].(*types.Optional); maybe {
-			pass.Report(diag.E0504, rangeOf(y), exprText(pass, y)).
-				Fix(diag.Message{Format: "drop the condition when it is none: ?"}, diag.Edit{Range: source.Range{Start: y.End(), End: y.End()}, NewText: "?"})
+			pass.Report(diag.E0504, rangeOf(y), exprText(pass, y))
 		}
 	}
 	if lroot != nil && lroot.Personal && op != token.EQ && op != token.IN {

@@ -223,7 +223,7 @@ var (
 		"indexes cannot search by 'not equal': list the wanted values with in")
 	E0504 = errorSpec("E0504",
 		"optional value in a search condition",
-		"%s may be none: write %[1]s? to drop the condition when it is none, or compare the field with none to find the records without one")
+		"%s may be none: write %[1]s? only if the user may leave it empty and the search may then return every record; if it must be there, check it is not none before the search")
 	E0505 = errorSpec("E0505",
 		"search without page or limit",
 		"a search returns a page (page) or a bounded list (limit ≤ 100)")

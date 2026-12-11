@@ -32,7 +32,7 @@ query(receptionist) Visits(onDay date, ofDoctor Doctor.Id?, withStatuses list<St
 ```
 
 - Any operator: `==`, `in`, `<`, `<=`, `>`, `>=`; the value may stand on either side (`since? <= startsAt`).
-- **Explicit.** A value that may be `none` without `?` is E0504: write `?` to drop the condition, or compare the field with `none` to find the records that have none. A condition is dropped only where its author wrote `?`, so a forgotten value never widens a search silently.
+- **Explicit.** A value that may be `none` without `?` is E0504: write `?` to drop the condition, check the value before the search when it must be there, or compare the field with `none` to find the records that have none. A condition is dropped only where its author wrote `?`, so a forgotten value never widens a search silently. E0504 has **no automatic fix**: in the pilot all three cases were "the records of the asker's account", where `?` would have shown every account's records to an asker without one; they now check the account first.
 - **E0514**: `?` on a value that is never `none` (the fix removes it), on the field's side, or outside a search's `.where`.
 - **`.filter` is E0513**, with a fix that rewrites it into `.where`: `.filter(doctor: ofDoctor, status: withStatuses)` → `.where(doctor == ofDoctor? && status in withStatuses?)`; a constant value gets no `?` (`.filter(archived: false)` → `.where(archived == false)`).
 - **`x == none || field == x`** in `.where` stays E0501 (no "or"), and its fix is `field == x?`.
