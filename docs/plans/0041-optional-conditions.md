@@ -50,3 +50,7 @@ Nothing new below the checker: a condition with `?` is the optional condition `.
 | O2 | The models: the pilot's `.filter`s rewritten by the fix, the clinic's, the skills' |
 | O3 | The documentation: lesson 2.6 (one method, with examples), the queries page, the RFC's searches, the why page; Russian |
 | O4 | Released with 0.7.4 |
+
+## 5. Progress
+
+Done 2026-12-12 on branches `where-optional` (on top of `tools-mcp`), unpushed: compiler (O1, with explanations and `# want` tests), engine (its filters model now has an optional range, `seats >= atLeast? && atMost? >= seats`), skills, pilot-model (34 `.filter`s rewritten by the fix; the three E0504 cases check the account first; the robot's searches name their ring of cells), pilot-docs, reasonr-docs and reasonr-docs-ru (lesson 2.6 rewritten, with a test of a range and an E0504 example). Checked: the compiler's and the engine's tests, the pilot's 676 + 680 tests on memory and through the API, the documentation checks with the local tools, the clinic and the five evaluations. pilot-docs' GitHub links still name v0.7.3 with the new lines: they move to v0.7.4 with the release.
