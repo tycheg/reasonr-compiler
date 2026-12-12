@@ -1,0 +1,24 @@
+# [[.Title]]: the platform
+
+The engine the model runs on, written by engine developers: its build with
+its adapters (`src/engine/components.yaml`), its configurations and the
+image with the interface's build.
+
+| File | What it is |
+|---|---|
+| `src/engine/components.yaml` | the engine's manifest for `reasonr-build`: the stateless kind, PostgreSQL, Vault; a native module or an own adapter joins its plugins |
+| `engine.yaml` | production: PostgreSQL, the integration service, sign-in through an OpenID Connect provider, the KMS |
+| `engine.dev.yaml`, `compose.dev.yaml` | the model's debugging on this image (`reasonr dev` with `platform.image`): PostgreSQL, test mode |
+| `src/Dockerfile` | the `[[.Name]]-engine` image: the engine, the interface's build in `/ui`, the configurations |
+
+```sh
+make tools    # reasonr, reasonrd and reasonr-build [[.Version]]
+[[- if .Split]]
+make deps     # the model and the interface, unless they are next to this repository
+[[- end]]
+make check    # the image, its configurations against the model, the model's tests on its engine
+make engine   # the engine's binary in bin/, without Docker
+```
+
+The model runs on the image once its `reasonr.yaml` names it:
+`platform: { image: [[.Name]]-engine:dev }`.

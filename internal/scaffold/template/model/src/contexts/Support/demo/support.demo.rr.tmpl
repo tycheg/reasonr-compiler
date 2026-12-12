@@ -1,0 +1,7 @@
+## A morning of the team: a few tickets, one of them closed
+demo "A support morning"
+  let printer = new Ticket.Id
+  [printer].Open(about: "The printer is out of paper").as(staff)
+  [new Ticket.Id].Open(about: "A new laptop for Anna").as(staff)
+  [new Ticket.Id].Open(about: "The VPN drops every hour").as(staff)
+  [printer].Close().as(staff)

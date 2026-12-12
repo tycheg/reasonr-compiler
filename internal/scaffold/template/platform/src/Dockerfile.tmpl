@@ -1,0 +1,30 @@
+# syntax=docker/dockerfile:1
+# The [[.Name]]-engine image: the engine built by reasonr-build from its
+# manifest (src/engine/components.yaml) and the interface's build (the build
+# context `ui`: the web/ directory of [[.Part "ui"]]). The model is not in
+# the image: it is mounted. The build context is the platform's directory:
+#
+#   docker build --build-context ui=<[[.Part "ui"]]>/web -f src/Dockerfile -t [[.Name]]-engine:dev .
+FROM scratch AS ui
+
+FROM golang:[[.Go]] AS build
+ARG VERSION=[[.Version]]
+RUN go install github.com/tycheg/reasonr-engine/cmd/reasonr-build@${VERSION}
+WORKDIR /src/engine
+COPY src/engine/ ./
+RUN CGO_ENABLED=0 reasonr-build -f components.yaml -o /[[.Name]]-engine
+
+FROM node:[[.Node]] AS uibuild
+WORKDIR /ui
+COPY --from=ui / ./
+RUN rm -rf node_modules dist && if [ -f package-lock.json ]; then npm ci; else npm install; fi && npm run build
+
+FROM gcr.io/distroless/static-debian13
+COPY --from=build /[[.Name]]-engine /[[.Name]]-engine
+COPY --from=uibuild /ui/dist /ui
+COPY engine.yaml /etc/[[.Name]]/
+# The model's debugging environment: reasonr dev takes it from the image.
+COPY compose.dev.yaml /etc/reasonr/dev/compose.yaml
+COPY engine.dev.yaml /etc/reasonr/dev/engine.yaml
+EXPOSE 8080
+ENTRYPOINT ["/[[.Name]]-engine"]

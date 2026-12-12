@@ -1,0 +1,14 @@
+## The team's chat in tests: until a test brings it up (Notifier.Up()), requests
+## are only recorded; once it is up, every message reaches it
+fake Notifier
+  up bool
+
+  command Up()
+    wentUp()
+
+  event wentUp()
+    up = true
+
+  request notify(ticketId Ticket.Id, text string)
+    if up
+      [ticketId].Notified()

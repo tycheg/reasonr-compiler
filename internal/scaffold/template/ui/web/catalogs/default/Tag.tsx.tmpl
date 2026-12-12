@@ -1,0 +1,19 @@
+// Tag is the platform's own implementation of a catalog primitive: an
+// enumeration's value in the color of its meaning (a ticket's status). It
+// overrides the standard catalog's Tag; the model's layout does not change.
+import { useLabel } from "@tycheg/reasonr-runtime";
+import type { TagProps } from "../../types";
+
+const colors: Record<string, string> = { open: "#1677ff", closed: "#8c8c8c" };
+
+// type is the value's type: by it the runtime finds the caption (texts).
+export default function Tag({ value, rr, type }: TagProps<string>) {
+  const label = useLabel();
+  if (value === null || value === undefined) return null;
+  const color = colors[value] ?? "#595959";
+  return (
+    <span {...rr.root} style={{ color, border: `1px solid ${color}`, borderRadius: 4, padding: "0 6px" }}>
+      {label(type, value)}
+    </span>
+  );
+}

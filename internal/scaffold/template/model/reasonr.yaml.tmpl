@@ -1,0 +1,13 @@
+# The model project: its sources and the engine it runs on (reasonr test,
+# reasonr dev). reasonrd from PATH is the standard engine, everything in
+# memory. Once the platform publishes its image, run the model on it, so the
+# tests run on the engine production uses:
+#
+#   platform:
+#     image: [[.Name]]-engine:dev
+[[- if not .Split]]
+#     build: ../platform     # built from the platform's sources when the image is missing
+[[- end]]
+src: src
+platform:
+  command: reasonrd

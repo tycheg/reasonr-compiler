@@ -1,0 +1,74 @@
+value TicketRow
+  ticketId Ticket.Id
+  subject string
+  status TicketStatus
+  notified bool
+
+value TicketCard
+  subject string
+  status TicketStatus
+  notified bool
+
+## A question or a problem someone brought to the team
+aggregate Ticket
+  id uuid
+  subject string
+  status TicketStatus
+  notified bool
+
+  index byStatus(status, subject)
+
+  ## Opens a ticket and tells the team's chat
+  @title("Open a ticket: {about}")
+  @mcp("Opens a ticket with a short subject; the team's chat hears of it.")
+  command(staff) Open(about string)
+    if [id]
+      alreadyOpen()
+    if about.trim() == ""
+      subjectRequired()
+    if hasErrors
+      return
+    opened(about: about.trim())
+    Notifier.notify(ticketId: id, text: "New ticket: {about.trim()}")
+
+  ## The chat has the news
+  command(notifier) Notified()
+    notified()
+
+  @when(open)
+  @title("Close the ticket")
+  @mcp("Closes a ticket once its question is answered.")
+  command(staff) Close()
+    closed()
+
+  @title("Opened")
+  event opened(about string)
+    subject = about
+    status = open
+
+  event notified()
+    notified = true
+
+  @title("Closed")
+  event closed()
+    status = closed
+
+  error alreadyOpen
+  error subjectRequired
+  error notFound
+
+  @mcp("A ticket's subject and status.")
+  query(staff) Card(ticketId Ticket.Id) TicketCard
+    let t = [ticketId]
+    if t == none
+      notFound()
+      return
+    return TicketCard(subject: t.subject, status: t.status, notified: t.notified)
+
+  @mcp("The tickets, of a status if one is given, a page at a time.")
+  query(staff) List(withStatus TicketStatus?, pageReq PageRequest) page<TicketRow>
+    return [Ticket]
+      .where(status == withStatus?)
+      .sort(subject)
+      .page(pageReq)
+      .select(TicketRow(ticketId: id, subject: subject, status: status, notified: notified))

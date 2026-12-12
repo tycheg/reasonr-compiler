@@ -1,0 +1,25 @@
+// The platform's own Tag: it overrides the standard catalog's in the
+// registry and draws a value in the color of its meaning.
+import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { primitives as std } from "@tycheg/reasonr-std-ui";
+import own from "virtual:reasonr/primitives";
+import type { RR } from "@tycheg/reasonr-runtime";
+import Tag from "./Tag";
+
+const rr: RR = { root: { "data-rr": "x" }, submit: {}, open: {}, more: {}, input: () => ({}), result: () => ({}), item: () => ({}) };
+
+describe("Tag", () => {
+  it("overrides the standard catalog's Tag", () => {
+    const registry = { ...std, ...own };
+    expect(registry.Tag).toBe(Tag);
+    expect(registry.Table).toBe(std.Table);
+  });
+
+  it("an open ticket in blue", () => {
+    const { container } = render(<Tag value="open" rr={rr} />);
+    const tag = container.querySelector<HTMLElement>("[data-rr=x]")!;
+    expect(tag.textContent).toBe("open");
+    expect(tag.style.color).toBe("rgb(22, 119, 255)");
+  });
+});

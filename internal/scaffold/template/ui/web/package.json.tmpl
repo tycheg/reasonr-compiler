@@ -1,0 +1,26 @@
+{
+  "name": "[[.Name]]-ui",
+  "private": true,
+  "description": "The [[.Title]] web runtime build: the catalog of primitive implementations in catalogs/default, over the standard catalog; the tools are reasonr-ui",
+  "type": "module",
+  "scripts": {
+    "dev": "reasonr-ui dev --model \"${MODEL_DIR:-../../[[.Part "model"]]}/src\"",
+    "test": "reasonr-ui test",
+    "build": "reasonr-ui build",
+    "types": "reasonr-ui types --model \"${MODEL_DIR:-../../[[.Part "model"]]}/src\"",
+    "typecheck": "reasonr-ui typecheck"
+  },
+  "dependencies": {
+    "@tycheg/reasonr-runtime": "^[[.NpmVersion]]",
+    "@tycheg/reasonr-std-ui": "^[[.NpmVersion]]",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tycheg/reasonr-vite": "^[[.NpmVersion]]"
+  },
+  "reasonr": {
+    "default": "catalogs/default",
+    "types": "types"
+  }
+}

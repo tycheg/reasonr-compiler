@@ -1,0 +1,92 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestDev: the model (MODEL_DIR, which make exports) on reasonrd dev with
+// this service instead of the Notifier fake: staff open a ticket through
+// the model's API, and the service's answer marks it notified. It needs
+// reasonrd in PATH (or REASONRD, the path to it); without it, it is skipped.
+func TestDev(t *testing.T) {
+	bin := os.Getenv("REASONRD")
+	if bin == "" {
+		bin, _ = exec.LookPath("reasonrd")
+	}
+	model := os.Getenv("MODEL_DIR")
+	if testing.Short() || bin == "" || model == "" {
+		t.Skip("needs reasonrd and MODEL_DIR (make test sets it)")
+	}
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := l.Addr().String()
+	l.Close()
+	engine := "http://" + addr
+	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
+	svc := httptest.NewServer(&Service{
+		Engine:   engine,
+		TestAuth: true,
+		Roles:    map[string]string{"Notifier": "notifier"},
+		Handlers: map[string]Handler{"Notifier/notify": notifier("", quiet)},
+		Log:      quiet,
+	})
+	defer svc.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var out bytes.Buffer
+	cmd := exec.CommandContext(ctx, bin, "dev", "--listen", addr, "--watch", "0",
+		"--integrations", "Notifier="+svc.URL, filepath.Join(model, "src"))
+	cmd.Stdout, cmd.Stderr = &out, &out
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { cancel(); _ = cmd.Wait() }()
+
+	call := func(method, path, body string) (int, string) {
+		req, _ := http.NewRequest(method, engine+path, strings.NewReader(body))
+		req.Header.Set("Authorization", "Test role=staff")
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			return 0, err.Error()
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	const ticket = "0192b6c1-0000-7000-8000-000000000001"
+	for deadline := time.Now().Add(30 * time.Second); ; time.Sleep(200 * time.Millisecond) {
+		if code, _ := call(http.MethodGet, "/api/Support.Ticket/List?size=1", ""); code == http.StatusOK {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the engine did not start:\n%s", out.String())
+		}
+	}
+	if code, body := call(http.MethodPost, "/api/Support.Ticket/"+ticket+"/Open", `{"about":"The printer is out of paper"}`); code != http.StatusOK {
+		t.Fatalf("Open: %d %s", code, body)
+	}
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+		_, body := call(http.MethodGet, "/api/Support.Ticket/Card?ticketId="+ticket, "")
+		if strings.Contains(body, `"notified":true`) {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the ticket is not notified: %s\n%s", body, out.String())
+		}
+	}
+}

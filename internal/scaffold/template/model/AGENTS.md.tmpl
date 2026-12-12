@@ -1,0 +1,17 @@
+# [[.Title]]: the model
+
+A ReasonR model: the business logic, the screens, the tests and the demo
+data of [[.Title]], in `src/` (`contexts/<Context>/`, `apps/<App>/`).
+
+- Read `reasonr docs` before writing code: `loop`, `rules`, `recipes`,
+  `process` and `cheatsheet` are the documentation of this version. Over
+  MCP (`.mcp.json`), the `docs` tool prints the same.
+- The loop: edit `*.rr`, `reasonr fmt -w src`, `reasonr check --format json`
+  (apply each error's fixes or read `reasonr diag explain <code>`), then
+  `reasonr test`. Over MCP: the tools `format`, `check`, `explain_code`, `test`.
+- A feature is done when its acceptance tests pass and `make check` is clean.
+- What the model cannot say is ordered from the part that owns it: a
+  primitive from the interface ([[.Part "ui"]]), an external system's
+  service from the integrations ([[.Part "integrations"]]), an engine
+  capability from the platform ([[.Part "platform"]]). Never edit those parts
+  from here; `reasonr docs process` says how to order.

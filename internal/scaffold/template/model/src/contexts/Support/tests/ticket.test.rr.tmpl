@@ -1,0 +1,52 @@
+test "Staff open a ticket, and the team's chat hears of it"
+  let t1 = new Ticket.Id
+  when
+    [t1].Open(about: "The printer is out of paper").as(staff)
+  then
+    request(Notifier.notify(ticketId: t1, text: "New ticket: The printer is out of paper"))
+    Ticket.Card(ticketId: t1).as(staff).matches(subject: "The printer is out of paper", status: open, notified: false)
+
+test "The chat's answer marks the ticket notified"
+  let t1 = new Ticket.Id
+  given
+    Notifier.Up()
+  when
+    [t1].Open(about: "The printer is out of paper").as(staff)
+  then
+    Ticket.Card(ticketId: t1).as(staff).matches(notified: true)
+
+test "A ticket needs a subject"
+  let t1 = new Ticket.Id
+  when
+    [t1].Open(about: "  ").as(staff)
+  then
+    error(subjectRequired())
+
+test "Closed tickets leave the open list"
+  let t1 = new Ticket.Id
+  let t2 = new Ticket.Id
+  given
+    [t1].Open(about: "The printer is out of paper").as(staff)
+    [t2].Open(about: "A new laptop").as(staff)
+  when
+    [t1].Close().as(staff)
+  then
+    Ticket.List(withStatus: open).as(staff).contains(ticketId: t2)
+    Ticket.List(withStatus: open).as(staff).excludes(ticketId: t1)
+    Ticket.List().as(staff).contains(ticketId: t1, status: closed)
+
+test "A ticket is opened once"
+  let t1 = new Ticket.Id
+  given
+    [t1].Open(about: "The printer is out of paper").as(staff)
+  when
+    [t1].Open(about: "The printer again").as(staff)
+  then
+    error(alreadyOpen())
+
+test "An unknown ticket has no card"
+  let t1 = new Ticket.Id
+  when
+    Ticket.Card(ticketId: t1).as(staff)
+  then
+    error(notFound())

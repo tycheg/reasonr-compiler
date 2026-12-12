@@ -2,6 +2,10 @@
 
 How an agent takes part in building a ReasonR product: what it does on its own, and where it stops for people. The full way of working is in the guide's "How we work" (https://github.com/tycheg/reasonr-docs/blob/main/08-guide/how-we-work/1-roles.md).
 
+## A new project
+
+`reasonr new <dir>` makes the four parts from the template (the model, the integrations, the interface, the platform) in one repository, or in four with `--split`; ask which, if the person has not said. The model's starting context, `Support`, is an example: replace it with the product's own, keeping the layout.
+
 ## A feature
 
 1. **Ask before guessing.** Restate the requirement with its actors, rules and outcome; list what is unclear (who may do it, what happens on each refusal, what is kept) and ask.

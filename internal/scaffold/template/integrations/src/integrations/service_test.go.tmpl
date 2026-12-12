@@ -1,0 +1,104 @@
+package main
+
+import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestNotify: the engine (a stub with its JWKS) sends Notifier.notify, the
+// service posts the text to the chat's webhook and answers with
+// Support.Ticket.Notified, signed with the shared secret.
+func TestNotify(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	posted, answered := make(chan string, 1), make(chan *http.Request, 1)
+	chat := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var msg struct{ Text string }
+		_ = json.NewDecoder(r.Body).Decode(&msg)
+		posted <- msg.Text
+	}))
+	defer chat.Close()
+	engine := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/.well-known/jwks.json" {
+			_ = json.NewEncoder(w).Encode(map[string]any{"keys": []any{jwk(key, "k1")}})
+			return
+		}
+		answered <- r
+	}))
+	defer engine.Close()
+	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
+	s := &Service{
+		Engine:   engine.URL,
+		Secret:   []byte("secret"),
+		Roles:    map[string]string{"Notifier": "notifier"},
+		Handlers: map[string]Handler{"Notifier/notify": notifier(chat.URL, quiet)},
+		Log:      quiet,
+	}
+	svc := httptest.NewServer(s)
+	defer svc.Close()
+
+	send := func(token string) int {
+		req, _ := http.NewRequest(http.MethodPost, svc.URL+"/requests/Notifier/notify", strings.NewReader(`{"ticketId":"t1","text":"New ticket: paper"}`))
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("X-Reasonr-Tenant", "default")
+		req.Header.Set("Idempotency-Key", "r1")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	claims := map[string]any{"aud": "Notifier", "tenant": "default", "jti": "r1", "exp": time.Now().Add(time.Minute).Unix()}
+	if code := send(signES256(key, "k1", map[string]any{"aud": "Other", "tenant": "default", "jti": "r1", "exp": claims["exp"]})); code != http.StatusUnauthorized {
+		t.Errorf("a token for another system: %d", code)
+	}
+	if code := send(signES256(key, "k1", claims)); code != http.StatusAccepted {
+		t.Fatalf("the request: %d", code)
+	}
+	if text := <-posted; text != "New ticket: paper" {
+		t.Errorf("the chat got %q", text)
+	}
+	r := <-answered
+	if r.URL.Path != "/api/Support.Ticket/t1/Notified" || r.Header.Get("X-Reasonr-Tenant") != "default" || !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+		t.Errorf("the answer: %s %v", r.URL.Path, r.Header)
+	}
+	if code := send(signES256(key, "k1", claims)); code != http.StatusAccepted {
+		t.Errorf("a repeat: %d", code)
+	}
+	select {
+	case text := <-posted:
+		t.Errorf("a repeated request ran again: %q", text)
+	case <-time.After(100 * time.Millisecond):
+	}
+}
+
+func jwk(key *ecdsa.PrivateKey, kid string) map[string]string {
+	b, _ := key.PublicKey.Bytes() // 0x04, x, y
+	enc := base64.RawURLEncoding.EncodeToString
+	return map[string]string{"kty": "EC", "crv": "P-256", "kid": kid, "x": enc(b[1:33]), "y": enc(b[33:])}
+}
+
+func signES256(key *ecdsa.PrivateKey, kid string, claims map[string]any) string {
+	enc := func(v any) string {
+		b, _ := json.Marshal(v)
+		return base64.RawURLEncoding.EncodeToString(b)
+	}
+	head := enc(map[string]string{"alg": "ES256", "kid": kid}) + "." + enc(claims)
+	sum := sha256.Sum256([]byte(head))
+	r, s, _ := ecdsa.Sign(rand.Reader, key, sum[:])
+	sig := make([]byte, 64)
+	r.FillBytes(sig[:32])
+	s.FillBytes(sig[32:])
+	return head + "." + base64.RawURLEncoding.EncodeToString(sig)
+}

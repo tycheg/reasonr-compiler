@@ -1,0 +1,16 @@
+# [[.Title]]: the four parts in one repository. Each part has its own
+# Makefile; this one runs them all.
+PARTS = model integrations ui platform
+
+.PHONY: check tools dev $(PARTS)
+
+check: $(PARTS)
+
+$(PARTS):
+	$(MAKE) -C $@ check
+
+tools:
+	$(MAKE) -C platform tools
+
+dev:
+	$(MAKE) -C model dev

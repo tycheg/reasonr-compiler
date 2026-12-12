@@ -1,0 +1,54 @@
+# The framework's tools (make tools: reasonr, which makes the primitives'
+# interfaces from the model) and the model the primitives are built for:
+[[- if .Split]] [[.Part "model"]] next to this repository, or
+# without it the branch or tag MODEL of MODEL_REPO, checked out by make deps
+# into .deps/. MODEL_DIR=<a checkout> takes another one.
+[[- else]] ../model. MODEL_DIR=<a checkout> takes another one.
+[[- end]]
+# The web packages (@tycheg/reasonr-*) come from npm.
+VERSION ?= [[.Version]]
+[[- if .Split]]
+MODEL_REPO ?= [[.Remote]]/[[.Name]]-model.git
+MODEL ?= main
+MODEL_DIR ?= $(if $(wildcard ../[[.Name]]-model/reasonr.yaml),../[[.Name]]-model,.deps/[[.Name]]-model)
+[[- else]]
+MODEL_DIR ?= ../model
+[[- end]]
+export MODEL_DIR := $(abspath $(MODEL_DIR))
+
+.PHONY: all check deps tools install types types-check dev
+
+all: check
+
+# The interfaces match the model, the implementations typecheck against
+# them, their tests pass, the build goes into web/dist.
+check: install types-check
+	cd web && npm run typecheck && npm test && npm run build
+[[if .Split]]
+deps:
+	if [ "$(MODEL_DIR)" = "$(CURDIR)/.deps/[[.Name]]-model" ]; then \
+	  rm -rf .deps/[[.Name]]-model && git clone -q --depth 1 --branch $(MODEL) $(MODEL_REPO) .deps/[[.Name]]-model; \
+	fi
+[[else]]
+deps:
+	@:
+[[end]]
+tools:
+	go install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(VERSION)
+	go install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(VERSION)
+
+install:
+	cd web && if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+# The primitives' interfaces from the model, into web/types.
+types:
+	cd web && npm run types
+
+types-check:
+	@rm -rf .types && reasonr build --ui-types --ui-dir .types "$(MODEL_DIR)/src" && \
+	  if ! diff -r .types web/types >/dev/null; then rm -rf .types; echo "web/types differ from the model: make types"; exit 1; fi; rm -rf .types
+
+# The apps on these primitives with hot reload, the API on the model's
+# reasonrd dev (http://localhost:8080).
+dev: install
+	cd web && npm run dev

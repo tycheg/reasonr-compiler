@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1
+# The [[.Name]]-integrations image: the service built from its module
+# (src/integrations); the build context is the repository's root:
+#
+#   docker build -f src/Dockerfile -t [[.Name]]-integrations:dev .
+FROM golang:[[.Go]] AS build
+WORKDIR /src/integrations
+COPY src/integrations/ ./
+RUN CGO_ENABLED=0 go build -o /[[.Name]]-integrations .
+
+FROM gcr.io/distroless/static-debian13
+COPY --from=build /[[.Name]]-integrations /[[.Name]]-integrations
+EXPOSE 8090
+ENTRYPOINT ["/[[.Name]]-integrations"]

@@ -1,0 +1,51 @@
+// Command [[.Name]]-integrations is the integration service of the model's
+// external systems, by the engine's contract (reasonrd openapi
+// --integrations <model>/src): the engine sends a request to
+// POST /requests/{System}/{request}, the service does the work and answers
+// with a command of the model's API as the system's role.
+//
+// Notifier.notify posts a message to the team's chat: an incoming webhook
+// that takes {"text": …} (--webhook; empty — the message is only logged).
+//
+// The answers carry the system's token: with --test-auth the test mode's
+// header (reasonrd dev); otherwise an HS256 token signed by SYSTEMS_JWT_SECRET,
+// the secret of the engine's auth: jwt (engine.yaml of the platform).
+//
+//	reasonrd dev --integrations Notifier=http://localhost:8090 ../model/src
+//	go run . --test-auth
+package main
+
+import (
+	"flag"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+)
+
+func main() {
+	listen := flag.String("listen", ":8090", "the service's address")
+	engine := flag.String("engine", "http://localhost:8080", "the engine's address")
+	webhook := flag.String("webhook", "", "the team chat's incoming webhook; empty — messages are only logged")
+	testAuth := flag.Bool("test-auth", false, "answer the engine in test mode (reasonrd dev), without SYSTEMS_JWT_SECRET")
+	flag.Parse()
+	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	secret := os.Getenv("SYSTEMS_JWT_SECRET")
+	if secret == "" && !*testAuth {
+		fmt.Fprintln(os.Stderr, "[[.Name]]-integrations: set SYSTEMS_JWT_SECRET or --test-auth")
+		os.Exit(2)
+	}
+	s := &Service{
+		Engine:   *engine,
+		Secret:   []byte(secret),
+		TestAuth: *testAuth,
+		Roles:    map[string]string{"Notifier": "notifier"},
+		Handlers: map[string]Handler{"Notifier/notify": notifier(*webhook, log)},
+		Log:      log,
+	}
+	log.Info("listening", "addr", *listen, "engine", *engine)
+	if err := http.ListenAndServe(*listen, s); err != nil {
+		fmt.Fprintln(os.Stderr, "[[.Name]]-integrations:", err)
+		os.Exit(1)
+	}
+}

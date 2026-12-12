@@ -1,0 +1,25 @@
+# The environment for debugging the model on the [[.Title]] platform (reasonr dev
+# with the platform image): PostgreSQL and the engine in test mode on
+# engine.dev.yaml. In the image: /etc/reasonr/dev/compose.yaml; reasonr dev
+# sets REASONR_IMAGE (the image), REASONR_MODEL (the model's sources),
+# REASONR_ARGS (reasonrd dev's flags) and the project's modules:
+# REASONR_MODULES_DIR (their copy) and REASONR_MODULES.
+name: [[.Name]]-dev
+
+services:
+  postgres:
+    image: postgres:19
+    environment: { POSTGRES_USER: reasonr, POSTGRES_PASSWORD: reasonr, POSTGRES_DB: reasonr }
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "reasonr"], interval: 1s, retries: 30 }
+
+  engine:
+    image: ${REASONR_IMAGE}
+    command: dev --config /etc/reasonr/dev/engine.yaml ${REASONR_ARGS:-} /model
+    environment: { REASONR_DSN: "postgres://reasonr:reasonr@postgres:5432/reasonr", REASONR_MODULES: "${REASONR_MODULES:-}" }
+    volumes: ["${REASONR_MODEL}:/model:ro", "${REASONR_MODULES_DIR:-./modules}:/modules:ro"]
+    ports: ["${REASONR_PORT:-8080}:8080"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+volumes:
+  postgres: {}

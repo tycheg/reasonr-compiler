@@ -1,0 +1,13 @@
+# Support: the team's tickets, and the chat it hears of new ones in.
+
+role staff
+role notifier
+
+## What happens to a ticket
+enum TicketStatus
+  open
+  closed
+
+## The team's chat: the integration service posts there and answers with Ticket.Notified
+external(notifier) Notifier
+  request notify(ticketId Ticket.Id, text string)

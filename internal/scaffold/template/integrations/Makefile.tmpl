@@ -1,0 +1,60 @@
+GO ?= go
+# The framework's tools (make tools: reasonr, and reasonrd for TestDev) and
+# the model the service answers:
+[[- if .Split]] [[.Part "model"]] next to this repository, or
+# without it the branch or tag MODEL of MODEL_REPO, checked out by make deps
+# into .deps/. MODEL_DIR=<a checkout> takes another one.
+[[- else]] ../model. MODEL_DIR=<a checkout> takes another one.
+[[- end]]
+VERSION ?= [[.Version]]
+[[- if .Split]]
+MODEL_REPO ?= [[.Remote]]/[[.Name]]-model.git
+MODEL ?= main
+MODEL_DIR ?= $(if $(wildcard ../[[.Name]]-model/reasonr.yaml),../[[.Name]]-model,.deps/[[.Name]]-model)
+[[- else]]
+MODEL_DIR ?= ../model
+[[- end]]
+export MODEL_DIR := $(abspath $(MODEL_DIR))
+
+.PHONY: all check deps tools fmt-check vet lint test build images run
+
+all: check
+
+check: fmt-check vet lint test
+[[if .Split]]
+deps:
+	if [ "$(MODEL_DIR)" = "$(CURDIR)/.deps/[[.Name]]-model" ]; then \
+	  rm -rf .deps/[[.Name]]-model && git clone -q --depth 1 --branch $(MODEL) $(MODEL_REPO) .deps/[[.Name]]-model; \
+	fi
+[[else]]
+deps:
+	@:
+[[end]]
+tools:
+	$(GO) install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(VERSION)
+	$(GO) install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(VERSION)
+
+fmt-check:
+	@out=$$(gofmt -l src); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
+
+vet:
+	cd src/integrations && $(GO) vet ./...
+
+lint:
+	cd src/integrations && $(GO) run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
+
+# TestDev runs the model on reasonrd dev with this service: reasonrd from PATH.
+test:
+	cd src/integrations && $(GO) test -race -count=1 ./...
+
+# The service's binary in bin/.
+build:
+	cd src/integrations && CGO_ENABLED=0 $(GO) build -o ../../bin/[[.Name]]-integrations .
+
+images:
+	docker build -f src/Dockerfile -t [[.Name]]-integrations:dev .
+
+# The service against the model on this computer, in the engine's test mode:
+#   (cd $(MODEL_DIR) && reasonrd dev --integrations Notifier=http://localhost:8090 src)
+run:
+	cd src/integrations && $(GO) run . --test-auth

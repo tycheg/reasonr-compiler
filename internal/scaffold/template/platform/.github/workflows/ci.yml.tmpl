@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "[[.Go]]"
+          cache: false
+      - name: reasonr, reasonrd, reasonr-build
+        run: make tools && echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: the model and the interface
+        run: make deps
+      - name: the image, its configurations, the model's tests on it
+        run: make check

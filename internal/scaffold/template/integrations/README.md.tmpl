@@ -1,0 +1,25 @@
+# [[.Title]]: the integrations
+
+The service that answers the model's external systems, by the engine's
+contract: the engine sends a request to `POST /requests/{System}/{request}`
+with its JWT, the service does the work and answers with a command of the
+model's API as the system's role. Written by integration developers; the
+model ([[.Part "model"]]) declares each system as an `external` and its
+fake says what the service answers when.
+
+| System | What the service does |
+|---|---|
+| `Notifier.notify` | posts the text to the team chat's incoming webhook (`--webhook`), answers `Support.Ticket.Notified` |
+
+```sh
+make tools    # reasonr and reasonrd [[.Version]]
+[[- if .Split]]
+make deps     # the model, unless [[.Part "model"]] is next to this repository
+[[- end]]
+make check    # gofmt, vet, staticcheck, the tests (TestDev: the model on reasonrd dev with this service)
+make run      # the service in the engine's test mode, on :8090
+```
+
+`reasonrd openapi --integrations <model>/src` prints the contract. A new
+system: a handler in `src/integrations/`, registered in `main.go` under
+`"System/request"`, with the system's role in `Roles`.

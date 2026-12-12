@@ -1,0 +1,12 @@
+# [[.Title]]
+
+Four parts of a ReasonR system, each with its own people:
+
+- `model/`: the business logic, the screens, the tests (product engineers
+  with agents). Its `AGENTS.md` is the rules for working on the model.
+- `integrations/`: the service of the model's external systems (Go).
+- `ui/`: the implementations of primitives (TypeScript, React).
+- `platform/`: the engine's build, its configurations, the image.
+
+Change only the part the task belongs to. `make check` in a part checks it;
+at the root, every part.

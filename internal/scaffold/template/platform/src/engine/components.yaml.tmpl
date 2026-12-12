@@ -1,0 +1,13 @@
+# The manifest of the [[.Title]] engine ([[.Name]]-engine): the standard server
+# with the stateless kind, PostgreSQL and the Vault KMS. A native module or
+# an adapter of the platform's own joins the plugins:
+#
+#   reasonr-build -f components.yaml -o [[.Name]]-engine
+module: [[.Module]]/build
+binary: [[.Name]]-engine
+engine: github.com/tycheg/reasonr-engine [[.Version]]
+port: github.com/tycheg/reasonr-engine/port [[.PortVersion]]
+plugins:
+  - github.com/tycheg/reasonr-stateless/src [[.AdapterVersion]]
+  - github.com/tycheg/reasonr-postgres/src [[.AdapterVersion]]
+  - github.com/tycheg/reasonr-vault/src [[.AdapterVersion]]

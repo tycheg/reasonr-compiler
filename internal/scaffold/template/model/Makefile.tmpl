@@ -1,0 +1,24 @@
+# The model is checked with the framework's tools from PATH: reasonr (the
+# compiler) and reasonrd (the engine); make tools installs them into
+# $(go env GOPATH)/bin.
+VERSION ?= [[.Version]]
+
+.PHONY: check fmt dev tools
+
+# The layout, the checks, the acceptance tests in memory and through the
+# API, with what they leave uncovered.
+check:
+	reasonr fmt --check src
+	reasonr check
+	reasonr test --driver memory,api --coverage transitions,model
+
+fmt:
+	reasonr fmt -w src
+
+# The model on this computer with its apps: http://localhost:8080/ui/Desk/
+dev:
+	reasonr dev
+
+tools:
+	go install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(VERSION)
+	go install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(VERSION)

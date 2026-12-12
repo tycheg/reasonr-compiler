@@ -1,0 +1,31 @@
+# [[.Title]]
+
+A system on [ReasonR](https://github.com/tycheg/reasonr-docs): four parts,
+each with its own people, in one repository.
+
+| Part | Who writes it | What it is |
+|---|---|---|
+| [`model/`](model) | product engineers, with agents | the business logic, the screens, the tests, the demo data |
+| [`integrations/`](integrations) | integration developers | the service that answers the model's external systems |
+| [`ui/`](ui) | UI developers | the implementations of primitives, the design system |
+| [`platform/`](platform) | engine developers | the engine's build, its configurations, the image, the deployment |
+
+The model is the largest part, and its people need no other language. What
+it cannot say, it orders from the part that owns it: a primitive, an
+external system's service, an engine capability.
+
+## Start
+
+```sh
+make tools    # reasonr, reasonrd and reasonr-build [[.Version]] into $(go env GOPATH)/bin
+make dev      # the model with its apps: http://localhost:8080/ui/Desk/
+make check    # every part: the model, the integrations, the interface, the platform (needs Docker and Node)
+```
+
+With an agent: `.mcp.json` connects the ReasonR tools server for agents that
+read it (Claude Code, Cursor); ask it "check the model", "run the tests",
+"start it so I can look".
+
+The starting model is one bounded context, `Support`: staff open and close
+tickets, and the team's chat hears of each new one through the integration
+service. Replace it with your own.

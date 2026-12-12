@@ -1,0 +1,31 @@
+# [[.Title]]: the model
+
+The business logic, the screens, the tests and the demo data, written by
+product engineers with agents. The other parts read the model and never
+edit it: the integrations ([[.Part "integrations"]]), the interface
+([[.Part "ui"]]) and the platform ([[.Part "platform"]]).
+
+```text
+reasonr.yaml                       the project: its sources, the engine it runs on
+src/contexts/Support/context.rr    the bounded context: its roles, enumerations, external systems
+src/contexts/Support/model/        the aggregates
+src/contexts/Support/tests/        the acceptance tests
+src/contexts/Support/fakes/        the external systems in tests
+src/contexts/Support/demo/         the demo data
+src/apps/Desk/app.rr               the staff's app
+```
+
+## Work
+
+```sh
+make tools    # reasonr and reasonrd [[.Version]] into $(go env GOPATH)/bin
+make check    # the layout, the checks, the tests
+make dev      # the model with its apps: http://localhost:8080/ui/Desk/
+```
+
+With an agent: `.mcp.json` connects the tools server (`reasonrd mcp --dev .`)
+for agents that read it (Claude Code, Cursor); ask "check the model", "run
+the tests", "start it so I can look". `AGENTS.md` is what the agent reads
+first.
+
+The guide: https://github.com/tycheg/reasonr-docs

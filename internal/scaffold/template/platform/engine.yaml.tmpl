@@ -1,0 +1,61 @@
+# The production configuration of the [[.Title]] engine (the [[.Name]]-engine image):
+# PostgreSQL, the integration service over HTTP, the platform's UI build,
+# sign-in through an OpenID Connect provider (a realm per tenant). The check
+# before a start uses the same engine:
+#
+#   [[.Name]]-engine check --config engine.yaml <model>/src
+engine: stateless
+
+stores:
+  main: { type: postgres, dsn_env: REASONR_DSN, tenancy: rls }
+
+state: main
+projections:
+  default: main
+events: main
+
+integrations:
+  workers: 16
+  retry: { initial: 1s, multiplier: 2, max_interval: 1m, max_elapsed: 1h }
+  auth: { key_env: REASONR_INTEGRATIONS_KEY, kid: [[.Name]]-1 }
+  default: { type: http, url: http://[[.Name]]-integrations:8090, timeout: 10s }
+
+notifications:
+  hub: { type: postgres }
+  delivery: [websocket, longpoll]
+
+ingress:
+  - type: http
+    listen: ":8080"
+    codec: json
+    ui:
+      dir: /ui
+      auth:
+        session:
+          public: https://app.[[.Name]].example.com
+          key_env: REASONR_SESSION_KEY
+
+auth:
+  # People: the provider's realm of the tenant; their roles are the token's
+  # roles claim. With the authentication module (reasonr-auth) the realm is
+  # made from the model, and people become Auth.User (actor: { type: Auth.User }).
+  - type: oidc
+    issuer: https://sso.[[.Name]].example.com/realms/{tenant}
+    machine: client_id
+  # The integration service answers as the external systems' roles with a
+  # token signed by the shared secret, for every tenant.
+  - type: jwt
+    secret_env: SYSTEMS_JWT_SECRET
+    tenant: { claim: tid, any: "*" }
+    roles: { claim: roles }
+
+tenants:
+  default: {}
+
+crypto:
+  kms: { type: vault, address: "https://vault:8200", key: reasonr, token_env: VAULT_TOKEN }
+  forget_log: main
+
+telemetry:
+  logs: { format: json, level: info }
+  metrics: { type: prometheus, listen: ":9100" }

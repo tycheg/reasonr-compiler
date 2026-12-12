@@ -42,6 +42,7 @@ const usage = `Usage:
   reasonr diag list
   reasonr docs [--all] [topic ...]
   reasonr mod download | verify
+  reasonr new [--split] [--name n] [--title t] [--module m] [--remote url] [--no-git] dir
   reasonr lsp
 
 check checks modules. A module is a directory with *.rr files and
@@ -93,6 +94,14 @@ diag list lists all codes.
 docs prints the documentation for agents of this version: without a topic,
 the index (the llms.txt form); a topic (loop, rules, recipes, process,
 cheatsheet) prints its page; --all prints every page.
+
+new makes a project from the template in dir: the model (a starting bounded
+context with its tests, a fake, a demo and an app), the integration service
+(Go), the interface (the catalog of primitives) and the platform (the engine's
+manifest, its configurations, the image), each with its Makefile and CI; one
+repository with a folder per part, or with --split four repositories
+<name>-model, <name>-integrations, <name>-ui and <name>-platform in dir. The
+versions are this compiler's release.
 
 lsp starts the Language Server Protocol server for editors (stdin and
 stdout): diagnostics, formatting, hover, go to definition,
@@ -163,6 +172,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return uiCmd(args[1:], stdout, stderr)
 	case "mod":
 		return modCmd(args[1:], stdout, stderr)
+	case "new":
+		return newCmd(args[1:], stdout, stderr)
 	}
 	fmt.Fprintf(stderr, "reasonr: unknown command %q\n\n%s", args[0], usage)
 	return 2

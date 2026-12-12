@@ -1,0 +1,35 @@
+# The [[.Title]] engine's configuration for debugging the model (reasonr dev with
+# the platform image): a real PostgreSQL from compose.dev.yaml, so data
+# survives a change of the model; test mode: fakes instead of integrations,
+# the UI's sign-in chooses the caller. In the image: /etc/reasonr/dev/engine.yaml.
+engine: stateless
+
+stores:
+  main: { type: postgres, dsn_env: REASONR_DSN }
+
+state: main
+projections:
+  default: main
+events: main
+
+# The model's fakes answer the external systems' requests.
+integrations:
+  default: { type: fake }
+
+notifications:
+  hub: { type: postgres }
+  delivery: [websocket, longpoll]
+
+ingress:
+  - type: http
+    listen: ":8080"
+    ui: { dir: /ui }
+
+tenants:
+  default: {}
+
+crypto:
+  # A fixed master key for debugging is not a secret: the debugging data
+  # survives rebuilding the engine and restarts.
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main

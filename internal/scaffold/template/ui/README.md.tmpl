@@ -1,0 +1,22 @@
+# [[.Title]]: the interface
+
+The web runtime's build: the implementations of primitives, written by UI
+developers. `web/catalogs/default/` is the catalog every app uses, over the
+standard one: a primitive there replaces the standard one of its name
+(`Tag.tsx` colors a ticket's status), and a primitive the model declares
+(`primitive` in [[.Part "model"]]) is implemented there, in its bounded
+context's folder (`Support/<Primitive>.tsx`). Each implementation takes its
+primitive's generated props from `web/types` and has its own
+`<Primitive>.test.tsx`.
+
+```sh
+make tools    # reasonr [[.Version]]: the interfaces from the model
+[[- if .Split]]
+make deps     # the model, unless [[.Part "model"]] is next to this repository
+[[- end]]
+make types    # web/types from the model, after it declares or changes a primitive
+make check    # the interfaces match the model, typecheck, tests, the build into web/dist
+make dev      # the apps with hot reload, on the model's reasonrd dev
+```
+
+The platform ([[.Part "platform"]]) puts `web/dist` into its image.

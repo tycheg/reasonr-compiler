@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: model } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "[[.Go]]"
+          cache: false
+      - name: reasonr and reasonrd
+        run: make tools && echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: format, check, acceptance tests
+        run: make check
+
+  integrations:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: integrations } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "[[.Go]]"
+          cache: false
+      - name: reasonr and reasonrd
+        run: make tools && echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: gofmt, vet, staticcheck, tests
+        run: make check
+      - name: the image
+        run: make images
+
+  ui:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ui } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "[[.Go]]"
+          cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "[[.Node]]"
+      - name: reasonr
+        run: make tools && echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: interfaces, typecheck, tests, build
+        run: make check
+
+  platform:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: platform } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "[[.Go]]"
+          cache: false
+      - name: reasonr, reasonrd, reasonr-build
+        run: make tools && echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: the image, its configurations, the model's tests on it
+        run: make check

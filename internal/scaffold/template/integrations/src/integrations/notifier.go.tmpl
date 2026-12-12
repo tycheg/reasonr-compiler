@@ -1,0 +1,44 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"net/http"
+)
+
+// notifier answers Notifier.notify(ticketId, text): it posts the text to the
+// team chat's webhook and answers with Support.Ticket.Notified.
+func notifier(webhook string, log *slog.Logger) Handler {
+	client := &http.Client{}
+	return func(ctx context.Context, body []byte) (*Reply, error) {
+		var args struct {
+			TicketID string `json:"ticketId"`
+			Text     string `json:"text"`
+		}
+		if err := json.Unmarshal(body, &args); err != nil {
+			return nil, err
+		}
+		if webhook == "" {
+			log.Info("a message to the team's chat", "tenant", requestOf(ctx).tenant, "text", args.Text)
+		} else {
+			msg, _ := json.Marshal(map[string]string{"text": args.Text})
+			req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhook, bytes.NewReader(msg))
+			if err != nil {
+				return nil, err
+			}
+			req.Header.Set("Content-Type", "application/json")
+			resp, err := client.Do(req)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body.Close()
+			if resp.StatusCode >= 300 {
+				return nil, fmt.Errorf("the chat's webhook answered %s", resp.Status)
+			}
+		}
+		return &Reply{Path: "/api/Support.Ticket/" + args.TicketID + "/Notified"}, nil
+	}
+}
