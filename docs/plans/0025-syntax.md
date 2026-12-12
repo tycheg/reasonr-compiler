@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 35. The author's requirements of 2026-11-29: the language drifts towards wordiness and natural language. It should read like a programming language: calls, one way to mark a declaration, symbols for logic. This is done before the pilot (pilot roadmap item 13), while changing the language is cheap. The old syntax stops working at once |
+| **Basis** | [Roadmap](../roadmap.md), item 37. The author's requirements of 2026-11-29: the language drifts towards wordiness and natural language. It should read like a programming language: calls, one way to mark a declaration, symbols for logic. This is done before the pilot (pilot roadmap item 13), while changing the language is cheap. The old syntax stops working at once |
 | **Status** | Approved 2026-11-29; [progress](0025-syntax-progress.md) |
 | **Branch** | `pilot-features` in every repository with `.rr` sources |
 

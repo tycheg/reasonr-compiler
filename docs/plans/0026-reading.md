@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 36. The author's requirements of 2026-11-29 for the pilot (Fareline, a taxi dispatch service):<ul><li>an address is suggested while an operator types;</li><li>a quote is priced from a route the engine, not the client, asked for;</li><li>a dispatch board has twenty optional filters, a search term and totals by state;</li><li>indexes are chosen by the database;</li><li>the model says what an index is for, and the engine configuration says how it is built.</li></ul>A command runs in 1–10 µs: nothing in a unit of work waits on I/O |
+| **Basis** | [Roadmap](../roadmap.md), item 38. The author's requirements of 2026-11-29 for the pilot (Fareline, a taxi dispatch service):<ul><li>an address is suggested while an operator types;</li><li>a quote is priced from a route the engine, not the client, asked for;</li><li>a dispatch board has twenty optional filters, a search term and totals by state;</li><li>indexes are chosen by the database;</li><li>the model says what an index is for, and the engine configuration says how it is built.</li></ul>A command runs in 1–10 µs: nothing in a unit of work waits on I/O |
 | **Status** | Approved 2026-11-29; [progress](0026-reading-progress.md) |
 | **Syntax** | Plan [0025](0025-syntax.md) |
 | **Branch** | `pilot-features` |

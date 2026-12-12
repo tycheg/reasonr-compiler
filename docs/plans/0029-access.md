@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 39. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>attribute-based access that is computed very fast;</li><li>a restriction reads the actor and, by identifier, other records without exposing their fields;</li><li>in the end it reduces to an expression over those values, joined to a search's `where` with `and`;</li><li>several restrictions apply to a user and to a role;</li><li>extensions may add them;</li><li>roles are configurable at runtime for chosen actors only (employees), with the visibility of screen parts and the availability of commands and queries;</li><li>a command runs in 1–10 µs.</li></ul> |
+| **Basis** | [Roadmap](../roadmap.md), item 41. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>attribute-based access that is computed very fast;</li><li>a restriction reads the actor and, by identifier, other records without exposing their fields;</li><li>in the end it reduces to an expression over those values, joined to a search's `where` with `and`;</li><li>several restrictions apply to a user and to a role;</li><li>extensions may add them;</li><li>roles are configurable at runtime for chosen actors only (employees), with the visibility of screen parts and the availability of commands and queries;</li><li>a command runs in 1–10 µs.</li></ul> |
 | **Status** | Approved 2026-11-29; [progress](0029-access-progress.md) |
 | **Syntax** | Plan [0025](0025-syntax.md) |
 | **Branch** | `pilot-features` |

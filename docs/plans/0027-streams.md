@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 37. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>a dispatch board, a call queue, a map and a driver's offer update live for tens of staff and a thousand drivers per company;</li><li>this works at scale without requiring Redis or NATS;</li><li>an announcement reaches every offline driver;</li><li>a fan-out works at scale.</li></ul> |
+| **Basis** | [Roadmap](../roadmap.md), item 39. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>a dispatch board, a call queue, a map and a driver's offer update live for tens of staff and a thousand drivers per company;</li><li>this works at scale without requiring Redis or NATS;</li><li>an announcement reaches every offline driver;</li><li>a fan-out works at scale.</li></ul> |
 | **Status** | Approved 2026-11-29; [progress](0027-streams-progress.md) |
 | **Syntax** | Plan [0025](0025-syntax.md) |
 | **Branch** | `pilot-features` |

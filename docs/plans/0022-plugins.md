@@ -23,7 +23,7 @@ Every Go module requires only what the author allows (§3), in its code and in i
 | 5 | **Adapter tests are byte-level.** `port/porttest` (in the contract module) runs conformance suites on the byte-level ports with hand-made layouts and rows: tables and key columns, unique indexes, search, timers and their leases, the outbox and its cursor, the event log, external requests, schema rewrites, the hub link, the bus, the KMS, the transport. No model, no compiler, no engine. The model-level runs (the taxi and bank scenarios, personal data and migrations through the kernel on PostgreSQL and MongoDB) move to the distribution |
 | 6 | **The distribution is a leaf repository**, `reasonr-dist` (the `dist/` directory until phase C): the manifest of the official set, the generated `cmd/reasonrd`, the end-to-end tests and every test that needs several modules at once (the web driver with a server, the adapters on the example models). Nothing requires it. `engine/cmd/reasonrd` goes away |
 | 7 | **The builder** is `cmd/reasonr-build` of the engine module (it requires the engine module only) and an image `reasonr-builder` with the Go toolchain, so that building a distribution needs no local Go. `reasonrd build` becomes this command |
-| 8 | **Go plugins (`.so`)** — the first item after phase C (roadmap item 34). Out-of-process plugins (RPC) and WebAssembly are not done at all |
+| 8 | **Go plugins (`.so`)** — the first item after phase C (roadmap item 36). Out-of-process plugins (RPC) and WebAssembly are not done at all |
 
 ## 3. Dependencies (target)
 
@@ -103,7 +103,7 @@ Each stage is its own commit; `make check` with PostgreSQL, MongoDB, Kafka, Vaul
 
 ## 7. Not in this plan
 
-- **Go plugins (`.so`)** loaded at start (`plugins:` in engine.yaml) — roadmap item 34, the first after phase C. They need the binary and every plugin built with one Go version and one version of every shared module; the small contract module of this plan is what makes that practical.
+- **Go plugins (`.so`)** loaded at start (`plugins:` in engine.yaml) — roadmap item 36, the first after phase C. They need the binary and every plugin built with one Go version and one version of every shared module; the small contract module of this plan is what makes that practical.
 - **Out-of-process plugins and WebAssembly** — not done (the author's decision of 2026-11-27).
 
 ## 8. Risks

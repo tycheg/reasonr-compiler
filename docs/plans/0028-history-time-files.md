@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 38. The author's requirements of 2026-11-29 for the pilot (Fareline): a dispatcher sees who assigned, cancelled or changed a ride; regions have time zones, and days, working hours and schedules are local; driver documents and call recordings are files |
+| **Basis** | [Roadmap](../roadmap.md), item 40. The author's requirements of 2026-11-29 for the pilot (Fareline): a dispatcher sees who assigned, cancelled or changed a ride; regions have time zones, and days, working hours and schedules are local; driver documents and call recordings are files |
 | **Status** | Approved 2026-11-29; [progress](0028-history-time-files-progress.md) |
 | **Syntax** | Plan [0025](0025-syntax.md) |
 | **Branch** | `pilot-features` |

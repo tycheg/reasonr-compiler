@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](../roadmap.md), item 40. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>H3 indexes for positions, bookings and zones, searched in memory;</li><li>such specific things are added without changing the language;</li><li>a project or a module declares its own idioms instead of the language growing a construct for each.</li></ul> |
+| **Basis** | [Roadmap](../roadmap.md), item 42. The author's requirements of 2026-11-29 for the pilot (Fareline):<ul><li>H3 indexes for positions, bookings and zones, searched in memory;</li><li>such specific things are added without changing the language;</li><li>a project or a module declares its own idioms instead of the language growing a construct for each.</li></ul> |
 | **Status** | Approved 2026-11-29; [progress](0030-extensibility-progress.md) |
 | **Syntax** | Plan [0025](0025-syntax.md) |
 | **Branch** | `pilot-features` |
